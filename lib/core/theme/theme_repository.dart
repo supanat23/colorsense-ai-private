@@ -1,0 +1,67 @@
+import 'dart:convert';
+
+import 'package:material_ui/material_ui.dart';
+
+import 'color_tokens.dart';
+import 'vision_profile.dart';
+
+/// โหลดชุดสีทั้ง 10 ธีมจาก assets/tokens/theme_tokens.json
+class ThemeRepository {
+  ThemeRepository(Map<String, ColorTokens> themes)
+      : _themes = Map.unmodifiable(themes) {
+    for (final p in VisionProfile.values) {
+      for (final b in Brightness.values) {
+        final id = themeId(p, b);
+        if (!_themes.containsKey(id)) {
+          throw FormatException('ชุดสีไม่มีธีม "$id"');
+        }
+      }
+    }
+  }
+
+  /// แปลงเนื้อหา JSON ทั้งไฟล์
+  factory ThemeRepository.fromJsonString(String source) {
+    final decoded = jsonDecode(source) as Map<String, dynamic>;
+    return ThemeRepository({
+      for (final e in decoded.entries)
+        e.key: ColorTokens.fromJson(e.value as Map<String, dynamic>),
+    });
+  }
+
+  static const String assetPath = 'assets/tokens/theme_tokens.json';
+
+  /// โหลดจาก asset bundle ของแอป
+  static Future<ThemeRepository> load(AssetBundle bundle) async =>
+      ThemeRepository.fromJsonString(await bundle.loadString(assetPath));
+
+  final Map<String, ColorTokens> _themes;
+
+  /// รหัสธีม เช่น `protanopia_dark`
+  static String themeId(VisionProfile profile, Brightness brightness) =>
+      '${profile.name}_${brightness == Brightness.dark ? 'dark' : 'light'}';
+
+  /// รหัสธีมทั้งหมดที่มีในไฟล์
+  Iterable<String> get themeIds => _themes.keys;
+
+  /// ชุดสีตามรหัสธีม
+  ColorTokens byId(String id) =>
+      _themes[id] ?? (throw ArgumentError('ไม่พบธีม "$id"'));
+
+  /// ชุดสีของ (VisionProfile, Brightness)
+  ///
+  /// [accent] มีผลเฉพาะโปรไฟล์ normal และใช้สีที่อยู่ในชุด normal
+  /// ของความสว่างเดียวกันเท่านั้น เพื่อให้ผ่านเกณฑ์ contrast เสมอ
+  ColorTokens tokensFor(
+    VisionProfile profile,
+    Brightness brightness, {
+    NormalAccent accent = NormalAccent.purple,
+  }) {
+    final base = byId(themeId(profile, brightness));
+    if (profile != VisionProfile.normal) return base;
+    return switch (accent) {
+      NormalAccent.purple => base,
+      NormalAccent.blue => base.copyWith(accent: base.primary),
+      NormalAccent.teal => base.copyWith(accent: base.secondary),
+    };
+  }
+}
