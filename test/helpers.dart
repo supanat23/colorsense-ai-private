@@ -4,6 +4,7 @@ import 'package:colorsense_ai/core/accessibility/tts_service.dart';
 import 'package:colorsense_ai/core/ai/offline/color_classifier.dart';
 import 'package:colorsense_ai/core/storage/app_database.dart';
 import 'package:colorsense_ai/core/storage/database_seeder.dart';
+import 'package:colorsense_ai/core/storage/secure_store.dart';
 import 'package:colorsense_ai/features/history/data/history_image_store.dart';
 import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -48,6 +49,7 @@ Future<ProviderContainer> makeContainer({
   TtsService? tts,
   AppDatabase? database,
   HistoryImageStore? images,
+  SecureStore? secure,
 }) async {
   final store = await makeSettingsStore(
     initial: {'settings.onboardingDone': onboarded, ...prefs},
@@ -65,6 +67,7 @@ Future<ProviderContainer> makeContainer({
       historyImageStoreProvider.overrideWithValue(
         images ?? makeTestImageStore(),
       ),
+      secureStoreProvider.overrideWithValue(secure ?? FakeSecureStore()),
       ...overrides,
     ],
   );
@@ -132,4 +135,12 @@ HistoryImageStore makeTestImageStore() {
     }
   });
   return HistoryImageStore(() async => Directory('${dir.path}/history_images'));
+}
+
+/// secure storage ปลอม นับจำนวนครั้งที่ถูกล้าง
+class FakeSecureStore implements SecureStore {
+  int deleteAllCalls = 0;
+
+  @override
+  Future<void> deleteAll() async => deleteAllCalls++;
 }

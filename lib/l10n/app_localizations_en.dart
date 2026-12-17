@@ -643,4 +643,176 @@ class AppLocalizationsEn extends AppLocalizations {
   String screeningApplied(String profile) {
     return 'Switched to $profile';
   }
+
+  @override
+  String get settingsSectionLanguage => 'Language';
+
+  @override
+  String get settingsSectionDisplay => 'Display';
+
+  @override
+  String get settingsSectionSound => 'Sound';
+
+  @override
+  String get settingsSectionAi => 'AI analysis';
+
+  @override
+  String get settingsSectionPrivacy => 'Privacy';
+
+  @override
+  String get settingsSectionAbout => 'About';
+
+  @override
+  String get settingsThemeMode => 'Light or dark';
+
+  @override
+  String get themeModeLight => 'Light';
+
+  @override
+  String get themeModeDark => 'Dark';
+
+  @override
+  String get themeModeSystem => 'System';
+
+  @override
+  String get settingsProfileDetails => 'See descriptions and color samples';
+
+  @override
+  String get settingsAccentNormalOnly =>
+      'Accent color can be chosen with Normal Vision';
+
+  @override
+  String get settingsSpeechRateSlow => 'Slow';
+
+  @override
+  String get settingsSpeechRateFast => 'Fast';
+
+  @override
+  String get settingsTestSpeech => 'Test voice';
+
+  @override
+  String get settingsTestSpeechSample =>
+      'Hello, this is the ColorSense voice. The color found is red.';
+
+  @override
+  String get aiModeOffline => 'Offline';
+
+  @override
+  String get aiModeOnline => 'Online';
+
+  @override
+  String get aiModeAuto => 'Automatic';
+
+  @override
+  String get aiModeOfflineHint =>
+      'Analyzes on this device only. Photos never leave it.';
+
+  @override
+  String get aiModeOnlineHint =>
+      'Sends photos to a server for analysis. Needs internet.';
+
+  @override
+  String get aiModeAutoHint =>
+      'Uses online when internet is available, otherwise offline.';
+
+  @override
+  String get aiModeNotYet =>
+      'This version still analyzes on the device only. Online mode will work once it is ready.';
+
+  @override
+  String get aiOnlineConfirmTitle => 'Allow photos to leave this device?';
+
+  @override
+  String get aiOnlineConfirmBody =>
+      'In this mode, photos you analyze are sent to a server over the internet. You can switch back to offline at any time.';
+
+  @override
+  String get aiOnlineConfirmAllow => 'Allow';
+
+  @override
+  String get settingsCancel => 'Cancel';
+
+  @override
+  String get settingsMetrics => 'Collect usage metrics';
+
+  @override
+  String get settingsMetricsHint =>
+      'Counts usage and processing time. Kept on this device only, no photos.';
+
+  @override
+  String get settingsPrivacyPolicy => 'Data policy';
+
+  @override
+  String get settingsDeleteHistory => 'Delete all history';
+
+  @override
+  String get settingsDeleteHistoryHint =>
+      'Removes saved results and photos. Settings stay.';
+
+  @override
+  String get settingsHistoryDeleted => 'All history deleted';
+
+  @override
+  String get settingsWipeAll => 'Delete all data and start over';
+
+  @override
+  String get settingsWipeAllHint => 'Returns the app to a fresh install';
+
+  @override
+  String get wipeStep1Title => 'Delete all data?';
+
+  @override
+  String get wipeStep1Body =>
+      'This removes history, saved photos, screening results, settings and all other app data on this device, then starts again from the welcome screen.';
+
+  @override
+  String get wipeStep1Continue => 'Continue';
+
+  @override
+  String get wipeStep2Title => 'Final confirmation';
+
+  @override
+  String get wipeStep2Body =>
+      'Deleted data cannot be recovered. Delete everything?';
+
+  @override
+  String get wipeStep2Confirm => 'Delete everything';
+
+  @override
+  String get wipeFailed => 'Could not delete the data. Please try again.';
+
+  @override
+  String get screenPrivacy => 'Data policy';
+
+  @override
+  String get privacyIntro =>
+      'ColorSense AI is designed to keep your data on your device.';
+
+  @override
+  String get privacyWhatTitle => 'What we store';
+
+  @override
+  String get privacyWhatBody =>
+      '• Settings such as language, theme and text size\n• History you choose to save: color values, color names and times\n• Photos, only when \"Also save the photo\" is on\n• Color vision screening results\n• A random user ID created on the device, with no name, email or phone number\n• Usage metrics, only when turned on in Settings';
+
+  @override
+  String get privacyWhereTitle => 'Where it is stored';
+
+  @override
+  String get privacyWhereBody =>
+      'Everything is kept in the app\'s own storage on this device: an SQLite database, key-value settings and the app\'s photo folder. Secrets (if any in future) go in the system\'s secure storage. Android automatic backup is turned off for this app. On iOS, app data may be included in your device backup (iCloud or computer) if you have it turned on.';
+
+  @override
+  String get privacySendTitle => 'When anything leaves the device';
+
+  @override
+  String get privacySendBody =>
+      '• This version analyzes colors on the device only and does not send photos or history anywhere\n• Photos are sent out only if you choose the online or automatic AI mode and allow it\n• Voice commands use the phone\'s speech recognition (Google or Apple), which may process audio on that provider\'s servers\n• Spoken results use the phone\'s text-to-speech';
+
+  @override
+  String get privacyDeleteTitle => 'How to delete it';
+
+  @override
+  String get privacyDeleteBody =>
+      '• Delete single items in History (swipe or tap delete). Their photos are deleted too\n• Settings > Delete all history\n• Settings > Delete all data and start over: removes everything above\n• Uninstall the app: the system removes all of its data';
 }

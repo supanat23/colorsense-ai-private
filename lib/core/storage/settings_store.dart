@@ -66,6 +66,9 @@ class SettingsStore {
     );
   }
 
+  /// ลบค่าทั้งหมดของแอปใน key-value storage
+  Future<void> clear() => _prefs.clear();
+
   /// บันทึกค่าทั้งหมด
   Future<void> save(AppSettings s) async {
     if (s.language == null) {
@@ -102,6 +105,12 @@ class SettingsNotifier extends Notifier<AppSettings> {
   Future<void> update(AppSettings Function(AppSettings s) change) async {
     state = change(state);
     await ref.read(settingsStoreProvider).save(state);
+  }
+
+  /// ลบการตั้งค่าทั้งหมดในเครื่อง แล้วกลับเป็นค่าเริ่มต้น (รวมถึงต้องทำ onboarding ใหม่)
+  Future<void> resetToDefaults() async {
+    await ref.read(settingsStoreProvider).clear();
+    state = const AppSettings();
   }
 
   Future<void> setLanguage(String? code) =>

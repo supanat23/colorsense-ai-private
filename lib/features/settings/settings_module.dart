@@ -1,11 +1,12 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/navigation/feature_module.dart';
-import '../../core/navigation/placeholder_module.dart';
 import '../../l10n/app_localizations.dart';
+import 'settings_page.dart';
 
-/// Screen 10 ตั้งค่า (หน้าชั่วคราว)
-class SettingsModule extends PlaceholderFeatureModule {
+/// Screen 10 ตั้งค่า
+class SettingsModule extends FeatureModule {
   const SettingsModule();
 
   @override
@@ -24,6 +25,15 @@ class SettingsModule extends PlaceholderFeatureModule {
   String get location => '/settings';
 
   @override
+  List<RouteBase> get routes => [
+    GoRoute(
+      path: location,
+      name: id,
+      builder: (context, state) => const SettingsPage(),
+    ),
+  ];
+
+  @override
   bool get showOnDashboard => true;
 
   @override
@@ -31,11 +41,11 @@ class SettingsModule extends PlaceholderFeatureModule {
 
   @override
   List<OrbCommand> get orbCommands => const [
-        OrbCommand(
-          id: 'open_settings',
-          location: '/settings',
-          keywordsTh: ['ตั้งค่า'],
-          keywordsEn: ['settings', 'setting'],
-        ),
-      ];
+    OrbCommand(
+      id: 'open_settings',
+      location: '/settings',
+      keywordsTh: ['ตั้งค่า'],
+      keywordsEn: ['settings', 'setting'],
+    ),
+  ];
 }

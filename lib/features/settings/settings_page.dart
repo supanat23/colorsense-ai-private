@@ -1,0 +1,458 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/accessibility/thai_voice_help.dart';
+import '../../core/accessibility/tts_service.dart';
+import '../../core/ai/ai_mode.dart';
+import '../../core/storage/app_settings.dart';
+import '../../core/storage/data_wipe_service.dart';
+import '../../core/storage/settings_store.dart';
+import '../../core/theme/color_tokens.dart';
+import '../../core/theme/vision_profile.dart';
+import '../../core/theme/vision_profile_l10n.dart';
+import '../../core/widgets/section_header.dart';
+import '../../l10n/app_localizations.dart';
+import '../history/data/analysis_history_repository.dart';
+
+/// Screen 10 ตั้งค่า ทุกตัวเลือกบันทึกผ่าน SettingsStore และมีผลทันที
+class SettingsPage extends ConsumerStatefulWidget {
+  const SettingsPage({super.key});
+
+  @override
+  ConsumerState<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends ConsumerState<SettingsPage> {
+  bool _showThaiVoiceHelp = false;
+  bool _busy = false;
+
+  SettingsNotifier get _settings => ref.read(settingsProvider.notifier);
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final s = ref.watch(settingsProvider);
+    final text = Theme.of(context).textTheme;
+    final t = context.tokens;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.screenSettings)),
+      body: SafeArea(
+        child: ListView(
+          key: const Key('settingsList'),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          children: [
+            // ภาษา
+            SectionHeader(l10n.settingsSectionLanguage),
+            _Choices<String?>(
+              keyPrefix: 'language',
+              options: {
+                null: l10n.languageSystem,
+                'th': l10n.languageThai,
+                'en': l10n.languageEnglish,
+              },
+              keyOf: (v) => v ?? 'system',
+              selected: s.language,
+              onSelected: _settings.setLanguage,
+            ),
+
+            // การแสดงผล
+            SectionHeader(l10n.settingsSectionDisplay),
+            _Label(l10n.settingsThemeMode),
+            _Choices<AppThemeMode>(
+              keyPrefix: 'themeMode',
+              options: {
+                AppThemeMode.light: l10n.themeModeLight,
+                AppThemeMode.dark: l10n.themeModeDark,
+                AppThemeMode.system: l10n.themeModeSystem,
+              },
+              keyOf: (v) => v.name,
+              selected: s.themeMode,
+              onSelected: _settings.setThemeMode,
+            ),
+            _Label(l10n.visionProfileLabel),
+            _Choices<VisionProfile>(
+              keyPrefix: 'profile',
+              options: {
+                for (final p in VisionProfile.values)
+                  p: visionProfileLabel(l10n, p),
+              },
+              keyOf: (v) => v.name,
+              selected: s.visionProfile,
+              onSelected: _settings.setVisionProfile,
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: const Key('profileDetailsButton'),
+                icon: const Icon(Icons.chevron_right),
+                label: Text(l10n.settingsProfileDetails),
+                onPressed: () => context.push('/vision-profile'),
+              ),
+            ),
+            _Label(l10n.accentLabel),
+            if (s.visionProfile == VisionProfile.normal)
+              _Choices<NormalAccent>(
+                keyPrefix: 'accent',
+                options: {
+                  NormalAccent.blue: l10n.accentBlue,
+                  NormalAccent.teal: l10n.accentTeal,
+                  NormalAccent.purple: l10n.accentPurple,
+                },
+                keyOf: (v) => v.name,
+                selected: s.accent,
+                onSelected: _settings.setAccent,
+              )
+            else
+              Text(
+                l10n.settingsAccentNormalOnly,
+                key: const Key('accentNormalOnly'),
+                style: text.bodyMedium?.copyWith(color: t.textSecondary),
+              ),
+            _Label(l10n.fontScaleLabel),
+            _Choices<double>(
+              keyPrefix: 'fontScale',
+              options: {
+                fontScaleOptions[0]: l10n.fontScaleNormal,
+                fontScaleOptions[1]: l10n.fontScaleLarge,
+                fontScaleOptions[2]: l10n.fontScaleExtraLarge,
+              },
+              keyOf: (v) => '$v',
+              selected: s.fontScale,
+              onSelected: _settings.setFontScale,
+            ),
+
+            // เสียง
+            SectionHeader(l10n.settingsSectionSound),
+            SwitchListTile(
+              key: const Key('autoSpeakSwitch'),
+              contentPadding: EdgeInsets.zero,
+              secondary: const Icon(Icons.record_voice_over_outlined),
+              title: Text(l10n.settingsAutoSpeak),
+              value: s.autoSpeak,
+              onChanged: _settings.setAutoSpeak,
+            ),
+            _Label(l10n.settingsSpeechRate),
+            Row(
+              children: [
+                Text(l10n.settingsSpeechRateSlow, style: text.bodyMedium),
+                Expanded(
+                  child: Slider(
+                    key: const Key('speechRateSlider'),
+                    value: s.speechRate,
+                    divisions: 10,
+                    label: s.speechRate.toStringAsFixed(1),
+                    semanticFormatterCallback: (v) =>
+                        '${l10n.settingsSpeechRate} ${v.toStringAsFixed(1)}',
+                    onChanged: _settings.setSpeechRate,
+                  ),
+                ),
+                Text(l10n.settingsSpeechRateFast, style: text.bodyMedium),
+              ],
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                key: const Key('testSpeechButton'),
+                icon: const Icon(Icons.volume_up_outlined),
+                label: Text(l10n.settingsTestSpeech),
+                onPressed: () => _testSpeech(l10n),
+              ),
+            ),
+            if (_showThaiVoiceHelp) ...[
+              const SizedBox(height: 12),
+              ThaiVoiceHelp(
+                onDismiss: () => setState(() => _showThaiVoiceHelp = false),
+              ),
+            ],
+
+            // AI
+            SectionHeader(l10n.settingsSectionAi),
+            for (final (mode, label, hint) in [
+              (AiMode.offline, l10n.aiModeOffline, l10n.aiModeOfflineHint),
+              (AiMode.online, l10n.aiModeOnline, l10n.aiModeOnlineHint),
+              (AiMode.auto, l10n.aiModeAuto, l10n.aiModeAutoHint),
+            ])
+              _SelectTile(
+                key: Key('aiMode_${mode.name}'),
+                title: label,
+                subtitle: hint,
+                selected: s.aiMode == mode,
+                onTap: () => _selectAiMode(l10n, mode),
+              ),
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.info_outline, size: 20, color: t.textSecondary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.aiModeNotYet,
+                      style: text.bodyMedium?.copyWith(color: t.textSecondary),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // ความเป็นส่วนตัว
+            SectionHeader(l10n.settingsSectionPrivacy),
+            SwitchListTile(
+              key: const Key('metricsSwitch'),
+              contentPadding: EdgeInsets.zero,
+              secondary: const Icon(Icons.insights_outlined),
+              title: Text(l10n.settingsMetrics),
+              subtitle: Text(l10n.settingsMetricsHint),
+              value: s.metricsEnabled,
+              onChanged: _settings.setMetricsEnabled,
+            ),
+            _NavTile(
+              key: const Key('privacyPolicyTile'),
+              icon: Icons.privacy_tip_outlined,
+              title: l10n.settingsPrivacyPolicy,
+              onTap: () => context.push('/privacy'),
+            ),
+            _NavTile(
+              key: const Key('deleteHistoryTile'),
+              icon: Icons.delete_sweep_outlined,
+              title: l10n.settingsDeleteHistory,
+              subtitle: l10n.settingsDeleteHistoryHint,
+              onTap: _busy ? null : () => _deleteHistory(l10n),
+            ),
+            _NavTile(
+              key: const Key('wipeAllTile'),
+              icon: Icons.restart_alt,
+              title: l10n.settingsWipeAll,
+              subtitle: l10n.settingsWipeAllHint,
+              onTap: _busy ? null : () => _wipeAll(l10n),
+            ),
+
+            // เกี่ยวกับ
+            SectionHeader(l10n.settingsSectionAbout),
+            _NavTile(
+              key: const Key('aboutTile'),
+              icon: Icons.info_outline,
+              title: l10n.screenAbout,
+              onTap: () => context.push('/about'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _testSpeech(AppLocalizations l10n) async {
+    final lang = l10n.localeName;
+    final outcome = await speakWithSettings(
+      ref,
+      l10n.settingsTestSpeechSample,
+      languageCode: lang,
+    );
+    if (mounted && outcome == SpeakOutcome.missingVoice && lang == 'th') {
+      setState(() => _showThaiVoiceHelp = true);
+    }
+  }
+
+  /// โหมดที่ส่งภาพออกนอกเครื่องต้องให้ผู้ใช้อนุญาตก่อน
+  Future<void> _selectAiMode(AppLocalizations l10n, AiMode mode) async {
+    if (mode != AiMode.offline &&
+        ref.read(settingsProvider).aiMode == AiMode.offline) {
+      final ok = await _confirm(
+        title: l10n.aiOnlineConfirmTitle,
+        body: l10n.aiOnlineConfirmBody,
+        confirm: l10n.aiOnlineConfirmAllow,
+        confirmKey: 'aiOnlineAllowButton',
+      );
+      if (!ok) return;
+    }
+    await _settings.setAiMode(mode);
+  }
+
+  Future<void> _deleteHistory(AppLocalizations l10n) async {
+    final ok = await _confirm(
+      title: l10n.historyDeleteAllTitle,
+      body: l10n.historyDeleteAllBody,
+      confirm: l10n.historyDelete,
+      confirmKey: 'confirmDeleteHistoryButton',
+      destructive: true,
+    );
+    if (!ok) return;
+    await ref.read(analysisHistoryRepositoryProvider).deleteAll();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.settingsHistoryDeleted)));
+  }
+
+  /// ยืนยัน 2 ขั้น แล้วลบทุกอย่างและกลับไป Screen 01
+  Future<void> _wipeAll(AppLocalizations l10n) async {
+    final first = await _confirm(
+      title: l10n.wipeStep1Title,
+      body: l10n.wipeStep1Body,
+      confirm: l10n.wipeStep1Continue,
+      confirmKey: 'wipeStep1Continue',
+    );
+    if (!first || !mounted) return;
+    final second = await _confirm(
+      title: l10n.wipeStep2Title,
+      body: l10n.wipeStep2Body,
+      confirm: l10n.wipeStep2Confirm,
+      confirmKey: 'wipeStep2Confirm',
+      destructive: true,
+    );
+    if (!second || !mounted) return;
+    setState(() => _busy = true);
+    final router = GoRouter.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(dataWipeServiceProvider).wipeEverything();
+      router.go('/welcome');
+    } catch (e) {
+      debugPrint('ลบข้อมูลทั้งหมดไม่สำเร็จ: $e');
+      messenger.showSnackBar(SnackBar(content: Text(l10n.wipeFailed)));
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<bool> _confirm({
+    required String title,
+    required String body,
+    required String confirm,
+    required String confirmKey,
+    bool destructive = false,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: SingleChildScrollView(child: Text(body)),
+        actions: [
+          TextButton(
+            key: const Key('settingsCancelButton'),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.settingsCancel),
+          ),
+          TextButton(
+            key: Key(confirmKey),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  destructive
+                      ? Icons.delete_forever_outlined
+                      : Icons.arrow_forward,
+                ),
+                const SizedBox(width: 8),
+                Flexible(child: Text(confirm)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    return result ?? false;
+  }
+}
+
+class _Label extends StatelessWidget {
+  const _Label(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 12, bottom: 8),
+    child: Text(text, style: Theme.of(context).textTheme.titleSmall),
+  );
+}
+
+/// กลุ่มตัวเลือก (ตัวที่เลือกมีเครื่องหมายถูก ไม่ใช้สีอย่างเดียว)
+class _Choices<T> extends StatelessWidget {
+  const _Choices({
+    required this.keyPrefix,
+    required this.options,
+    required this.keyOf,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final String keyPrefix;
+  final Map<T, String> options;
+  final String Function(T) keyOf;
+  final T selected;
+  final ValueChanged<T> onSelected;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 8,
+    runSpacing: 8,
+    children: [
+      for (final e in options.entries)
+        ChoiceChip(
+          key: Key('${keyPrefix}_${keyOf(e.key)}'),
+          label: Text(e.value),
+          selected: selected == e.key,
+          onSelected: (_) => onSelected(e.key),
+        ),
+    ],
+  );
+}
+
+class _SelectTile extends StatelessWidget {
+  const _SelectTile({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    selected: selected,
+    inMutuallyExclusiveGroup: true,
+    child: ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(
+        selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+      ),
+      title: Text(title),
+      subtitle: Text(subtitle),
+      onTap: onTap,
+    ),
+  );
+}
+
+class _NavTile extends StatelessWidget {
+  const _NavTile({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    leading: Icon(icon),
+    title: Text(title),
+    subtitle: subtitle == null ? null : Text(subtitle!),
+    trailing: const Icon(Icons.chevron_right),
+    onTap: onTap,
+  );
+}

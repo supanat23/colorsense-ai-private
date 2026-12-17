@@ -1210,6 +1210,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Switched to {profile}'**
   String screeningApplied(String profile);
+
+  /// No description provided for @settingsSectionLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsSectionLanguage;
+
+  /// No description provided for @settingsSectionDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Display'**
+  String get settingsSectionDisplay;
+
+  /// No description provided for @settingsSectionSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get settingsSectionSound;
+
+  /// No description provided for @settingsSectionAi.
+  ///
+  /// In en, this message translates to:
+  /// **'AI analysis'**
+  String get settingsSectionAi;
+
+  /// No description provided for @settingsSectionPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get settingsSectionPrivacy;
+
+  /// No description provided for @settingsSectionAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsSectionAbout;
+
+  /// No description provided for @settingsThemeMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Light or dark'**
+  String get settingsThemeMode;
+
+  /// No description provided for @themeModeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeModeLight;
+
+  /// No description provided for @themeModeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeModeDark;
+
+  /// No description provided for @themeModeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeModeSystem;
+
+  /// No description provided for @settingsProfileDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'See descriptions and color samples'**
+  String get settingsProfileDetails;
+
+  /// No description provided for @settingsAccentNormalOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent color can be chosen with Normal Vision'**
+  String get settingsAccentNormalOnly;
+
+  /// No description provided for @settingsSpeechRateSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow'**
+  String get settingsSpeechRateSlow;
+
+  /// No description provided for @settingsSpeechRateFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast'**
+  String get settingsSpeechRateFast;
+
+  /// No description provided for @settingsTestSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Test voice'**
+  String get settingsTestSpeech;
+
+  /// No description provided for @settingsTestSpeechSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, this is the ColorSense voice. The color found is red.'**
+  String get settingsTestSpeechSample;
+
+  /// No description provided for @aiModeOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get aiModeOffline;
+
+  /// No description provided for @aiModeOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get aiModeOnline;
+
+  /// No description provided for @aiModeAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get aiModeAuto;
+
+  /// No description provided for @aiModeOfflineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyzes on this device only. Photos never leave it.'**
+  String get aiModeOfflineHint;
+
+  /// No description provided for @aiModeOnlineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends photos to a server for analysis. Needs internet.'**
+  String get aiModeOnlineHint;
+
+  /// No description provided for @aiModeAutoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses online when internet is available, otherwise offline.'**
+  String get aiModeAutoHint;
+
+  /// No description provided for @aiModeNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'This version still analyzes on the device only. Online mode will work once it is ready.'**
+  String get aiModeNotYet;
+
+  /// No description provided for @aiOnlineConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow photos to leave this device?'**
+  String get aiOnlineConfirmTitle;
+
+  /// No description provided for @aiOnlineConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'In this mode, photos you analyze are sent to a server over the internet. You can switch back to offline at any time.'**
+  String get aiOnlineConfirmBody;
+
+  /// No description provided for @aiOnlineConfirmAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get aiOnlineConfirmAllow;
+
+  /// No description provided for @settingsCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get settingsCancel;
+
+  /// No description provided for @settingsMetrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect usage metrics'**
+  String get settingsMetrics;
+
+  /// No description provided for @settingsMetricsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts usage and processing time. Kept on this device only, no photos.'**
+  String get settingsMetricsHint;
+
+  /// No description provided for @settingsPrivacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Data policy'**
+  String get settingsPrivacyPolicy;
+
+  /// No description provided for @settingsDeleteHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all history'**
+  String get settingsDeleteHistory;
+
+  /// No description provided for @settingsDeleteHistoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes saved results and photos. Settings stay.'**
+  String get settingsDeleteHistoryHint;
+
+  /// No description provided for @settingsHistoryDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'All history deleted'**
+  String get settingsHistoryDeleted;
+
+  /// No description provided for @settingsWipeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all data and start over'**
+  String get settingsWipeAll;
+
+  /// No description provided for @settingsWipeAllHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Returns the app to a fresh install'**
+  String get settingsWipeAllHint;
+
+  /// No description provided for @wipeStep1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all data?'**
+  String get wipeStep1Title;
+
+  /// No description provided for @wipeStep1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes history, saved photos, screening results, settings and all other app data on this device, then starts again from the welcome screen.'**
+  String get wipeStep1Body;
+
+  /// No description provided for @wipeStep1Continue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get wipeStep1Continue;
+
+  /// No description provided for @wipeStep2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Final confirmation'**
+  String get wipeStep2Title;
+
+  /// No description provided for @wipeStep2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted data cannot be recovered. Delete everything?'**
+  String get wipeStep2Body;
+
+  /// No description provided for @wipeStep2Confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete everything'**
+  String get wipeStep2Confirm;
+
+  /// No description provided for @wipeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete the data. Please try again.'**
+  String get wipeFailed;
+
+  /// No description provided for @screenPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Data policy'**
+  String get screenPrivacy;
+
+  /// No description provided for @privacyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'ColorSense AI is designed to keep your data on your device.'**
+  String get privacyIntro;
+
+  /// No description provided for @privacyWhatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What we store'**
+  String get privacyWhatTitle;
+
+  /// No description provided for @privacyWhatBody.
+  ///
+  /// In en, this message translates to:
+  /// **'• Settings such as language, theme and text size\n• History you choose to save: color values, color names and times\n• Photos, only when \"Also save the photo\" is on\n• Color vision screening results\n• A random user ID created on the device, with no name, email or phone number\n• Usage metrics, only when turned on in Settings'**
+  String get privacyWhatBody;
+
+  /// No description provided for @privacyWhereTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it is stored'**
+  String get privacyWhereTitle;
+
+  /// No description provided for @privacyWhereBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is kept in the app\'s own storage on this device: an SQLite database, key-value settings and the app\'s photo folder. Secrets (if any in future) go in the system\'s secure storage. Android automatic backup is turned off for this app. On iOS, app data may be included in your device backup (iCloud or computer) if you have it turned on.'**
+  String get privacyWhereBody;
+
+  /// No description provided for @privacySendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When anything leaves the device'**
+  String get privacySendTitle;
+
+  /// No description provided for @privacySendBody.
+  ///
+  /// In en, this message translates to:
+  /// **'• This version analyzes colors on the device only and does not send photos or history anywhere\n• Photos are sent out only if you choose the online or automatic AI mode and allow it\n• Voice commands use the phone\'s speech recognition (Google or Apple), which may process audio on that provider\'s servers\n• Spoken results use the phone\'s text-to-speech'**
+  String get privacySendBody;
+
+  /// No description provided for @privacyDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How to delete it'**
+  String get privacyDeleteTitle;
+
+  /// No description provided for @privacyDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'• Delete single items in History (swipe or tap delete). Their photos are deleted too\n• Settings > Delete all history\n• Settings > Delete all data and start over: removes everything above\n• Uninstall the app: the system removes all of its data'**
+  String get privacyDeleteBody;
 }
 
 class _AppLocalizationsDelegate

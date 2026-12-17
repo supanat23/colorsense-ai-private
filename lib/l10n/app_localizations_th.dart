@@ -638,4 +638,175 @@ class AppLocalizationsTh extends AppLocalizations {
   String screeningApplied(String profile) {
     return 'เปลี่ยนเป็นรูปแบบ $profile แล้ว';
   }
+
+  @override
+  String get settingsSectionLanguage => 'ภาษา';
+
+  @override
+  String get settingsSectionDisplay => 'การแสดงผล';
+
+  @override
+  String get settingsSectionSound => 'เสียง';
+
+  @override
+  String get settingsSectionAi => 'การวิเคราะห์ด้วย AI';
+
+  @override
+  String get settingsSectionPrivacy => 'ความเป็นส่วนตัว';
+
+  @override
+  String get settingsSectionAbout => 'เกี่ยวกับแอป';
+
+  @override
+  String get settingsThemeMode => 'โหมดสว่าง/มืด';
+
+  @override
+  String get themeModeLight => 'สว่าง';
+
+  @override
+  String get themeModeDark => 'มืด';
+
+  @override
+  String get themeModeSystem => 'ตามระบบ';
+
+  @override
+  String get settingsProfileDetails => 'ดูคำอธิบายและตัวอย่างสี';
+
+  @override
+  String get settingsAccentNormalOnly =>
+      'สีเน้นเลือกได้เมื่อใช้รูปแบบ Normal Vision';
+
+  @override
+  String get settingsSpeechRateSlow => 'ช้า';
+
+  @override
+  String get settingsSpeechRateFast => 'เร็ว';
+
+  @override
+  String get settingsTestSpeech => 'ทดลองฟัง';
+
+  @override
+  String get settingsTestSpeechSample =>
+      'สวัสดี นี่คือเสียงอ่านของ ColorSense สีที่พบคือสีแดง';
+
+  @override
+  String get aiModeOffline => 'ออฟไลน์';
+
+  @override
+  String get aiModeOnline => 'ออนไลน์';
+
+  @override
+  String get aiModeAuto => 'อัตโนมัติ';
+
+  @override
+  String get aiModeOfflineHint =>
+      'วิเคราะห์ในเครื่องเท่านั้น ภาพไม่ออกนอกเครื่อง';
+
+  @override
+  String get aiModeOnlineHint =>
+      'ส่งภาพไปวิเคราะห์ที่เซิร์ฟเวอร์ ต้องใช้อินเทอร์เน็ต';
+
+  @override
+  String get aiModeAutoHint =>
+      'ใช้ออนไลน์เมื่อมีอินเทอร์เน็ต ไม่มีก็ใช้ออฟไลน์';
+
+  @override
+  String get aiModeNotYet =>
+      'เวอร์ชันนี้ยังวิเคราะห์ในเครื่องเท่านั้น โหมดออนไลน์จะเริ่มทำงานเมื่อพร้อม';
+
+  @override
+  String get aiOnlineConfirmTitle => 'อนุญาตให้ส่งภาพออกนอกเครื่อง?';
+
+  @override
+  String get aiOnlineConfirmBody =>
+      'ในโหมดนี้ ภาพที่วิเคราะห์จะถูกส่งไปยังเซิร์ฟเวอร์ผ่านอินเทอร์เน็ต เปลี่ยนกลับเป็นออฟไลน์ได้ทุกเมื่อ';
+
+  @override
+  String get aiOnlineConfirmAllow => 'อนุญาต';
+
+  @override
+  String get settingsCancel => 'ยกเลิก';
+
+  @override
+  String get settingsMetrics => 'เก็บตัวชี้วัดการใช้งาน';
+
+  @override
+  String get settingsMetricsHint =>
+      'นับการใช้งานและเวลาประมวลผล เก็บในเครื่องเท่านั้น ไม่มีภาพ';
+
+  @override
+  String get settingsPrivacyPolicy => 'นโยบายข้อมูล';
+
+  @override
+  String get settingsDeleteHistory => 'ลบประวัติทั้งหมด';
+
+  @override
+  String get settingsDeleteHistoryHint =>
+      'ลบผลที่บันทึกและภาพ การตั้งค่ายังอยู่';
+
+  @override
+  String get settingsHistoryDeleted => 'ลบประวัติทั้งหมดแล้ว';
+
+  @override
+  String get settingsWipeAll => 'ลบข้อมูลทั้งหมดและเริ่มใหม่';
+
+  @override
+  String get settingsWipeAllHint => 'ให้แอปกลับเป็นเหมือนติดตั้งใหม่';
+
+  @override
+  String get wipeStep1Title => 'ลบข้อมูลทั้งหมด?';
+
+  @override
+  String get wipeStep1Body =>
+      'จะลบประวัติ ภาพที่บันทึก ผลคัดกรอง การตั้งค่า และข้อมูลอื่นทั้งหมดของแอปในเครื่องนี้ แล้วเริ่มต้นใหม่ที่หน้าต้อนรับ';
+
+  @override
+  String get wipeStep1Continue => 'ดำเนินการต่อ';
+
+  @override
+  String get wipeStep2Title => 'ยืนยันครั้งสุดท้าย';
+
+  @override
+  String get wipeStep2Body =>
+      'ข้อมูลที่ลบแล้วกู้คืนไม่ได้ ต้องการลบทั้งหมดจริงหรือไม่';
+
+  @override
+  String get wipeStep2Confirm => 'ลบทั้งหมด';
+
+  @override
+  String get wipeFailed => 'ลบข้อมูลไม่สำเร็จ ลองอีกครั้ง';
+
+  @override
+  String get screenPrivacy => 'นโยบายข้อมูล';
+
+  @override
+  String get privacyIntro => 'ColorSense AI ออกแบบให้ข้อมูลอยู่ในเครื่องของคุณ';
+
+  @override
+  String get privacyWhatTitle => 'เก็บอะไร';
+
+  @override
+  String get privacyWhatBody =>
+      '• การตั้งค่า เช่น ภาษา ธีม และขนาดตัวอักษร\n• ประวัติผลวิเคราะห์ที่คุณกดบันทึก: ค่าสี ชื่อสี และเวลา\n• ภาพ เฉพาะเมื่อเปิด \"บันทึกภาพด้วย\"\n• ผลแบบคัดกรองการมองเห็นสี\n• รหัสผู้ใช้แบบสุ่มที่สร้างในเครื่อง ไม่มีชื่อ อีเมล หรือเบอร์โทร\n• ตัวชี้วัดการใช้งาน เฉพาะเมื่อเปิดในหน้าตั้งค่า';
+
+  @override
+  String get privacyWhereTitle => 'เก็บที่ไหน';
+
+  @override
+  String get privacyWhereBody =>
+      'ทุกอย่างเก็บในพื้นที่ของแอปในเครื่องนี้: ฐานข้อมูล SQLite การตั้งค่าแบบ key-value และโฟลเดอร์ภาพของแอป ข้อมูลลับ (ถ้ามีในอนาคต) เก็บใน secure storage ของระบบ แอปปิดการสำรองข้อมูลอัตโนมัติของ Android ไว้ บน iOS ข้อมูลของแอปอาจรวมอยู่ในการสำรองข้อมูลของเครื่อง (iCloud หรือคอมพิวเตอร์) หากคุณเปิดไว้';
+
+  @override
+  String get privacySendTitle => 'ส่งออกนอกเครื่องเมื่อไร';
+
+  @override
+  String get privacySendBody =>
+      '• เวอร์ชันนี้วิเคราะห์สีในเครื่องเท่านั้น และไม่ส่งภาพหรือประวัติออกนอกเครื่อง\n• ภาพจะถูกส่งออกเฉพาะเมื่อคุณเลือกโหมด AI ออนไลน์หรืออัตโนมัติ และกดอนุญาตแล้ว\n• คำสั่งเสียงใช้ระบบรู้จำเสียงของเครื่อง (Google หรือ Apple) ซึ่งอาจประมวลผลเสียงบนเซิร์ฟเวอร์ของผู้ให้บริการนั้น\n• เสียงอ่านผลใช้ระบบอ่านออกเสียงของเครื่อง';
+
+  @override
+  String get privacyDeleteTitle => 'ลบอย่างไร';
+
+  @override
+  String get privacyDeleteBody =>
+      '• ลบทีละรายการในหน้าประวัติ (ปัดหรือกดปุ่มลบ) ภาพของรายการนั้นถูกลบด้วย\n• ตั้งค่า > ลบประวัติทั้งหมด\n• ตั้งค่า > ลบข้อมูลทั้งหมดและเริ่มใหม่: ลบทุกอย่างข้างต้น\n• ถอนการติดตั้งแอป ระบบจะลบข้อมูลของแอปทั้งหมด';
 }

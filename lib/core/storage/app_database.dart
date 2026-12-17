@@ -46,6 +46,28 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => buildMigrationStrategy(this);
+
+  /// ลบข้อมูลทุกแถวในทุกตาราง (ใช้กับ "ลบข้อมูลทั้งหมดและเริ่มใหม่")
+  ///
+  /// ปิด foreign key ชั่วคราวเพื่อไม่ต้องเรียงลำดับตาราง แล้ว VACUUM
+  /// เพื่อเขียนไฟล์ฐานข้อมูลใหม่ ข้อมูลเดิมจะไม่ค้างอยู่ในหน้าว่างของไฟล์
+  Future<void> wipeAll() async {
+    await customStatement('PRAGMA foreign_keys = OFF');
+    try {
+      await transaction(() async {
+        for (final table in allTables) {
+          await delete(table).go();
+        }
+        final seq = await customSelect(
+          "SELECT name FROM sqlite_master WHERE name = 'sqlite_sequence'",
+        ).get();
+        if (seq.isNotEmpty) await customStatement('DELETE FROM sqlite_sequence');
+      });
+    } finally {
+      await customStatement('PRAGMA foreign_keys = ON');
+    }
+    await customStatement('VACUUM');
+  }
 }
 
 /// ฐานข้อมูลที่เปิดแล้ว (override ใน main และในเทสต์ด้วยฐานข้อมูลในหน่วยความจำ)

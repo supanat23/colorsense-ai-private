@@ -1,8 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/storage/app_settings.dart';
-import '../../core/storage/settings_store.dart';
 import '../../core/theme/color_tokens.dart';
 import '../../core/theme/contrast.dart';
 import '../../core/theme/theme_providers.dart';
@@ -10,7 +8,10 @@ import '../../core/theme/vision_profile.dart';
 import '../../core/theme/vision_profile_l10n.dart';
 import '../../l10n/app_localizations.dart';
 
-/// หน้าทดสอบชั่วคราวของ Phase 1 ใช้ดูสีทั้ง 10 ธีมบนมือถือจริง
+/// หน้าทดสอบสำหรับนักพัฒนา ใช้ดูสีทั้ง 10 ธีมบนมือถือจริง
+///
+/// ตัวเลือกของผู้ใช้ (ภาษา ขนาดตัวอักษร เสียง) ย้ายไปอยู่หน้าตั้งค่าแล้ว
+/// ที่นี่เหลือเฉพาะตัวสลับธีมสำหรับตรวจสี
 class ThemePreviewPage extends ConsumerWidget {
   const ThemePreviewPage({super.key});
 
@@ -53,35 +54,6 @@ class ThemePreviewPage extends ConsumerWidget {
             onChanged: (v) => ref
                 .read(themeModeProvider.notifier)
                 .select(v ? AppThemeMode.dark : AppThemeMode.light),
-          ),
-          Text(l10n.languageLabel, style: text.titleMedium),
-          const SizedBox(height: 8),
-          const _LanguagePicker(),
-          const SizedBox(height: 16),
-          Text(l10n.fontScaleLabel, style: text.titleMedium),
-          const SizedBox(height: 8),
-          const _FontScalePicker(),
-          const SizedBox(height: 8),
-          // ชั่วคราวจนกว่าหน้าตั้งค่าจะเสร็จ (Phase 10)
-          SwitchListTile(
-            key: const Key('autoSpeakSwitch'),
-            contentPadding: EdgeInsets.zero,
-            secondary: const Icon(Icons.record_voice_over_outlined),
-            title: Text(l10n.settingsAutoSpeak),
-            value: ref.watch(settingsProvider.select((s) => s.autoSpeak)),
-            onChanged: (v) =>
-                ref.read(settingsProvider.notifier).setAutoSpeak(v),
-          ),
-          Text(l10n.settingsSpeechRate, style: text.titleMedium),
-          Slider(
-            key: const Key('speechRateSlider'),
-            value: ref.watch(settingsProvider.select((s) => s.speechRate)),
-            divisions: 10,
-            label: ref
-                .watch(settingsProvider.select((s) => s.speechRate))
-                .toStringAsFixed(1),
-            onChanged: (v) =>
-                ref.read(settingsProvider.notifier).setSpeechRate(v),
           ),
           const SizedBox(height: 16),
           if (profile == VisionProfile.normal) ...[
@@ -154,65 +126,6 @@ class ThemePreviewPage extends ConsumerWidget {
             _TokenSwatch(name: e.key, color: e.value),
         ],
       ),
-    );
-  }
-}
-
-class _LanguagePicker extends ConsumerWidget {
-  const _LanguagePicker();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final current = ref.watch(settingsProvider.select((s) => s.language));
-    final options = <String?, String>{
-      null: l10n.languageSystem,
-      'th': l10n.languageThai,
-      'en': l10n.languageEnglish,
-    };
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final e in options.entries)
-          ChoiceChip(
-            key: Key('language_${e.key ?? 'system'}'),
-            label: Text(e.value),
-            selected: current == e.key,
-            onSelected: (_) =>
-                ref.read(settingsProvider.notifier).setLanguage(e.key),
-          ),
-      ],
-    );
-  }
-}
-
-class _FontScalePicker extends ConsumerWidget {
-  const _FontScalePicker();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final current = ref.watch(fontScaleProvider);
-    final labels = [
-      l10n.fontScaleNormal,
-      l10n.fontScaleLarge,
-      l10n.fontScaleExtraLarge,
-    ];
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (var i = 0; i < fontScaleOptions.length; i++)
-          ChoiceChip(
-            key: Key('fontScale_${fontScaleOptions[i]}'),
-            label: Text(labels[i]),
-            selected: current == fontScaleOptions[i],
-            onSelected: (_) => ref
-                .read(settingsProvider.notifier)
-                .setFontScale(fontScaleOptions[i]),
-          ),
-      ],
     );
   }
 }
