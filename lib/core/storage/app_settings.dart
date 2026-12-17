@@ -1,0 +1,79 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../ai/ai_mode.dart';
+import '../theme/vision_profile.dart';
+
+/// ขนาดตัวอักษรที่เลือกได้
+const List<double> fontScaleOptions = [1.0, 1.3, 1.6];
+
+/// ค่าการตั้งค่าทั้งหมดของแอป (เก็บด้วย SettingsStore)
+@immutable
+class AppSettings {
+  const AppSettings({
+    this.language,
+    this.themeMode = AppThemeMode.system,
+    this.visionProfile = VisionProfile.normal,
+    this.accent = NormalAccent.purple,
+    this.fontScale = 1.0,
+    this.speechRate = 0.5,
+    this.aiMode = AiMode.offline,
+    this.metricsEnabled = false,
+    this.onboardingDone = false,
+  });
+
+  /// รหัสภาษา `th` หรือ `en` (null = ตามภาษาของเครื่อง)
+  final String? language;
+  final AppThemeMode themeMode;
+  final VisionProfile visionProfile;
+  final NormalAccent accent;
+  final double fontScale;
+
+  /// ความเร็วเสียงอ่าน 0.0 ถึง 1.0
+  final double speechRate;
+  final AiMode aiMode;
+  final bool metricsEnabled;
+  final bool onboardingDone;
+
+  static const Object _keep = Object();
+
+  AppSettings copyWith({
+    Object? language = _keep,
+    AppThemeMode? themeMode,
+    VisionProfile? visionProfile,
+    NormalAccent? accent,
+    double? fontScale,
+    double? speechRate,
+    AiMode? aiMode,
+    bool? metricsEnabled,
+    bool? onboardingDone,
+  }) {
+    return AppSettings(
+      language: identical(language, _keep) ? this.language : language as String?,
+      themeMode: themeMode ?? this.themeMode,
+      visionProfile: visionProfile ?? this.visionProfile,
+      accent: accent ?? this.accent,
+      fontScale: fontScale ?? this.fontScale,
+      speechRate: speechRate ?? this.speechRate,
+      aiMode: aiMode ?? this.aiMode,
+      metricsEnabled: metricsEnabled ?? this.metricsEnabled,
+      onboardingDone: onboardingDone ?? this.onboardingDone,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is AppSettings &&
+      other.language == language &&
+      other.themeMode == themeMode &&
+      other.visionProfile == visionProfile &&
+      other.accent == accent &&
+      other.fontScale == fontScale &&
+      other.speechRate == speechRate &&
+      other.aiMode == aiMode &&
+      other.metricsEnabled == metricsEnabled &&
+      other.onboardingDone == onboardingDone;
+
+  @override
+  int get hashCode => Object.hash(language, themeMode, visionProfile, accent,
+      fontScale, speechRate, aiMode, metricsEnabled, onboardingDone);
+}

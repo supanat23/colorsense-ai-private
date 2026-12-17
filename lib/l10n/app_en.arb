@@ -1,8 +1,9 @@
 {
   "@@locale": "en",
   "appTitle": "ColorSense AI",
-  "@appTitle": { "description": "Application name" },
-  "openThemePreview": "Theme preview",
+  "@appTitle": {
+    "description": "Application name"
+  },
   "themePreviewTitle": "Theme preview (temporary)",
   "visionProfileLabel": "Vision profile",
   "profileNormal": "Normal vision",
@@ -25,5 +26,44 @@
   "statusSuccess": "Success",
   "statusWarning": "Warning",
   "statusError": "Error",
-  "tokensSectionTitle": "Color tokens"
+  "tokensSectionTitle": "Color tokens",
+  "languageLabel": "Language",
+  "languageSystem": "Device language",
+  "languageThai": "ไทย",
+  "languageEnglish": "English",
+  "fontScaleLabel": "Text size",
+  "fontScaleNormal": "Normal",
+  "fontScaleLarge": "Large",
+  "fontScaleExtraLarge": "Extra large",
+  "screenWelcome": "Welcome & language",
+  "screenScreening": "Vision screening",
+  "screenVisionProfile": "Vision profile",
+  "screenDashboard": "Home",
+  "screenAnalyze": "Analyze color",
+  "screenFood": "Food ripeness & freshness",
+  "screenFashion": "Outfit color matching",
+  "screenTraffic": "Traffic light assistant",
+  "screenHistory": "History",
+  "screenSettings": "Settings",
+  "subtitleAnalyze": "Take or pick a photo to name its colors",
+  "subtitleFood": "Check fruit ripeness from its color",
+  "subtitleFashion": "Find colors that go together",
+  "subtitleTraffic": "Help reading traffic light colors",
+  "subtitleHistory": "Saved results",
+  "subtitleSettings": "Language, display, sound and privacy",
+  "dashboardMainMenu": "Main menu",
+  "dashboardMoreMenu": "More",
+  "dashboardCurrentProfile": "Vision profile: {profile}",
+  "@dashboardCurrentProfile": {
+    "placeholders": {
+      "profile": {
+        "type": "String"
+      }
+    }
+  },
+  "placeholderBody": "This screen will be built in a later phase.",
+  "disclaimerScreening": "This is a basic screening only. It is not a medical diagnosis.",
+  "disclaimerFood": "Results from a photo cannot confirm that food is safe. If in doubt, do not eat it.",
+  "disclaimerTraffic": "Use this as an aid only. Always watch your surroundings and the real signals.",
+  "offlineFoodLimitation": "AI assessment of pork needs the internet. Fruit works offline."
 }

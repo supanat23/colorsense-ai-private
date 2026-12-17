@@ -1,0 +1,104 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../ai/ai_mode.dart';
+import '../theme/vision_profile.dart';
+import 'app_settings.dart';
+
+/// อ่าน/เขียนการตั้งค่าลงเครื่องด้วย shared_preferences
+///
+/// ข้อมูลลับ (เช่น token) ห้ามเก็บที่นี่ ให้ใช้ secure storage
+class SettingsStore {
+  SettingsStore(this._prefs);
+
+  static Future<SettingsStore> create() async =>
+      SettingsStore(await SharedPreferences.getInstance());
+
+  final SharedPreferences _prefs;
+
+  static const _language = 'settings.language';
+  static const _themeMode = 'settings.themeMode';
+  static const _visionProfile = 'settings.visionProfile';
+  static const _accent = 'settings.accent';
+  static const _fontScale = 'settings.fontScale';
+  static const _speechRate = 'settings.speechRate';
+  static const _aiMode = 'settings.aiMode';
+  static const _metricsEnabled = 'settings.metricsEnabled';
+  static const _onboardingDone = 'settings.onboardingDone';
+
+  static const supportedLanguages = ['th', 'en'];
+
+  static T _enum<T extends Enum>(List<T> values, String? name, T fallback) {
+    for (final v in values) {
+      if (v.name == name) return v;
+    }
+    return fallback;
+  }
+
+  /// โหลดค่าทั้งหมด ค่าที่ไม่มีหรือผิดรูปแบบใช้ค่าเริ่มต้น
+  AppSettings load() {
+    const d = AppSettings();
+    final lang = _prefs.getString(_language);
+    final scale = _prefs.getDouble(_fontScale);
+    return AppSettings(
+      language: supportedLanguages.contains(lang) ? lang : null,
+      themeMode: _enum(AppThemeMode.values, _prefs.getString(_themeMode), d.themeMode),
+      visionProfile:
+          _enum(VisionProfile.values, _prefs.getString(_visionProfile), d.visionProfile),
+      accent: _enum(NormalAccent.values, _prefs.getString(_accent), d.accent),
+      fontScale: fontScaleOptions.contains(scale) ? scale! : d.fontScale,
+      speechRate: (_prefs.getDouble(_speechRate) ?? d.speechRate).clamp(0.0, 1.0),
+      aiMode: _enum(AiMode.values, _prefs.getString(_aiMode), d.aiMode),
+      metricsEnabled: _prefs.getBool(_metricsEnabled) ?? d.metricsEnabled,
+      onboardingDone: _prefs.getBool(_onboardingDone) ?? d.onboardingDone,
+    );
+  }
+
+  /// บันทึกค่าทั้งหมด
+  Future<void> save(AppSettings s) async {
+    if (s.language == null) {
+      await _prefs.remove(_language);
+    } else {
+      await _prefs.setString(_language, s.language!);
+    }
+    await _prefs.setString(_themeMode, s.themeMode.name);
+    await _prefs.setString(_visionProfile, s.visionProfile.name);
+    await _prefs.setString(_accent, s.accent.name);
+    await _prefs.setDouble(_fontScale, s.fontScale);
+    await _prefs.setDouble(_speechRate, s.speechRate);
+    await _prefs.setString(_aiMode, s.aiMode.name);
+    await _prefs.setBool(_metricsEnabled, s.metricsEnabled);
+    await _prefs.setBool(_onboardingDone, s.onboardingDone);
+  }
+}
+
+/// ต้อง override ใน ProviderScope ด้วย SettingsStore ที่สร้างแล้ว (ดู main.dart)
+final settingsStoreProvider = Provider<SettingsStore>(
+  (ref) => throw UnimplementedError('ต้อง override settingsStoreProvider'),
+);
+
+/// การตั้งค่าปัจจุบัน ทุกการเปลี่ยนแปลงบันทึกลงเครื่องทันที
+final settingsProvider = NotifierProvider<SettingsNotifier, AppSettings>(
+  SettingsNotifier.new,
+);
+
+class SettingsNotifier extends Notifier<AppSettings> {
+  @override
+  AppSettings build() => ref.watch(settingsStoreProvider).load();
+
+  Future<void> update(AppSettings Function(AppSettings s) change) async {
+    state = change(state);
+    await ref.read(settingsStoreProvider).save(state);
+  }
+
+  Future<void> setLanguage(String? code) => update((s) => s.copyWith(language: code));
+  Future<void> setThemeMode(AppThemeMode m) => update((s) => s.copyWith(themeMode: m));
+  Future<void> setVisionProfile(VisionProfile p) =>
+      update((s) => s.copyWith(visionProfile: p));
+  Future<void> setAccent(NormalAccent a) => update((s) => s.copyWith(accent: a));
+  Future<void> setFontScale(double v) => update((s) => s.copyWith(fontScale: v));
+  Future<void> setSpeechRate(double v) => update((s) => s.copyWith(speechRate: v));
+  Future<void> setAiMode(AiMode m) => update((s) => s.copyWith(aiMode: m));
+  Future<void> setMetricsEnabled(bool v) => update((s) => s.copyWith(metricsEnabled: v));
+  Future<void> setOnboardingDone(bool v) => update((s) => s.copyWith(onboardingDone: v));
+}

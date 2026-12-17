@@ -13,9 +13,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get appTitle => 'ColorSense AI';
 
   @override
-  String get openThemePreview => 'ดูตัวอย่างธีม';
-
-  @override
   String get themePreviewTitle => 'ตัวอย่างธีม (ชั่วคราว)';
 
   @override
@@ -83,4 +80,106 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get tokensSectionTitle => 'Color token';
+
+  @override
+  String get languageLabel => 'ภาษา';
+
+  @override
+  String get languageSystem => 'ตามภาษาของเครื่อง';
+
+  @override
+  String get languageThai => 'ไทย';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get fontScaleLabel => 'ขนาดตัวอักษร';
+
+  @override
+  String get fontScaleNormal => 'ปกติ';
+
+  @override
+  String get fontScaleLarge => 'ใหญ่';
+
+  @override
+  String get fontScaleExtraLarge => 'ใหญ่มาก';
+
+  @override
+  String get screenWelcome => 'ยินดีต้อนรับและเลือกภาษา';
+
+  @override
+  String get screenScreening => 'คัดกรองสายตาเบื้องต้น';
+
+  @override
+  String get screenVisionProfile => 'รูปแบบการมองเห็นสี';
+
+  @override
+  String get screenDashboard => 'หน้าหลัก';
+
+  @override
+  String get screenAnalyze => 'วิเคราะห์สี';
+
+  @override
+  String get screenFood => 'ความสุกและความสดของอาหาร';
+
+  @override
+  String get screenFashion => 'จับคู่สีเสื้อผ้า';
+
+  @override
+  String get screenTraffic => 'ผู้ช่วยสัญญาณไฟจราจร';
+
+  @override
+  String get screenHistory => 'ประวัติ';
+
+  @override
+  String get screenSettings => 'ตั้งค่า';
+
+  @override
+  String get subtitleAnalyze => 'ถ่ายภาพหรือเลือกภาพเพื่อบอกชื่อสี';
+
+  @override
+  String get subtitleFood => 'ดูความสุกของผลไม้จากสี';
+
+  @override
+  String get subtitleFashion => 'หาสีที่เข้ากัน';
+
+  @override
+  String get subtitleTraffic => 'ช่วยอ่านสีสัญญาณไฟจราจร';
+
+  @override
+  String get subtitleHistory => 'ผลที่บันทึกไว้';
+
+  @override
+  String get subtitleSettings => 'ภาษา การแสดงผล เสียง และความเป็นส่วนตัว';
+
+  @override
+  String get dashboardMainMenu => 'เมนูหลัก';
+
+  @override
+  String get dashboardMoreMenu => 'เมนูเพิ่มเติม';
+
+  @override
+  String dashboardCurrentProfile(String profile) {
+    return 'รูปแบบการมองเห็น: $profile';
+  }
+
+  @override
+  String get placeholderBody => 'หน้านี้จะพร้อมใช้งานในขั้นตอนถัดไป';
+
+  @override
+  String get disclaimerScreening =>
+      'นี่เป็นการคัดกรองเบื้องต้นเท่านั้น ไม่ใช่การวินิจฉัยทางการแพทย์';
+
+  @override
+  String get disclaimerFood =>
+      'ผลจากภาพไม่สามารถยืนยันความปลอดภัยของอาหารได้ หากสงสัยไม่ควรรับประทาน';
+
+  @override
+  String get disclaimerTraffic =>
+      'ใช้ประกอบการตัดสินใจเท่านั้น ต้องสังเกตสภาพแวดล้อมและสัญญาณจริงทุกครั้ง';
+
+  @override
+  String get offlineFoodLimitation =>
+      'การประเมินเนื้อหมูด้วย AI ต้องใช้อินเทอร์เน็ต ส่วนผลไม้ใช้งานออฟไลน์ได้';
 }

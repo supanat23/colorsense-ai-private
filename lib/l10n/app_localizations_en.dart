@@ -13,9 +13,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'ColorSense AI';
 
   @override
-  String get openThemePreview => 'Theme preview';
-
-  @override
   String get themePreviewTitle => 'Theme preview (temporary)';
 
   @override
@@ -84,4 +81,106 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tokensSectionTitle => 'Color tokens';
+
+  @override
+  String get languageLabel => 'Language';
+
+  @override
+  String get languageSystem => 'Device language';
+
+  @override
+  String get languageThai => 'ไทย';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get fontScaleLabel => 'Text size';
+
+  @override
+  String get fontScaleNormal => 'Normal';
+
+  @override
+  String get fontScaleLarge => 'Large';
+
+  @override
+  String get fontScaleExtraLarge => 'Extra large';
+
+  @override
+  String get screenWelcome => 'Welcome & language';
+
+  @override
+  String get screenScreening => 'Vision screening';
+
+  @override
+  String get screenVisionProfile => 'Vision profile';
+
+  @override
+  String get screenDashboard => 'Home';
+
+  @override
+  String get screenAnalyze => 'Analyze color';
+
+  @override
+  String get screenFood => 'Food ripeness & freshness';
+
+  @override
+  String get screenFashion => 'Outfit color matching';
+
+  @override
+  String get screenTraffic => 'Traffic light assistant';
+
+  @override
+  String get screenHistory => 'History';
+
+  @override
+  String get screenSettings => 'Settings';
+
+  @override
+  String get subtitleAnalyze => 'Take or pick a photo to name its colors';
+
+  @override
+  String get subtitleFood => 'Check fruit ripeness from its color';
+
+  @override
+  String get subtitleFashion => 'Find colors that go together';
+
+  @override
+  String get subtitleTraffic => 'Help reading traffic light colors';
+
+  @override
+  String get subtitleHistory => 'Saved results';
+
+  @override
+  String get subtitleSettings => 'Language, display, sound and privacy';
+
+  @override
+  String get dashboardMainMenu => 'Main menu';
+
+  @override
+  String get dashboardMoreMenu => 'More';
+
+  @override
+  String dashboardCurrentProfile(String profile) {
+    return 'Vision profile: $profile';
+  }
+
+  @override
+  String get placeholderBody => 'This screen will be built in a later phase.';
+
+  @override
+  String get disclaimerScreening =>
+      'This is a basic screening only. It is not a medical diagnosis.';
+
+  @override
+  String get disclaimerFood =>
+      'Results from a photo cannot confirm that food is safe. If in doubt, do not eat it.';
+
+  @override
+  String get disclaimerTraffic =>
+      'Use this as an aid only. Always watch your surroundings and the real signals.';
+
+  @override
+  String get offlineFoodLimitation =>
+      'AI assessment of pork needs the internet. Fruit works offline.';
 }

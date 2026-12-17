@@ -101,12 +101,6 @@ abstract class AppLocalizations {
   /// **'ColorSense AI'**
   String get appTitle;
 
-  /// No description provided for @openThemePreview.
-  ///
-  /// In en, this message translates to:
-  /// **'Theme preview'**
-  String get openThemePreview;
-
   /// No description provided for @themePreviewTitle.
   ///
   /// In en, this message translates to:
@@ -244,6 +238,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Color tokens'**
   String get tokensSectionTitle;
+
+  /// No description provided for @languageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageLabel;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Device language'**
+  String get languageSystem;
+
+  /// No description provided for @languageThai.
+  ///
+  /// In en, this message translates to:
+  /// **'ไทย'**
+  String get languageThai;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @fontScaleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get fontScaleLabel;
+
+  /// No description provided for @fontScaleNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get fontScaleNormal;
+
+  /// No description provided for @fontScaleLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get fontScaleLarge;
+
+  /// No description provided for @fontScaleExtraLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra large'**
+  String get fontScaleExtraLarge;
+
+  /// No description provided for @screenWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome & language'**
+  String get screenWelcome;
+
+  /// No description provided for @screenScreening.
+  ///
+  /// In en, this message translates to:
+  /// **'Vision screening'**
+  String get screenScreening;
+
+  /// No description provided for @screenVisionProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Vision profile'**
+  String get screenVisionProfile;
+
+  /// No description provided for @screenDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get screenDashboard;
+
+  /// No description provided for @screenAnalyze.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze color'**
+  String get screenAnalyze;
+
+  /// No description provided for @screenFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food ripeness & freshness'**
+  String get screenFood;
+
+  /// No description provided for @screenFashion.
+  ///
+  /// In en, this message translates to:
+  /// **'Outfit color matching'**
+  String get screenFashion;
+
+  /// No description provided for @screenTraffic.
+  ///
+  /// In en, this message translates to:
+  /// **'Traffic light assistant'**
+  String get screenTraffic;
+
+  /// No description provided for @screenHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get screenHistory;
+
+  /// No description provided for @screenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get screenSettings;
+
+  /// No description provided for @subtitleAnalyze.
+  ///
+  /// In en, this message translates to:
+  /// **'Take or pick a photo to name its colors'**
+  String get subtitleAnalyze;
+
+  /// No description provided for @subtitleFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Check fruit ripeness from its color'**
+  String get subtitleFood;
+
+  /// No description provided for @subtitleFashion.
+  ///
+  /// In en, this message translates to:
+  /// **'Find colors that go together'**
+  String get subtitleFashion;
+
+  /// No description provided for @subtitleTraffic.
+  ///
+  /// In en, this message translates to:
+  /// **'Help reading traffic light colors'**
+  String get subtitleTraffic;
+
+  /// No description provided for @subtitleHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved results'**
+  String get subtitleHistory;
+
+  /// No description provided for @subtitleSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Language, display, sound and privacy'**
+  String get subtitleSettings;
+
+  /// No description provided for @dashboardMainMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Main menu'**
+  String get dashboardMainMenu;
+
+  /// No description provided for @dashboardMoreMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get dashboardMoreMenu;
+
+  /// No description provided for @dashboardCurrentProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Vision profile: {profile}'**
+  String dashboardCurrentProfile(String profile);
+
+  /// No description provided for @placeholderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This screen will be built in a later phase.'**
+  String get placeholderBody;
+
+  /// No description provided for @disclaimerScreening.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a basic screening only. It is not a medical diagnosis.'**
+  String get disclaimerScreening;
+
+  /// No description provided for @disclaimerFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Results from a photo cannot confirm that food is safe. If in doubt, do not eat it.'**
+  String get disclaimerFood;
+
+  /// No description provided for @disclaimerTraffic.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this as an aid only. Always watch your surroundings and the real signals.'**
+  String get disclaimerTraffic;
+
+  /// No description provided for @offlineFoodLimitation.
+  ///
+  /// In en, this message translates to:
+  /// **'AI assessment of pork needs the internet. Fruit works offline.'**
+  String get offlineFoodLimitation;
 }
 
 class _AppLocalizationsDelegate

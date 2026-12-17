@@ -1,24 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/storage/app_settings.dart';
+import '../../core/storage/settings_store.dart';
 import '../../core/theme/color_tokens.dart';
 import '../../core/theme/contrast.dart';
 import '../../core/theme/theme_providers.dart';
 import '../../core/theme/vision_profile.dart';
+import '../../core/theme/vision_profile_l10n.dart';
 import '../../l10n/app_localizations.dart';
 
 /// หน้าทดสอบชั่วคราวของ Phase 1 ใช้ดูสีทั้ง 10 ธีมบนมือถือจริง
 class ThemePreviewPage extends ConsumerWidget {
   const ThemePreviewPage({super.key});
-
-  static String profileLabel(AppLocalizations l10n, VisionProfile p) =>
-      switch (p) {
-        VisionProfile.normal => l10n.profileNormal,
-        VisionProfile.protanopia => l10n.profileProtanopia,
-        VisionProfile.deuteranopia => l10n.profileDeuteranopia,
-        VisionProfile.tritanopia => l10n.profileTritanopia,
-        VisionProfile.monochromacy => l10n.profileMonochromacy,
-      };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -41,7 +35,7 @@ class ThemePreviewPage extends ConsumerWidget {
             value: profile,
             items: [
               for (final p in VisionProfile.values)
-                DropdownMenuItem(value: p, child: Text(profileLabel(l10n, p))),
+                DropdownMenuItem(value: p, child: Text(visionProfileLabel(l10n, p))),
             ],
             onChanged: (p) {
               if (p != null) ref.read(visionProfileProvider.notifier).select(p);
@@ -57,6 +51,14 @@ class ThemePreviewPage extends ConsumerWidget {
                 .read(themeModeProvider.notifier)
                 .select(v ? AppThemeMode.dark : AppThemeMode.light),
           ),
+          Text(l10n.languageLabel, style: text.titleMedium),
+          const SizedBox(height: 8),
+          const _LanguagePicker(),
+          const SizedBox(height: 16),
+          Text(l10n.fontScaleLabel, style: text.titleMedium),
+          const SizedBox(height: 8),
+          const _FontScalePicker(),
+          const SizedBox(height: 16),
           if (profile == VisionProfile.normal) ...[
             Text(l10n.accentLabel, style: text.titleMedium),
             const SizedBox(height: 8),
@@ -130,6 +132,65 @@ class ThemePreviewPage extends ConsumerWidget {
   }
 }
 
+class _LanguagePicker extends ConsumerWidget {
+  const _LanguagePicker();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final current = ref.watch(settingsProvider.select((s) => s.language));
+    final options = <String?, String>{
+      null: l10n.languageSystem,
+      'th': l10n.languageThai,
+      'en': l10n.languageEnglish,
+    };
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final e in options.entries)
+          ChoiceChip(
+            key: Key('language_${e.key ?? 'system'}'),
+            label: Text(e.value),
+            selected: current == e.key,
+            onSelected: (_) =>
+                ref.read(settingsProvider.notifier).setLanguage(e.key),
+          ),
+      ],
+    );
+  }
+}
+
+class _FontScalePicker extends ConsumerWidget {
+  const _FontScalePicker();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final current = ref.watch(fontScaleProvider);
+    final labels = [
+      l10n.fontScaleNormal,
+      l10n.fontScaleLarge,
+      l10n.fontScaleExtraLarge,
+    ];
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (var i = 0; i < fontScaleOptions.length; i++)
+          ChoiceChip(
+            key: Key('fontScale_${fontScaleOptions[i]}'),
+            label: Text(labels[i]),
+            selected: current == fontScaleOptions[i],
+            onSelected: (_) => ref
+                .read(settingsProvider.notifier)
+                .setFontScale(fontScaleOptions[i]),
+          ),
+      ],
+    );
+  }
+}
+
 class _AccentPicker extends ConsumerWidget {
   const _AccentPicker({required this.l10n});
 
@@ -145,6 +206,7 @@ class _AccentPicker extends ConsumerWidget {
         };
     return Wrap(
       spacing: 8,
+      runSpacing: 8,
       children: [
         for (final a in NormalAccent.values)
           ChoiceChip(
