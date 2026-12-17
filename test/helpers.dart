@@ -25,11 +25,17 @@ Future<SettingsStore> makeSettingsStore({
 }
 
 /// ProviderContainer พร้อมชุดสีและการตั้งค่าจำลอง
+///
+/// ค่าเริ่มต้นถือว่าผ่าน onboarding แล้ว ([onboarded]) เพื่อให้เปิดที่ Dashboard
 Future<ProviderContainer> makeContainer({
   Map<String, Object> prefs = const {},
   bool resetPrefs = true,
+  bool onboarded = true,
 }) async {
-  final store = await makeSettingsStore(initial: prefs, reset: resetPrefs);
+  final store = await makeSettingsStore(
+    initial: {'settings.onboardingDone': onboarded, ...prefs},
+    reset: resetPrefs,
+  );
   return ProviderContainer(
     overrides: [
       themeRepositoryProvider.overrideWithValue(loadTestThemes()),

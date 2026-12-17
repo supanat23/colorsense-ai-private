@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../storage/settings_store.dart';
 import 'feature_registry.dart';
 
 /// scheme ของ deep link ภายในแอป เช่น `colorsense://analyze`
@@ -21,17 +22,36 @@ String? deepLinkToLocation(Uri uri) {
   ).toString();
 }
 
+/// หน้าที่เปิดได้ระหว่าง onboarding ครั้งแรก (01 → 02 → 03)
+const Set<String> onboardingLocations = {'/welcome', '/screening', '/vision-profile'};
+
+/// เส้นทางที่ต้องไปต่อ: deep link → location ปกติ,
+/// ยังไม่ผ่าน onboarding → /welcome
+String? resolveRedirect(Uri uri, {required bool onboardingDone}) {
+  final deep = deepLinkToLocation(uri);
+  final path = deep == null ? uri.path : Uri.parse(deep).path;
+  if (!onboardingDone && !onboardingLocations.contains(path)) return '/welcome';
+  return deep;
+}
+
 /// สร้าง GoRouter จากทุก FeatureModule ใน registry อัตโนมัติ
-GoRouter buildAppRouter(FeatureRegistry registry, {String initialLocation = '/'}) {
+GoRouter buildAppRouter(
+  FeatureRegistry registry, {
+  required bool Function() isOnboardingDone,
+}) {
   return GoRouter(
-    initialLocation: initialLocation,
+    initialLocation: isOnboardingDone() ? '/' : '/welcome',
     routes: registry.routes,
-    redirect: (context, state) => deepLinkToLocation(state.uri),
+    redirect: (context, state) =>
+        resolveRedirect(state.uri, onboardingDone: isOnboardingDone()),
   );
 }
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final router = buildAppRouter(ref.watch(featureRegistryProvider));
+  final router = buildAppRouter(
+    ref.watch(featureRegistryProvider),
+    isOnboardingDone: () => ref.read(settingsProvider).onboardingDone,
+  );
   ref.onDispose(router.dispose);
   return router;
 });

@@ -1,11 +1,12 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/navigation/feature_module.dart';
-import '../../core/navigation/placeholder_module.dart';
 import '../../l10n/app_localizations.dart';
+import 'welcome_page.dart';
 
-/// Screen 01 Welcome และเลือกภาษา (หน้าชั่วคราว)
-class WelcomeModule extends PlaceholderFeatureModule {
+/// Screen 01 Welcome และเลือกภาษา
+class WelcomeModule extends FeatureModule {
   const WelcomeModule();
 
   @override
@@ -22,6 +23,15 @@ class WelcomeModule extends PlaceholderFeatureModule {
 
   @override
   String get location => '/welcome';
+
+  @override
+  List<RouteBase> get routes => [
+        GoRoute(
+          path: location,
+          name: id,
+          builder: (context, state) => const WelcomePage(),
+        ),
+      ];
 
   @override
   bool get showOnDashboard => false;

@@ -430,6 +430,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AI assessment of pork needs the internet. Fruit works offline.'**
   String get offlineFoodLimitation;
+
+  /// No description provided for @welcomeTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Know the colors around you, with words, symbols and sound'**
+  String get welcomeTagline;
+
+  /// No description provided for @welcomeChooseLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your language'**
+  String get welcomeChooseLanguage;
+
+  /// No description provided for @languageThaiFull.
+  ///
+  /// In en, this message translates to:
+  /// **'ภาษาไทย'**
+  String get languageThaiFull;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @welcomeScreeningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a quick vision screening?'**
+  String get welcomeScreeningTitle;
+
+  /// No description provided for @welcomeScreeningBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A short test can suggest which color profile may suit you. You can skip it and choose a profile yourself.'**
+  String get welcomeScreeningBody;
+
+  /// No description provided for @welcomeDoScreening.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the screening'**
+  String get welcomeDoScreening;
+
+  /// No description provided for @welcomeSkipScreening.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip and choose a profile'**
+  String get welcomeSkipScreening;
+
+  /// No description provided for @onboardingToProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: choose a vision profile'**
+  String get onboardingToProfile;
+
+  /// No description provided for @onboardingFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Start using ColorSense AI'**
+  String get onboardingFinish;
+
+  /// No description provided for @visionProfileIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the color set that is easiest for you to see. The whole app changes right away, and you can change it later.'**
+  String get visionProfileIntro;
+
+  /// No description provided for @visionProfilePreviewDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview dark mode'**
+  String get visionProfilePreviewDark;
+
+  /// No description provided for @profileNormalDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard colors for typical color vision.'**
+  String get profileNormalDesc;
+
+  /// No description provided for @profileProtanopiaDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Red looks dark or similar to green. Uses blue and orange instead of red and green.'**
+  String get profileProtanopiaDesc;
+
+  /// No description provided for @profileDeuteranopiaDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Green and red look alike. Uses blue and orange instead of red and green.'**
+  String get profileDeuteranopiaDesc;
+
+  /// No description provided for @profileTritanopiaDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue and yellow look alike. Uses pink-red and teal instead.'**
+  String get profileTritanopiaDesc;
+
+  /// No description provided for @profileMonochromacyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Little or no color seen. Uses shades of gray, shapes and icons.'**
+  String get profileMonochromacyDesc;
+
+  /// No description provided for @inUse.
+  ///
+  /// In en, this message translates to:
+  /// **'In use'**
+  String get inUse;
+
+  /// No description provided for @swatchPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary'**
+  String get swatchPrimary;
+
+  /// No description provided for @swatchAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent'**
+  String get swatchAccent;
 }
 
 class _AppLocalizationsDelegate

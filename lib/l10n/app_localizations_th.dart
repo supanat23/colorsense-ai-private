@@ -182,4 +182,73 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get offlineFoodLimitation =>
       'การประเมินเนื้อหมูด้วย AI ต้องใช้อินเทอร์เน็ต ส่วนผลไม้ใช้งานออฟไลน์ได้';
+
+  @override
+  String get welcomeTagline => 'รู้จักสีรอบตัวด้วยชื่อ สัญลักษณ์ และเสียง';
+
+  @override
+  String get welcomeChooseLanguage => 'เลือกภาษา';
+
+  @override
+  String get languageThaiFull => 'ภาษาไทย';
+
+  @override
+  String get next => 'ถัดไป';
+
+  @override
+  String get back => 'ย้อนกลับ';
+
+  @override
+  String get welcomeScreeningTitle => 'ทำแบบคัดกรองสายตาสั้น ๆ ไหม';
+
+  @override
+  String get welcomeScreeningBody =>
+      'แบบทดสอบสั้น ๆ ช่วยแนะนำชุดสีที่อาจเหมาะกับคุณ หรือจะข้ามแล้วเลือกเองก็ได้';
+
+  @override
+  String get welcomeDoScreening => 'ทำแบบคัดกรอง';
+
+  @override
+  String get welcomeSkipScreening => 'ข้าม แล้วเลือกรูปแบบเอง';
+
+  @override
+  String get onboardingToProfile => 'ถัดไป: เลือกรูปแบบการมองเห็น';
+
+  @override
+  String get onboardingFinish => 'เริ่มใช้งาน ColorSense AI';
+
+  @override
+  String get visionProfileIntro =>
+      'เลือกชุดสีที่คุณมองเห็นได้ง่ายที่สุด ทั้งแอปจะเปลี่ยนทันที และเปลี่ยนภายหลังได้';
+
+  @override
+  String get visionProfilePreviewDark => 'ดูตัวอย่างแบบโหมดมืด';
+
+  @override
+  String get profileNormalDesc => 'ชุดสีมาตรฐานสำหรับการมองเห็นสีทั่วไป';
+
+  @override
+  String get profileProtanopiaDesc =>
+      'เห็นสีแดงมืดหรือคล้ายสีเขียว ใช้สีน้ำเงินและส้มแทนแดงกับเขียว';
+
+  @override
+  String get profileDeuteranopiaDesc =>
+      'แยกสีเขียวกับสีแดงได้ยาก ใช้สีน้ำเงินและส้มแทนแดงกับเขียว';
+
+  @override
+  String get profileTritanopiaDesc =>
+      'แยกสีน้ำเงินกับสีเหลืองได้ยาก ใช้สีชมพูแดงและเขียวน้ำทะเลแทน';
+
+  @override
+  String get profileMonochromacyDesc =>
+      'เห็นสีน้อยมากหรือไม่เห็นสี ใช้ระดับสีเทา รูปทรง และไอคอนแทน';
+
+  @override
+  String get inUse => 'กำลังใช้';
+
+  @override
+  String get swatchPrimary => 'สีหลัก';
+
+  @override
+  String get swatchAccent => 'สีเน้น';
 }

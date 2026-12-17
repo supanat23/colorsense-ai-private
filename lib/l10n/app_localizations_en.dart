@@ -183,4 +183,74 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get offlineFoodLimitation =>
       'AI assessment of pork needs the internet. Fruit works offline.';
+
+  @override
+  String get welcomeTagline =>
+      'Know the colors around you, with words, symbols and sound';
+
+  @override
+  String get welcomeChooseLanguage => 'Choose your language';
+
+  @override
+  String get languageThaiFull => 'ภาษาไทย';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get welcomeScreeningTitle => 'Try a quick vision screening?';
+
+  @override
+  String get welcomeScreeningBody =>
+      'A short test can suggest which color profile may suit you. You can skip it and choose a profile yourself.';
+
+  @override
+  String get welcomeDoScreening => 'Take the screening';
+
+  @override
+  String get welcomeSkipScreening => 'Skip and choose a profile';
+
+  @override
+  String get onboardingToProfile => 'Next: choose a vision profile';
+
+  @override
+  String get onboardingFinish => 'Start using ColorSense AI';
+
+  @override
+  String get visionProfileIntro =>
+      'Choose the color set that is easiest for you to see. The whole app changes right away, and you can change it later.';
+
+  @override
+  String get visionProfilePreviewDark => 'Preview dark mode';
+
+  @override
+  String get profileNormalDesc => 'Standard colors for typical color vision.';
+
+  @override
+  String get profileProtanopiaDesc =>
+      'Red looks dark or similar to green. Uses blue and orange instead of red and green.';
+
+  @override
+  String get profileDeuteranopiaDesc =>
+      'Green and red look alike. Uses blue and orange instead of red and green.';
+
+  @override
+  String get profileTritanopiaDesc =>
+      'Blue and yellow look alike. Uses pink-red and teal instead.';
+
+  @override
+  String get profileMonochromacyDesc =>
+      'Little or no color seen. Uses shades of gray, shapes and icons.';
+
+  @override
+  String get inUse => 'In use';
+
+  @override
+  String get swatchPrimary => 'Primary';
+
+  @override
+  String get swatchAccent => 'Accent';
 }

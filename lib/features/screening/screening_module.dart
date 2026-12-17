@@ -1,11 +1,12 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/navigation/feature_module.dart';
-import '../../core/navigation/placeholder_module.dart';
 import '../../l10n/app_localizations.dart';
+import 'screening_placeholder_page.dart';
 
-/// Screen 02 คัดกรองสายตาเบื้องต้น (หน้าชั่วคราว)
-class ScreeningModule extends PlaceholderFeatureModule {
+/// Screen 02 คัดกรองสายตาเบื้องต้น (ยังเป็นหน้าชั่วคราว ทำจริงใน Phase 9)
+class ScreeningModule extends FeatureModule {
   const ScreeningModule();
 
   @override
@@ -24,8 +25,14 @@ class ScreeningModule extends PlaceholderFeatureModule {
   String get location => '/screening';
 
   @override
-  bool get showOnDashboard => false;
+  List<RouteBase> get routes => [
+        GoRoute(
+          path: location,
+          name: id,
+          builder: (context, state) => const ScreeningPlaceholderPage(),
+        ),
+      ];
 
   @override
-  String? disclaimer(AppLocalizations l10n) => l10n.disclaimerScreening;
+  bool get showOnDashboard => false;
 }

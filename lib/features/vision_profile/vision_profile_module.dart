@@ -1,11 +1,12 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/navigation/feature_module.dart';
-import '../../core/navigation/placeholder_module.dart';
 import '../../l10n/app_localizations.dart';
+import 'vision_profile_page.dart';
 
-/// Screen 03 เลือก Vision Profile (หน้าชั่วคราว)
-class VisionProfileModule extends PlaceholderFeatureModule {
+/// Screen 03 เลือก Vision Profile
+class VisionProfileModule extends FeatureModule {
   const VisionProfileModule();
 
   @override
@@ -22,6 +23,15 @@ class VisionProfileModule extends PlaceholderFeatureModule {
 
   @override
   String get location => '/vision-profile';
+
+  @override
+  List<RouteBase> get routes => [
+        GoRoute(
+          path: location,
+          name: id,
+          builder: (context, state) => const VisionProfilePage(),
+        ),
+      ];
 
   @override
   bool get showOnDashboard => false;
