@@ -356,12 +356,46 @@ class AppLocalizationsEn extends AppLocalizations {
       'Lighting or material may shift the color. Try again in daylight or pick another spot.';
 
   @override
-  String resultAlternatives(String names) {
-    return 'Other close colors: $names';
-  }
-
-  @override
   String resultOffline(int ms) {
     return 'Analyzed on this device in $ms ms';
   }
+
+  @override
+  String get resultAlternativesTitle => 'Other close colors';
+
+  @override
+  String get screenAbout => 'About';
+
+  @override
+  String get subtitleAbout => 'Sources and credits';
+
+  @override
+  String get aboutIntro =>
+      'ColorSense AI helps people with color vision deficiency identify colors with the phone camera. Color analysis runs on this device.';
+
+  @override
+  String get aboutColorAddTitle => 'ColorADD color symbols';
+
+  @override
+  String get aboutColorAddBody =>
+      'ColorADD is a color identification code for people with color vision deficiency, created by Miguel Neiva. The symbols and their rights belong to ColorADD (coloradd.net).';
+
+  @override
+  String get aboutColorAddPending =>
+      'The symbols are not shown yet. We are asking ColorADD for permission and the official guide, and will add the symbols once they arrive.';
+
+  @override
+  String get aboutColorAddReady =>
+      'The symbols in this app are drawn from the official ColorADD guide.';
+
+  @override
+  String get aboutColorScienceTitle => 'Color science';
+
+  @override
+  String get aboutColorScienceBody =>
+      'Color differences use the CIEDE2000 formula, checked against the test data of Sharma, Wu and Dalal (2005), Color Research & Application 30(1).';
+
+  @override
+  String get aboutNotMedical =>
+      'This app helps identify colors. It is not a medical diagnosis.';
 }

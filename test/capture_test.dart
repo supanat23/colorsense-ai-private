@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:colorsense_ai/core/accessibility/coloradd_symbol.dart';
 import 'package:colorsense_ai/core/ai/analysis_pipeline.dart';
 import 'package:colorsense_ai/core/ai/offline/color_classifier.dart';
 import 'package:colorsense_ai/core/ai/offline/pixel_sampler.dart';
@@ -217,7 +218,13 @@ void main() {
       expect(textOf(tester, 'hexText'), 'HEX #3366CC');
       expect(textOf(tester, 'colorNameText'), 'Bright blue');
       expect(find.text('High confidence (86%)'), findsOneWidget);
-      expect(find.byKey(const Key('colorAddSlot')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('colorNameLabel')),
+          matching: find.byType(ColorAddSymbol),
+        ),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('lowConfidenceHint')), findsNothing);
 
       // แตะแถบซ้าย

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/accessibility/color_name_label.dart';
 import '../../../core/ai/analysis_pipeline.dart';
 import '../../../core/ai/offline/color_classifier.dart';
 import '../../../core/theme/color_tokens.dart';
@@ -17,10 +18,12 @@ String confidenceLabel(AppLocalizations l10n, ColorMatch match) {
 }
 
 /// ชื่อสีที่แสดง: ความมั่นใจต่ำจะขึ้นว่า "ใกล้เคียง <ชื่อ>"
-String displayColorName(AppLocalizations l10n, ColorMatch match) {
-  final name = match.nameFor(l10n.localeName);
-  return match.isApproximate ? l10n.resultNearName(name) : name;
-}
+String displayColorName(AppLocalizations l10n, ColorMatch match) =>
+    ColorNameLabel.nameOf(
+      l10n,
+      match.reference,
+      approximate: match.isApproximate,
+    );
 
 /// ส่วนแสดงผลวิเคราะห์สีของ Screen 05
 ///
@@ -44,9 +47,7 @@ class AnalysisResultPanel extends StatelessWidget {
       ConfidenceLevel.medium => StatusKind.info,
       ConfidenceLevel.low => StatusKind.warning,
     };
-    final alternatives = match.alternatives
-        .map((a) => a.reference.nameFor(l10n.localeName))
-        .join(', ');
+    final alternatives = match.alternatives;
 
     return Semantics(
       container: true,
@@ -56,6 +57,8 @@ class AnalysisResultPanel extends StatelessWidget {
         l10n.resultHex(match.hex),
         l10n.photoRgb(rgb.r, rgb.g, rgb.b),
         confidence,
+        if (alternatives.isNotEmpty)
+          '${l10n.resultAlternativesTitle}: ${alternatives.map((a) => ColorNameLabel.nameOf(l10n, a.reference)).join(', ')}',
       ].join(', '),
       child: Column(
         key: const Key('analysisResult'),
@@ -77,18 +80,16 @@ class AnalysisResultPanel extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 12),
-                // ที่ว่างสำหรับสัญลักษณ์ ColorADD (Phase 6 ใส่ ColorNameLabel)
-                const SizedBox(key: Key('colorAddSlot'), width: 40, height: 40),
-                const SizedBox(width: 8),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(l10n.photoMeasured, style: text.labelLarge),
                       const SizedBox(height: 2),
-                      Text(
-                        name,
-                        key: const Key('colorNameText'),
+                      ColorNameLabel.match(
+                        match,
+                        key: const Key('colorNameLabel'),
+                        textKey: const Key('colorNameText'),
                         style: text.headlineMedium?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),
@@ -150,10 +151,26 @@ class AnalysisResultPanel extends StatelessWidget {
           ],
           if (alternatives.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text(
-              l10n.resultAlternatives(alternatives),
-              key: const Key('alternativesText'),
-              style: text.bodyMedium?.copyWith(color: t.textSecondary),
+            ExcludeSemantics(
+              child: Text(
+                l10n.resultAlternativesTitle,
+                style: text.bodyMedium?.copyWith(color: t.textSecondary),
+              ),
+            ),
+            const SizedBox(height: 4),
+            ExcludeSemantics(
+              child: Wrap(
+                key: const Key('alternatives'),
+                spacing: 16,
+                runSpacing: 4,
+                children: [
+                  for (final a in alternatives)
+                    ColorNameLabel.reference(
+                      a.reference,
+                      style: text.bodyLarge?.copyWith(color: t.textPrimary),
+                    ),
+                ],
+              ),
             ),
           ],
           const SizedBox(height: 4),

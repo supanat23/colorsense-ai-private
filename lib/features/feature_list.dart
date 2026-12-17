@@ -5,6 +5,7 @@ import 'fashion/fashion_module.dart';
 import 'food/food_module.dart';
 import 'history/history_module.dart';
 import 'screening/screening_module.dart';
+import 'settings/about_module.dart';
 import 'settings/settings_module.dart';
 import 'smart_analysis/smart_analysis_module.dart';
 import 'traffic/traffic_module.dart';
@@ -23,6 +24,7 @@ const List<FeatureModule> featureModules = [
   TrafficModule(), //            Screen 08
   HistoryModule(), //            Screen 09
   SettingsModule(), //           Screen 10
+  AboutModule(), //              เกี่ยวกับแอป / แหล่งที่มา ColorADD
   WelcomeModule(), //            Screen 01
   ScreeningModule(), //          Screen 02
   VisionProfileModule(), //      Screen 03

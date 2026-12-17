@@ -105,6 +105,16 @@
   "resultConfidenceMedium": "ความมั่นใจปานกลาง ({percent}%)",
   "resultConfidenceLow": "ความมั่นใจต่ำ ({percent}%)",
   "resultLowHint": "แสงหรือพื้นผิวอาจทำให้สีคลาดเคลื่อน ลองถ่ายใหม่ในที่แสงธรรมชาติหรือเลือกจุดอื่น",
-  "resultAlternatives": "สีที่ใกล้เคียงรองลงมา: {names}",
-  "resultOffline": "วิเคราะห์ในเครื่อง ใช้เวลา {ms} มิลลิวินาที"
+  "resultOffline": "วิเคราะห์ในเครื่อง ใช้เวลา {ms} มิลลิวินาที",
+  "resultAlternativesTitle": "สีที่ใกล้เคียงรองลงมา",
+  "screenAbout": "เกี่ยวกับแอป",
+  "subtitleAbout": "แหล่งที่มาและผู้สร้างสรรค์",
+  "aboutIntro": "ColorSense AI ช่วยผู้มีภาวะบกพร่องการมองเห็นสีระบุสีด้วยกล้องมือถือ การวิเคราะห์สีทำงานในเครื่องนี้",
+  "aboutColorAddTitle": "สัญลักษณ์สี ColorADD",
+  "aboutColorAddBody": "ColorADD คือรหัสสัญลักษณ์สำหรับระบุสีเพื่อผู้มีภาวะบกพร่องการมองเห็นสี สร้างโดย Miguel Neiva สัญลักษณ์และลิขสิทธิ์เป็นของ ColorADD (coloradd.net)",
+  "aboutColorAddPending": "ยังไม่แสดงสัญลักษณ์ เนื่องจากอยู่ระหว่างขออนุญาตและคู่มือทางการจาก ColorADD จะเพิ่มสัญลักษณ์เมื่อได้รับแล้ว",
+  "aboutColorAddReady": "สัญลักษณ์ในแอปนี้วาดตามคู่มือทางการของ ColorADD",
+  "aboutColorScienceTitle": "หลักการวัดสี",
+  "aboutColorScienceBody": "คำนวณความต่างของสีด้วยสูตร CIEDE2000 และตรวจกับข้อมูลทดสอบของ Sharma, Wu และ Dalal (2005) วารสาร Color Research & Application 30(1)",
+  "aboutNotMedical": "แอปนี้ช่วยระบุสี ไม่ใช่การวินิจฉัยทางการแพทย์"
 }

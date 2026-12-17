@@ -725,17 +725,77 @@ abstract class AppLocalizations {
   /// **'Lighting or material may shift the color. Try again in daylight or pick another spot.'**
   String get resultLowHint;
 
-  /// No description provided for @resultAlternatives.
-  ///
-  /// In en, this message translates to:
-  /// **'Other close colors: {names}'**
-  String resultAlternatives(String names);
-
   /// No description provided for @resultOffline.
   ///
   /// In en, this message translates to:
   /// **'Analyzed on this device in {ms} ms'**
   String resultOffline(int ms);
+
+  /// No description provided for @resultAlternativesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Other close colors'**
+  String get resultAlternativesTitle;
+
+  /// No description provided for @screenAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get screenAbout;
+
+  /// No description provided for @subtitleAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources and credits'**
+  String get subtitleAbout;
+
+  /// No description provided for @aboutIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'ColorSense AI helps people with color vision deficiency identify colors with the phone camera. Color analysis runs on this device.'**
+  String get aboutIntro;
+
+  /// No description provided for @aboutColorAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ColorADD color symbols'**
+  String get aboutColorAddTitle;
+
+  /// No description provided for @aboutColorAddBody.
+  ///
+  /// In en, this message translates to:
+  /// **'ColorADD is a color identification code for people with color vision deficiency, created by Miguel Neiva. The symbols and their rights belong to ColorADD (coloradd.net).'**
+  String get aboutColorAddBody;
+
+  /// No description provided for @aboutColorAddPending.
+  ///
+  /// In en, this message translates to:
+  /// **'The symbols are not shown yet. We are asking ColorADD for permission and the official guide, and will add the symbols once they arrive.'**
+  String get aboutColorAddPending;
+
+  /// No description provided for @aboutColorAddReady.
+  ///
+  /// In en, this message translates to:
+  /// **'The symbols in this app are drawn from the official ColorADD guide.'**
+  String get aboutColorAddReady;
+
+  /// No description provided for @aboutColorScienceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Color science'**
+  String get aboutColorScienceTitle;
+
+  /// No description provided for @aboutColorScienceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Color differences use the CIEDE2000 formula, checked against the test data of Sharma, Wu and Dalal (2005), Color Research & Application 30(1).'**
+  String get aboutColorScienceBody;
+
+  /// No description provided for @aboutNotMedical.
+  ///
+  /// In en, this message translates to:
+  /// **'This app helps identify colors. It is not a medical diagnosis.'**
+  String get aboutNotMedical;
 }
 
 class _AppLocalizationsDelegate

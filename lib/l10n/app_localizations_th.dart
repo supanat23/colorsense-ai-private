@@ -353,12 +353,45 @@ class AppLocalizationsTh extends AppLocalizations {
       'แสงหรือพื้นผิวอาจทำให้สีคลาดเคลื่อน ลองถ่ายใหม่ในที่แสงธรรมชาติหรือเลือกจุดอื่น';
 
   @override
-  String resultAlternatives(String names) {
-    return 'สีที่ใกล้เคียงรองลงมา: $names';
-  }
-
-  @override
   String resultOffline(int ms) {
     return 'วิเคราะห์ในเครื่อง ใช้เวลา $ms มิลลิวินาที';
   }
+
+  @override
+  String get resultAlternativesTitle => 'สีที่ใกล้เคียงรองลงมา';
+
+  @override
+  String get screenAbout => 'เกี่ยวกับแอป';
+
+  @override
+  String get subtitleAbout => 'แหล่งที่มาและผู้สร้างสรรค์';
+
+  @override
+  String get aboutIntro =>
+      'ColorSense AI ช่วยผู้มีภาวะบกพร่องการมองเห็นสีระบุสีด้วยกล้องมือถือ การวิเคราะห์สีทำงานในเครื่องนี้';
+
+  @override
+  String get aboutColorAddTitle => 'สัญลักษณ์สี ColorADD';
+
+  @override
+  String get aboutColorAddBody =>
+      'ColorADD คือรหัสสัญลักษณ์สำหรับระบุสีเพื่อผู้มีภาวะบกพร่องการมองเห็นสี สร้างโดย Miguel Neiva สัญลักษณ์และลิขสิทธิ์เป็นของ ColorADD (coloradd.net)';
+
+  @override
+  String get aboutColorAddPending =>
+      'ยังไม่แสดงสัญลักษณ์ เนื่องจากอยู่ระหว่างขออนุญาตและคู่มือทางการจาก ColorADD จะเพิ่มสัญลักษณ์เมื่อได้รับแล้ว';
+
+  @override
+  String get aboutColorAddReady =>
+      'สัญลักษณ์ในแอปนี้วาดตามคู่มือทางการของ ColorADD';
+
+  @override
+  String get aboutColorScienceTitle => 'หลักการวัดสี';
+
+  @override
+  String get aboutColorScienceBody =>
+      'คำนวณความต่างของสีด้วยสูตร CIEDE2000 และตรวจกับข้อมูลทดสอบของ Sharma, Wu และ Dalal (2005) วารสาร Color Research & Application 30(1)';
+
+  @override
+  String get aboutNotMedical => 'แอปนี้ช่วยระบุสี ไม่ใช่การวินิจฉัยทางการแพทย์';
 }
