@@ -1,0 +1,317 @@
+import 'dart:typed_data';
+
+import 'package:colorsense_ai/core/ai/offline/pixel_sampler.dart';
+import 'package:colorsense_ai/core/device/camera_service.dart';
+import 'package:colorsense_ai/core/device/permission_service.dart';
+import 'package:colorsense_ai/core/navigation/app_router.dart';
+import 'package:colorsense_ai/core/storage/settings_store.dart';
+import 'package:colorsense_ai/core/theme/theme_providers.dart';
+import 'package:colorsense_ai/features/smart_analysis/application/image_decoder.dart';
+import 'package:colorsense_ai/features/smart_analysis/presentation/photo_sample_view.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
+import 'package:material_ui/material_ui.dart';
+
+import 'helpers.dart';
+
+/// ภาพทดสอบ 90x60 แบ่ง 3 แถบแนวตั้ง: #CC3333 | #3366CC | #33CC66
+Uint8List stripesPng() {
+  final image = img.Image(width: 90, height: 60);
+  for (var y = 0; y < 60; y++) {
+    for (var x = 0; x < 90; x++) {
+      if (x < 30) {
+        image.setPixelRgb(x, y, 0xCC, 0x33, 0x33);
+      } else if (x < 60) {
+        image.setPixelRgb(x, y, 0x33, 0x66, 0xCC);
+      } else {
+        image.setPixelRgb(x, y, 0x33, 0xCC, 0x66);
+      }
+    }
+  }
+  return img.encodePng(image);
+}
+
+class FakePermissions implements PermissionService {
+  FakePermissions(this.status, {this.afterRequest});
+
+  CameraPermission status;
+  CameraPermission? afterRequest;
+  int settingsOpened = 0;
+
+  @override
+  Future<CameraPermission> cameraStatus() async => status;
+
+  @override
+  Future<CameraPermission> requestCamera() async =>
+      status = afterRequest ?? status;
+
+  @override
+  Future<bool> openSystemSettings() async {
+    settingsOpened++;
+    return true;
+  }
+}
+
+class FakeCamera implements CameraService {
+  FakeCamera({this.available = true});
+
+  final bool available;
+  bool _ready = false;
+  bool _torch = false;
+  bool disposed = false;
+
+  @override
+  Future<bool> initialize() async => _ready = available;
+
+  @override
+  bool get isReady => _ready;
+
+  @override
+  Widget buildPreview() => const SizedBox.expand(key: Key('fakePreview'));
+
+  @override
+  double get previewAspectRatio => 3 / 4;
+
+  @override
+  bool get torchOn => _torch;
+
+  @override
+  Future<bool> setTorch(bool on) async => _torch = on;
+
+  @override
+  Future<Uint8List> takePicture() async => stripesPng();
+
+  @override
+  Future<void> dispose() async {
+    disposed = true;
+    _ready = false;
+  }
+}
+
+class FakeGallery implements GalleryPicker {
+  int calls = 0;
+
+  @override
+  Future<Uint8List?> pickImage() async {
+    calls++;
+    return stripesPng();
+  }
+}
+
+class Harness {
+  Harness(this.container, this.permissions, this.gallery, this.cameras);
+
+  final ProviderContainer container;
+  final FakePermissions permissions;
+  final FakeGallery gallery;
+  final List<FakeCamera> cameras;
+}
+
+Future<Harness> openCapture(
+  WidgetTester tester, {
+  CameraPermission permission = CameraPermission.granted,
+  CameraPermission? afterRequest,
+  bool cameraAvailable = true,
+  double fontScale = 1.0,
+  String themeMode = 'light',
+}) async {
+  tester.view.physicalSize = const Size(1080, 2220);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+
+  final store = await makeSettingsStore(
+    initial: {
+      'settings.onboardingDone': true,
+      'settings.language': 'en',
+      'settings.fontScale': fontScale,
+      'settings.themeMode': themeMode,
+    },
+  );
+  final permissions = FakePermissions(permission, afterRequest: afterRequest);
+  final gallery = FakeGallery();
+  final cameras = <FakeCamera>[];
+  final c = ProviderContainer(
+    overrides: [
+      themeRepositoryProvider.overrideWithValue(loadTestThemes()),
+      settingsStoreProvider.overrideWithValue(store),
+      permissionServiceProvider.overrideWithValue(permissions),
+      galleryPickerProvider.overrideWithValue(gallery),
+      cameraServiceFactoryProvider.overrideWithValue(() {
+        final cam = FakeCamera(available: cameraAvailable);
+        cameras.add(cam);
+        return cam;
+      }),
+      imageDecoderProvider.overrideWithValue(
+        (bytes) async => decodeOriented(bytes),
+      ),
+    ],
+  );
+  addTearDown(c.dispose);
+  await tester.pumpWidget(buildApp(c));
+  await tester.pumpAndSettle();
+  c.read(appRouterProvider).push('/analyze');
+  await tester.pumpAndSettle();
+  return Harness(c, permissions, gallery, cameras);
+}
+
+String rgbText(WidgetTester tester) =>
+    tester.widget<Text>(find.byKey(const Key('rgbText'))).data!;
+
+void main() {
+  group('tapToImageFraction', () {
+    test('ภาพกว้างในกรอบสูง: มีขอบบนล่าง แตะขอบได้ null', () {
+      const box = Size(300, 600);
+      const image = Size(90, 60); // แสดงเป็น 300x200 กลางกรอบ (y 200-400)
+      expect(
+        tapToImageFraction(const Offset(150, 300), box, image),
+        const Offset(0.5, 0.5),
+      );
+      expect(tapToImageFraction(const Offset(0, 200), box, image), Offset.zero);
+      expect(tapToImageFraction(const Offset(150, 100), box, image), isNull);
+      final f = tapToImageFraction(const Offset(75, 250), box, image)!;
+      expect(f.dx, closeTo(0.25, 1e-9));
+      expect(f.dy, closeTo(0.25, 1e-9));
+    });
+  });
+
+  testWidgets('ได้สิทธิ์: มีภาพสด เป้าเล็ง ปุ่มถ่าย แกลเลอรี ไฟฉาย', (
+    tester,
+  ) async {
+    final h = await openCapture(tester);
+    expect(find.byKey(const Key('fakePreview')), findsOneWidget);
+    expect(find.byKey(const Key('crosshair')), findsOneWidget);
+    expect(find.byKey(const Key('shutterButton')), findsOneWidget);
+    expect(find.byKey(const Key('galleryButton')), findsOneWidget);
+
+    expect(find.text('Light: off'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('torchButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('Light: on'), findsOneWidget);
+    expect(h.cameras.single.torchOn, isTrue);
+  });
+
+  testWidgets(
+    'ถ่ายภาพแล้วแสดงภาพนิ่ง วัดจุดกลางเป็นค่าเริ่มต้น แตะแล้วค่าเปลี่ยน',
+    (tester) async {
+      final h = await openCapture(tester);
+      await tester.tap(find.byKey(const Key('shutterButton')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PhotoSampleView), findsOneWidget);
+      expect(
+        h.cameras.single.disposed,
+        isTrue,
+        reason: 'ปิดกล้องเมื่อได้ภาพแล้ว',
+      );
+      expect(rgbText(tester), 'RGB 51, 102, 204'); // #3366CC แถบกลาง
+
+      // แตะแถบซ้าย
+      final area = tester.getRect(find.byKey(const Key('photoTapArea')));
+      final rect = containRect(
+        area.size,
+        const Size(90, 60),
+      ).shift(area.topLeft);
+      await tester.tapAt(
+        rect.topLeft + Offset(rect.width * 0.15, rect.height * 0.5),
+      );
+      await tester.pumpAndSettle();
+      expect(rgbText(tester), 'RGB 204, 51, 51');
+
+      // แตะแถบขวา แล้วเครื่องหมายวงกลมย้ายตาม
+      await tester.tapAt(
+        rect.topLeft + Offset(rect.width * 0.85, rect.height * 0.3),
+      );
+      await tester.pumpAndSettle();
+      expect(rgbText(tester), 'RGB 51, 204, 102');
+      final marker = tester.getCenter(find.byKey(const Key('sampleMarker')));
+      expect(marker.dx, closeTo(rect.left + rect.width * 0.85, 1));
+      expect(marker.dy, closeTo(rect.top + rect.height * 0.3, 1));
+
+      // ถ่ายใหม่ กลับไปที่กล้อง
+      await tester.tap(find.byKey(const Key('retakeButton')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('shutterButton')), findsOneWidget);
+    },
+  );
+
+  testWidgets('เลือกภาพจากแกลเลอรีได้', (tester) async {
+    final h = await openCapture(tester);
+    await tester.tap(find.byKey(const Key('galleryButton')));
+    await tester.pumpAndSettle();
+    expect(h.gallery.calls, 1);
+    expect(rgbText(tester), 'RGB 51, 102, 204');
+  });
+
+  testWidgets(
+    'ยังไม่ได้สิทธิ์: อธิบายก่อนขอ ปฏิเสธถาวรแล้วมีปุ่มไปตั้งค่า ยังใช้แกลเลอรีได้',
+    (tester) async {
+      final h = await openCapture(
+        tester,
+        permission: CameraPermission.denied,
+        afterRequest: CameraPermission.permanentlyDenied,
+      );
+      expect(find.byKey(const Key('cameraPermissionView')), findsOneWidget);
+      expect(find.textContaining('uses the camera to analyze'), findsOneWidget);
+      expect(h.cameras, isEmpty, reason: 'ยังไม่เปิดกล้องก่อนได้สิทธิ์');
+
+      await tester.tap(find.byKey(const Key('allowCameraButton')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('cameraBlockedView')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('openSettingsButton')));
+      await tester.pumpAndSettle();
+      expect(h.permissions.settingsOpened, 1);
+
+      // ผู้ใช้เปิดสิทธิ์แล้วกดตรวจอีกครั้ง
+      h.permissions.status = CameraPermission.granted;
+      await tester.tap(find.byKey(const Key('retryCameraButton')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('shutterButton')), findsOneWidget);
+    },
+  );
+
+  testWidgets('ปฏิเสธสิทธิ์แล้วยังเลือกภาพจากแกลเลอรีได้', (tester) async {
+    final h = await openCapture(
+      tester,
+      permission: CameraPermission.permanentlyDenied,
+    );
+    await tester.tap(find.byKey(const Key('galleryFallbackButton')));
+    await tester.pumpAndSettle();
+    expect(h.gallery.calls, 1);
+    expect(find.byType(PhotoSampleView), findsOneWidget);
+  });
+
+  testWidgets('เครื่องไม่มีกล้อง: แจ้งและยังใช้แกลเลอรีได้', (tester) async {
+    await openCapture(tester, cameraAvailable: false);
+    expect(find.byKey(const Key('cameraUnavailableView')), findsOneWidget);
+    expect(find.byKey(const Key('galleryFallbackButton')), findsOneWidget);
+  });
+
+  for (final mode in ['light', 'dark']) {
+    testWidgets('ไม่ overflow ที่ fontScale 1.6 ($mode)', (tester) async {
+      await openCapture(tester, fontScale: 1.6, themeMode: mode);
+      await tester.tap(find.byKey(const Key('shutterButton')));
+      await tester.pumpAndSettle();
+      expect(find.byType(PhotoSampleView), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('หน้าขอสิทธิ์ไม่ overflow ที่ fontScale 1.6 ($mode)', (
+      tester,
+    ) async {
+      await openCapture(
+        tester,
+        fontScale: 1.6,
+        themeMode: mode,
+        permission: CameraPermission.permanentlyDenied,
+      );
+      await tester.drag(
+        find.byType(Scrollable).hitTestable().first,
+        const Offset(0, -2000),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+  }
+}

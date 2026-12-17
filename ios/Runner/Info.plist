@@ -79,5 +79,14 @@
 			</array>
 		</dict>
 	</array>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>th</string>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>ColorSense AI uses the camera to analyze and name the colors you point it at. Photos stay on your device unless you choose to share them.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>ColorSense AI opens photos you pick so it can analyze their colors. Photos stay on your device unless you choose to share them.</string>
 </dict>
 </plist>

@@ -1,6 +1,8 @@
 import 'package:colorsense_ai/core/navigation/feature_registry.dart';
 import 'package:colorsense_ai/core/widgets/app_button.dart';
 import 'package:colorsense_ai/features/dashboard/dashboard_page.dart';
+import 'package:colorsense_ai/core/device/permission_service.dart';
+import 'package:colorsense_ai/features/smart_analysis/presentation/capture_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,8 +16,9 @@ void usePhoneView(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('Dashboard สร้างปุ่มใหญ่ การ์ด และเมนูพับเก็บจาก registry',
-      (tester) async {
+  testWidgets('Dashboard สร้างปุ่มใหญ่ การ์ด และเมนูพับเก็บจาก registry', (
+    tester,
+  ) async {
     usePhoneView(tester);
     final c = await makeContainer(prefs: {'settings.language': 'en'});
     addTearDown(c.dispose);
@@ -64,7 +67,13 @@ void main() {
 
   testWidgets('แตะการ์ดแล้วเปิดหน้าของ module และกดกลับได้', (tester) async {
     usePhoneView(tester);
-    final c = await makeContainer(prefs: {'settings.language': 'en'});
+    final c = await makeContainer(
+      prefs: {'settings.language': 'en'},
+      // หน้ากล้องเรียก platform channel จริงไม่ได้ในเทสต์ จึงใช้บริการสิทธิ์ปลอม
+      overrides: [
+        permissionServiceProvider.overrideWithValue(_DeniedPermissions()),
+      ],
+    );
     addTearDown(c.dispose);
     await tester.pumpWidget(buildApp(c));
     await tester.pumpAndSettle();
@@ -72,7 +81,7 @@ void main() {
     await tester.tap(find.byKey(const Key('primaryActionButton')));
     await tester.pumpAndSettle();
     expect(find.byType(DashboardPage), findsNothing);
-    expect(find.widgetWithText(AppBar, 'Analyze color'), findsOneWidget);
+    expect(find.byType(CapturePage), findsOneWidget);
 
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -81,10 +90,12 @@ void main() {
 
   testWidgets('แสดง Vision Profile ปัจจุบัน', (tester) async {
     usePhoneView(tester);
-    final c = await makeContainer(prefs: {
-      'settings.language': 'en',
-      'settings.visionProfile': 'tritanopia',
-    });
+    final c = await makeContainer(
+      prefs: {
+        'settings.language': 'en',
+        'settings.visionProfile': 'tritanopia',
+      },
+    );
     addTearDown(c.dispose);
     await tester.pumpWidget(buildApp(c));
     await tester.pumpAndSettle();
@@ -105,13 +116,17 @@ void main() {
 
   for (final mode in ['light', 'dark']) {
     for (final lang in ['th', 'en']) {
-      testWidgets('ไม่ overflow ที่ fontScale 1.6 ($mode, $lang)', (tester) async {
+      testWidgets('ไม่ overflow ที่ fontScale 1.6 ($mode, $lang)', (
+        tester,
+      ) async {
         usePhoneView(tester);
-        final c = await makeContainer(prefs: {
-          'settings.fontScale': 1.6,
-          'settings.themeMode': mode,
-          'settings.language': lang,
-        });
+        final c = await makeContainer(
+          prefs: {
+            'settings.fontScale': 1.6,
+            'settings.themeMode': mode,
+            'settings.language': lang,
+          },
+        );
         addTearDown(c.dispose);
         await tester.pumpWidget(buildApp(c));
         await tester.pumpAndSettle();
@@ -127,16 +142,33 @@ void main() {
         );
         await tester.tap(find.byKey(const Key('collapsibleMenuHeader')));
         await tester.pumpAndSettle();
-        await tester.drag(find.byType(Scrollable).first, const Offset(0, -3000));
+        await tester.drag(
+          find.byType(Scrollable).first,
+          const Offset(0, -3000),
+        );
         await tester.pumpAndSettle();
 
         // หน้าย่อยและหน้าทดสอบธีมก็ต้องไม่ล้น
         await tester.tap(find.byKey(const Key('moreMenu_dev_theme_preview')));
         await tester.pumpAndSettle();
-        await tester.drag(find.byType(Scrollable).first, const Offset(0, -6000));
+        await tester.drag(
+          find.byType(Scrollable).first,
+          const Offset(0, -6000),
+        );
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
       });
     }
   }
+}
+
+class _DeniedPermissions implements PermissionService {
+  @override
+  Future<CameraPermission> cameraStatus() async => CameraPermission.denied;
+
+  @override
+  Future<CameraPermission> requestCamera() async => CameraPermission.denied;
+
+  @override
+  Future<bool> openSystemSettings() async => true;
 }

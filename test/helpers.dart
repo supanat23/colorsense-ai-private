@@ -10,8 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// โหลดชุดสีจากไฟล์ asset โดยตรง (ใช้ใน test ที่ไม่มี asset bundle)
 ThemeRepository loadTestThemes() => ThemeRepository.fromJsonString(
-      File(ThemeRepository.assetPath).readAsStringSync(),
-    );
+  File(ThemeRepository.assetPath).readAsStringSync(),
+);
 
 /// SettingsStore บน shared_preferences จำลอง
 ///
@@ -31,6 +31,7 @@ Future<ProviderContainer> makeContainer({
   Map<String, Object> prefs = const {},
   bool resetPrefs = true,
   bool onboarded = true,
+  List overrides = const [],
 }) async {
   final store = await makeSettingsStore(
     initial: {'settings.onboardingDone': onboarded, ...prefs},
@@ -40,11 +41,12 @@ Future<ProviderContainer> makeContainer({
     overrides: [
       themeRepositoryProvider.overrideWithValue(loadTestThemes()),
       settingsStoreProvider.overrideWithValue(store),
+      ...overrides,
     ],
   );
 }
 
 Widget buildApp(ProviderContainer container) => UncontrolledProviderScope(
-      container: container,
-      child: const ColorSenseApp(),
-    );
+  container: container,
+  child: const ColorSenseApp(),
+);

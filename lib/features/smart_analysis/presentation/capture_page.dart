@@ -1,0 +1,582 @@
+import 'dart:typed_data';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image/image.dart' as img;
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/device/camera_service.dart';
+import '../../../core/device/permission_service.dart';
+import '../../../core/theme/color_tokens.dart';
+import '../../../core/widgets/app_button.dart';
+import '../../../l10n/app_localizations.dart';
+import '../application/image_decoder.dart';
+import 'photo_sample_view.dart';
+
+enum _CameraStage { checking, needPermission, blocked, ready, unavailable }
+
+/// Screen 05 ส่วนรับภาพ: กล้องสดพร้อมเป้าเล็ง ถ่ายภาพ แกลเลอรี ไฟฉาย
+/// แล้วแสดงภาพนิ่งให้แตะเลือกจุดที่จะวัดสี
+class CapturePage extends ConsumerStatefulWidget {
+  const CapturePage({super.key});
+
+  @override
+  ConsumerState<CapturePage> createState() => _CapturePageState();
+}
+
+class _CapturePageState extends ConsumerState<CapturePage>
+    with WidgetsBindingObserver {
+  CameraService? _camera;
+  _CameraStage _stage = _CameraStage.checking;
+  bool _busy = false;
+  bool _decodeFailed = false;
+
+  Uint8List? _photoBytes;
+  img.Image? _photo;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _startCamera();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _camera?.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive || state == AppLifecycleState.paused) {
+      _releaseCamera();
+    } else if (state == AppLifecycleState.resumed && _photo == null) {
+      // ผู้ใช้อาจกลับมาจากหน้าตั้งค่าของระบบหลังเปิดสิทธิ์แล้ว
+      _startCamera();
+    }
+  }
+
+  Future<void> _releaseCamera() async {
+    final c = _camera;
+    _camera = null;
+    await c?.dispose();
+    if (mounted && _stage == _CameraStage.ready) {
+      setState(() => _stage = _CameraStage.checking);
+    }
+  }
+
+  Future<void> _startCamera({bool request = false}) async {
+    final permissions = ref.read(permissionServiceProvider);
+    final status = request
+        ? await permissions.requestCamera()
+        : await permissions.cameraStatus();
+    if (!mounted) return;
+    if (status != CameraPermission.granted) {
+      setState(() {
+        _stage = status == CameraPermission.denied
+            ? _CameraStage.needPermission
+            : _CameraStage.blocked;
+      });
+      return;
+    }
+    if (_camera?.isReady ?? false) {
+      setState(() => _stage = _CameraStage.ready);
+      return;
+    }
+    final camera = ref.read(cameraServiceFactoryProvider)();
+    try {
+      final ok = await camera.initialize();
+      if (!mounted) {
+        await camera.dispose();
+        return;
+      }
+      _camera = camera;
+      setState(() => _stage = ok ? _CameraStage.ready : _CameraStage.unavailable);
+    } on Object {
+      await camera.dispose();
+      if (mounted) setState(() => _stage = _CameraStage.unavailable);
+    }
+  }
+
+  Future<void> _usePhoto(Uint8List bytes) async {
+    setState(() {
+      _busy = true;
+      _decodeFailed = false;
+    });
+    final decoded = await ref.read(imageDecoderProvider)(bytes);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      if (decoded == null) {
+        _decodeFailed = true;
+      } else {
+        _photoBytes = bytes;
+        _photo = decoded;
+      }
+    });
+    if (decoded != null) await _releaseCamera();
+  }
+
+  Future<void> _takePicture() async {
+    final camera = _camera;
+    if (camera == null || !camera.isReady || _busy) return;
+    setState(() => _busy = true);
+    try {
+      final bytes = await camera.takePicture();
+      if (camera.torchOn) await camera.setTorch(false);
+      await _usePhoto(bytes);
+    } on Object {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _pickFromGallery() async {
+    if (_busy) return;
+    final bytes = await ref.read(galleryPickerProvider).pickImage();
+    if (bytes != null && mounted) await _usePhoto(bytes);
+  }
+
+  Future<void> _toggleTorch() async {
+    final camera = _camera;
+    if (camera == null || !camera.isReady) return;
+    try {
+      await camera.setTorch(!camera.torchOn);
+    } on Object {
+      // บางเครื่องไม่มีไฟฉาย
+    }
+    if (mounted) setState(() {});
+  }
+
+  void _backToCamera() {
+    setState(() {
+      _photo = null;
+      _photoBytes = null;
+      _stage = _CameraStage.checking;
+    });
+    _startCamera();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_photo != null) {
+      return PhotoSampleView(
+        bytes: _photoBytes!,
+        image: _photo!,
+        onRetake: _backToCamera,
+        onPickAnother: _pickFromGallery,
+      );
+    }
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: _stage == _CameraStage.ready
+          ? null
+          : AppBar(title: Text(l10n.screenAnalyze)),
+      body: Stack(
+        children: [
+          Positioned.fill(child: _buildStage(context, l10n)),
+          if (_busy)
+            Positioned.fill(
+              child: ColoredBox(
+                color: context.tokens.background.withValues(alpha: 0.7),
+                child: Center(
+                  child: Semantics(
+                    liveRegion: true,
+                    label: l10n.photoProcessing,
+                    child: const CircularProgressIndicator(),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStage(BuildContext context, AppLocalizations l10n) {
+    switch (_stage) {
+      case _CameraStage.checking:
+        return const Center(child: CircularProgressIndicator());
+      case _CameraStage.ready:
+        return _CameraView(
+          camera: _camera!,
+          busy: _busy,
+          onShutter: _takePicture,
+          onGallery: _pickFromGallery,
+          onTorch: _toggleTorch,
+        );
+      case _CameraStage.needPermission:
+        return _MessageView(
+          key: const Key('cameraPermissionView'),
+          icon: Icons.photo_camera_outlined,
+          title: l10n.cameraPermissionTitle,
+          body: l10n.cameraPermissionBody,
+          decodeFailed: _decodeFailed,
+          actions: [
+            AppButton(
+              key: const Key('allowCameraButton'),
+              label: l10n.cameraPermissionAllow,
+              icon: Icons.check,
+              expand: true,
+              onPressed: () => _startCamera(request: true),
+            ),
+          ],
+          onGallery: _pickFromGallery,
+        );
+      case _CameraStage.blocked:
+        return _MessageView(
+          key: const Key('cameraBlockedView'),
+          icon: Icons.no_photography_outlined,
+          title: l10n.cameraPermissionTitle,
+          body: l10n.cameraPermissionDeniedBody,
+          decodeFailed: _decodeFailed,
+          actions: [
+            AppButton(
+              key: const Key('openSettingsButton'),
+              label: l10n.cameraPermissionOpenSettings,
+              icon: Icons.settings_outlined,
+              expand: true,
+              onPressed: () =>
+                  ref.read(permissionServiceProvider).openSystemSettings(),
+            ),
+            const SizedBox(height: 12),
+            AppButton(
+              key: const Key('retryCameraButton'),
+              label: l10n.cameraPermissionRetry,
+              icon: Icons.refresh,
+              expand: true,
+              variant: AppButtonVariant.secondary,
+              onPressed: () => _startCamera(),
+            ),
+          ],
+          onGallery: _pickFromGallery,
+        );
+      case _CameraStage.unavailable:
+        return _MessageView(
+          key: const Key('cameraUnavailableView'),
+          icon: Icons.no_photography_outlined,
+          title: l10n.cameraUnavailableTitle,
+          body: l10n.cameraUnavailableBody,
+          decodeFailed: _decodeFailed,
+          actions: const [],
+          onGallery: _pickFromGallery,
+        );
+    }
+  }
+}
+
+/// ภาพสดจากกล้องเต็มจอ + เป้าเล็งกลางจอ + แถบปุ่มด้านล่าง
+class _CameraView extends StatelessWidget {
+  const _CameraView({
+    required this.camera,
+    required this.busy,
+    required this.onShutter,
+    required this.onGallery,
+    required this.onTorch,
+  });
+
+  final CameraService camera;
+  final bool busy;
+  final VoidCallback onShutter;
+  final VoidCallback onGallery;
+  final VoidCallback onTorch;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = context.tokens;
+    final text = Theme.of(context).textTheme;
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ClipRect(
+          child: FittedBox(
+            fit: BoxFit.cover,
+            child: SizedBox(
+              width: 1000,
+              height: 1000 / camera.previewAspectRatio,
+              child: camera.buildPreview(),
+            ),
+          ),
+        ),
+        Center(
+          child: Semantics(
+            label: l10n.captureCrosshair,
+            child: CustomPaint(
+              key: const Key('crosshair'),
+              size: const Size.square(88),
+              painter: CrosshairPainter(light: t.surface, dark: t.textPrimary),
+            ),
+          ),
+        ),
+        SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _RoundIconButton(
+                  icon: Icons.arrow_back,
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: t.surface.withValues(alpha: 0.9),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(l10n.captureHint, style: text.bodyMedium),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: Container(
+            color: t.surface.withValues(alpha: 0.92),
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _LabeledIconButton(
+                        key: const Key('galleryButton'),
+                        icon: Icons.photo_library_outlined,
+                        label: l10n.captureGallery,
+                        onPressed: busy ? null : onGallery,
+                      ),
+                    ),
+                    Semantics(
+                      button: true,
+                      label: l10n.captureTakePhoto,
+                      excludeSemantics: true,
+                      child: Material(
+                        key: const Key('shutterButton'),
+                        color: t.button,
+                        shape: CircleBorder(side: BorderSide(color: t.border, width: 3)),
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: busy ? null : onShutter,
+                          child: SizedBox.square(
+                            dimension: 76,
+                            child: Icon(Icons.camera_alt, size: 36, color: t.buttonText),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: _LabeledIconButton(
+                        key: const Key('torchButton'),
+                        icon: camera.torchOn ? Icons.flashlight_on : Icons.flashlight_off,
+                        label: camera.torchOn ? l10n.captureTorchOn : l10n.captureTorchOff,
+                        selected: camera.torchOn,
+                        onPressed: busy ? null : onTorch,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// เป้าเล็งวงกลม 2 ชั้น (สว่าง + มืด) ให้เห็นชัดบนภาพทุกสี
+class CrosshairPainter extends CustomPainter {
+  const CrosshairPainter({required this.light, required this.dark});
+
+  /// สีชั้นนอก (มักเป็น surface) และชั้นใน (มักเป็น textPrimary) จากธีม
+  final Color light;
+  final Color dark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.shortestSide / 2 - 4;
+    canvas
+      ..drawCircle(c, r, Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 6
+        ..color = light)
+      ..drawCircle(c, r, Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..color = dark);
+    // ขีดสั้นสี่ทิศช่วยให้เห็นจุดกลาง โดยไม่บังสีตรงกลาง
+    for (final d in [const Offset(1, 0), const Offset(-1, 0), const Offset(0, 1), const Offset(0, -1)]) {
+      final a = c + d * (r - 10);
+      final b = c + d * (r + 2);
+      canvas
+        ..drawLine(a, b, Paint()
+          ..strokeWidth = 6
+          ..color = light)
+        ..drawLine(a, b, Paint()
+          ..strokeWidth = 2.5
+          ..color = dark);
+    }
+  }
+
+  @override
+  bool shouldRepaint(CrosshairPainter oldDelegate) =>
+      oldDelegate.light != light || oldDelegate.dark != dark;
+}
+
+class _RoundIconButton extends StatelessWidget {
+  const _RoundIconButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Material(
+      color: t.surface.withValues(alpha: 0.9),
+      shape: const CircleBorder(),
+      child: IconButton(
+        icon: Icon(icon, color: t.textPrimary),
+        tooltip: tooltip,
+        onPressed: onPressed,
+      ),
+    );
+  }
+}
+
+class _LabeledIconButton extends StatelessWidget {
+  const _LabeledIconButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.selected = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final color = onPressed == null ? t.disabled : t.textPrimary;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onPressed,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: selected ? t.focus : t.border,
+                      width: selected ? 3 : 1.5,
+                    ),
+                  ),
+                  child: Icon(icon, color: color, size: 26),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// หน้าข้อความ (ขอสิทธิ์/ไม่มีกล้อง) ที่ยังมีปุ่มเลือกจากแกลเลอรีเสมอ
+class _MessageView extends StatelessWidget {
+  const _MessageView({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.body,
+    required this.actions,
+    required this.onGallery,
+    required this.decodeFailed,
+  });
+
+  final IconData icon;
+  final String title;
+  final String body;
+  final List<Widget> actions;
+  final VoidCallback onGallery;
+  final bool decodeFailed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = context.tokens;
+    final text = Theme.of(context).textTheme;
+    return ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        Icon(icon, size: 64, color: t.primary),
+        const SizedBox(height: 16),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 12),
+        Text(body, style: text.bodyLarge),
+        if (decodeFailed) ...[
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Icon(Icons.disabled_by_default, color: t.error),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(l10n.photoDecodeError,
+                    style: text.bodyMedium?.copyWith(color: t.error)),
+              ),
+            ],
+          ),
+        ],
+        const SizedBox(height: 24),
+        ...actions,
+        const SizedBox(height: 12),
+        AppButton(
+          key: const Key('galleryFallbackButton'),
+          label: l10n.captureGallery,
+          icon: Icons.photo_library_outlined,
+          expand: true,
+          variant: AppButtonVariant.secondary,
+          onPressed: onGallery,
+        ),
+      ],
+    );
+  }
+}

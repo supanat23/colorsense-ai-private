@@ -556,6 +556,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Accent'**
   String get swatchAccent;
+
+  /// No description provided for @captureHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the circle at the color you want, then take a photo.'**
+  String get captureHint;
+
+  /// No description provided for @captureCrosshair.
+  ///
+  /// In en, this message translates to:
+  /// **'Aiming circle in the center of the screen'**
+  String get captureCrosshair;
+
+  /// No description provided for @captureTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get captureTakePhoto;
+
+  /// No description provided for @captureGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get captureGallery;
+
+  /// No description provided for @captureTorchOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Light: on'**
+  String get captureTorchOn;
+
+  /// No description provided for @captureTorchOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Light: off'**
+  String get captureTorchOff;
+
+  /// No description provided for @cameraPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access'**
+  String get cameraPermissionTitle;
+
+  /// No description provided for @cameraPermissionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'ColorSense AI uses the camera to analyze and name the colors you point it at. Photos stay on your device unless you choose to share them. You can also pick a photo from your gallery instead.'**
+  String get cameraPermissionBody;
+
+  /// No description provided for @cameraPermissionAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow camera'**
+  String get cameraPermissionAllow;
+
+  /// No description provided for @cameraPermissionDeniedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is turned off. To use the camera, open Settings and allow Camera for ColorSense AI. You can still pick photos from your gallery.'**
+  String get cameraPermissionDeniedBody;
+
+  /// No description provided for @cameraPermissionOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get cameraPermissionOpenSettings;
+
+  /// No description provided for @cameraPermissionRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get cameraPermissionRetry;
+
+  /// No description provided for @cameraUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera not available'**
+  String get cameraUnavailableTitle;
+
+  /// No description provided for @cameraUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera could not be opened on this device. You can still pick photos from your gallery.'**
+  String get cameraUnavailableBody;
+
+  /// No description provided for @photoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a spot to measure'**
+  String get photoTitle;
+
+  /// No description provided for @photoTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the photo to choose the spot to measure.'**
+  String get photoTapHint;
+
+  /// No description provided for @photoMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured color'**
+  String get photoMeasured;
+
+  /// No description provided for @photoRgb.
+  ///
+  /// In en, this message translates to:
+  /// **'RGB {r}, {g}, {b}'**
+  String photoRgb(int r, int g, int b);
+
+  /// No description provided for @photoRetake.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake'**
+  String get photoRetake;
+
+  /// No description provided for @photoPickAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick another photo'**
+  String get photoPickAnother;
+
+  /// No description provided for @photoProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening photo…'**
+  String get photoProcessing;
+
+  /// No description provided for @photoDecodeError.
+  ///
+  /// In en, this message translates to:
+  /// **'This file could not be opened as a photo.'**
+  String get photoDecodeError;
 }
 
 class _AppLocalizationsDelegate

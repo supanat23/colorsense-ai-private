@@ -86,5 +86,40 @@
   "profileMonochromacyDesc": "Little or no color seen. Uses shades of gray, shapes and icons.",
   "inUse": "In use",
   "swatchPrimary": "Primary",
-  "swatchAccent": "Accent"
+  "swatchAccent": "Accent",
+  "captureHint": "Point the circle at the color you want, then take a photo.",
+  "captureCrosshair": "Aiming circle in the center of the screen",
+  "captureTakePhoto": "Take photo",
+  "captureGallery": "Choose from gallery",
+  "captureTorchOn": "Light: on",
+  "captureTorchOff": "Light: off",
+  "cameraPermissionTitle": "Camera access",
+  "cameraPermissionBody": "ColorSense AI uses the camera to analyze and name the colors you point it at. Photos stay on your device unless you choose to share them. You can also pick a photo from your gallery instead.",
+  "cameraPermissionAllow": "Allow camera",
+  "cameraPermissionDeniedBody": "Camera access is turned off. To use the camera, open Settings and allow Camera for ColorSense AI. You can still pick photos from your gallery.",
+  "cameraPermissionOpenSettings": "Open Settings",
+  "cameraPermissionRetry": "Check again",
+  "cameraUnavailableTitle": "Camera not available",
+  "cameraUnavailableBody": "The camera could not be opened on this device. You can still pick photos from your gallery.",
+  "photoTitle": "Choose a spot to measure",
+  "photoTapHint": "Tap the photo to choose the spot to measure.",
+  "photoMeasured": "Measured color",
+  "photoRgb": "RGB {r}, {g}, {b}",
+  "@photoRgb": {
+    "placeholders": {
+      "r": {
+        "type": "int"
+      },
+      "g": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "photoRetake": "Retake",
+  "photoPickAnother": "Pick another photo",
+  "photoProcessing": "Opening photo…",
+  "photoDecodeError": "This file could not be opened as a photo."
 }

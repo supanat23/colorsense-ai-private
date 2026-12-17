@@ -1,11 +1,12 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/navigation/feature_module.dart';
-import '../../core/navigation/placeholder_module.dart';
 import '../../l10n/app_localizations.dart';
+import 'presentation/capture_page.dart';
 
-/// Screen 05 วิเคราะห์สี (หน้าชั่วคราว)
-class SmartAnalysisModule extends PlaceholderFeatureModule {
+/// Screen 05 วิเคราะห์สี
+class SmartAnalysisModule extends FeatureModule {
   const SmartAnalysisModule();
 
   @override
@@ -25,6 +26,15 @@ class SmartAnalysisModule extends PlaceholderFeatureModule {
 
   @override
   bool get showOnDashboard => true;
+
+  @override
+  List<RouteBase> get routes => [
+        GoRoute(
+          path: location,
+          name: id,
+          builder: (context, state) => const CapturePage(),
+        ),
+      ];
 
   @override
   bool get isPrimaryAction => true;

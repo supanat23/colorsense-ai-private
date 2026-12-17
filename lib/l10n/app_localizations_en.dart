@@ -253,4 +253,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get swatchAccent => 'Accent';
+
+  @override
+  String get captureHint =>
+      'Point the circle at the color you want, then take a photo.';
+
+  @override
+  String get captureCrosshair => 'Aiming circle in the center of the screen';
+
+  @override
+  String get captureTakePhoto => 'Take photo';
+
+  @override
+  String get captureGallery => 'Choose from gallery';
+
+  @override
+  String get captureTorchOn => 'Light: on';
+
+  @override
+  String get captureTorchOff => 'Light: off';
+
+  @override
+  String get cameraPermissionTitle => 'Camera access';
+
+  @override
+  String get cameraPermissionBody =>
+      'ColorSense AI uses the camera to analyze and name the colors you point it at. Photos stay on your device unless you choose to share them. You can also pick a photo from your gallery instead.';
+
+  @override
+  String get cameraPermissionAllow => 'Allow camera';
+
+  @override
+  String get cameraPermissionDeniedBody =>
+      'Camera access is turned off. To use the camera, open Settings and allow Camera for ColorSense AI. You can still pick photos from your gallery.';
+
+  @override
+  String get cameraPermissionOpenSettings => 'Open Settings';
+
+  @override
+  String get cameraPermissionRetry => 'Check again';
+
+  @override
+  String get cameraUnavailableTitle => 'Camera not available';
+
+  @override
+  String get cameraUnavailableBody =>
+      'The camera could not be opened on this device. You can still pick photos from your gallery.';
+
+  @override
+  String get photoTitle => 'Choose a spot to measure';
+
+  @override
+  String get photoTapHint => 'Tap the photo to choose the spot to measure.';
+
+  @override
+  String get photoMeasured => 'Measured color';
+
+  @override
+  String photoRgb(int r, int g, int b) {
+    return 'RGB $r, $g, $b';
+  }
+
+  @override
+  String get photoRetake => 'Retake';
+
+  @override
+  String get photoPickAnother => 'Pick another photo';
+
+  @override
+  String get photoProcessing => 'Opening photo…';
+
+  @override
+  String get photoDecodeError => 'This file could not be opened as a photo.';
 }

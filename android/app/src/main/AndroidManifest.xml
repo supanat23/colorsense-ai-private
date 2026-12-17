@@ -1,4 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- ใช้กล้องเพื่อวิเคราะห์สี Android ไม่มีข้อความขอสิทธิ์ใน manifest
+         แอปจึงแสดงคำอธิบายภาษาไทย/อังกฤษเอง (ข้อความใน ARB) ก่อนขอสิทธิ์ -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
     <application
         android:label="ColorSense AI"
         android:name="${applicationName}"

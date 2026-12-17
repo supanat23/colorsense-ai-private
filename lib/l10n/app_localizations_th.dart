@@ -251,4 +251,75 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get swatchAccent => 'สีเน้น';
+
+  @override
+  String get captureHint => 'เล็งวงกลมไปที่สีที่ต้องการ แล้วกดถ่ายภาพ';
+
+  @override
+  String get captureCrosshair => 'วงกลมเล็งกลางจอ';
+
+  @override
+  String get captureTakePhoto => 'ถ่ายภาพ';
+
+  @override
+  String get captureGallery => 'เลือกจากแกลเลอรี';
+
+  @override
+  String get captureTorchOn => 'ไฟฉาย: เปิด';
+
+  @override
+  String get captureTorchOff => 'ไฟฉาย: ปิด';
+
+  @override
+  String get cameraPermissionTitle => 'สิทธิ์ใช้กล้อง';
+
+  @override
+  String get cameraPermissionBody =>
+      'ColorSense AI ใช้กล้องเพื่อวิเคราะห์และบอกชื่อสีของสิ่งที่คุณเล็ง ภาพจะอยู่ในเครื่องเท่านั้น เว้นแต่คุณเลือกส่งเอง หรือจะเลือกภาพจากแกลเลอรีแทนก็ได้';
+
+  @override
+  String get cameraPermissionAllow => 'อนุญาตใช้กล้อง';
+
+  @override
+  String get cameraPermissionDeniedBody =>
+      'สิทธิ์ใช้กล้องถูกปิดอยู่ หากต้องการใช้กล้อง ให้เปิดการตั้งค่าแล้วอนุญาตกล้องสำหรับ ColorSense AI ระหว่างนี้ยังเลือกภาพจากแกลเลอรีได้';
+
+  @override
+  String get cameraPermissionOpenSettings => 'เปิดการตั้งค่า';
+
+  @override
+  String get cameraPermissionRetry => 'ตรวจอีกครั้ง';
+
+  @override
+  String get cameraUnavailableTitle => 'ใช้กล้องไม่ได้';
+
+  @override
+  String get cameraUnavailableBody =>
+      'เปิดกล้องของเครื่องนี้ไม่ได้ ยังเลือกภาพจากแกลเลอรีได้';
+
+  @override
+  String get photoTitle => 'เลือกจุดที่ต้องการวัดสี';
+
+  @override
+  String get photoTapHint => 'แตะบนภาพเพื่อเลือกจุดที่ต้องการวัด';
+
+  @override
+  String get photoMeasured => 'สีที่วัดได้';
+
+  @override
+  String photoRgb(int r, int g, int b) {
+    return 'RGB $r, $g, $b';
+  }
+
+  @override
+  String get photoRetake => 'ถ่ายใหม่';
+
+  @override
+  String get photoPickAnother => 'เลือกภาพอื่น';
+
+  @override
+  String get photoProcessing => 'กำลังเปิดภาพ…';
+
+  @override
+  String get photoDecodeError => 'เปิดไฟล์นี้เป็นภาพไม่ได้';
 }
