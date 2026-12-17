@@ -8,6 +8,7 @@ import '../../../core/accessibility/thai_voice_help.dart';
 import '../../../core/accessibility/tts_service.dart';
 import '../../../core/ai/analysis_pipeline.dart';
 import '../../../core/storage/settings_store.dart';
+import '../../history/data/analysis_history_repository.dart';
 import '../../../core/theme/color_tokens.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../l10n/app_localizations.dart';
@@ -61,6 +62,34 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
   late final TtsService _tts = ref.read(ttsServiceProvider);
   bool _showThaiVoiceHelp = false;
 
+  /// บันทึกภาพด้วยหรือไม่ (ค่าเริ่มต้นปิด เพื่อความเป็นส่วนตัว)
+  bool _saveImage = false;
+  bool _saving = false;
+
+  /// ผลปัจจุบันบันทึกแล้ว (เลือกจุดใหม่แล้วบันทึกได้อีก)
+  bool _saved = false;
+
+  Future<void> _save() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _saving = true);
+    try {
+      await ref.read(analysisHistoryRepositoryProvider).saveColorAnalysis(
+            _result,
+            saveImage: _saveImage,
+            imageBytes: widget.bytes,
+          );
+      if (!mounted) return;
+      setState(() => _saved = true);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.resultSaved)));
+    } catch (_) {
+      if (!mounted) return;
+      messenger.showSnackBar(SnackBar(content: Text(l10n.resultSaveError)));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
   AnalysisResult _analyze(Offset p) =>
       ref.read(analysisPipelineProvider).analyze(widget.image, p.dx, p.dy);
 
@@ -100,6 +129,7 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
     if (!identical(oldWidget.image, widget.image)) {
       _point = const Offset(0.5, 0.5);
       _result = _analyze(_point);
+      _saved = false;
       WidgetsBinding.instance.addPostFrameCallback((_) => _autoSpeak());
     }
   }
@@ -108,6 +138,7 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
     setState(() {
       _point = fraction;
       _result = _analyze(fraction);
+      _saved = false;
     });
     _autoSpeak();
   }
@@ -231,11 +262,27 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
                               setState(() => _showThaiVoiceHelp = false),
                         ),
                       ],
+                      SwitchListTile(
+                        key: const Key('saveImageSwitch'),
+                        contentPadding: EdgeInsets.zero,
+                        secondary: const Icon(Icons.image_outlined),
+                        title: Text(l10n.resultSaveImage),
+                        subtitle: Text(l10n.resultSaveImageHint),
+                        value: _saveImage,
+                        onChanged: (v) => setState(() => _saveImage = v),
+                      ),
+                      const SizedBox(height: 8),
                       const SizedBox(height: 16),
                       Wrap(
                         spacing: 12,
                         runSpacing: 12,
                         children: [
+                          AppButton(
+                            key: const Key('saveButton'),
+                            label: _saved ? l10n.resultSaved : l10n.resultSave,
+                            icon: _saved ? Icons.check : Icons.save_outlined,
+                            onPressed: _saved || _saving ? null : _save,
+                          ),
                           AppButton(
                             key: const Key('speakAgainButton'),
                             label: l10n.resultSpeakAgain,

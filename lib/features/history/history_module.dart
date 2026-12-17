@@ -1,11 +1,12 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/navigation/feature_module.dart';
-import '../../core/navigation/placeholder_module.dart';
 import '../../l10n/app_localizations.dart';
+import 'presentation/history_page.dart';
 
-/// Screen 09 ประวัติ (หน้าชั่วคราว)
-class HistoryModule extends PlaceholderFeatureModule {
+/// Screen 09 ประวัติการวิเคราะห์
+class HistoryModule extends FeatureModule {
   const HistoryModule();
 
   @override
@@ -24,6 +25,15 @@ class HistoryModule extends PlaceholderFeatureModule {
   String get location => '/history';
 
   @override
+  List<RouteBase> get routes => [
+    GoRoute(
+      path: location,
+      name: id,
+      builder: (context, state) => const HistoryPage(),
+    ),
+  ];
+
+  @override
   bool get showOnDashboard => true;
 
   @override
@@ -31,11 +41,11 @@ class HistoryModule extends PlaceholderFeatureModule {
 
   @override
   List<OrbCommand> get orbCommands => const [
-        OrbCommand(
-          id: 'open_history',
-          location: '/history',
-          keywordsTh: ['ประวัติ', 'ผลที่ผ่านมา'],
-          keywordsEn: ['history'],
-        ),
-      ];
+    OrbCommand(
+      id: 'open_history',
+      location: '/history',
+      keywordsTh: ['ประวัติ', 'ผลที่ผ่านมา'],
+      keywordsEn: ['history'],
+    ),
+  ];
 }

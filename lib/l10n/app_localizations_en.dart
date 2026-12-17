@@ -471,4 +471,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSpeechRate => 'Speech rate';
+
+  @override
+  String get resultSave => 'Save';
+
+  @override
+  String get resultSaved => 'Saved';
+
+  @override
+  String get resultSaveImage => 'Also save the photo';
+
+  @override
+  String get resultSaveImageHint => 'The photo stays on this device only.';
+
+  @override
+  String get resultSaveError => 'Could not save. Please try again.';
+
+  @override
+  String get historySearchHint => 'Search by color name or type';
+
+  @override
+  String get historyFilterAll => 'All';
+
+  @override
+  String get historyEmpty =>
+      'No history yet. Tap Save on a result to keep it here.';
+
+  @override
+  String get historyNoMatch => 'Nothing matches your search.';
+
+  @override
+  String get historyDeleteAll => 'Delete all';
+
+  @override
+  String get historyDeleteAllTitle => 'Delete all history?';
+
+  @override
+  String get historyDeleteAllBody =>
+      'All saved results and photos will be removed from this device. This cannot be undone.';
+
+  @override
+  String get historyDeleteOne => 'Delete this item';
+
+  @override
+  String get historyDeleteTitle => 'Delete this item?';
+
+  @override
+  String get historyDeleteBody =>
+      'The result and its photo (if any) will be removed from this device. This cannot be undone.';
+
+  @override
+  String get historyDelete => 'Delete';
+
+  @override
+  String get historyCancel => 'Cancel';
+
+  @override
+  String get historyDeleted => 'Deleted';
+
+  @override
+  String get historyHasPhoto => 'Photo saved';
+
+  @override
+  String get historySwipeHint =>
+      'Swipe left on an item, or use its delete button, to remove it.';
 }

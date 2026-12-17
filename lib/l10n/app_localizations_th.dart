@@ -467,4 +467,68 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get settingsSpeechRate => 'ความเร็วเสียงอ่าน';
+
+  @override
+  String get resultSave => 'บันทึก';
+
+  @override
+  String get resultSaved => 'บันทึกแล้ว';
+
+  @override
+  String get resultSaveImage => 'บันทึกภาพด้วย';
+
+  @override
+  String get resultSaveImageHint => 'ภาพจะเก็บไว้ในเครื่องนี้เท่านั้น';
+
+  @override
+  String get resultSaveError => 'บันทึกไม่สำเร็จ ลองอีกครั้ง';
+
+  @override
+  String get historySearchHint => 'ค้นหาด้วยชื่อสีหรือประเภท';
+
+  @override
+  String get historyFilterAll => 'ทั้งหมด';
+
+  @override
+  String get historyEmpty =>
+      'ยังไม่มีประวัติ กดบันทึกในหน้าผลวิเคราะห์เพื่อเก็บไว้ที่นี่';
+
+  @override
+  String get historyNoMatch => 'ไม่พบรายการที่ตรงกับการค้นหา';
+
+  @override
+  String get historyDeleteAll => 'ลบทั้งหมด';
+
+  @override
+  String get historyDeleteAllTitle => 'ลบประวัติทั้งหมด?';
+
+  @override
+  String get historyDeleteAllBody =>
+      'ผลที่บันทึกและภาพทั้งหมดจะถูกลบออกจากเครื่องนี้ และย้อนกลับไม่ได้';
+
+  @override
+  String get historyDeleteOne => 'ลบรายการนี้';
+
+  @override
+  String get historyDeleteTitle => 'ลบรายการนี้?';
+
+  @override
+  String get historyDeleteBody =>
+      'ผลนี้และภาพ (ถ้ามี) จะถูกลบออกจากเครื่องนี้ และย้อนกลับไม่ได้';
+
+  @override
+  String get historyDelete => 'ลบ';
+
+  @override
+  String get historyCancel => 'ยกเลิก';
+
+  @override
+  String get historyDeleted => 'ลบแล้ว';
+
+  @override
+  String get historyHasPhoto => 'มีภาพที่บันทึกไว้';
+
+  @override
+  String get historySwipeHint =>
+      'ปัดรายการไปทางซ้าย หรือกดปุ่มลบของรายการ เพื่อลบ';
 }

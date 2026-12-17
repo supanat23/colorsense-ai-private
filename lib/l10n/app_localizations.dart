@@ -922,6 +922,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Speech rate'**
   String get settingsSpeechRate;
+
+  /// No description provided for @resultSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get resultSave;
+
+  /// No description provided for @resultSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get resultSaved;
+
+  /// No description provided for @resultSaveImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Also save the photo'**
+  String get resultSaveImage;
+
+  /// No description provided for @resultSaveImageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo stays on this device only.'**
+  String get resultSaveImageHint;
+
+  /// No description provided for @resultSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Please try again.'**
+  String get resultSaveError;
+
+  /// No description provided for @historySearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by color name or type'**
+  String get historySearchHint;
+
+  /// No description provided for @historyFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get historyFilterAll;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No history yet. Tap Save on a result to keep it here.'**
+  String get historyEmpty;
+
+  /// No description provided for @historyNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches your search.'**
+  String get historyNoMatch;
+
+  /// No description provided for @historyDeleteAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all'**
+  String get historyDeleteAll;
+
+  /// No description provided for @historyDeleteAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all history?'**
+  String get historyDeleteAllTitle;
+
+  /// No description provided for @historyDeleteAllBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All saved results and photos will be removed from this device. This cannot be undone.'**
+  String get historyDeleteAllBody;
+
+  /// No description provided for @historyDeleteOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this item'**
+  String get historyDeleteOne;
+
+  /// No description provided for @historyDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this item?'**
+  String get historyDeleteTitle;
+
+  /// No description provided for @historyDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The result and its photo (if any) will be removed from this device. This cannot be undone.'**
+  String get historyDeleteBody;
+
+  /// No description provided for @historyDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get historyDelete;
+
+  /// No description provided for @historyCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get historyCancel;
+
+  /// No description provided for @historyDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get historyDeleted;
+
+  /// No description provided for @historyHasPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo saved'**
+  String get historyHasPhoto;
+
+  /// No description provided for @historySwipeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe left on an item, or use its delete button, to remove it.'**
+  String get historySwipeHint;
 }
 
 class _AppLocalizationsDelegate

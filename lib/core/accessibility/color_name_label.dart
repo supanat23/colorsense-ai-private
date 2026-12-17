@@ -25,7 +25,8 @@ class ColorNameLabel extends StatelessWidget {
     this.style,
     this.symbolSize,
     this.textKey,
-  }) : approximate = false;
+    this.approximate = false,
+  });
 
   final ColorReference reference;
   final bool approximate;

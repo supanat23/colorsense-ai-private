@@ -2,11 +2,17 @@ import 'dart:io';
 
 import 'package:colorsense_ai/core/accessibility/tts_service.dart';
 import 'package:colorsense_ai/core/ai/offline/color_classifier.dart';
+import 'package:colorsense_ai/core/storage/app_database.dart';
+import 'package:colorsense_ai/core/storage/database_seeder.dart';
+import 'package:colorsense_ai/features/history/data/history_image_store.dart';
+import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
+import 'package:drift/native.dart';
 import 'package:colorsense_ai/app.dart';
 import 'package:colorsense_ai/core/storage/settings_store.dart';
 import 'package:colorsense_ai/core/theme/theme_providers.dart';
 import 'package:colorsense_ai/core/theme/theme_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart' show addTearDown;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -40,6 +46,8 @@ Future<ProviderContainer> makeContainer({
   bool onboarded = true,
   List overrides = const [],
   TtsService? tts,
+  AppDatabase? database,
+  HistoryImageStore? images,
 }) async {
   final store = await makeSettingsStore(
     initial: {'settings.onboardingDone': onboarded, ...prefs},
@@ -51,6 +59,12 @@ Future<ProviderContainer> makeContainer({
       settingsStoreProvider.overrideWithValue(store),
       colorClassifierProvider.overrideWithValue(loadTestClassifier()),
       ttsServiceProvider.overrideWithValue(tts ?? FakeTts()),
+      appDatabaseProvider.overrideWithValue(
+        database ?? await makeTestDatabase(),
+      ),
+      historyImageStoreProvider.overrideWithValue(
+        images ?? makeTestImageStore(),
+      ),
       ...overrides,
     ],
   );
@@ -85,4 +99,37 @@ class FakeTts implements TtsService {
 
   @override
   Future<void> stop() async => stops++;
+}
+
+/// ฐานข้อมูลในหน่วยความจำที่ seed แล้ว (ปิดเองเมื่อจบเทสต์)
+Future<AppDatabase> makeTestDatabase({bool seed = true}) async {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  final db = AppDatabase(
+    DatabaseConnection(
+      NativeDatabase.memory(),
+      closeStreamsSynchronously: true,
+    ),
+  );
+  addTearDown(db.close);
+  if (seed) {
+    await seedDatabase(
+      db,
+      themes: loadTestThemes(),
+      classifier: loadTestClassifier(),
+    );
+  }
+  return db;
+}
+
+/// ที่เก็บภาพในโฟลเดอร์ชั่วคราว (ลบเองเมื่อจบเทสต์)
+HistoryImageStore makeTestImageStore() {
+  final dir = Directory.systemTemp.createTempSync('colorsense_test_');
+  addTearDown(() {
+    try {
+      if (dir.existsSync()) dir.deleteSync(recursive: true);
+    } on FileSystemException {
+      // Windows อาจยังล็อกไฟล์ภาพที่ Image.file เปิดอยู่ ปล่อยให้ระบบลบโฟลเดอร์ชั่วคราวเอง
+    }
+  });
+  return HistoryImageStore(() async => Directory('${dir.path}/history_images'));
 }

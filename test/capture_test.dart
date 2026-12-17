@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:colorsense_ai/core/accessibility/coloradd_symbol.dart';
@@ -6,6 +7,9 @@ import 'package:colorsense_ai/core/ai/analysis_pipeline.dart';
 import 'package:colorsense_ai/core/ai/offline/color_classifier.dart';
 import 'package:colorsense_ai/core/ai/offline/pixel_sampler.dart';
 import 'package:colorsense_ai/core/device/camera_service.dart';
+import 'package:colorsense_ai/core/storage/app_database.dart';
+import 'package:colorsense_ai/features/history/data/analysis_history_repository.dart';
+import 'package:colorsense_ai/features/history/data/history_image_store.dart';
 import 'package:colorsense_ai/core/device/permission_service.dart';
 import 'package:colorsense_ai/core/navigation/app_router.dart';
 import 'package:colorsense_ai/core/theme/app_theme.dart';
@@ -113,7 +117,12 @@ class Harness {
     this.gallery,
     this.cameras,
     this.tts,
+    this.db,
+    this.images,
   );
+
+  final AppDatabase db;
+  final HistoryImageStore images;
 
   final ProviderContainer container;
   final FakePermissions permissions;
@@ -150,12 +159,16 @@ Future<Harness> openCapture(
   final gallery = FakeGallery();
   final cameras = <FakeCamera>[];
   final fakeTts = tts ?? FakeTts();
+  final db = await makeTestDatabase();
+  final images = makeTestImageStore();
   final c = ProviderContainer(
     overrides: [
       themeRepositoryProvider.overrideWithValue(loadTestThemes()),
       settingsStoreProvider.overrideWithValue(store),
       colorClassifierProvider.overrideWithValue(loadTestClassifier()),
       ttsServiceProvider.overrideWithValue(fakeTts),
+      appDatabaseProvider.overrideWithValue(db),
+      historyImageStoreProvider.overrideWithValue(images),
       permissionServiceProvider.overrideWithValue(permissions),
       galleryPickerProvider.overrideWithValue(gallery),
       cameraServiceFactoryProvider.overrideWithValue(() {
@@ -173,7 +186,7 @@ Future<Harness> openCapture(
   await tester.pumpAndSettle();
   c.read(appRouterProvider).push('/analyze');
   await tester.pumpAndSettle();
-  return Harness(c, permissions, gallery, cameras, fakeTts);
+  return Harness(c, permissions, gallery, cameras, fakeTts, db, images);
 }
 
 String textOf(WidgetTester tester, String key) =>
@@ -492,6 +505,60 @@ void main() {
     test('ttsLocaleFor', () {
       expect(ttsLocaleFor('th'), 'th-TH');
       expect(ttsLocaleFor('en'), 'en-US');
+    });
+  });
+
+  group('บันทึกผล', () {
+    Future<HistoryEntry> saveFromScreen(
+      WidgetTester tester,
+      Harness h, {
+      required bool withPhoto,
+    }) async {
+      await tester.tap(find.byKey(const Key('shutterButton')));
+      await tester.pumpAndSettle();
+      final sw = tester.widget<SwitchListTile>(
+        find.byKey(const Key('saveImageSwitch')),
+      );
+      expect(sw.value, isFalse, reason: 'ค่าเริ่มต้นต้องไม่บันทึกภาพ');
+      if (withPhoto) {
+        await tester.ensureVisible(find.byKey(const Key('saveImageSwitch')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('saveImageSwitch')));
+        await tester.pumpAndSettle();
+      }
+      await tester.ensureVisible(find.byKey(const Key('saveButton')));
+      await tester.pumpAndSettle();
+      await tester.runAsync(() async {
+        await tester.tap(find.byKey(const Key('saveButton')));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      });
+      await tester.pumpAndSettle();
+      expect(find.text('Saved'), findsWidgets);
+      final entries = await tester.runAsync(
+        () => AnalysisHistoryRepository(h.db, h.images).search(),
+      );
+      expect(entries, hasLength(1));
+      return entries!.single;
+    }
+
+    testWidgets('กดบันทึกโดยไม่บันทึกภาพ: ไม่มีไฟล์ภาพ', (tester) async {
+      final h = await openCapture(tester);
+      final e = await saveFromScreen(tester, h, withPhoto: false);
+      expect(e.imagePath, isNull);
+      expect(e.color!.hex, '#3366CC');
+      expect(e.summaryEn, 'Bright blue');
+    });
+
+    testWidgets('เปิด "บันทึกภาพด้วย": ไฟล์ภาพเป็นไบต์เดิมทุกไบต์', (
+      tester,
+    ) async {
+      final h = await openCapture(tester);
+      final e = await saveFromScreen(tester, h, withPhoto: true);
+      expect(e.imagePath, isNotNull);
+      final bytes = await tester.runAsync(
+        () => File(e.imagePath!).readAsBytes(),
+      );
+      expect(bytes, stripesPng());
     });
   });
 }
