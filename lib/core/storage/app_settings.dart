@@ -16,6 +16,7 @@ class AppSettings {
     this.accent = NormalAccent.purple,
     this.fontScale = 1.0,
     this.speechRate = 0.5,
+    this.autoSpeak = true,
     this.aiMode = AiMode.offline,
     this.metricsEnabled = false,
     this.onboardingDone = false,
@@ -30,6 +31,9 @@ class AppSettings {
 
   /// ความเร็วเสียงอ่าน 0.0 ถึง 1.0
   final double speechRate;
+
+  /// อ่านผลวิเคราะห์ออกเสียงอัตโนมัติ
+  final bool autoSpeak;
   final AiMode aiMode;
   final bool metricsEnabled;
   final bool onboardingDone;
@@ -43,17 +47,21 @@ class AppSettings {
     NormalAccent? accent,
     double? fontScale,
     double? speechRate,
+    bool? autoSpeak,
     AiMode? aiMode,
     bool? metricsEnabled,
     bool? onboardingDone,
   }) {
     return AppSettings(
-      language: identical(language, _keep) ? this.language : language as String?,
+      language: identical(language, _keep)
+          ? this.language
+          : language as String?,
       themeMode: themeMode ?? this.themeMode,
       visionProfile: visionProfile ?? this.visionProfile,
       accent: accent ?? this.accent,
       fontScale: fontScale ?? this.fontScale,
       speechRate: speechRate ?? this.speechRate,
+      autoSpeak: autoSpeak ?? this.autoSpeak,
       aiMode: aiMode ?? this.aiMode,
       metricsEnabled: metricsEnabled ?? this.metricsEnabled,
       onboardingDone: onboardingDone ?? this.onboardingDone,
@@ -69,11 +77,22 @@ class AppSettings {
       other.accent == accent &&
       other.fontScale == fontScale &&
       other.speechRate == speechRate &&
+      other.autoSpeak == autoSpeak &&
       other.aiMode == aiMode &&
       other.metricsEnabled == metricsEnabled &&
       other.onboardingDone == onboardingDone;
 
   @override
-  int get hashCode => Object.hash(language, themeMode, visionProfile, accent,
-      fontScale, speechRate, aiMode, metricsEnabled, onboardingDone);
+  int get hashCode => Object.hash(
+    language,
+    themeMode,
+    visionProfile,
+    accent,
+    fontScale,
+    speechRate,
+    autoSpeak,
+    aiMode,
+    metricsEnabled,
+    onboardingDone,
+  );
 }

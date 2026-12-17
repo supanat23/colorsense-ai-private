@@ -1,3 +1,5 @@
 /* iOS permission prompts (th) */
 "NSCameraUsageDescription" = "ColorSense AI ใช้กล้องเพื่อวิเคราะห์และบอกชื่อสีของสิ่งที่คุณเล็ง ภาพจะอยู่ในเครื่องเท่านั้น เว้นแต่คุณเลือกส่งเอง";
 "NSPhotoLibraryUsageDescription" = "ColorSense AI เปิดภาพที่คุณเลือกเพื่อวิเคราะห์สี ภาพจะอยู่ในเครื่องเท่านั้น เว้นแต่คุณเลือกส่งเอง";
+"NSMicrophoneUsageDescription" = "ColorSense AI ใช้ไมโครโฟนเพื่อฟังคำสั่งเสียง เช่น “วิเคราะห์สี”";
+"NSSpeechRecognitionUsageDescription" = "ColorSense AI แปลงคำสั่งเสียงเป็นข้อความเพื่อเปิดฟีเจอร์ บางเครื่องอาจประมวลผลเสียงผ่านบริการรู้จำเสียงของ Apple";

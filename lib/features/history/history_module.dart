@@ -34,7 +34,7 @@ class HistoryModule extends PlaceholderFeatureModule {
         OrbCommand(
           id: 'open_history',
           location: '/history',
-          keywordsTh: ['ประวัติ'],
+          keywordsTh: ['ประวัติ', 'ผลที่ผ่านมา'],
           keywordsEn: ['history'],
         ),
       ];

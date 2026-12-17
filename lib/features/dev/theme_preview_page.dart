@@ -35,7 +35,10 @@ class ThemePreviewPage extends ConsumerWidget {
             value: profile,
             items: [
               for (final p in VisionProfile.values)
-                DropdownMenuItem(value: p, child: Text(visionProfileLabel(l10n, p))),
+                DropdownMenuItem(
+                  value: p,
+                  child: Text(visionProfileLabel(l10n, p)),
+                ),
             ],
             onChanged: (p) {
               if (p != null) ref.read(visionProfileProvider.notifier).select(p);
@@ -58,6 +61,28 @@ class ThemePreviewPage extends ConsumerWidget {
           Text(l10n.fontScaleLabel, style: text.titleMedium),
           const SizedBox(height: 8),
           const _FontScalePicker(),
+          const SizedBox(height: 8),
+          // ชั่วคราวจนกว่าหน้าตั้งค่าจะเสร็จ (Phase 10)
+          SwitchListTile(
+            key: const Key('autoSpeakSwitch'),
+            contentPadding: EdgeInsets.zero,
+            secondary: const Icon(Icons.record_voice_over_outlined),
+            title: Text(l10n.settingsAutoSpeak),
+            value: ref.watch(settingsProvider.select((s) => s.autoSpeak)),
+            onChanged: (v) =>
+                ref.read(settingsProvider.notifier).setAutoSpeak(v),
+          ),
+          Text(l10n.settingsSpeechRate, style: text.titleMedium),
+          Slider(
+            key: const Key('speechRateSlider'),
+            value: ref.watch(settingsProvider.select((s) => s.speechRate)),
+            divisions: 10,
+            label: ref
+                .watch(settingsProvider.select((s) => s.speechRate))
+                .toStringAsFixed(1),
+            onChanged: (v) =>
+                ref.read(settingsProvider.notifier).setSpeechRate(v),
+          ),
           const SizedBox(height: 16),
           if (profile == VisionProfile.normal) ...[
             Text(l10n.accentLabel, style: text.titleMedium),
@@ -125,7 +150,8 @@ class ThemePreviewPage extends ConsumerWidget {
           const SizedBox(height: 16),
           Text(l10n.tokensSectionTitle, style: text.titleMedium),
           const SizedBox(height: 8),
-          for (final e in t.toMap().entries) _TokenSwatch(name: e.key, color: e.value),
+          for (final e in t.toMap().entries)
+            _TokenSwatch(name: e.key, color: e.value),
         ],
       ),
     );
@@ -200,10 +226,10 @@ class _AccentPicker extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final accent = ref.watch(normalAccentProvider);
     String label(NormalAccent a) => switch (a) {
-          NormalAccent.blue => l10n.accentBlue,
-          NormalAccent.teal => l10n.accentTeal,
-          NormalAccent.purple => l10n.accentPurple,
-        };
+      NormalAccent.blue => l10n.accentBlue,
+      NormalAccent.teal => l10n.accentTeal,
+      NormalAccent.purple => l10n.accentPurple,
+    };
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -212,7 +238,8 @@ class _AccentPicker extends ConsumerWidget {
           ChoiceChip(
             label: Text(label(a)),
             selected: accent == a,
-            onSelected: (_) => ref.read(normalAccentProvider.notifier).select(a),
+            onSelected: (_) =>
+                ref.read(normalAccentProvider.notifier).select(a),
           ),
       ],
     );
@@ -241,9 +268,7 @@ class _StatusRow extends StatelessWidget {
           const SizedBox(width: 12),
           Text(
             label,
-            style: Theme.of(context)
-                .textTheme
-                .titleMedium
+            style: Theme.of(context).textTheme.titleMedium
                 ?.copyWith(color: color, fontWeight: FontWeight.w600),
           ),
         ],

@@ -47,8 +47,8 @@ class SmartAnalysisModule extends FeatureModule {
         OrbCommand(
           id: 'analyze_color',
           location: '/analyze',
-          keywordsTh: ['วิเคราะห์สี', 'อ่านสี'],
-          keywordsEn: ['analyze color', 'read color'],
+          keywordsTh: ['วิเคราะห์สี', 'อ่านสี', 'บอกสี', 'ดูสี'],
+          keywordsEn: ['analyze color', 'read color', 'analyse color', 'what color'],
         ),
       ];
 }

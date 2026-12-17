@@ -394,4 +394,77 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get aboutNotMedical => 'แอปนี้ช่วยระบุสี ไม่ใช่การวินิจฉัยทางการแพทย์';
+
+  @override
+  String speakResult(String name, String level) {
+    return 'สี$name ความมั่นใจ$level';
+  }
+
+  @override
+  String speakResultNear(String name, String level) {
+    return 'ใกล้เคียงสี$name ความมั่นใจ$level';
+  }
+
+  @override
+  String get confidenceWordHigh => 'สูง';
+
+  @override
+  String get confidenceWordMedium => 'ปานกลาง';
+
+  @override
+  String get confidenceWordLow => 'ต่ำ';
+
+  @override
+  String get resultSpeakAgain => 'อ่านอีกครั้ง';
+
+  @override
+  String get ttsThaiMissingTitle => 'เครื่องนี้ยังไม่มีเสียงอ่านภาษาไทย';
+
+  @override
+  String get ttsThaiMissingAndroid =>
+      'วิธีติดตั้ง: เปิด การตั้งค่า > ระบบ > ภาษาและการป้อนข้อมูล > เอาต์พุตการอ่านออกเสียง เลือก Speech Services by Google แล้วเข้าการตั้งค่าของบริการ > ติดตั้งข้อมูลเสียง แล้วดาวน์โหลดภาษาไทย (ชื่อเมนูอาจต่างกันในแต่ละยี่ห้อ)';
+
+  @override
+  String get ttsThaiMissingIos =>
+      'วิธีติดตั้ง: เปิด การตั้งค่า > การช่วยการเข้าถึง > เนื้อหาที่พูด > เสียง เลือกภาษาไทย แล้วดาวน์โหลดเสียง';
+
+  @override
+  String get ttsHelpDismiss => 'ปิด';
+
+  @override
+  String get voiceCommandButton => 'สั่งด้วยเสียง';
+
+  @override
+  String get voiceListening => 'กำลังฟัง… พูดคำสั่งได้เลย';
+
+  @override
+  String voiceHeard(String text) {
+    return 'ได้ยินว่า “$text”';
+  }
+
+  @override
+  String get voiceNotUnderstood => 'ขอโทษ ไม่เข้าใจคำสั่งนี้';
+
+  @override
+  String get voiceAvailableCommands => 'คำสั่งที่ใช้ได้';
+
+  @override
+  String get voiceNoSpeech => 'ไม่ได้ยินเสียงพูด ลองอีกครั้ง';
+
+  @override
+  String get voiceUnavailable =>
+      'ใช้คำสั่งเสียงไม่ได้ ตรวจสิทธิ์ไมโครโฟนและการรู้จำเสียงในการตั้งค่าของเครื่อง';
+
+  @override
+  String get voiceTryAgain => 'ลองอีกครั้ง';
+
+  @override
+  String get voiceOnlineNote =>
+      'บางเครื่องรู้จำเสียงภาษาไทยได้เฉพาะเมื่อต่ออินเทอร์เน็ต';
+
+  @override
+  String get settingsAutoSpeak => 'อ่านผลออกเสียงอัตโนมัติ';
+
+  @override
+  String get settingsSpeechRate => 'ความเร็วเสียงอ่าน';
 }

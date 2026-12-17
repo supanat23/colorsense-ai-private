@@ -4,7 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/accessibility/thai_voice_help.dart';
+import '../../../core/accessibility/tts_service.dart';
 import '../../../core/ai/analysis_pipeline.dart';
+import '../../../core/storage/settings_store.dart';
 import '../../../core/theme/color_tokens.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../l10n/app_localizations.dart';
@@ -55,9 +58,41 @@ class PhotoSampleView extends ConsumerStatefulWidget {
 class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
   Offset _point = const Offset(0.5, 0.5);
   late AnalysisResult _result = _analyze(_point);
+  late final TtsService _tts = ref.read(ttsServiceProvider);
+  bool _showThaiVoiceHelp = false;
 
   AnalysisResult _analyze(Offset p) =>
       ref.read(analysisPipelineProvider).analyze(widget.image, p.dx, p.dy);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _autoSpeak());
+  }
+
+  @override
+  void dispose() {
+    _tts.stop();
+    super.dispose();
+  }
+
+  /// อ่านผลอัตโนมัติหลังวิเคราะห์ (ปิดได้ในการตั้งค่า)
+  void _autoSpeak() {
+    if (mounted && ref.read(settingsProvider).autoSpeak) _speak();
+  }
+
+  Future<void> _speak() async {
+    final l10n = AppLocalizations.of(context);
+    final lang = l10n.localeName;
+    final outcome = await _tts.speak(
+      spokenResult(l10n, _result.match),
+      languageCode: lang,
+      rate: ref.read(settingsProvider).speechRate,
+    );
+    if (mounted && outcome == SpeakOutcome.missingVoice && lang == 'th') {
+      setState(() => _showThaiVoiceHelp = true);
+    }
+  }
 
   @override
   void didUpdateWidget(PhotoSampleView oldWidget) {
@@ -65,13 +100,17 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
     if (!identical(oldWidget.image, widget.image)) {
       _point = const Offset(0.5, 0.5);
       _result = _analyze(_point);
+      WidgetsBinding.instance.addPostFrameCallback((_) => _autoSpeak());
     }
   }
 
-  void _select(Offset fraction) => setState(() {
-    _point = fraction;
-    _result = _analyze(fraction);
-  });
+  void _select(Offset fraction) {
+    setState(() {
+      _point = fraction;
+      _result = _analyze(fraction);
+    });
+    _autoSpeak();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -184,11 +223,26 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
                       ),
                       const SizedBox(height: 12),
                       AnalysisResultPanel(result: _result),
+                      if (_showThaiVoiceHelp) ...[
+                        const SizedBox(height: 12),
+                        ThaiVoiceHelp(
+                          key: const Key('thaiVoiceHelp'),
+                          onDismiss: () =>
+                              setState(() => _showThaiVoiceHelp = false),
+                        ),
+                      ],
                       const SizedBox(height: 16),
                       Wrap(
                         spacing: 12,
                         runSpacing: 12,
                         children: [
+                          AppButton(
+                            key: const Key('speakAgainButton'),
+                            label: l10n.resultSpeakAgain,
+                            icon: Icons.volume_up_outlined,
+                            variant: AppButtonVariant.secondary,
+                            onPressed: _speak,
+                          ),
                           AppButton(
                             key: const Key('retakeButton'),
                             label: l10n.photoRetake,

@@ -398,4 +398,77 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aboutNotMedical =>
       'This app helps identify colors. It is not a medical diagnosis.';
+
+  @override
+  String speakResult(String name, String level) {
+    return '$name, $level confidence';
+  }
+
+  @override
+  String speakResultNear(String name, String level) {
+    return 'Close to $name, $level confidence';
+  }
+
+  @override
+  String get confidenceWordHigh => 'high';
+
+  @override
+  String get confidenceWordMedium => 'medium';
+
+  @override
+  String get confidenceWordLow => 'low';
+
+  @override
+  String get resultSpeakAgain => 'Read again';
+
+  @override
+  String get ttsThaiMissingTitle => 'This device has no Thai voice yet';
+
+  @override
+  String get ttsThaiMissingAndroid =>
+      'To install it: open Settings > System > Languages & input > Text-to-speech output, choose Speech Services by Google, open its settings > Install voice data, then download Thai. Menu names can differ by phone brand.';
+
+  @override
+  String get ttsThaiMissingIos =>
+      'To install it: open Settings > Accessibility > Spoken Content > Voices, choose Thai, then download a voice.';
+
+  @override
+  String get ttsHelpDismiss => 'Dismiss';
+
+  @override
+  String get voiceCommandButton => 'Voice command';
+
+  @override
+  String get voiceListening => 'Listening… say a command';
+
+  @override
+  String voiceHeard(String text) {
+    return 'Heard: “$text”';
+  }
+
+  @override
+  String get voiceNotUnderstood => 'Sorry, I didn\'t understand that command.';
+
+  @override
+  String get voiceAvailableCommands => 'Commands you can say';
+
+  @override
+  String get voiceNoSpeech => 'No speech was heard. Try again.';
+
+  @override
+  String get voiceUnavailable =>
+      'Voice commands are not available. Check microphone permission and speech recognition in your phone settings.';
+
+  @override
+  String get voiceTryAgain => 'Try again';
+
+  @override
+  String get voiceOnlineNote =>
+      'Some phones recognize Thai speech only when online.';
+
+  @override
+  String get settingsAutoSpeak => 'Read results aloud automatically';
+
+  @override
+  String get settingsSpeechRate => 'Speech rate';
 }

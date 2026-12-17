@@ -35,7 +35,7 @@ class SettingsModule extends PlaceholderFeatureModule {
           id: 'open_settings',
           location: '/settings',
           keywordsTh: ['ตั้งค่า'],
-          keywordsEn: ['settings'],
+          keywordsEn: ['settings', 'setting'],
         ),
       ];
 }

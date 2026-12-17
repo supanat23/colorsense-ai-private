@@ -796,6 +796,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This app helps identify colors. It is not a medical diagnosis.'**
   String get aboutNotMedical;
+
+  /// No description provided for @speakResult.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {level} confidence'**
+  String speakResult(String name, String level);
+
+  /// No description provided for @speakResultNear.
+  ///
+  /// In en, this message translates to:
+  /// **'Close to {name}, {level} confidence'**
+  String speakResultNear(String name, String level);
+
+  /// No description provided for @confidenceWordHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'high'**
+  String get confidenceWordHigh;
+
+  /// No description provided for @confidenceWordMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'medium'**
+  String get confidenceWordMedium;
+
+  /// No description provided for @confidenceWordLow.
+  ///
+  /// In en, this message translates to:
+  /// **'low'**
+  String get confidenceWordLow;
+
+  /// No description provided for @resultSpeakAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Read again'**
+  String get resultSpeakAgain;
+
+  /// No description provided for @ttsThaiMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no Thai voice yet'**
+  String get ttsThaiMissingTitle;
+
+  /// No description provided for @ttsThaiMissingAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'To install it: open Settings > System > Languages & input > Text-to-speech output, choose Speech Services by Google, open its settings > Install voice data, then download Thai. Menu names can differ by phone brand.'**
+  String get ttsThaiMissingAndroid;
+
+  /// No description provided for @ttsThaiMissingIos.
+  ///
+  /// In en, this message translates to:
+  /// **'To install it: open Settings > Accessibility > Spoken Content > Voices, choose Thai, then download a voice.'**
+  String get ttsThaiMissingIos;
+
+  /// No description provided for @ttsHelpDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get ttsHelpDismiss;
+
+  /// No description provided for @voiceCommandButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice command'**
+  String get voiceCommandButton;
+
+  /// No description provided for @voiceListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening… say a command'**
+  String get voiceListening;
+
+  /// No description provided for @voiceHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'Heard: “{text}”'**
+  String voiceHeard(String text);
+
+  /// No description provided for @voiceNotUnderstood.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, I didn\'t understand that command.'**
+  String get voiceNotUnderstood;
+
+  /// No description provided for @voiceAvailableCommands.
+  ///
+  /// In en, this message translates to:
+  /// **'Commands you can say'**
+  String get voiceAvailableCommands;
+
+  /// No description provided for @voiceNoSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'No speech was heard. Try again.'**
+  String get voiceNoSpeech;
+
+  /// No description provided for @voiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice commands are not available. Check microphone permission and speech recognition in your phone settings.'**
+  String get voiceUnavailable;
+
+  /// No description provided for @voiceTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get voiceTryAgain;
+
+  /// No description provided for @voiceOnlineNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Some phones recognize Thai speech only when online.'**
+  String get voiceOnlineNote;
+
+  /// No description provided for @settingsAutoSpeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Read results aloud automatically'**
+  String get settingsAutoSpeak;
+
+  /// No description provided for @settingsSpeechRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech rate'**
+  String get settingsSpeechRate;
 }
 
 class _AppLocalizationsDelegate

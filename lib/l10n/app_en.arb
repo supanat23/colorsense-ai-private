@@ -181,5 +181,53 @@
   "aboutColorAddReady": "The symbols in this app are drawn from the official ColorADD guide.",
   "aboutColorScienceTitle": "Color science",
   "aboutColorScienceBody": "Color differences use the CIEDE2000 formula, checked against the test data of Sharma, Wu and Dalal (2005), Color Research & Application 30(1).",
-  "aboutNotMedical": "This app helps identify colors. It is not a medical diagnosis."
+  "aboutNotMedical": "This app helps identify colors. It is not a medical diagnosis.",
+  "speakResult": "{name}, {level} confidence",
+  "@speakResult": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "speakResultNear": "Close to {name}, {level} confidence",
+  "@speakResultNear": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "confidenceWordHigh": "high",
+  "confidenceWordMedium": "medium",
+  "confidenceWordLow": "low",
+  "resultSpeakAgain": "Read again",
+  "ttsThaiMissingTitle": "This device has no Thai voice yet",
+  "ttsThaiMissingAndroid": "To install it: open Settings > System > Languages & input > Text-to-speech output, choose Speech Services by Google, open its settings > Install voice data, then download Thai. Menu names can differ by phone brand.",
+  "ttsThaiMissingIos": "To install it: open Settings > Accessibility > Spoken Content > Voices, choose Thai, then download a voice.",
+  "ttsHelpDismiss": "Dismiss",
+  "voiceCommandButton": "Voice command",
+  "voiceListening": "Listening… say a command",
+  "voiceHeard": "Heard: “{text}”",
+  "@voiceHeard": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceNotUnderstood": "Sorry, I didn't understand that command.",
+  "voiceAvailableCommands": "Commands you can say",
+  "voiceNoSpeech": "No speech was heard. Try again.",
+  "voiceUnavailable": "Voice commands are not available. Check microphone permission and speech recognition in your phone settings.",
+  "voiceTryAgain": "Try again",
+  "voiceOnlineNote": "Some phones recognize Thai speech only when online.",
+  "settingsAutoSpeak": "Read results aloud automatically",
+  "settingsSpeechRate": "Speech rate"
 }

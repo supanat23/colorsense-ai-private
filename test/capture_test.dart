@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:colorsense_ai/core/accessibility/coloradd_symbol.dart';
+import 'package:colorsense_ai/core/accessibility/tts_service.dart';
 import 'package:colorsense_ai/core/ai/analysis_pipeline.dart';
 import 'package:colorsense_ai/core/ai/offline/color_classifier.dart';
 import 'package:colorsense_ai/core/ai/offline/pixel_sampler.dart';
@@ -106,12 +107,19 @@ class FakeGallery implements GalleryPicker {
 }
 
 class Harness {
-  Harness(this.container, this.permissions, this.gallery, this.cameras);
+  Harness(
+    this.container,
+    this.permissions,
+    this.gallery,
+    this.cameras,
+    this.tts,
+  );
 
   final ProviderContainer container;
   final FakePermissions permissions;
   final FakeGallery gallery;
   final List<FakeCamera> cameras;
+  final FakeTts tts;
 }
 
 Future<Harness> openCapture(
@@ -121,6 +129,9 @@ Future<Harness> openCapture(
   bool cameraAvailable = true,
   double fontScale = 1.0,
   String themeMode = 'light',
+  String language = 'en',
+  bool autoSpeak = true,
+  FakeTts? tts,
 }) async {
   tester.view.physicalSize = const Size(1080, 2220);
   tester.view.devicePixelRatio = 3;
@@ -129,7 +140,8 @@ Future<Harness> openCapture(
   final store = await makeSettingsStore(
     initial: {
       'settings.onboardingDone': true,
-      'settings.language': 'en',
+      'settings.language': language,
+      'settings.autoSpeak': autoSpeak,
       'settings.fontScale': fontScale,
       'settings.themeMode': themeMode,
     },
@@ -137,11 +149,13 @@ Future<Harness> openCapture(
   final permissions = FakePermissions(permission, afterRequest: afterRequest);
   final gallery = FakeGallery();
   final cameras = <FakeCamera>[];
+  final fakeTts = tts ?? FakeTts();
   final c = ProviderContainer(
     overrides: [
       themeRepositoryProvider.overrideWithValue(loadTestThemes()),
       settingsStoreProvider.overrideWithValue(store),
       colorClassifierProvider.overrideWithValue(loadTestClassifier()),
+      ttsServiceProvider.overrideWithValue(fakeTts),
       permissionServiceProvider.overrideWithValue(permissions),
       galleryPickerProvider.overrideWithValue(gallery),
       cameraServiceFactoryProvider.overrideWithValue(() {
@@ -159,7 +173,7 @@ Future<Harness> openCapture(
   await tester.pumpAndSettle();
   c.read(appRouterProvider).push('/analyze');
   await tester.pumpAndSettle();
-  return Harness(c, permissions, gallery, cameras);
+  return Harness(c, permissions, gallery, cameras, fakeTts);
 }
 
 String textOf(WidgetTester tester, String key) =>
@@ -401,4 +415,83 @@ void main() {
       );
     });
   }
+
+  group('อ่านผลออกเสียง', () {
+    Future<void> shoot(WidgetTester tester) async {
+      await tester.tap(find.byKey(const Key('shutterButton')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('อ่านอัตโนมัติหลังวิเคราะห์ และทุกครั้งที่แตะจุดใหม่', (
+      tester,
+    ) async {
+      final h = await openCapture(tester);
+      await shoot(tester);
+      expect(h.tts.spoken.single.text, 'Bright blue, high confidence');
+      expect(h.tts.spoken.single.lang, 'en');
+      expect(h.tts.spoken.single.rate, 0.5);
+
+      final area = tester.getRect(find.byKey(const Key('photoTapArea')));
+      final rect = containRect(
+        area.size,
+        const Size(90, 60),
+      ).shift(area.topLeft);
+      await tester.tapAt(
+        rect.topLeft + Offset(rect.width * 0.15, rect.height * 0.5),
+      );
+      await tester.pumpAndSettle();
+      expect(h.tts.spoken.last.text, 'Red, high confidence');
+    });
+
+    testWidgets('ภาษาไทยอ่านว่า "สี<ชื่อ> ความมั่นใจ<ระดับ>"', (tester) async {
+      final h = await openCapture(tester, language: 'th');
+      await shoot(tester);
+      expect(h.tts.spoken.single.text, 'สีฟ้าเข้ม ความมั่นใจสูง');
+      expect(h.tts.spoken.single.lang, 'th');
+    });
+
+    testWidgets('ปิดอ่านอัตโนมัติได้ และกดอ่านอีกครั้งได้', (tester) async {
+      final h = await openCapture(tester, autoSpeak: false);
+      await shoot(tester);
+      expect(h.tts.spoken, isEmpty);
+      await tester.ensureVisible(find.byKey(const Key('speakAgainButton')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('speakAgainButton')));
+      await tester.pumpAndSettle();
+      expect(h.tts.spoken.single.text, 'Bright blue, high confidence');
+    });
+
+    testWidgets('ไม่มีเสียงภาษาไทย: แสดงวิธีติดตั้ง และปิดได้', (tester) async {
+      final h = await openCapture(
+        tester,
+        language: 'th',
+        tts: FakeTts(missingLanguages: {'th'}),
+      );
+      await shoot(tester);
+      expect(h.tts.spoken, isEmpty);
+      expect(find.byKey(const Key('thaiVoiceHelp')), findsOneWidget);
+      expect(find.byKey(const Key('thaiVoiceSteps')), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const Key('thaiVoiceDismiss')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('thaiVoiceDismiss')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('thaiVoiceHelp')), findsNothing);
+    });
+
+    testWidgets('ออกจากหน้าผลแล้วหยุดเสียง', (tester) async {
+      final h = await openCapture(tester);
+      await shoot(tester);
+      final before = h.tts.stops;
+      await tester.ensureVisible(find.byKey(const Key('retakeButton')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('retakeButton')));
+      await tester.pumpAndSettle();
+      expect(h.tts.stops, greaterThan(before));
+    });
+
+    test('ttsLocaleFor', () {
+      expect(ttsLocaleFor('th'), 'th-TH');
+      expect(ttsLocaleFor('en'), 'en-US');
+    });
+  });
 }

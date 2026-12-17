@@ -84,6 +84,10 @@
 		<string>en</string>
 		<string>th</string>
 	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>ColorSense AI uses the microphone to hear voice commands such as “analyze color”.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>ColorSense AI turns your voice commands into text to open features. Depending on your device, speech may be processed by Apple’s speech service.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>ColorSense AI uses the camera to analyze and name the colors you point it at. Photos stay on your device unless you choose to share them.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

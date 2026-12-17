@@ -25,6 +25,19 @@ String displayColorName(AppLocalizations l10n, ColorMatch match) =>
       approximate: match.isApproximate,
     );
 
+/// ประโยคอ่านออกเสียง เช่น "สีแดงเข้ม ความมั่นใจสูง"
+String spokenResult(AppLocalizations l10n, ColorMatch match) {
+  final level = switch (match.level) {
+    ConfidenceLevel.high => l10n.confidenceWordHigh,
+    ConfidenceLevel.medium => l10n.confidenceWordMedium,
+    ConfidenceLevel.low => l10n.confidenceWordLow,
+  };
+  final name = match.nameFor(l10n.localeName);
+  return match.isApproximate
+      ? l10n.speakResultNear(name, level)
+      : l10n.speakResult(name, level);
+}
+
 /// ส่วนแสดงผลวิเคราะห์สีของ Screen 05
 ///
 /// ช่องสีใช้ค่าที่วัดได้จริง ไม่ผ่านธีม ส่วนอื่นใช้ ColorTokens

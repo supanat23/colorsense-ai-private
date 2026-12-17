@@ -1,3 +1,5 @@
 /* iOS permission prompts (en) */
 "NSCameraUsageDescription" = "ColorSense AI uses the camera to analyze and name the colors you point it at. Photos stay on your device unless you choose to share them.";
 "NSPhotoLibraryUsageDescription" = "ColorSense AI opens photos you pick so it can analyze their colors. Photos stay on your device unless you choose to share them.";
+"NSMicrophoneUsageDescription" = "ColorSense AI uses the microphone to hear voice commands such as “analyze color”.";
+"NSSpeechRecognitionUsageDescription" = "ColorSense AI turns your voice commands into text to open features. Depending on your device, speech may be processed by Apple’s speech service.";

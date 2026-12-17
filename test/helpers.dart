@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:colorsense_ai/core/accessibility/tts_service.dart';
 import 'package:colorsense_ai/core/ai/offline/color_classifier.dart';
 import 'package:colorsense_ai/app.dart';
 import 'package:colorsense_ai/core/storage/settings_store.dart';
@@ -38,6 +39,7 @@ Future<ProviderContainer> makeContainer({
   bool resetPrefs = true,
   bool onboarded = true,
   List overrides = const [],
+  TtsService? tts,
 }) async {
   final store = await makeSettingsStore(
     initial: {'settings.onboardingDone': onboarded, ...prefs},
@@ -48,6 +50,7 @@ Future<ProviderContainer> makeContainer({
       themeRepositoryProvider.overrideWithValue(loadTestThemes()),
       settingsStoreProvider.overrideWithValue(store),
       colorClassifierProvider.overrideWithValue(loadTestClassifier()),
+      ttsServiceProvider.overrideWithValue(tts ?? FakeTts()),
       ...overrides,
     ],
   );
@@ -57,3 +60,29 @@ Widget buildApp(ProviderContainer container) => UncontrolledProviderScope(
   container: container,
   child: const ColorSenseApp(),
 );
+
+/// เสียงอ่านปลอม บันทึกข้อความที่สั่งอ่าน
+class FakeTts implements TtsService {
+  FakeTts({this.missingLanguages = const {}});
+
+  /// ภาษาที่จำลองว่าเครื่องไม่มีเสียง
+  final Set<String> missingLanguages;
+  final List<({String text, String lang, double rate})> spoken = [];
+  int stops = 0;
+
+  @override
+  Future<SpeakOutcome> speak(
+    String text, {
+    required String languageCode,
+    required double rate,
+  }) async {
+    if (missingLanguages.contains(languageCode)) {
+      return SpeakOutcome.missingVoice;
+    }
+    spoken.add((text: text, lang: languageCode, rate: rate));
+    return SpeakOutcome.spoken;
+  }
+
+  @override
+  Future<void> stop() async => stops++;
+}

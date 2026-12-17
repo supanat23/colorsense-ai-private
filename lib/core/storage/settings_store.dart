@@ -22,6 +22,7 @@ class SettingsStore {
   static const _accent = 'settings.accent';
   static const _fontScale = 'settings.fontScale';
   static const _speechRate = 'settings.speechRate';
+  static const _autoSpeak = 'settings.autoSpeak';
   static const _aiMode = 'settings.aiMode';
   static const _metricsEnabled = 'settings.metricsEnabled';
   static const _onboardingDone = 'settings.onboardingDone';
@@ -42,12 +43,23 @@ class SettingsStore {
     final scale = _prefs.getDouble(_fontScale);
     return AppSettings(
       language: supportedLanguages.contains(lang) ? lang : null,
-      themeMode: _enum(AppThemeMode.values, _prefs.getString(_themeMode), d.themeMode),
-      visionProfile:
-          _enum(VisionProfile.values, _prefs.getString(_visionProfile), d.visionProfile),
+      themeMode: _enum(
+        AppThemeMode.values,
+        _prefs.getString(_themeMode),
+        d.themeMode,
+      ),
+      visionProfile: _enum(
+        VisionProfile.values,
+        _prefs.getString(_visionProfile),
+        d.visionProfile,
+      ),
       accent: _enum(NormalAccent.values, _prefs.getString(_accent), d.accent),
       fontScale: fontScaleOptions.contains(scale) ? scale! : d.fontScale,
-      speechRate: (_prefs.getDouble(_speechRate) ?? d.speechRate).clamp(0.0, 1.0),
+      speechRate: (_prefs.getDouble(_speechRate) ?? d.speechRate).clamp(
+        0.0,
+        1.0,
+      ),
+      autoSpeak: _prefs.getBool(_autoSpeak) ?? d.autoSpeak,
       aiMode: _enum(AiMode.values, _prefs.getString(_aiMode), d.aiMode),
       metricsEnabled: _prefs.getBool(_metricsEnabled) ?? d.metricsEnabled,
       onboardingDone: _prefs.getBool(_onboardingDone) ?? d.onboardingDone,
@@ -66,6 +78,7 @@ class SettingsStore {
     await _prefs.setString(_accent, s.accent.name);
     await _prefs.setDouble(_fontScale, s.fontScale);
     await _prefs.setDouble(_speechRate, s.speechRate);
+    await _prefs.setBool(_autoSpeak, s.autoSpeak);
     await _prefs.setString(_aiMode, s.aiMode.name);
     await _prefs.setBool(_metricsEnabled, s.metricsEnabled);
     await _prefs.setBool(_onboardingDone, s.onboardingDone);
@@ -91,14 +104,22 @@ class SettingsNotifier extends Notifier<AppSettings> {
     await ref.read(settingsStoreProvider).save(state);
   }
 
-  Future<void> setLanguage(String? code) => update((s) => s.copyWith(language: code));
-  Future<void> setThemeMode(AppThemeMode m) => update((s) => s.copyWith(themeMode: m));
+  Future<void> setLanguage(String? code) =>
+      update((s) => s.copyWith(language: code));
+  Future<void> setThemeMode(AppThemeMode m) =>
+      update((s) => s.copyWith(themeMode: m));
   Future<void> setVisionProfile(VisionProfile p) =>
       update((s) => s.copyWith(visionProfile: p));
-  Future<void> setAccent(NormalAccent a) => update((s) => s.copyWith(accent: a));
-  Future<void> setFontScale(double v) => update((s) => s.copyWith(fontScale: v));
-  Future<void> setSpeechRate(double v) => update((s) => s.copyWith(speechRate: v));
+  Future<void> setAccent(NormalAccent a) =>
+      update((s) => s.copyWith(accent: a));
+  Future<void> setFontScale(double v) =>
+      update((s) => s.copyWith(fontScale: v));
+  Future<void> setSpeechRate(double v) =>
+      update((s) => s.copyWith(speechRate: v));
+  Future<void> setAutoSpeak(bool v) => update((s) => s.copyWith(autoSpeak: v));
   Future<void> setAiMode(AiMode m) => update((s) => s.copyWith(aiMode: m));
-  Future<void> setMetricsEnabled(bool v) => update((s) => s.copyWith(metricsEnabled: v));
-  Future<void> setOnboardingDone(bool v) => update((s) => s.copyWith(onboardingDone: v));
+  Future<void> setMetricsEnabled(bool v) =>
+      update((s) => s.copyWith(metricsEnabled: v));
+  Future<void> setOnboardingDone(bool v) =>
+      update((s) => s.copyWith(onboardingDone: v));
 }
