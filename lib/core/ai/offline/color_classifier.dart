@@ -1,0 +1,180 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart' show AssetBundle;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart' show immutable;
+
+import 'color_math.dart';
+import 'pixel_sampler.dart';
+
+/// สีอ้างอิงหนึ่งสีจาก `assets/data/color_references.json`
+@immutable
+class ColorReference {
+  ColorReference({
+    required this.id,
+    required this.nameTh,
+    required this.nameEn,
+    required this.hex,
+    required this.family,
+    required this.colorAddCode,
+  }) : rgb = _parseHex(hex),
+       lab = _labOfHex(hex);
+
+  factory ColorReference.fromJson(Map<String, dynamic> json) => ColorReference(
+    id: json['id'] as String,
+    nameTh: json['name_th'] as String,
+    nameEn: json['name_en'] as String,
+    hex: (json['hex'] as String).toUpperCase(),
+    family: json['family'] as String,
+    colorAddCode: json['coloradd_code'] as String,
+  );
+
+  final String id;
+  final String nameTh;
+  final String nameEn;
+  final String hex;
+
+  /// ตระกูลสี เช่น red, blue, grey
+  final String family;
+
+  /// รหัสสัญลักษณ์ ColorADD เช่น red, blue_dark, grey_light
+  final String colorAddCode;
+  final RgbSample rgb;
+  final Lab lab;
+
+  /// ชื่อสีตามภาษา ('th' ได้ชื่อไทย ภาษาอื่นได้ชื่ออังกฤษ)
+  String nameFor(String languageCode) => languageCode == 'th' ? nameTh : nameEn;
+
+  static RgbSample _parseHex(String hex) {
+    final v = int.parse(hex.replaceFirst('#', ''), radix: 16);
+    return RgbSample((v >> 16) & 0xFF, (v >> 8) & 0xFF, v & 0xFF);
+  }
+
+  static Lab _labOfHex(String hex) {
+    final c = _parseHex(hex);
+    return rgbToLab(c.r, c.g, c.b);
+  }
+}
+
+/// ระดับความมั่นใจของการจับคู่สี
+enum ConfidenceLevel { high, medium, low }
+
+/// สีอ้างอิงหนึ่งสีพร้อมระยะห่าง ΔE00 จากสีที่วัดได้
+@immutable
+class ReferenceDistance {
+  const ReferenceDistance(this.reference, this.deltaE);
+
+  final ColorReference reference;
+  final double deltaE;
+}
+
+/// ผลการจับคู่สีที่วัดได้กับสีอ้างอิง
+@immutable
+class ColorMatch {
+  const ColorMatch({
+    required this.reference,
+    required this.rgb,
+    required this.lab,
+    required this.deltaE,
+    required this.confidence,
+    required this.level,
+    required this.alternatives,
+  });
+
+  /// สีอ้างอิงที่ใกล้ที่สุด
+  final ColorReference reference;
+
+  /// ค่าสีจริงที่วัดได้ (ไม่ผ่านธีม)
+  final RgbSample rgb;
+  final Lab lab;
+
+  /// ΔE00 ระหว่างสีที่วัดได้กับ [reference]
+  final double deltaE;
+
+  /// ความมั่นใจ 0..1 (ยิ่ง ΔE น้อยยิ่งสูง)
+  final double confidence;
+  final ConfidenceLevel level;
+
+  /// สีอ้างอิงที่ใกล้รองลงมา 3 อันดับ
+  final List<ReferenceDistance> alternatives;
+
+  String get hex => rgb.hex;
+  String get family => reference.family;
+
+  /// ความมั่นใจต่ำ: ให้แสดงว่า "ใกล้เคียง <ชื่อ>"
+  bool get isApproximate => level == ConfidenceLevel.low;
+
+  String nameFor(String languageCode) => reference.nameFor(languageCode);
+}
+
+/// ΔE ไม่เกินค่านี้ถือว่ามั่นใจสูง
+const double highConfidenceMaxDeltaE = 5;
+
+/// ΔE ไม่เกินค่านี้ (แต่เกินค่าสูง) ถือว่ามั่นใจปานกลาง
+const double mediumConfidenceMaxDeltaE = 12;
+
+/// ΔE ที่ความมั่นใจลดลงเหลือ 0
+const double zeroConfidenceDeltaE = 25;
+
+ConfidenceLevel confidenceLevelFor(double deltaE) {
+  if (deltaE <= highConfidenceMaxDeltaE) return ConfidenceLevel.high;
+  if (deltaE <= mediumConfidenceMaxDeltaE) return ConfidenceLevel.medium;
+  return ConfidenceLevel.low;
+}
+
+/// แปลง ΔE เป็นความมั่นใจ 0..1 แบบเส้นตรง
+///
+/// ΔE 0 → 1.0, ΔE 5 → 0.8, ΔE 12 → 0.52, ΔE ≥ 25 → 0
+double confidenceFor(double deltaE) =>
+    (1 - deltaE / zeroConfidenceDeltaE).clamp(0.0, 1.0);
+
+/// จำแนกสีโดยหาสีอ้างอิงที่ ΔE00 น้อยที่สุด ทำงานในเครื่องทั้งหมด
+class ColorClassifier {
+  ColorClassifier(List<ColorReference> references)
+    : references = List.unmodifiable(references) {
+    if (references.isEmpty) {
+      throw ArgumentError('ต้องมีสีอ้างอิงอย่างน้อย 1 สี');
+    }
+  }
+
+  factory ColorClassifier.fromJsonString(String source) {
+    final json = jsonDecode(source) as Map<String, dynamic>;
+    final colors = (json['colors'] as List)
+        .cast<Map<String, dynamic>>()
+        .map(ColorReference.fromJson)
+        .toList();
+    return ColorClassifier(colors);
+  }
+
+  static const assetPath = 'assets/data/color_references.json';
+
+  static Future<ColorClassifier> load(AssetBundle bundle) async =>
+      ColorClassifier.fromJsonString(await bundle.loadString(assetPath));
+
+  final List<ColorReference> references;
+
+  ColorMatch classify(RgbSample rgb) {
+    final lab = rgbToLab(rgb.r, rgb.g, rgb.b);
+    final ranked = [
+      for (final ref in references)
+        ReferenceDistance(ref, ciede2000(lab, ref.lab)),
+    ]..sort((x, y) => x.deltaE.compareTo(y.deltaE));
+    final best = ranked.first;
+    return ColorMatch(
+      reference: best.reference,
+      rgb: rgb,
+      lab: lab,
+      deltaE: best.deltaE,
+      confidence: confidenceFor(best.deltaE),
+      level: confidenceLevelFor(best.deltaE),
+      alternatives: List.unmodifiable(ranked.skip(1).take(3)),
+    );
+  }
+}
+
+/// ตัวจำแนกสีที่โหลดชุดสีอ้างอิงแล้ว (override ใน main และในเทสต์)
+final colorClassifierProvider = Provider<ColorClassifier>(
+  (ref) => throw UnimplementedError(
+    'ต้อง override colorClassifierProvider ด้วย ColorClassifier ที่โหลดแล้ว',
+  ),
+);

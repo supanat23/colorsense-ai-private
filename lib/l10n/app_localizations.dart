@@ -688,6 +688,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This file could not be opened as a photo.'**
   String get photoDecodeError;
+
+  /// No description provided for @resultNearName.
+  ///
+  /// In en, this message translates to:
+  /// **'Close to {name}'**
+  String resultNearName(String name);
+
+  /// No description provided for @resultHex.
+  ///
+  /// In en, this message translates to:
+  /// **'HEX {hex}'**
+  String resultHex(String hex);
+
+  /// No description provided for @resultConfidenceHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High confidence ({percent}%)'**
+  String resultConfidenceHigh(int percent);
+
+  /// No description provided for @resultConfidenceMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium confidence ({percent}%)'**
+  String resultConfidenceMedium(int percent);
+
+  /// No description provided for @resultConfidenceLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low confidence ({percent}%)'**
+  String resultConfidenceLow(int percent);
+
+  /// No description provided for @resultLowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lighting or material may shift the color. Try again in daylight or pick another spot.'**
+  String get resultLowHint;
+
+  /// No description provided for @resultAlternatives.
+  ///
+  /// In en, this message translates to:
+  /// **'Other close colors: {names}'**
+  String resultAlternatives(String names);
+
+  /// No description provided for @resultOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyzed on this device in {ms} ms'**
+  String resultOffline(int ms);
 }
 
 class _AppLocalizationsDelegate

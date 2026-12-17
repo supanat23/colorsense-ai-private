@@ -322,4 +322,43 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get photoDecodeError => 'เปิดไฟล์นี้เป็นภาพไม่ได้';
+
+  @override
+  String resultNearName(String name) {
+    return 'ใกล้เคียงสี$name';
+  }
+
+  @override
+  String resultHex(String hex) {
+    return 'HEX $hex';
+  }
+
+  @override
+  String resultConfidenceHigh(int percent) {
+    return 'ความมั่นใจสูง ($percent%)';
+  }
+
+  @override
+  String resultConfidenceMedium(int percent) {
+    return 'ความมั่นใจปานกลาง ($percent%)';
+  }
+
+  @override
+  String resultConfidenceLow(int percent) {
+    return 'ความมั่นใจต่ำ ($percent%)';
+  }
+
+  @override
+  String get resultLowHint =>
+      'แสงหรือพื้นผิวอาจทำให้สีคลาดเคลื่อน ลองถ่ายใหม่ในที่แสงธรรมชาติหรือเลือกจุดอื่น';
+
+  @override
+  String resultAlternatives(String names) {
+    return 'สีที่ใกล้เคียงรองลงมา: $names';
+  }
+
+  @override
+  String resultOffline(int ms) {
+    return 'วิเคราะห์ในเครื่อง ใช้เวลา $ms มิลลิวินาที';
+  }
 }

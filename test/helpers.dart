@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:colorsense_ai/core/ai/offline/color_classifier.dart';
 import 'package:colorsense_ai/app.dart';
 import 'package:colorsense_ai/core/storage/settings_store.dart';
 import 'package:colorsense_ai/core/theme/theme_providers.dart';
@@ -9,6 +10,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// โหลดชุดสีจากไฟล์ asset โดยตรง (ใช้ใน test ที่ไม่มี asset bundle)
+/// ตัวจำแนกสีจากไฟล์สีอ้างอิงจริงของแอป
+ColorClassifier loadTestClassifier() => ColorClassifier.fromJsonString(
+  File(ColorClassifier.assetPath).readAsStringSync(),
+);
+
 ThemeRepository loadTestThemes() => ThemeRepository.fromJsonString(
   File(ThemeRepository.assetPath).readAsStringSync(),
 );
@@ -41,6 +47,7 @@ Future<ProviderContainer> makeContainer({
     overrides: [
       themeRepositoryProvider.overrideWithValue(loadTestThemes()),
       settingsStoreProvider.overrideWithValue(store),
+      colorClassifierProvider.overrideWithValue(loadTestClassifier()),
       ...overrides,
     ],
   );

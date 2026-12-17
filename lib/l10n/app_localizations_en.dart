@@ -325,4 +325,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoDecodeError => 'This file could not be opened as a photo.';
+
+  @override
+  String resultNearName(String name) {
+    return 'Close to $name';
+  }
+
+  @override
+  String resultHex(String hex) {
+    return 'HEX $hex';
+  }
+
+  @override
+  String resultConfidenceHigh(int percent) {
+    return 'High confidence ($percent%)';
+  }
+
+  @override
+  String resultConfidenceMedium(int percent) {
+    return 'Medium confidence ($percent%)';
+  }
+
+  @override
+  String resultConfidenceLow(int percent) {
+    return 'Low confidence ($percent%)';
+  }
+
+  @override
+  String get resultLowHint =>
+      'Lighting or material may shift the color. Try again in daylight or pick another spot.';
+
+  @override
+  String resultAlternatives(String names) {
+    return 'Other close colors: $names';
+  }
+
+  @override
+  String resultOffline(int ms) {
+    return 'Analyzed on this device in $ms ms';
+  }
 }

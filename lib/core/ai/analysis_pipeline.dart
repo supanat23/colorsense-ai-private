@@ -1,0 +1,89 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image/image.dart' as img;
+import 'package:material_ui/material_ui.dart' show immutable;
+
+import 'ai_mode.dart';
+import 'offline/color_classifier.dart';
+import 'offline/pixel_sampler.dart';
+
+/// ผลวิเคราะห์สีหนึ่งจุดของภาพ (รูปแบบ JSON ตาม PLAN หัวข้อ 3)
+@immutable
+class AnalysisResult {
+  const AnalysisResult({
+    required this.feature,
+    required this.x,
+    required this.y,
+    required this.match,
+    required this.source,
+    required this.durationMs,
+  });
+
+  final String feature;
+
+  /// จุดที่วัด เป็นสัดส่วน 0..1 ของภาพที่หมุนตาม EXIF แล้ว
+  final double x;
+  final double y;
+  final ColorMatch match;
+
+  /// 'offline' หรือ 'online'
+  final String source;
+
+  /// เวลาที่ใช้ตั้งแต่วัดสีถึงได้ผล (มิลลิวินาที)
+  final int durationMs;
+
+  RgbSample get rgb => match.rgb;
+  String get hex => match.hex;
+  double get confidence => match.confidence;
+
+  Map<String, Object?> toJson() => {
+    'feature': feature,
+    'point': [x, y],
+    'color': {
+      'hex': match.hex,
+      'rgb': [match.rgb.r, match.rgb.g, match.rgb.b],
+      'lab': [
+        for (final v in match.lab.toList()) double.parse(v.toStringAsFixed(1)),
+      ],
+    },
+    'match': {
+      'name_th': match.reference.nameTh,
+      'name_en': match.reference.nameEn,
+      'family': match.reference.family,
+      'coloradd_code': match.reference.colorAddCode,
+      'delta_e': double.parse(match.deltaE.toStringAsFixed(2)),
+    },
+    'confidence': double.parse(match.confidence.toStringAsFixed(2)),
+    'source': source,
+    'duration_ms': durationMs,
+  };
+}
+
+/// ขั้นตอนวิเคราะห์สีแบบออฟไลน์: ภาพ + จุด → samplePatch → classify → ผล
+class AnalysisPipeline {
+  AnalysisPipeline(this.classifier, {this.feature = 'smart_analysis'});
+
+  final ColorClassifier classifier;
+  final String feature;
+
+  /// วิเคราะห์จุด ([fx], [fy]) เป็นสัดส่วน 0..1 ของ [image]
+  ///
+  /// อ่านพิกเซลอย่างเดียว ไม่แก้ไขภาพต้นฉบับ
+  AnalysisResult analyze(img.Image image, double fx, double fy) {
+    final stopwatch = Stopwatch()..start();
+    final sample = samplePatchAt(image, fx, fy);
+    final match = classifier.classify(sample);
+    stopwatch.stop();
+    return AnalysisResult(
+      feature: feature,
+      x: fx,
+      y: fy,
+      match: match,
+      source: AiMode.offline.name,
+      durationMs: stopwatch.elapsedMilliseconds,
+    );
+  }
+}
+
+final analysisPipelineProvider = Provider<AnalysisPipeline>(
+  (ref) => AnalysisPipeline(ref.watch(colorClassifierProvider)),
+);

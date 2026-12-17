@@ -121,5 +121,62 @@
   "photoRetake": "Retake",
   "photoPickAnother": "Pick another photo",
   "photoProcessing": "Opening photo…",
-  "photoDecodeError": "This file could not be opened as a photo."
+  "photoDecodeError": "This file could not be opened as a photo.",
+  "resultNearName": "Close to {name}",
+  "@resultNearName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "resultHex": "HEX {hex}",
+  "@resultHex": {
+    "placeholders": {
+      "hex": {
+        "type": "String"
+      }
+    }
+  },
+  "resultConfidenceHigh": "High confidence ({percent}%)",
+  "@resultConfidenceHigh": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "resultConfidenceMedium": "Medium confidence ({percent}%)",
+  "@resultConfidenceMedium": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "resultConfidenceLow": "Low confidence ({percent}%)",
+  "@resultConfidenceLow": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "resultLowHint": "Lighting or material may shift the color. Try again in daylight or pick another spot.",
+  "resultAlternatives": "Other close colors: {names}",
+  "@resultAlternatives": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "resultOffline": "Analyzed on this device in {ms} ms",
+  "@resultOffline": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  }
 }

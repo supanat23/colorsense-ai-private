@@ -1,13 +1,18 @@
 import 'dart:typed_data';
 
+import 'package:colorsense_ai/core/ai/analysis_pipeline.dart';
+import 'package:colorsense_ai/core/ai/offline/color_classifier.dart';
 import 'package:colorsense_ai/core/ai/offline/pixel_sampler.dart';
 import 'package:colorsense_ai/core/device/camera_service.dart';
 import 'package:colorsense_ai/core/device/permission_service.dart';
 import 'package:colorsense_ai/core/navigation/app_router.dart';
+import 'package:colorsense_ai/core/theme/app_theme.dart';
 import 'package:colorsense_ai/core/storage/settings_store.dart';
 import 'package:colorsense_ai/core/theme/theme_providers.dart';
 import 'package:colorsense_ai/features/smart_analysis/application/image_decoder.dart';
+import 'package:colorsense_ai/features/smart_analysis/presentation/analysis_result_panel.dart';
 import 'package:colorsense_ai/features/smart_analysis/presentation/photo_sample_view.dart';
+import 'package:colorsense_ai/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
@@ -135,6 +140,7 @@ Future<Harness> openCapture(
     overrides: [
       themeRepositoryProvider.overrideWithValue(loadTestThemes()),
       settingsStoreProvider.overrideWithValue(store),
+      colorClassifierProvider.overrideWithValue(loadTestClassifier()),
       permissionServiceProvider.overrideWithValue(permissions),
       galleryPickerProvider.overrideWithValue(gallery),
       cameraServiceFactoryProvider.overrideWithValue(() {
@@ -154,6 +160,9 @@ Future<Harness> openCapture(
   await tester.pumpAndSettle();
   return Harness(c, permissions, gallery, cameras);
 }
+
+String textOf(WidgetTester tester, String key) =>
+    tester.widget<Text>(find.byKey(Key(key))).data!;
 
 String rgbText(WidgetTester tester) =>
     tester.widget<Text>(find.byKey(const Key('rgbText'))).data!;
@@ -205,6 +214,11 @@ void main() {
         reason: 'ปิดกล้องเมื่อได้ภาพแล้ว',
       );
       expect(rgbText(tester), 'RGB 51, 102, 204'); // #3366CC แถบกลาง
+      expect(textOf(tester, 'hexText'), 'HEX #3366CC');
+      expect(textOf(tester, 'colorNameText'), 'Bright blue');
+      expect(find.text('High confidence (86%)'), findsOneWidget);
+      expect(find.byKey(const Key('colorAddSlot')), findsOneWidget);
+      expect(find.byKey(const Key('lowConfidenceHint')), findsNothing);
 
       // แตะแถบซ้าย
       final area = tester.getRect(find.byKey(const Key('photoTapArea')));
@@ -217,6 +231,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(rgbText(tester), 'RGB 204, 51, 51');
+      expect(textOf(tester, 'colorNameText'), 'Red');
 
       // แตะแถบขวา แล้วเครื่องหมายวงกลมย้ายตาม
       await tester.tapAt(
@@ -229,6 +244,8 @@ void main() {
       expect(marker.dy, closeTo(rect.top + rect.height * 0.3, 1));
 
       // ถ่ายใหม่ กลับไปที่กล้อง
+      await tester.ensureVisible(find.byKey(const Key('retakeButton')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('retakeButton')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('shutterButton')), findsOneWidget);
@@ -295,6 +312,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(PhotoSampleView), findsOneWidget);
       expect(tester.takeException(), isNull);
+      // ธีมไม่มีผลกับค่าที่วัดได้
+      expect(textOf(tester, 'hexText'), 'HEX #3366CC');
+      expect(rgbText(tester), 'RGB 51, 102, 204');
+      final swatch = tester.widget<Container>(
+        find.byKey(const Key('measuredSwatch')),
+      );
+      expect(
+        (swatch.decoration! as BoxDecoration).color!.toARGB32(),
+        0xFF3366CC,
+      );
     });
 
     testWidgets('หน้าขอสิทธิ์ไม่ overflow ที่ fontScale 1.6 ($mode)', (
@@ -312,6 +339,59 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final lang in ['en', 'th']) {
+    testWidgets('ความมั่นใจต่ำแสดง "ใกล้เคียง" พร้อมไอคอนและคำแนะนำ ($lang)', (
+      tester,
+    ) async {
+      final store = await makeSettingsStore(
+        initial: {'settings.language': lang},
+      );
+      final c = ProviderContainer(
+        overrides: [
+          themeRepositoryProvider.overrideWithValue(loadTestThemes()),
+          settingsStoreProvider.overrideWithValue(store),
+        ],
+      );
+      addTearDown(c.dispose);
+      final classifier = loadTestClassifier();
+      final magenta = img.Image(width: 20, height: 20)
+        ..clear(img.ColorRgb8(255, 0, 255));
+      final result = AnalysisPipeline(classifier).analyze(magenta, 0.5, 0.5);
+      expect(result.match.level, ConfidenceLevel.low);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: c,
+          child: Consumer(
+            builder: (context, ref, _) => MaterialApp(
+              locale: Locale(lang),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              theme: buildAppTheme(
+                ref.watch(colorTokensProvider(Brightness.light)),
+              ),
+              home: Scaffold(body: AnalysisResultPanel(result: result)),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final name = result.match.reference.nameFor(lang);
+      expect(
+        textOf(tester, 'colorNameText'),
+        lang == 'th' ? 'ใกล้เคียงสี$name' : 'Close to $name',
+      );
+      expect(find.byKey(const Key('lowConfidenceHint')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('confidenceBadge')),
+          matching: find.byIcon(Icons.warning_rounded),
+        ),
+        findsOneWidget,
+      );
     });
   }
 }

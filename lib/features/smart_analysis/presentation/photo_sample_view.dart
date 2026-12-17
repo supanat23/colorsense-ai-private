@@ -1,12 +1,14 @@
 import 'dart:typed_data';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/ai/offline/pixel_sampler.dart';
+import '../../../core/ai/analysis_pipeline.dart';
 import '../../../core/theme/color_tokens.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../l10n/app_localizations.dart';
+import 'analysis_result_panel.dart';
 
 /// แปลงจุดที่แตะบนกรอบแสดงภาพ เป็นพิกัดสัดส่วน 0..1 ของภาพ
 ///
@@ -28,8 +30,8 @@ Rect containRect(Size box, Size image) {
 
 /// ภาพนิ่งที่ผู้ใช้แตะเลือกจุดวัดสีได้ (ค่าเริ่มต้นคือจุดกลาง)
 ///
-/// ตอนนี้แสดงเฉพาะ RGB ที่วัดได้ การตั้งชื่อสีอยู่ใน Phase 5
-class PhotoSampleView extends StatefulWidget {
+/// ทุกครั้งที่เลือกจุด จะวิเคราะห์ผ่าน [AnalysisPipeline] แบบออฟไลน์
+class PhotoSampleView extends ConsumerStatefulWidget {
   const PhotoSampleView({
     super.key,
     required this.bytes,
@@ -47,28 +49,29 @@ class PhotoSampleView extends StatefulWidget {
   final VoidCallback onPickAnother;
 
   @override
-  State<PhotoSampleView> createState() => _PhotoSampleViewState();
+  ConsumerState<PhotoSampleView> createState() => _PhotoSampleViewState();
 }
 
-class _PhotoSampleViewState extends State<PhotoSampleView> {
+class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
   Offset _point = const Offset(0.5, 0.5);
-  late RgbSample _sample = _measure(_point);
+  late AnalysisResult _result = _analyze(_point);
 
-  RgbSample _measure(Offset p) => samplePatchAt(widget.image, p.dx, p.dy);
+  AnalysisResult _analyze(Offset p) =>
+      ref.read(analysisPipelineProvider).analyze(widget.image, p.dx, p.dy);
 
   @override
   void didUpdateWidget(PhotoSampleView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.image, widget.image)) {
       _point = const Offset(0.5, 0.5);
-      _sample = _measure(_point);
+      _result = _analyze(_point);
     }
   }
 
   void _select(Offset fraction) => setState(() {
-        _point = fraction;
-        _sample = _measure(fraction);
-      });
+    _point = fraction;
+    _result = _analyze(fraction);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +100,11 @@ class _PhotoSampleViewState extends State<PhotoSampleView> {
                   key: const Key('photoTapArea'),
                   behavior: HitTestBehavior.opaque,
                   onTapDown: (d) {
-                    final f = tapToImageFraction(d.localPosition, box, imageSize);
+                    final f = tapToImageFraction(
+                      d.localPosition,
+                      box,
+                      imageSize,
+                    );
                     if (f != null) _select(f);
                   },
                   child: Stack(
@@ -129,7 +136,10 @@ class _PhotoSampleViewState extends State<PhotoSampleView> {
                             child: DecoratedBox(
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                border: Border.all(color: t.textPrimary, width: 2),
+                                border: Border.all(
+                                  color: t.textPrimary,
+                                  width: 2,
+                                ),
                               ),
                             ),
                           ),
@@ -143,66 +153,37 @@ class _PhotoSampleViewState extends State<PhotoSampleView> {
           ),
           ConstrainedBox(
             constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(context).height * 0.45,
+              maxHeight: MediaQuery.sizeOf(context).height * 0.5,
             ),
             child: Material(
               color: t.surface,
               child: SafeArea(
                 top: false,
                 child: SingleChildScrollView(
+                  key: const Key('resultScroll'),
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.touch_app_outlined, color: t.textSecondary),
+                          Icon(
+                            Icons.touch_app_outlined,
+                            color: t.textSecondary,
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               l10n.photoTapHint,
-                              style: text.bodyMedium?.copyWith(color: t.textSecondary),
+                              style: text.bodyMedium?.copyWith(
+                                color: t.textSecondary,
+                              ),
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 12),
-                      Semantics(
-                        liveRegion: true,
-                        label: l10n.photoRgb(_sample.r, _sample.g, _sample.b),
-                        excludeSemantics: true,
-                        child: Row(
-                          children: [
-                            // ช่องสีแสดงค่าจริงที่วัดได้ (ข้อยกเว้นของกฎห้าม hardcode สี)
-                            Container(
-                              key: const Key('measuredSwatch'),
-                              width: 64,
-                              height: 64,
-                              decoration: BoxDecoration(
-                                color: Color.fromARGB(255, _sample.r, _sample.g, _sample.b),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: t.border, width: 1.5),
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(l10n.photoMeasured, style: text.labelLarge),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    l10n.photoRgb(_sample.r, _sample.g, _sample.b),
-                                    key: const Key('rgbText'),
-                                    style: text.titleLarge
-                                        ?.copyWith(fontWeight: FontWeight.w700),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                      AnalysisResultPanel(result: _result),
                       const SizedBox(height: 16),
                       Wrap(
                         spacing: 12,

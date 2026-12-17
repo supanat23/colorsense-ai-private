@@ -1,0 +1,310 @@
+{
+  "version": 1,
+  "note": "สีอ้างอิงสำหรับจำแนกสีแบบออฟไลน์ (sRGB) coloradd_code อ้างตระกูลสีหลักของ ColorADD และระดับ light/dark ยังต้องเทียบกับคู่มือทางการใน Phase 6",
+  "colors": [
+    {
+      "id": "red",
+      "name_th": "แดง",
+      "name_en": "Red",
+      "hex": "#D32F2F",
+      "family": "red",
+      "coloradd_code": "red"
+    },
+    {
+      "id": "dark_red",
+      "name_th": "แดงเข้ม",
+      "name_en": "Dark red",
+      "hex": "#8B1A1A",
+      "family": "red",
+      "coloradd_code": "red_dark"
+    },
+    {
+      "id": "burgundy",
+      "name_th": "แดงเลือดหมู",
+      "name_en": "Burgundy",
+      "hex": "#6D1A2E",
+      "family": "red",
+      "coloradd_code": "red_dark"
+    },
+    {
+      "id": "pink",
+      "name_th": "ชมพู",
+      "name_en": "Pink",
+      "hex": "#F48FB1",
+      "family": "pink",
+      "coloradd_code": "red_light"
+    },
+    {
+      "id": "hot_pink",
+      "name_th": "ชมพูเข้ม",
+      "name_en": "Hot pink",
+      "hex": "#E0457B",
+      "family": "pink",
+      "coloradd_code": "red_light"
+    },
+    {
+      "id": "light_pink",
+      "name_th": "ชมพูอ่อน",
+      "name_en": "Light pink",
+      "hex": "#F8C8D8",
+      "family": "pink",
+      "coloradd_code": "red_light"
+    },
+    {
+      "id": "orange",
+      "name_th": "ส้ม",
+      "name_en": "Orange",
+      "hex": "#F57C00",
+      "family": "orange",
+      "coloradd_code": "orange"
+    },
+    {
+      "id": "dark_orange",
+      "name_th": "ส้มเข้ม",
+      "name_en": "Dark orange",
+      "hex": "#C2500A",
+      "family": "orange",
+      "coloradd_code": "orange_dark"
+    },
+    {
+      "id": "peach",
+      "name_th": "ส้มอ่อน",
+      "name_en": "Peach",
+      "hex": "#FFC499",
+      "family": "orange",
+      "coloradd_code": "orange_light"
+    },
+    {
+      "id": "yellow",
+      "name_th": "เหลือง",
+      "name_en": "Yellow",
+      "hex": "#FFE01B",
+      "family": "yellow",
+      "coloradd_code": "yellow"
+    },
+    {
+      "id": "mustard",
+      "name_th": "เหลืองมัสตาร์ด",
+      "name_en": "Mustard",
+      "hex": "#C9A227",
+      "family": "yellow",
+      "coloradd_code": "yellow_dark"
+    },
+    {
+      "id": "light_yellow",
+      "name_th": "เหลืองอ่อน",
+      "name_en": "Light yellow",
+      "hex": "#FFF59D",
+      "family": "yellow",
+      "coloradd_code": "yellow_light"
+    },
+    {
+      "id": "gold",
+      "name_th": "ทอง",
+      "name_en": "Gold",
+      "hex": "#D4AF37",
+      "family": "gold",
+      "coloradd_code": "yellow_dark"
+    },
+    {
+      "id": "cream",
+      "name_th": "ครีม",
+      "name_en": "Cream",
+      "hex": "#FFF8DC",
+      "family": "beige",
+      "coloradd_code": "yellow_light"
+    },
+    {
+      "id": "beige",
+      "name_th": "เบจ",
+      "name_en": "Beige",
+      "hex": "#D9C4A0",
+      "family": "beige",
+      "coloradd_code": "brown_light"
+    },
+    {
+      "id": "khaki",
+      "name_th": "กากี",
+      "name_en": "Khaki",
+      "hex": "#B5A47A",
+      "family": "brown",
+      "coloradd_code": "brown_light"
+    },
+    {
+      "id": "brown",
+      "name_th": "น้ำตาล",
+      "name_en": "Brown",
+      "hex": "#8B5A2B",
+      "family": "brown",
+      "coloradd_code": "brown"
+    },
+    {
+      "id": "dark_brown",
+      "name_th": "น้ำตาลเข้ม",
+      "name_en": "Dark brown",
+      "hex": "#4E342E",
+      "family": "brown",
+      "coloradd_code": "brown_dark"
+    },
+    {
+      "id": "light_brown",
+      "name_th": "น้ำตาลอ่อน",
+      "name_en": "Light brown",
+      "hex": "#B5835A",
+      "family": "brown",
+      "coloradd_code": "brown_light"
+    },
+    {
+      "id": "green",
+      "name_th": "เขียว",
+      "name_en": "Green",
+      "hex": "#2E9E44",
+      "family": "green",
+      "coloradd_code": "green"
+    },
+    {
+      "id": "light_green",
+      "name_th": "เขียวอ่อน",
+      "name_en": "Light green",
+      "hex": "#8BC34A",
+      "family": "green",
+      "coloradd_code": "green_light"
+    },
+    {
+      "id": "dark_green",
+      "name_th": "เขียวเข้ม",
+      "name_en": "Dark green",
+      "hex": "#1B5E20",
+      "family": "green",
+      "coloradd_code": "green_dark"
+    },
+    {
+      "id": "olive",
+      "name_th": "เขียวขี้ม้า",
+      "name_en": "Olive",
+      "hex": "#5B6B2F",
+      "family": "green",
+      "coloradd_code": "green_dark"
+    },
+    {
+      "id": "mint",
+      "name_th": "เขียวมิ้นต์",
+      "name_en": "Mint",
+      "hex": "#A8E6CF",
+      "family": "green",
+      "coloradd_code": "green_light"
+    },
+    {
+      "id": "sky_blue",
+      "name_th": "ฟ้า",
+      "name_en": "Sky blue",
+      "hex": "#5AB4F0",
+      "family": "blue",
+      "coloradd_code": "blue_light"
+    },
+    {
+      "id": "light_blue",
+      "name_th": "ฟ้าอ่อน",
+      "name_en": "Light blue",
+      "hex": "#BBDEFB",
+      "family": "blue",
+      "coloradd_code": "blue_light"
+    },
+    {
+      "id": "bright_blue",
+      "name_th": "ฟ้าเข้ม",
+      "name_en": "Bright blue",
+      "hex": "#3A6FD8",
+      "family": "blue",
+      "coloradd_code": "blue"
+    },
+    {
+      "id": "blue",
+      "name_th": "น้ำเงิน",
+      "name_en": "Blue",
+      "hex": "#1E40C8",
+      "family": "blue",
+      "coloradd_code": "blue"
+    },
+    {
+      "id": "navy",
+      "name_th": "กรมท่า",
+      "name_en": "Navy blue",
+      "hex": "#1F2A5A",
+      "family": "blue",
+      "coloradd_code": "blue_dark"
+    },
+    {
+      "id": "purple",
+      "name_th": "ม่วง",
+      "name_en": "Purple",
+      "hex": "#7B3FA0",
+      "family": "purple",
+      "coloradd_code": "purple"
+    },
+    {
+      "id": "lavender",
+      "name_th": "ม่วงอ่อน",
+      "name_en": "Lavender",
+      "hex": "#C5A8E0",
+      "family": "purple",
+      "coloradd_code": "purple_light"
+    },
+    {
+      "id": "dark_purple",
+      "name_th": "ม่วงเข้ม",
+      "name_en": "Dark purple",
+      "hex": "#4A1B6B",
+      "family": "purple",
+      "coloradd_code": "purple_dark"
+    },
+    {
+      "id": "black",
+      "name_th": "ดำ",
+      "name_en": "Black",
+      "hex": "#141414",
+      "family": "black",
+      "coloradd_code": "black"
+    },
+    {
+      "id": "dark_grey",
+      "name_th": "เทาเข้ม",
+      "name_en": "Dark grey",
+      "hex": "#4A4A4A",
+      "family": "grey",
+      "coloradd_code": "grey_dark"
+    },
+    {
+      "id": "grey",
+      "name_th": "เทา",
+      "name_en": "Grey",
+      "hex": "#808080",
+      "family": "grey",
+      "coloradd_code": "grey"
+    },
+    {
+      "id": "light_grey",
+      "name_th": "เทาอ่อน",
+      "name_en": "Light grey",
+      "hex": "#C8C8C8",
+      "family": "grey",
+      "coloradd_code": "grey_light"
+    },
+    {
+      "id": "silver",
+      "name_th": "เงิน",
+      "name_en": "Silver",
+      "hex": "#B8BCC4",
+      "family": "silver",
+      "coloradd_code": "grey_light"
+    },
+    {
+      "id": "white",
+      "name_th": "ขาว",
+      "name_en": "White",
+      "hex": "#FAFAFA",
+      "family": "white",
+      "coloradd_code": "white"
+    }
+  ]
+}

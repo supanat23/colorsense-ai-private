@@ -1,0 +1,177 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/ai/analysis_pipeline.dart';
+import '../../../core/ai/offline/color_classifier.dart';
+import '../../../core/theme/color_tokens.dart';
+import '../../../core/widgets/status_badge.dart';
+import '../../../l10n/app_localizations.dart';
+
+/// ข้อความความมั่นใจตามระดับ (มีตัวเลขเปอร์เซ็นต์กำกับเสมอ)
+String confidenceLabel(AppLocalizations l10n, ColorMatch match) {
+  final percent = (match.confidence * 100).round();
+  return switch (match.level) {
+    ConfidenceLevel.high => l10n.resultConfidenceHigh(percent),
+    ConfidenceLevel.medium => l10n.resultConfidenceMedium(percent),
+    ConfidenceLevel.low => l10n.resultConfidenceLow(percent),
+  };
+}
+
+/// ชื่อสีที่แสดง: ความมั่นใจต่ำจะขึ้นว่า "ใกล้เคียง <ชื่อ>"
+String displayColorName(AppLocalizations l10n, ColorMatch match) {
+  final name = match.nameFor(l10n.localeName);
+  return match.isApproximate ? l10n.resultNearName(name) : name;
+}
+
+/// ส่วนแสดงผลวิเคราะห์สีของ Screen 05
+///
+/// ช่องสีใช้ค่าที่วัดได้จริง ไม่ผ่านธีม ส่วนอื่นใช้ ColorTokens
+class AnalysisResultPanel extends StatelessWidget {
+  const AnalysisResultPanel({super.key, required this.result});
+
+  final AnalysisResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final match = result.match;
+    final rgb = match.rgb;
+    final name = displayColorName(l10n, match);
+    final confidence = confidenceLabel(l10n, match);
+    final kind = switch (match.level) {
+      ConfidenceLevel.high => StatusKind.success,
+      ConfidenceLevel.medium => StatusKind.info,
+      ConfidenceLevel.low => StatusKind.warning,
+    };
+    final alternatives = match.alternatives
+        .map((a) => a.reference.nameFor(l10n.localeName))
+        .join(', ');
+
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: [
+        name,
+        l10n.resultHex(match.hex),
+        l10n.photoRgb(rgb.r, rgb.g, rgb.b),
+        confidence,
+      ].join(', '),
+      child: Column(
+        key: const Key('analysisResult'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ExcludeSemantics(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // ช่องสีแสดงค่าจริงที่วัดได้ (ข้อยกเว้นของกฎห้าม hardcode สี)
+                Container(
+                  key: const Key('measuredSwatch'),
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    color: Color.fromARGB(255, rgb.r, rgb.g, rgb.b),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: t.border, width: 1.5),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                // ที่ว่างสำหรับสัญลักษณ์ ColorADD (Phase 6 ใส่ ColorNameLabel)
+                const SizedBox(key: Key('colorAddSlot'), width: 40, height: 40),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.photoMeasured, style: text.labelLarge),
+                      const SizedBox(height: 2),
+                      Text(
+                        name,
+                        key: const Key('colorNameText'),
+                        style: text.headlineMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          ExcludeSemantics(
+            child: Wrap(
+              spacing: 16,
+              runSpacing: 4,
+              children: [
+                Text(
+                  l10n.resultHex(match.hex),
+                  key: const Key('hexText'),
+                  style: text.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  l10n.photoRgb(rgb.r, rgb.g, rgb.b),
+                  key: const Key('rgbText'),
+                  style: text.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: StatusBadge(
+              key: const Key('confidenceBadge'),
+              kind: kind,
+              label: confidence,
+            ),
+          ),
+          if (match.isApproximate) ...[
+            const SizedBox(height: 8),
+            Row(
+              key: const Key('lowConfidenceHint'),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.lightbulb_outline, color: t.textSecondary, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l10n.resultLowHint,
+                    style: text.bodyMedium?.copyWith(color: t.textSecondary),
+                  ),
+                ),
+              ],
+            ),
+          ],
+          if (alternatives.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.resultAlternatives(alternatives),
+              key: const Key('alternativesText'),
+              style: text.bodyMedium?.copyWith(color: t.textSecondary),
+            ),
+          ],
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Icon(Icons.phone_android, color: t.textSecondary, size: 18),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  l10n.resultOffline(result.durationMs),
+                  key: const Key('offlineText'),
+                  style: text.bodySmall?.copyWith(color: t.textSecondary),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -98,5 +98,13 @@
   "photoRetake": "ถ่ายใหม่",
   "photoPickAnother": "เลือกภาพอื่น",
   "photoProcessing": "กำลังเปิดภาพ…",
-  "photoDecodeError": "เปิดไฟล์นี้เป็นภาพไม่ได้"
+  "photoDecodeError": "เปิดไฟล์นี้เป็นภาพไม่ได้",
+  "resultNearName": "ใกล้เคียงสี{name}",
+  "resultHex": "HEX {hex}",
+  "resultConfidenceHigh": "ความมั่นใจสูง ({percent}%)",
+  "resultConfidenceMedium": "ความมั่นใจปานกลาง ({percent}%)",
+  "resultConfidenceLow": "ความมั่นใจต่ำ ({percent}%)",
+  "resultLowHint": "แสงหรือพื้นผิวอาจทำให้สีคลาดเคลื่อน ลองถ่ายใหม่ในที่แสงธรรมชาติหรือเลือกจุดอื่น",
+  "resultAlternatives": "สีที่ใกล้เคียงรองลงมา: {names}",
+  "resultOffline": "วิเคราะห์ในเครื่อง ใช้เวลา {ms} มิลลิวินาที"
 }
