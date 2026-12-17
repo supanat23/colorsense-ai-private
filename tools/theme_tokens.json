@@ -1,0 +1,1302 @@
+{
+  "normal_light": {
+    "primary": {
+      "hex": "#1F5FA8",
+      "rgb": [
+        31,
+        95,
+        168
+      ]
+    },
+    "secondary": {
+      "hex": "#00695C",
+      "rgb": [
+        0,
+        105,
+        92
+      ]
+    },
+    "accent": {
+      "hex": "#7B3FA0",
+      "rgb": [
+        123,
+        63,
+        160
+      ]
+    },
+    "background": {
+      "hex": "#F6F6F3",
+      "rgb": [
+        246,
+        246,
+        243
+      ]
+    },
+    "surface": {
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    "surfaceVariant": {
+      "hex": "#E9ECEF",
+      "rgb": [
+        233,
+        236,
+        239
+      ]
+    },
+    "textPrimary": {
+      "hex": "#1B1E22",
+      "rgb": [
+        27,
+        30,
+        34
+      ]
+    },
+    "textSecondary": {
+      "hex": "#474D55",
+      "rgb": [
+        71,
+        77,
+        85
+      ]
+    },
+    "button": {
+      "hex": "#1F5FA8",
+      "rgb": [
+        31,
+        95,
+        168
+      ]
+    },
+    "buttonText": {
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    "border": {
+      "hex": "#737A83",
+      "rgb": [
+        115,
+        122,
+        131
+      ]
+    },
+    "focus": {
+      "hex": "#A04A00",
+      "rgb": [
+        160,
+        74,
+        0
+      ]
+    },
+    "success": {
+      "hex": "#1B6E30",
+      "rgb": [
+        27,
+        110,
+        48
+      ]
+    },
+    "warning": {
+      "hex": "#7F5200",
+      "rgb": [
+        127,
+        82,
+        0
+      ]
+    },
+    "error": {
+      "hex": "#B3261E",
+      "rgb": [
+        179,
+        38,
+        30
+      ]
+    },
+    "disabled": {
+      "hex": "#8A9097",
+      "rgb": [
+        138,
+        144,
+        151
+      ]
+    }
+  },
+  "normal_dark": {
+    "primary": {
+      "hex": "#8AB8F0",
+      "rgb": [
+        138,
+        184,
+        240
+      ]
+    },
+    "secondary": {
+      "hex": "#5FC7B6",
+      "rgb": [
+        95,
+        199,
+        182
+      ]
+    },
+    "accent": {
+      "hex": "#CFA6EC",
+      "rgb": [
+        207,
+        166,
+        236
+      ]
+    },
+    "background": {
+      "hex": "#121417",
+      "rgb": [
+        18,
+        20,
+        23
+      ]
+    },
+    "surface": {
+      "hex": "#1B1E22",
+      "rgb": [
+        27,
+        30,
+        34
+      ]
+    },
+    "surfaceVariant": {
+      "hex": "#272B30",
+      "rgb": [
+        39,
+        43,
+        48
+      ]
+    },
+    "textPrimary": {
+      "hex": "#E6E8EB",
+      "rgb": [
+        230,
+        232,
+        235
+      ]
+    },
+    "textSecondary": {
+      "hex": "#B3B9C0",
+      "rgb": [
+        179,
+        185,
+        192
+      ]
+    },
+    "button": {
+      "hex": "#8AB8F0",
+      "rgb": [
+        138,
+        184,
+        240
+      ]
+    },
+    "buttonText": {
+      "hex": "#0D1B2A",
+      "rgb": [
+        13,
+        27,
+        42
+      ]
+    },
+    "border": {
+      "hex": "#7F8790",
+      "rgb": [
+        127,
+        135,
+        144
+      ]
+    },
+    "focus": {
+      "hex": "#FFB870",
+      "rgb": [
+        255,
+        184,
+        112
+      ]
+    },
+    "success": {
+      "hex": "#7FD49A",
+      "rgb": [
+        127,
+        212,
+        154
+      ]
+    },
+    "warning": {
+      "hex": "#F2C14E",
+      "rgb": [
+        242,
+        193,
+        78
+      ]
+    },
+    "error": {
+      "hex": "#FF8A80",
+      "rgb": [
+        255,
+        138,
+        128
+      ]
+    },
+    "disabled": {
+      "hex": "#6B7179",
+      "rgb": [
+        107,
+        113,
+        121
+      ]
+    }
+  },
+  "protanopia_light": {
+    "primary": {
+      "hex": "#0B5CAD",
+      "rgb": [
+        11,
+        92,
+        173
+      ]
+    },
+    "secondary": {
+      "hex": "#5A4A00",
+      "rgb": [
+        90,
+        74,
+        0
+      ]
+    },
+    "accent": {
+      "hex": "#8F4F00",
+      "rgb": [
+        143,
+        79,
+        0
+      ]
+    },
+    "background": {
+      "hex": "#F6F6F3",
+      "rgb": [
+        246,
+        246,
+        243
+      ]
+    },
+    "surface": {
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    "surfaceVariant": {
+      "hex": "#E9ECEF",
+      "rgb": [
+        233,
+        236,
+        239
+      ]
+    },
+    "textPrimary": {
+      "hex": "#1B1E22",
+      "rgb": [
+        27,
+        30,
+        34
+      ]
+    },
+    "textSecondary": {
+      "hex": "#474D55",
+      "rgb": [
+        71,
+        77,
+        85
+      ]
+    },
+    "button": {
+      "hex": "#0B5CAD",
+      "rgb": [
+        11,
+        92,
+        173
+      ]
+    },
+    "buttonText": {
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    "border": {
+      "hex": "#737A83",
+      "rgb": [
+        115,
+        122,
+        131
+      ]
+    },
+    "focus": {
+      "hex": "#8F4F00",
+      "rgb": [
+        143,
+        79,
+        0
+      ]
+    },
+    "success": {
+      "hex": "#0B5CAD",
+      "rgb": [
+        11,
+        92,
+        173
+      ]
+    },
+    "warning": {
+      "hex": "#6E5A00",
+      "rgb": [
+        110,
+        90,
+        0
+      ]
+    },
+    "error": {
+      "hex": "#7A1F1F",
+      "rgb": [
+        122,
+        31,
+        31
+      ]
+    },
+    "disabled": {
+      "hex": "#8A9097",
+      "rgb": [
+        138,
+        144,
+        151
+      ]
+    }
+  },
+  "protanopia_dark": {
+    "primary": {
+      "hex": "#7DB7F5",
+      "rgb": [
+        125,
+        183,
+        245
+      ]
+    },
+    "secondary": {
+      "hex": "#E8CF6A",
+      "rgb": [
+        232,
+        207,
+        106
+      ]
+    },
+    "accent": {
+      "hex": "#FFB45E",
+      "rgb": [
+        255,
+        180,
+        94
+      ]
+    },
+    "background": {
+      "hex": "#121417",
+      "rgb": [
+        18,
+        20,
+        23
+      ]
+    },
+    "surface": {
+      "hex": "#1B1E22",
+      "rgb": [
+        27,
+        30,
+        34
+      ]
+    },
+    "surfaceVariant": {
+      "hex": "#272B30",
+      "rgb": [
+        39,
+        43,
+        48
+      ]
+    },
+    "textPrimary": {
+      "hex": "#E6E8EB",
+      "rgb": [
+        230,
+        232,
+        235
+      ]
+    },
+    "textSecondary": {
+      "hex": "#B3B9C0",
+      "rgb": [
+        179,
+        185,
+        192
+      ]
+    },
+    "button": {
+      "hex": "#7DB7F5",
+      "rgb": [
+        125,
+        183,
+        245
+      ]
+    },
+    "buttonText": {
+      "hex": "#0D1B2A",
+      "rgb": [
+        13,
+        27,
+        42
+      ]
+    },
+    "border": {
+      "hex": "#7F8790",
+      "rgb": [
+        127,
+        135,
+        144
+      ]
+    },
+    "focus": {
+      "hex": "#FFB45E",
+      "rgb": [
+        255,
+        180,
+        94
+      ]
+    },
+    "success": {
+      "hex": "#7DB7F5",
+      "rgb": [
+        125,
+        183,
+        245
+      ]
+    },
+    "warning": {
+      "hex": "#E8CF6A",
+      "rgb": [
+        232,
+        207,
+        106
+      ]
+    },
+    "error": {
+      "hex": "#FF7A85",
+      "rgb": [
+        255,
+        122,
+        133
+      ]
+    },
+    "disabled": {
+      "hex": "#6B7179",
+      "rgb": [
+        107,
+        113,
+        121
+      ]
+    }
+  },
+  "deuteranopia_light": {
+    "primary": {
+      "hex": "#1A56A6",
+      "rgb": [
+        26,
+        86,
+        166
+      ]
+    },
+    "secondary": {
+      "hex": "#5A4A00",
+      "rgb": [
+        90,
+        74,
+        0
+      ]
+    },
+    "accent": {
+      "hex": "#9C4A00",
+      "rgb": [
+        156,
+        74,
+        0
+      ]
+    },
+    "background": {
+      "hex": "#F6F6F3",
+      "rgb": [
+        246,
+        246,
+        243
+      ]
+    },
+    "surface": {
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    "surfaceVariant": {
+      "hex": "#E9ECEF",
+      "rgb": [
+        233,
+        236,
+        239
+      ]
+    },
+    "textPrimary": {
+      "hex": "#1B1E22",
+      "rgb": [
+        27,
+        30,
+        34
+      ]
+    },
+    "textSecondary": {
+      "hex": "#474D55",
+      "rgb": [
+        71,
+        77,
+        85
+      ]
+    },
+    "button": {
+      "hex": "#1A56A6",
+      "rgb": [
+        26,
+        86,
+        166
+      ]
+    },
+    "buttonText": {
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    "border": {
+      "hex": "#737A83",
+      "rgb": [
+        115,
+        122,
+        131
+      ]
+    },
+    "focus": {
+      "hex": "#9C4A00",
+      "rgb": [
+        156,
+        74,
+        0
+      ]
+    },
+    "success": {
+      "hex": "#1A56A6",
+      "rgb": [
+        26,
+        86,
+        166
+      ]
+    },
+    "warning": {
+      "hex": "#6E5A00",
+      "rgb": [
+        110,
+        90,
+        0
+      ]
+    },
+    "error": {
+      "hex": "#7A1F1F",
+      "rgb": [
+        122,
+        31,
+        31
+      ]
+    },
+    "disabled": {
+      "hex": "#8A9097",
+      "rgb": [
+        138,
+        144,
+        151
+      ]
+    }
+  },
+  "deuteranopia_dark": {
+    "primary": {
+      "hex": "#86BCF7",
+      "rgb": [
+        134,
+        188,
+        247
+      ]
+    },
+    "secondary": {
+      "hex": "#E8CF6A",
+      "rgb": [
+        232,
+        207,
+        106
+      ]
+    },
+    "accent": {
+      "hex": "#FFAA5C",
+      "rgb": [
+        255,
+        170,
+        92
+      ]
+    },
+    "background": {
+      "hex": "#121417",
+      "rgb": [
+        18,
+        20,
+        23
+      ]
+    },
+    "surface": {
+      "hex": "#1B1E22",
+      "rgb": [
+        27,
+        30,
+        34
+      ]
+    },
+    "surfaceVariant": {
+      "hex": "#272B30",
+      "rgb": [
+        39,
+        43,
+        48
+      ]
+    },
+    "textPrimary": {
+      "hex": "#E6E8EB",
+      "rgb": [
+        230,
+        232,
+        235
+      ]
+    },
+    "textSecondary": {
+      "hex": "#B3B9C0",
+      "rgb": [
+        179,
+        185,
+        192
+      ]
+    },
+    "button": {
+      "hex": "#86BCF7",
+      "rgb": [
+        134,
+        188,
+        247
+      ]
+    },
+    "buttonText": {
+      "hex": "#0D1B2A",
+      "rgb": [
+        13,
+        27,
+        42
+      ]
+    },
+    "border": {
+      "hex": "#7F8790",
+      "rgb": [
+        127,
+        135,
+        144
+      ]
+    },
+    "focus": {
+      "hex": "#FFAA5C",
+      "rgb": [
+        255,
+        170,
+        92
+      ]
+    },
+    "success": {
+      "hex": "#86BCF7",
+      "rgb": [
+        134,
+        188,
+        247
+      ]
+    },
+    "warning": {
+      "hex": "#E8CF6A",
+      "rgb": [
+        232,
+        207,
+        106
+      ]
+    },
+    "error": {
+      "hex": "#FF7A85",
+      "rgb": [
+        255,
+        122,
+        133
+      ]
+    },
+    "disabled": {
+      "hex": "#6B7179",
+      "rgb": [
+        107,
+        113,
+        121
+      ]
+    }
+  },
+  "tritanopia_light": {
+    "primary": {
+      "hex": "#A3214F",
+      "rgb": [
+        163,
+        33,
+        79
+      ]
+    },
+    "secondary": {
+      "hex": "#00666B",
+      "rgb": [
+        0,
+        102,
+        107
+      ]
+    },
+    "accent": {
+      "hex": "#B0174F",
+      "rgb": [
+        176,
+        23,
+        79
+      ]
+    },
+    "background": {
+      "hex": "#F6F6F3",
+      "rgb": [
+        246,
+        246,
+        243
+      ]
+    },
+    "surface": {
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    "surfaceVariant": {
+      "hex": "#E9ECEF",
+      "rgb": [
+        233,
+        236,
+        239
+      ]
+    },
+    "textPrimary": {
+      "hex": "#1B1E22",
+      "rgb": [
+        27,
+        30,
+        34
+      ]
+    },
+    "textSecondary": {
+      "hex": "#474D55",
+      "rgb": [
+        71,
+        77,
+        85
+      ]
+    },
+    "button": {
+      "hex": "#A3214F",
+      "rgb": [
+        163,
+        33,
+        79
+      ]
+    },
+    "buttonText": {
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    "border": {
+      "hex": "#737A83",
+      "rgb": [
+        115,
+        122,
+        131
+      ]
+    },
+    "focus": {
+      "hex": "#00666B",
+      "rgb": [
+        0,
+        102,
+        107
+      ]
+    },
+    "success": {
+      "hex": "#00666B",
+      "rgb": [
+        0,
+        102,
+        107
+      ]
+    },
+    "warning": {
+      "hex": "#5C5C5C",
+      "rgb": [
+        92,
+        92,
+        92
+      ]
+    },
+    "error": {
+      "hex": "#B0174F",
+      "rgb": [
+        176,
+        23,
+        79
+      ]
+    },
+    "disabled": {
+      "hex": "#8A9097",
+      "rgb": [
+        138,
+        144,
+        151
+      ]
+    }
+  },
+  "tritanopia_dark": {
+    "primary": {
+      "hex": "#FF8FB3",
+      "rgb": [
+        255,
+        143,
+        179
+      ]
+    },
+    "secondary": {
+      "hex": "#5CD0D6",
+      "rgb": [
+        92,
+        208,
+        214
+      ]
+    },
+    "accent": {
+      "hex": "#FF8FB3",
+      "rgb": [
+        255,
+        143,
+        179
+      ]
+    },
+    "background": {
+      "hex": "#121417",
+      "rgb": [
+        18,
+        20,
+        23
+      ]
+    },
+    "surface": {
+      "hex": "#1B1E22",
+      "rgb": [
+        27,
+        30,
+        34
+      ]
+    },
+    "surfaceVariant": {
+      "hex": "#272B30",
+      "rgb": [
+        39,
+        43,
+        48
+      ]
+    },
+    "textPrimary": {
+      "hex": "#E6E8EB",
+      "rgb": [
+        230,
+        232,
+        235
+      ]
+    },
+    "textSecondary": {
+      "hex": "#B3B9C0",
+      "rgb": [
+        179,
+        185,
+        192
+      ]
+    },
+    "button": {
+      "hex": "#FF8FB3",
+      "rgb": [
+        255,
+        143,
+        179
+      ]
+    },
+    "buttonText": {
+      "hex": "#2A0A16",
+      "rgb": [
+        42,
+        10,
+        22
+      ]
+    },
+    "border": {
+      "hex": "#7F8790",
+      "rgb": [
+        127,
+        135,
+        144
+      ]
+    },
+    "focus": {
+      "hex": "#5CD0D6",
+      "rgb": [
+        92,
+        208,
+        214
+      ]
+    },
+    "success": {
+      "hex": "#5CD0D6",
+      "rgb": [
+        92,
+        208,
+        214
+      ]
+    },
+    "warning": {
+      "hex": "#D9D9D9",
+      "rgb": [
+        217,
+        217,
+        217
+      ]
+    },
+    "error": {
+      "hex": "#FF8FB3",
+      "rgb": [
+        255,
+        143,
+        179
+      ]
+    },
+    "disabled": {
+      "hex": "#6B7179",
+      "rgb": [
+        107,
+        113,
+        121
+      ]
+    }
+  },
+  "monochromacy_light": {
+    "primary": {
+      "hex": "#262626",
+      "rgb": [
+        38,
+        38,
+        38
+      ]
+    },
+    "secondary": {
+      "hex": "#4D4D4D",
+      "rgb": [
+        77,
+        77,
+        77
+      ]
+    },
+    "accent": {
+      "hex": "#000000",
+      "rgb": [
+        0,
+        0,
+        0
+      ]
+    },
+    "background": {
+      "hex": "#F5F5F5",
+      "rgb": [
+        245,
+        245,
+        245
+      ]
+    },
+    "surface": {
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    "surfaceVariant": {
+      "hex": "#E6E6E6",
+      "rgb": [
+        230,
+        230,
+        230
+      ]
+    },
+    "textPrimary": {
+      "hex": "#1A1A1A",
+      "rgb": [
+        26,
+        26,
+        26
+      ]
+    },
+    "textSecondary": {
+      "hex": "#4A4A4A",
+      "rgb": [
+        74,
+        74,
+        74
+      ]
+    },
+    "button": {
+      "hex": "#262626",
+      "rgb": [
+        38,
+        38,
+        38
+      ]
+    },
+    "buttonText": {
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    "border": {
+      "hex": "#767676",
+      "rgb": [
+        118,
+        118,
+        118
+      ]
+    },
+    "focus": {
+      "hex": "#000000",
+      "rgb": [
+        0,
+        0,
+        0
+      ]
+    },
+    "success": {
+      "hex": "#333333",
+      "rgb": [
+        51,
+        51,
+        51
+      ]
+    },
+    "warning": {
+      "hex": "#4D4D4D",
+      "rgb": [
+        77,
+        77,
+        77
+      ]
+    },
+    "error": {
+      "hex": "#1A1A1A",
+      "rgb": [
+        26,
+        26,
+        26
+      ]
+    },
+    "disabled": {
+      "hex": "#8C8C8C",
+      "rgb": [
+        140,
+        140,
+        140
+      ]
+    }
+  },
+  "monochromacy_dark": {
+    "primary": {
+      "hex": "#E0E0E0",
+      "rgb": [
+        224,
+        224,
+        224
+      ]
+    },
+    "secondary": {
+      "hex": "#BDBDBD",
+      "rgb": [
+        189,
+        189,
+        189
+      ]
+    },
+    "accent": {
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    "background": {
+      "hex": "#121212",
+      "rgb": [
+        18,
+        18,
+        18
+      ]
+    },
+    "surface": {
+      "hex": "#1C1C1C",
+      "rgb": [
+        28,
+        28,
+        28
+      ]
+    },
+    "surfaceVariant": {
+      "hex": "#2A2A2A",
+      "rgb": [
+        42,
+        42,
+        42
+      ]
+    },
+    "textPrimary": {
+      "hex": "#E8E8E8",
+      "rgb": [
+        232,
+        232,
+        232
+      ]
+    },
+    "textSecondary": {
+      "hex": "#B5B5B5",
+      "rgb": [
+        181,
+        181,
+        181
+      ]
+    },
+    "button": {
+      "hex": "#E0E0E0",
+      "rgb": [
+        224,
+        224,
+        224
+      ]
+    },
+    "buttonText": {
+      "hex": "#121212",
+      "rgb": [
+        18,
+        18,
+        18
+      ]
+    },
+    "border": {
+      "hex": "#808080",
+      "rgb": [
+        128,
+        128,
+        128
+      ]
+    },
+    "focus": {
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    "success": {
+      "hex": "#E0E0E0",
+      "rgb": [
+        224,
+        224,
+        224
+      ]
+    },
+    "warning": {
+      "hex": "#C2C2C2",
+      "rgb": [
+        194,
+        194,
+        194
+      ]
+    },
+    "error": {
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    "disabled": {
+      "hex": "#6E6E6E",
+      "rgb": [
+        110,
+        110,
+        110
+      ]
+    }
+  }
+}
