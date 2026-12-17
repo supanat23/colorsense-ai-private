@@ -157,5 +157,88 @@
   "historyCancel": "ยกเลิก",
   "historyDeleted": "ลบแล้ว",
   "historyHasPhoto": "มีภาพที่บันทึกไว้",
-  "historySwipeHint": "ปัดรายการไปทางซ้าย หรือกดปุ่มลบของรายการ เพื่อลบ"
+  "historySwipeHint": "ปัดรายการไปทางซ้าย หรือกดปุ่มลบของรายการ เพื่อลบ",
+  "screeningIntroTitle": "ก่อนเริ่มทดสอบ",
+  "screeningTipBrightness": "เพิ่มความสว่างหน้าจอให้สูง",
+  "screeningTipFilter": "ปิด Night Light / Night Shift โหมดถนอมสายตา และฟิลเตอร์สีของระบบ",
+  "screeningTipDistance": "ถือโทรศัพท์ห่างจากตาประมาณ 40 ซม. ในที่ที่มีแสงสว่างพอ",
+  "screeningTipGlasses": "ถ้าปกติใส่แว่นสายตา ให้ใส่ระหว่างทดสอบด้วย",
+  "screeningTipAnswer": "มีทั้งหมด {count} แผ่น แต่ละแผ่นมีตัวเลข 1 หลัก ถ้าไม่เห็นตัวเลขให้กด \"มองไม่เห็น\"",
+  "@screeningTipAnswer": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "screeningAccuracyNote": "แผ่นภาพสร้างขึ้นเองในแอป ยังไม่ผ่านการตรวจสอบความแม่นยำทางคลินิก และสีบนจอแต่ละเครื่องอาจต่างกัน",
+  "screeningStart": "เริ่มทดสอบ",
+  "screeningSkip": "ข้ามไปเลือกรูปแบบเอง",
+  "screeningProgress": "แผ่นที่ {current} จาก {total}",
+  "@screeningProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "screeningQuestion": "เห็นตัวเลขอะไรในวงกลม",
+  "screeningCantSee": "มองไม่เห็น",
+  "screeningPlateLabel": "แผ่นภาพจุดสีสำหรับทดสอบ แผ่นที่ {current}",
+  "@screeningPlateLabel": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      }
+    }
+  },
+  "screeningAnswerLabel": "ตอบเลข {digit}",
+  "@screeningAnswerLabel": {
+    "placeholders": {
+      "digit": {
+        "type": "int"
+      }
+    }
+  },
+  "screeningResultTitle": "สรุปผลการคัดกรองเบื้องต้น",
+  "screeningScore": "ตอบถูก {correct} จาก {total} แผ่น",
+  "@screeningScore": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "screeningOutcomeNone": "ไม่พบสัญญาณว่าคุณแยกสีในแผ่นทดสอบได้ยาก",
+  "screeningOutcomeRedGreen": "คุณอาจแยกสีโทนแดงกับเขียวได้ยากกว่าคนทั่วไป",
+  "screeningOutcomeRedGreenUnclear": "แผ่นทดสอบแยกได้ไม่ชัดว่าใกล้แบบ Protan หรือ Deutan มากกว่า ลองเลือกรูปแบบเองแล้วดูว่าแบบไหนสบายตา",
+  "screeningOutcomeBlueYellow": "คุณอาจแยกสีโทนน้ำเงินกับเหลืองได้ยากกว่าคนทั่วไป",
+  "screeningOutcomeBroad": "คุณอาจแยกสีได้ยากในหลายโทนสี",
+  "screeningOutcomeInconclusive": "ยังสรุปไม่ได้ เพราะแผ่นควบคุมที่ทุกคนควรอ่านได้ตอบไม่ตรง ลองเพิ่มความสว่างหน้าจอ ปิดฟิลเตอร์สี แล้วทำใหม่",
+  "screeningSuggested": "รูปแบบที่อาจเหมาะ: {profile}",
+  "@screeningSuggested": {
+    "placeholders": {
+      "profile": {
+        "type": "String"
+      }
+    }
+  },
+  "screeningSeeDoctor": "หากสงสัยเรื่องการมองเห็นสี ควรปรึกษาจักษุแพทย์เพื่อตรวจอย่างละเอียด",
+  "screeningUseProfile": "ใช้รูปแบบนี้",
+  "screeningChooseSelf": "เลือกรูปแบบเอง",
+  "screeningRetry": "ทำแบบคัดกรองใหม่",
+  "screeningApplied": "เปลี่ยนเป็นรูปแบบ {profile} แล้ว",
+  "@screeningApplied": {
+    "placeholders": {
+      "profile": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -531,4 +531,111 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get historySwipeHint =>
       'ปัดรายการไปทางซ้าย หรือกดปุ่มลบของรายการ เพื่อลบ';
+
+  @override
+  String get screeningIntroTitle => 'ก่อนเริ่มทดสอบ';
+
+  @override
+  String get screeningTipBrightness => 'เพิ่มความสว่างหน้าจอให้สูง';
+
+  @override
+  String get screeningTipFilter =>
+      'ปิด Night Light / Night Shift โหมดถนอมสายตา และฟิลเตอร์สีของระบบ';
+
+  @override
+  String get screeningTipDistance =>
+      'ถือโทรศัพท์ห่างจากตาประมาณ 40 ซม. ในที่ที่มีแสงสว่างพอ';
+
+  @override
+  String get screeningTipGlasses =>
+      'ถ้าปกติใส่แว่นสายตา ให้ใส่ระหว่างทดสอบด้วย';
+
+  @override
+  String screeningTipAnswer(int count) {
+    return 'มีทั้งหมด $count แผ่น แต่ละแผ่นมีตัวเลข 1 หลัก ถ้าไม่เห็นตัวเลขให้กด \"มองไม่เห็น\"';
+  }
+
+  @override
+  String get screeningAccuracyNote =>
+      'แผ่นภาพสร้างขึ้นเองในแอป ยังไม่ผ่านการตรวจสอบความแม่นยำทางคลินิก และสีบนจอแต่ละเครื่องอาจต่างกัน';
+
+  @override
+  String get screeningStart => 'เริ่มทดสอบ';
+
+  @override
+  String get screeningSkip => 'ข้ามไปเลือกรูปแบบเอง';
+
+  @override
+  String screeningProgress(int current, int total) {
+    return 'แผ่นที่ $current จาก $total';
+  }
+
+  @override
+  String get screeningQuestion => 'เห็นตัวเลขอะไรในวงกลม';
+
+  @override
+  String get screeningCantSee => 'มองไม่เห็น';
+
+  @override
+  String screeningPlateLabel(int current) {
+    return 'แผ่นภาพจุดสีสำหรับทดสอบ แผ่นที่ $current';
+  }
+
+  @override
+  String screeningAnswerLabel(int digit) {
+    return 'ตอบเลข $digit';
+  }
+
+  @override
+  String get screeningResultTitle => 'สรุปผลการคัดกรองเบื้องต้น';
+
+  @override
+  String screeningScore(int correct, int total) {
+    return 'ตอบถูก $correct จาก $total แผ่น';
+  }
+
+  @override
+  String get screeningOutcomeNone => 'ไม่พบสัญญาณว่าคุณแยกสีในแผ่นทดสอบได้ยาก';
+
+  @override
+  String get screeningOutcomeRedGreen =>
+      'คุณอาจแยกสีโทนแดงกับเขียวได้ยากกว่าคนทั่วไป';
+
+  @override
+  String get screeningOutcomeRedGreenUnclear =>
+      'แผ่นทดสอบแยกได้ไม่ชัดว่าใกล้แบบ Protan หรือ Deutan มากกว่า ลองเลือกรูปแบบเองแล้วดูว่าแบบไหนสบายตา';
+
+  @override
+  String get screeningOutcomeBlueYellow =>
+      'คุณอาจแยกสีโทนน้ำเงินกับเหลืองได้ยากกว่าคนทั่วไป';
+
+  @override
+  String get screeningOutcomeBroad => 'คุณอาจแยกสีได้ยากในหลายโทนสี';
+
+  @override
+  String get screeningOutcomeInconclusive =>
+      'ยังสรุปไม่ได้ เพราะแผ่นควบคุมที่ทุกคนควรอ่านได้ตอบไม่ตรง ลองเพิ่มความสว่างหน้าจอ ปิดฟิลเตอร์สี แล้วทำใหม่';
+
+  @override
+  String screeningSuggested(String profile) {
+    return 'รูปแบบที่อาจเหมาะ: $profile';
+  }
+
+  @override
+  String get screeningSeeDoctor =>
+      'หากสงสัยเรื่องการมองเห็นสี ควรปรึกษาจักษุแพทย์เพื่อตรวจอย่างละเอียด';
+
+  @override
+  String get screeningUseProfile => 'ใช้รูปแบบนี้';
+
+  @override
+  String get screeningChooseSelf => 'เลือกรูปแบบเอง';
+
+  @override
+  String get screeningRetry => 'ทำแบบคัดกรองใหม่';
+
+  @override
+  String screeningApplied(String profile) {
+    return 'เปลี่ยนเป็นรูปแบบ $profile แล้ว';
+  }
 }
