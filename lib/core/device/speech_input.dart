@@ -30,6 +30,9 @@ String speechLocaleFor(String languageCode) =>
 abstract class SpeechInput {
   Future<SpeechCapture> listenOnce({required String languageCode});
 
+  /// ระดับเสียงขณะฟัง 0.0–1.0 (ใช้วาดแถบคลื่นเสียงของ CS Orb)
+  Stream<double> get soundLevels;
+
   Future<void> cancel();
 }
 
@@ -39,6 +42,21 @@ abstract class SpeechInput {
 class DeviceSpeechInput implements SpeechInput {
   final SpeechToText _stt = SpeechToText();
   Completer<SpeechCapture>? _pending;
+  final StreamController<double> _levels = StreamController.broadcast();
+
+  // ช่วงของระดับเสียง (dB) ต่างกันตามแพลตฟอร์ม จึงปรับช่วงตามค่าที่พบจริง
+  double _minLevel = -2;
+  double _maxLevel = 10;
+
+  @override
+  Stream<double> get soundLevels => _levels.stream;
+
+  void _onSoundLevel(double level) {
+    if (level < _minLevel) _minLevel = level;
+    if (level > _maxLevel) _maxLevel = level;
+    final range = _maxLevel - _minLevel;
+    _levels.add(range <= 0 ? 0 : ((level - _minLevel) / range).clamp(0.0, 1.0));
+  }
 
   void _finish(SpeechCapture capture) {
     final pending = _pending;
@@ -82,6 +100,7 @@ class DeviceSpeechInput implements SpeechInput {
                 : SpeechCapture(SpeechCaptureStatus.ok, texts),
           );
         },
+        onSoundLevelChange: _onSoundLevel,
         listenOptions: SpeechListenOptions(
           localeId: speechLocaleFor(languageCode),
           listenFor: const Duration(seconds: 8),

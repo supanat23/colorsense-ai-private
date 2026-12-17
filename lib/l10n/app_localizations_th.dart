@@ -809,4 +809,72 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get privacyDeleteBody =>
       '• ลบทีละรายการในหน้าประวัติ (ปัดหรือกดปุ่มลบ) ภาพของรายการนั้นถูกลบด้วย\n• ตั้งค่า > ลบประวัติทั้งหมด\n• ตั้งค่า > ลบข้อมูลทั้งหมดและเริ่มใหม่: ลบทุกอย่างข้างต้น\n• ถอนการติดตั้งแอป ระบบจะลบข้อมูลของแอปทั้งหมด';
+
+  @override
+  String get orbName => 'ผู้ช่วย CS Orb';
+
+  @override
+  String orbSemantics(String state) {
+    return 'ผู้ช่วย CS Orb: $state';
+  }
+
+  @override
+  String get orbHint => 'แตะเพื่อเปิดปุ่มลัด กดค้างเพื่อสั่งด้วยเสียง';
+
+  @override
+  String get orbStateIdle => 'พร้อมใช้งาน';
+
+  @override
+  String get orbStateListening => 'กำลังฟัง…';
+
+  @override
+  String get orbStateProcessing => 'กำลังประมวลผล…';
+
+  @override
+  String get orbStateSpeaking => 'กำลังพูด…';
+
+  @override
+  String get orbStateOffline => 'ออฟไลน์';
+
+  @override
+  String get orbStateError => 'มีปัญหา';
+
+  @override
+  String get orbOfflineHint =>
+      'ไม่มีอินเทอร์เน็ต วิเคราะห์สีในเครื่องได้ตามปกติ แต่คำสั่งเสียงอาจใช้ไม่ได้';
+
+  @override
+  String get orbShortcutsTitle => 'ปุ่มลัด';
+
+  @override
+  String get orbShortcutAnalyze => 'วิเคราะห์สี';
+
+  @override
+  String get orbShortcutSpeakLast => 'อ่านสีล่าสุด';
+
+  @override
+  String get orbShortcutHistory => 'ประวัติ';
+
+  @override
+  String get orbShortcutSettings => 'ตั้งค่า';
+
+  @override
+  String get orbShortcutVoice => 'กดค้างที่ Orb เพื่อสั่งด้วยเสียง';
+
+  @override
+  String get orbNoResult => 'ยังไม่มีผลวิเคราะห์ ลองวิเคราะห์สีก่อน';
+
+  @override
+  String orbLastSaved(String name) {
+    return 'ผลล่าสุดที่บันทึกไว้คือ $name';
+  }
+
+  @override
+  String orbNotUnderstood(String examples) {
+    return 'ไม่เข้าใจคำสั่ง ลองพูดว่า: $examples';
+  }
+
+  @override
+  String get orbVoiceMissing =>
+      'เครื่องยังไม่มีเสียงอ่านภาษาไทย ดูวิธีติดตั้งที่ ตั้งค่า > เสียง > ทดลองฟัง';
 }

@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/navigation/feature_registry.dart';
-import '../../core/orb/voice_command_sheet.dart';
 import '../../core/theme/color_tokens.dart';
 import '../../core/theme/theme_providers.dart';
 import '../../core/theme/vision_profile_l10n.dart';
@@ -30,18 +29,7 @@ class DashboardPage extends ConsumerWidget {
     final more = registry.collapsedModules;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.appTitle),
-        actions: [
-          IconButton(
-            key: const Key('voiceCommandButton'),
-            tooltip: l10n.voiceCommandButton,
-            icon: const Icon(Icons.mic_none),
-            iconSize: 28,
-            onPressed: () => showVoiceCommandSheet(context),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: Text(l10n.appTitle)),
       body: ListView(
         key: const Key('dashboardList'),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, orbSpace),

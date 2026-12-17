@@ -815,4 +815,73 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get privacyDeleteBody =>
       '• Delete single items in History (swipe or tap delete). Their photos are deleted too\n• Settings > Delete all history\n• Settings > Delete all data and start over: removes everything above\n• Uninstall the app: the system removes all of its data';
+
+  @override
+  String get orbName => 'CS Orb assistant';
+
+  @override
+  String orbSemantics(String state) {
+    return 'CS Orb assistant: $state';
+  }
+
+  @override
+  String get orbHint =>
+      'Tap for shortcuts. Long-press to give a voice command.';
+
+  @override
+  String get orbStateIdle => 'Ready';
+
+  @override
+  String get orbStateListening => 'Listening…';
+
+  @override
+  String get orbStateProcessing => 'Processing…';
+
+  @override
+  String get orbStateSpeaking => 'Speaking…';
+
+  @override
+  String get orbStateOffline => 'Offline';
+
+  @override
+  String get orbStateError => 'Problem';
+
+  @override
+  String get orbOfflineHint =>
+      'No internet. Color analysis works on the device as usual, but voice commands may not work.';
+
+  @override
+  String get orbShortcutsTitle => 'Shortcuts';
+
+  @override
+  String get orbShortcutAnalyze => 'Analyze color';
+
+  @override
+  String get orbShortcutSpeakLast => 'Read last color';
+
+  @override
+  String get orbShortcutHistory => 'History';
+
+  @override
+  String get orbShortcutSettings => 'Settings';
+
+  @override
+  String get orbShortcutVoice => 'Long-press the Orb to give a voice command';
+
+  @override
+  String get orbNoResult => 'No result yet. Try analyzing a color first.';
+
+  @override
+  String orbLastSaved(String name) {
+    return 'The last saved result is $name';
+  }
+
+  @override
+  String orbNotUnderstood(String examples) {
+    return 'Didn\'t understand. Try saying: $examples';
+  }
+
+  @override
+  String get orbVoiceMissing =>
+      'No Thai voice on this phone yet. See Settings > Sound > Test voice for how to install it.';
 }

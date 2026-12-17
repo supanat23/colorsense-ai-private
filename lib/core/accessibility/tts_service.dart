@@ -67,6 +67,8 @@ class DeviceTtsService implements TtsService {
         _currentLocale = locale;
       }
       await _tts.setSpeechRate(rate.clamp(0.0, 1.0));
+      // ให้ speak() จบเมื่อพูดเสร็จ (CS Orb ใช้แสดงสถานะ "กำลังพูด")
+      await _tts.awaitSpeakCompletion(true);
       final result = await _tts.speak(text);
       return result == 1 ? SpeakOutcome.spoken : SpeakOutcome.failed;
     } catch (_) {

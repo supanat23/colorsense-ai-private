@@ -26,13 +26,17 @@ class WelcomeModule extends FeatureModule {
 
   @override
   List<RouteBase> get routes => [
-        GoRoute(
-          path: location,
-          name: id,
-          builder: (context, state) => const WelcomePage(),
-        ),
-      ];
+    GoRoute(
+      path: location,
+      name: id,
+      builder: (context, state) => const WelcomePage(),
+    ),
+  ];
 
   @override
   bool get showOnDashboard => false;
+
+  /// หน้าแรกของ onboarding ยังไม่แสดง CS Orb
+  @override
+  bool get showOrb => false;
 }

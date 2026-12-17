@@ -35,4 +35,8 @@ class ScreeningModule extends FeatureModule {
 
   @override
   bool get showOnDashboard => false;
+
+  /// แบบคัดกรองต้องไม่มีสิ่งรบกวนบนจอ
+  @override
+  bool get showOrb => false;
 }

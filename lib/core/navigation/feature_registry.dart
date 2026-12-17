@@ -7,7 +7,7 @@ import 'feature_module.dart';
 /// ทะเบียนของทุกฟีเจอร์ Dashboard, router และ CS Orb อ่านจากที่นี่
 class FeatureRegistry {
   FeatureRegistry(List<FeatureModule> modules)
-      : modules = List.unmodifiable(modules) {
+    : modules = List.unmodifiable(modules) {
     final ids = <String>{};
     final locations = <String>{};
     for (final m in modules) {
@@ -57,10 +57,32 @@ class FeatureRegistry {
   /// เส้นทางทั้งหมดของทุกฟีเจอร์
   List<RouteBase> get routes => [for (final m in modules) ...m.routes];
 
+  /// จำนวนปุ่มลัดในแผงของ CS Orb (2x2)
+  static const int orbShortcutSlots = 4;
+
+  /// ปุ่มลัดของ CS Orb เรียงตาม order (แผงแสดง [orbShortcutSlots] ปุ่มแรก)
+  List<OrbShortcut> get orbShortcuts {
+    final all = [for (final m in modules) ...m.orbShortcuts];
+    final sorted = [...all]..sort((a, b) => a.order.compareTo(b.order));
+    return sorted;
+  }
+
+  /// เส้นทางของ module ที่แสดง CS Orb / ไม่แสดง
+  List<RouteBase> get orbRoutes => [
+    for (final m in modules)
+      if (m.showOrb) ...m.routes,
+  ];
+  List<RouteBase> get noOrbRoutes => [
+    for (final m in modules)
+      if (!m.showOrb) ...m.routes,
+  ];
+
   /// คำสั่ง CS Orb ทั้งหมด
-  List<OrbCommand> get orbCommands =>
-      [for (final m in modules) ...m.orbCommands];
+  List<OrbCommand> get orbCommands => [
+    for (final m in modules) ...m.orbCommands,
+  ];
 }
 
-final featureRegistryProvider =
-    Provider<FeatureRegistry>((ref) => FeatureRegistry(featureModules));
+final featureRegistryProvider = Provider<FeatureRegistry>(
+  (ref) => FeatureRegistry(featureModules),
+);

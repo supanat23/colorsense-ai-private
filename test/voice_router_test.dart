@@ -9,24 +9,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'helpers.dart';
 
-/// รู้จำเสียงปลอม คืนผลตามลำดับที่กำหนด
-class FakeSpeechInput implements SpeechInput {
-  FakeSpeechInput(this.captures);
-
-  final List<SpeechCapture> captures;
-  final List<String> languages = [];
-  int cancels = 0;
-
-  @override
-  Future<SpeechCapture> listenOnce({required String languageCode}) async {
-    languages.add(languageCode);
-    return captures.removeAt(0);
-  }
-
-  @override
-  Future<void> cancel() async => cancels++;
-}
-
 void usePhoneView(WidgetTester tester) {
   tester.view.physicalSize = const Size(1080, 2220);
   tester.view.devicePixelRatio = 3;
@@ -152,7 +134,7 @@ void main() {
     });
   });
 
-  group('แผ่นคำสั่งเสียงบน Dashboard', () {
+  group('คำสั่งเสียงผ่าน CS Orb (กดค้าง)', () {
     Future<(FakeSpeechInput, FakeTts)> open(
       WidgetTester tester,
       List<SpeechCapture> captures, {
@@ -163,13 +145,13 @@ void main() {
       final tts = FakeTts();
       final c = await makeContainer(
         prefs: {'settings.language': lang},
-        overrides: [speechInputProvider.overrideWithValue(input)],
+        speech: input,
         tts: tts,
       );
       addTearDown(c.dispose);
       await tester.pumpWidget(buildApp(c));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('voiceCommandButton')));
+      await tester.longPress(find.byKey(const Key('csOrb')));
       await tester.pumpAndSettle();
       return (input, tts);
     }
@@ -178,32 +160,31 @@ void main() {
       await open(tester, [
         const SpeechCapture(SpeechCaptureStatus.ok, ['ช่วยเปิดประวัติหน่อย']),
       ]);
-      expect(find.byKey(const Key('voiceSheet')), findsNothing);
       expect(find.byType(DashboardPage), findsNothing);
       expect(find.widgetWithText(AppBar, 'ประวัติ'), findsOneWidget);
     });
 
-    testWidgets('ไม่เข้าใจ: พูดตอบ แสดงคำสั่งที่ใช้ได้ และลองใหม่ได้', (
+    testWidgets('ไม่เข้าใจ: พูดตอบ แสดงคำสั่งที่ใช้ได้ และกดค้างลองใหม่ได้', (
       tester,
     ) async {
       final (input, tts) = await open(tester, [
         const SpeechCapture(SpeechCaptureStatus.ok, ['ร้องเพลงให้ฟังหน่อย']),
         const SpeechCapture(SpeechCaptureStatus.ok, ['ตั้งค่า']),
       ]);
-      expect(find.text('ขอโทษ ไม่เข้าใจคำสั่งนี้'), findsOneWidget);
       expect(tts.spoken.single.text, 'ขอโทษ ไม่เข้าใจคำสั่งนี้');
       expect(tts.spoken.single.lang, 'th');
-      expect(find.text('ได้ยินว่า “ร้องเพลงให้ฟังหน่อย”'), findsOneWidget);
-      expect(find.text('“วิเคราะห์สี”'), findsOneWidget);
-      expect(find.text('“ประวัติ”'), findsOneWidget);
+      expect(find.textContaining('ไม่เข้าใจคำสั่ง ลองพูดว่า'), findsOneWidget);
+      expect(find.textContaining('“วิเคราะห์สี”'), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('voiceTryAgainButton')));
+      await tester.longPress(find.byKey(const Key('csOrb')));
       await tester.pumpAndSettle();
       expect(input.languages, ['th', 'th']);
       expect(find.widgetWithText(AppBar, 'ตั้งค่า'), findsOneWidget);
     });
 
-    testWidgets('ใช้ไมโครโฟนไม่ได้: แจ้งเหตุผล (en)', (tester) async {
+    testWidgets('ใช้ไมโครโฟนไม่ได้: Orb แสดงสถานะมีปัญหาพร้อมเหตุผล (en)', (
+      tester,
+    ) async {
       await open(tester, [
         const SpeechCapture(SpeechCaptureStatus.unavailable),
       ], lang: 'en');
@@ -211,7 +192,11 @@ void main() {
         find.textContaining('Voice commands are not available'),
         findsOneWidget,
       );
-      expect(find.byKey(const Key('voiceTryAgainButton')), findsOneWidget);
+      expect(find.byKey(const Key('orbIcon_error')), findsOneWidget);
+      // ข้อความหายไปเองหลังสักครู่
+      await tester.pump(const Duration(seconds: 7));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('orbIcon_idle')), findsOneWidget);
     });
   });
 }

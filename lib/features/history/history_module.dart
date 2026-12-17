@@ -48,4 +48,15 @@ class HistoryModule extends FeatureModule {
       keywordsEn: ['history'],
     ),
   ];
+
+  @override
+  List<OrbShortcut> get orbShortcuts => [
+    OrbShortcut(
+      id: 'open_history',
+      icon: Icons.history,
+      label: (l10n) => l10n.orbShortcutHistory,
+      location: location,
+      order: 30,
+    ),
+  ];
 }

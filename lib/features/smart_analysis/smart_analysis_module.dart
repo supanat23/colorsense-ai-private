@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/navigation/feature_module.dart';
 import '../../l10n/app_localizations.dart';
 import 'presentation/capture_page.dart';
+import 'application/last_result.dart';
 
 /// Screen 05 วิเคราะห์สี
 class SmartAnalysisModule extends FeatureModule {
@@ -29,12 +30,12 @@ class SmartAnalysisModule extends FeatureModule {
 
   @override
   List<RouteBase> get routes => [
-        GoRoute(
-          path: location,
-          name: id,
-          builder: (context, state) => const CapturePage(),
-        ),
-      ];
+    GoRoute(
+      path: location,
+      name: id,
+      builder: (context, state) => const CapturePage(),
+    ),
+  ];
 
   @override
   bool get isPrimaryAction => true;
@@ -44,11 +45,40 @@ class SmartAnalysisModule extends FeatureModule {
 
   @override
   List<OrbCommand> get orbCommands => const [
-        OrbCommand(
-          id: 'analyze_color',
-          location: '/analyze',
-          keywordsTh: ['วิเคราะห์สี', 'อ่านสี', 'บอกสี', 'ดูสี'],
-          keywordsEn: ['analyze color', 'read color', 'analyse color', 'what color'],
-        ),
-      ];
+    OrbCommand(
+      id: 'analyze_color',
+      location: '/analyze',
+      keywordsTh: ['วิเคราะห์สี', 'อ่านสี', 'บอกสี', 'ดูสี'],
+      keywordsEn: [
+        'analyze color',
+        'read color',
+        'analyse color',
+        'what color',
+      ],
+    ),
+  ];
+
+  /// กล้องเต็มจอ ไม่แสดง CS Orb
+  @override
+  bool get showOrb => false;
+
+  @override
+  List<OrbShortcut> get orbShortcuts => [
+    OrbShortcut(
+      id: 'analyze_color',
+      icon: Icons.camera_alt_outlined,
+      label: (l10n) => l10n.orbShortcutAnalyze,
+      location: location,
+      order: 10,
+    ),
+    const OrbShortcut(
+      id: 'speak_last',
+      icon: Icons.record_voice_over_outlined,
+      label: _speakLastLabel,
+      action: speakLastResult,
+      order: 20,
+    ),
+  ];
 }
+
+String _speakLastLabel(AppLocalizations l10n) => l10n.orbShortcutSpeakLast;

@@ -1522,6 +1522,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'• Delete single items in History (swipe or tap delete). Their photos are deleted too\n• Settings > Delete all history\n• Settings > Delete all data and start over: removes everything above\n• Uninstall the app: the system removes all of its data'**
   String get privacyDeleteBody;
+
+  /// No description provided for @orbName.
+  ///
+  /// In en, this message translates to:
+  /// **'CS Orb assistant'**
+  String get orbName;
+
+  /// No description provided for @orbSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'CS Orb assistant: {state}'**
+  String orbSemantics(String state);
+
+  /// No description provided for @orbHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap for shortcuts. Long-press to give a voice command.'**
+  String get orbHint;
+
+  /// No description provided for @orbStateIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get orbStateIdle;
+
+  /// No description provided for @orbStateListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get orbStateListening;
+
+  /// No description provided for @orbStateProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing…'**
+  String get orbStateProcessing;
+
+  /// No description provided for @orbStateSpeaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking…'**
+  String get orbStateSpeaking;
+
+  /// No description provided for @orbStateOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get orbStateOffline;
+
+  /// No description provided for @orbStateError.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem'**
+  String get orbStateError;
+
+  /// No description provided for @orbOfflineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. Color analysis works on the device as usual, but voice commands may not work.'**
+  String get orbOfflineHint;
+
+  /// No description provided for @orbShortcutsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcuts'**
+  String get orbShortcutsTitle;
+
+  /// No description provided for @orbShortcutAnalyze.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze color'**
+  String get orbShortcutAnalyze;
+
+  /// No description provided for @orbShortcutSpeakLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Read last color'**
+  String get orbShortcutSpeakLast;
+
+  /// No description provided for @orbShortcutHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get orbShortcutHistory;
+
+  /// No description provided for @orbShortcutSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get orbShortcutSettings;
+
+  /// No description provided for @orbShortcutVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press the Orb to give a voice command'**
+  String get orbShortcutVoice;
+
+  /// No description provided for @orbNoResult.
+  ///
+  /// In en, this message translates to:
+  /// **'No result yet. Try analyzing a color first.'**
+  String get orbNoResult;
+
+  /// No description provided for @orbLastSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The last saved result is {name}'**
+  String orbLastSaved(String name);
+
+  /// No description provided for @orbNotUnderstood.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t understand. Try saying: {examples}'**
+  String orbNotUnderstood(String examples);
+
+  /// No description provided for @orbVoiceMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No Thai voice on this phone yet. See Settings > Sound > Test voice for how to install it.'**
+  String get orbVoiceMissing;
 }
 
 class _AppLocalizationsDelegate

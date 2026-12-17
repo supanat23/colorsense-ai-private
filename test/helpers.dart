@@ -16,6 +16,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart' show addTearDown;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:colorsense_ai/core/device/network_status.dart';
+import 'package:colorsense_ai/core/device/speech_input.dart';
+
+import 'dart:async';
 
 /// โหลดชุดสีจากไฟล์ asset โดยตรง (ใช้ใน test ที่ไม่มี asset bundle)
 /// ตัวจำแนกสีจากไฟล์สีอ้างอิงจริงของแอป
@@ -50,6 +54,8 @@ Future<ProviderContainer> makeContainer({
   AppDatabase? database,
   HistoryImageStore? images,
   SecureStore? secure,
+  SpeechInput? speech,
+  NetworkStatus? network,
 }) async {
   final store = await makeSettingsStore(
     initial: {'settings.onboardingDone': onboarded, ...prefs},
@@ -68,6 +74,8 @@ Future<ProviderContainer> makeContainer({
         images ?? makeTestImageStore(),
       ),
       secureStoreProvider.overrideWithValue(secure ?? FakeSecureStore()),
+      speechInputProvider.overrideWithValue(speech ?? FakeSpeechInput([])),
+      networkStatusProvider.overrideWithValue(network ?? FakeNetworkStatus()),
       ...overrides,
     ],
   );
@@ -143,4 +151,55 @@ class FakeSecureStore implements SecureStore {
 
   @override
   Future<void> deleteAll() async => deleteAllCalls++;
+}
+
+/// รู้จำเสียงปลอม คืนผลตามลำดับที่กำหนด ([hold] = ค้างสถานะกำลังฟังจนกว่าจะ [release])
+class FakeSpeechInput implements SpeechInput {
+  FakeSpeechInput(this.captures, {this.hold = false});
+
+  final List<SpeechCapture> captures;
+  final bool hold;
+  final List<String> languages = [];
+  int cancels = 0;
+  final StreamController<double> levels = StreamController.broadcast();
+  Completer<void>? _gate;
+
+  @override
+  Stream<double> get soundLevels => levels.stream;
+
+  @override
+  Future<SpeechCapture> listenOnce({required String languageCode}) async {
+    languages.add(languageCode);
+    if (hold) {
+      _gate = Completer<void>();
+      await _gate!.future;
+    }
+    return captures.isEmpty
+        ? const SpeechCapture(SpeechCaptureStatus.noSpeech)
+        : captures.removeAt(0);
+  }
+
+  void release() => _gate?.complete();
+
+  @override
+  Future<void> cancel() async => cancels++;
+}
+
+/// เครือข่ายปลอม เปลี่ยนสถานะได้ด้วย [setOnline]
+class FakeNetworkStatus implements NetworkStatus {
+  FakeNetworkStatus({this.online = true});
+
+  bool online;
+  final StreamController<bool> _changes = StreamController.broadcast();
+
+  void setOnline(bool value) {
+    online = value;
+    _changes.add(value);
+  }
+
+  @override
+  Future<bool> isOnline() async => online;
+
+  @override
+  Stream<bool> get changes => _changes.stream;
 }

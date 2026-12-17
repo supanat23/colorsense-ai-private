@@ -1,0 +1,553 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
+import '../accessibility/tts_service.dart';
+import '../device/speech_input.dart';
+import '../navigation/feature_module.dart';
+import '../navigation/feature_registry.dart';
+import '../theme/color_tokens.dart';
+import 'orb_state.dart';
+import 'voice_command_router.dart';
+
+/// ขนาดของ Orb (dp)
+const double orbSize = 64;
+
+/// ข้อความสถานะของ Orb (ใช้ทั้งบนจอและใน semantics)
+String orbStateLabel(AppLocalizations l10n, OrbState s) => switch (s) {
+  OrbState.idle => l10n.orbStateIdle,
+  OrbState.listening => l10n.orbStateListening,
+  OrbState.processing => l10n.orbStateProcessing,
+  OrbState.speaking => l10n.orbStateSpeaking,
+  OrbState.offline => l10n.orbStateOffline,
+  OrbState.error => l10n.orbStateError,
+};
+
+/// ไอคอนของแต่ละสถานะ (ไม่สื่อสถานะด้วยสีอย่างเดียว)
+IconData orbStateIcon(OrbState s) => switch (s) {
+  OrbState.idle => Icons.auto_awesome,
+  OrbState.listening => Icons.mic,
+  OrbState.processing => Icons.hourglass_top,
+  OrbState.speaking => Icons.volume_up,
+  OrbState.offline => Icons.cloud_off,
+  OrbState.error => Icons.error_outline,
+};
+
+/// หน้าหลักที่มี CS Orb มุมขวาล่าง (ใช้เป็น builder ของ ShellRoute)
+class OrbShell extends StatelessWidget {
+  const OrbShell({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final padding = MediaQuery.paddingOf(context);
+    return Stack(
+      children: [
+        Positioned.fill(child: child),
+        Positioned(
+          right: 16 + padding.right,
+          bottom: 16 + padding.bottom,
+          child: const CsOrb(),
+        ),
+      ],
+    );
+  }
+}
+
+/// CS Orb: แตะ = แผงปุ่มลัด 2x2, กดค้าง = ฟังคำสั่งเสียง
+class CsOrb extends ConsumerStatefulWidget {
+  const CsOrb({super.key});
+
+  @override
+  ConsumerState<CsOrb> createState() => _CsOrbState();
+}
+
+class _CsOrbState extends ConsumerState<CsOrb>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _anim = AnimationController(vsync: this);
+  StreamSubscription<double>? _levelSub;
+  final List<double> _levels = List.filled(7, 0.0, growable: true);
+  bool _focused = false;
+  bool _reduceMotion = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.disableAnimationsOf(context);
+    _syncAnimation(ref.read(orbStateProvider));
+  }
+
+  @override
+  void dispose() {
+    _levelSub?.cancel();
+    _anim.dispose();
+    super.dispose();
+  }
+
+  /// แต่ละสถานะมี animation ต่างกัน; ลดการเคลื่อนไหว = นิ่งทุกสถานะ
+  void _syncAnimation(OrbState state) {
+    _anim.stop();
+    _anim.value = 0;
+    if (_reduceMotion) return;
+    switch (state) {
+      case OrbState.listening:
+        _anim.duration = const Duration(milliseconds: 1200);
+        _anim.repeat();
+      case OrbState.processing:
+        _anim.duration = const Duration(milliseconds: 900);
+        _anim.repeat();
+      case OrbState.speaking:
+        _anim.duration = const Duration(milliseconds: 700);
+        _anim.repeat(reverse: true);
+      case OrbState.error:
+        _anim.duration = const Duration(milliseconds: 450);
+        _anim.forward();
+      case OrbState.idle:
+      case OrbState.offline:
+        break;
+    }
+  }
+
+  void _syncLevels(OrbState state) {
+    if (state == OrbState.listening) {
+      _levelSub ??= ref.read(speechInputProvider).soundLevels.listen((level) {
+        if (!mounted) return;
+        setState(() {
+          _levels.removeAt(0);
+          _levels.add(level);
+        });
+      });
+    } else {
+      _levelSub?.cancel();
+      _levelSub = null;
+      _levels.fillRange(0, _levels.length, 0);
+    }
+  }
+
+  /// เปิดแผงปุ่มลัด แล้วทำงานของปุ่มที่เลือกด้วย context ของ Orb
+  /// (แผงปิดไปแล้ว ใช้ context ของแผงต่อไม่ได้)
+  Future<void> _openShortcuts() async {
+    final router = GoRouter.of(context);
+    final shortcut = await showOrbShortcuts(context);
+    if (shortcut == null || !mounted) return;
+    if (shortcut.location case final location?) {
+      router.push(location);
+    } else {
+      await shortcut.action!(context, ref);
+    }
+  }
+
+  Future<void> _listen() async {
+    final current = ref.read(orbStateProvider);
+    if (current == OrbState.listening || current == OrbState.processing) return;
+    final l10n = AppLocalizations.of(context);
+    final lang = l10n.localeName;
+    final router = GoRouter.of(context);
+    final orb = ref.read(orbActivityProvider.notifier);
+    final voice = ref.read(voiceCommandRouterProvider);
+
+    await ref.read(ttsServiceProvider).stop();
+    orb.set(OrbState.listening);
+    final result = await voice.listen(languageCode: lang);
+    if (!mounted) return;
+    orb.set(OrbState.processing);
+    switch (result.outcome) {
+      case VoiceOutcome.matched:
+        orb.clear();
+        router.push(result.match!.command.location);
+      case VoiceOutcome.notUnderstood:
+        final examples = voice.matcher
+            .examples(lang)
+            .take(4)
+            .map((e) => '“$e”')
+            .join(', ');
+        await orbSpeak(ref, l10n.voiceNotUnderstood, languageCode: lang);
+        if (!mounted) return;
+        orb.flash(null, l10n.orbNotUnderstood(examples));
+      case VoiceOutcome.noSpeech:
+        orb.flash(null, l10n.voiceNoSpeech);
+      case VoiceOutcome.unavailable:
+        orb.flash(OrbState.error, l10n.voiceUnavailable);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = context.tokens;
+    final state = ref.watch(orbStateProvider);
+    final message = ref.watch(orbActivityProvider).message;
+    ref.listen(orbStateProvider, (prev, next) {
+      _syncAnimation(next);
+      _syncLevels(next);
+    });
+
+    final label = orbStateLabel(l10n, state);
+    final bubble =
+        message ??
+        switch (state) {
+          OrbState.idle => null,
+          OrbState.offline => l10n.orbStateOffline,
+          _ => label,
+        };
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        if (bubble != null) ...[
+          _OrbBubble(
+            key: const Key('orbBubble'),
+            icon: orbStateIcon(state),
+            text: bubble,
+          ),
+          const SizedBox(height: 8),
+        ],
+        Semantics(
+          key: const Key('orbSemantics'),
+          container: true,
+          button: true,
+          liveRegion: true,
+          label: l10n.orbSemantics(label),
+          hint: l10n.orbHint,
+          onTap: _openShortcuts,
+          onLongPress: _listen,
+          excludeSemantics: true,
+          child: Focus(
+            onFocusChange: (f) => setState(() => _focused = f),
+            child: GestureDetector(
+              key: const Key('csOrb'),
+              onTap: _openShortcuts,
+              onLongPress: _listen,
+              child: AnimatedBuilder(
+                animation: _anim,
+                builder: (context, _) => _OrbBody(
+                  state: state,
+                  progress: _anim.value,
+                  focused: _focused,
+                  tokens: t,
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 4),
+        ExcludeSemantics(
+          child: SizedBox(
+            width: orbSize,
+            height: 14,
+            child: CustomPaint(
+              key: const Key('orbSpectrum'),
+              painter: _SpectrumPainter(
+                levels: state == OrbState.listening && _reduceMotion
+                    ? List.filled(_levels.length, 0.5)
+                    : List.of(_levels),
+                active: state == OrbState.listening,
+                color: t.accent,
+                idleColor: t.border,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _OrbBody extends StatelessWidget {
+  const _OrbBody({
+    required this.state,
+    required this.progress,
+    required this.focused,
+    required this.tokens,
+  });
+
+  final OrbState state;
+  final double progress;
+  final bool focused;
+  final ColorTokens tokens;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tokens;
+    // speaking: ขยาย-หดเบา ๆ, error: สั่นซ้าย-ขวาครั้งเดียว
+    final scale = state == OrbState.speaking ? 1 + 0.08 * progress : 1.0;
+    final shake = state == OrbState.error
+        ? math.sin(progress * math.pi * 6) * 6 * (1 - progress)
+        : 0.0;
+    return SizedBox(
+      width: orbSize + 24,
+      height: orbSize + 24,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          // listening: วงคลื่นขยายออก
+          if (state == OrbState.listening)
+            Container(
+              width: orbSize * (1 + 0.35 * progress),
+              height: orbSize * (1 + 0.35 * progress),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: t.accent.withValues(alpha: 1 - progress),
+                  width: 3,
+                ),
+              ),
+            ),
+          // processing: วงหมุน
+          if (state == OrbState.processing)
+            SizedBox(
+              width: orbSize + 12,
+              height: orbSize + 12,
+              child: Transform.rotate(
+                angle: progress * 2 * math.pi,
+                child: CircularProgressIndicator(
+                  value: 0.3,
+                  strokeWidth: 4,
+                  color: t.accent,
+                ),
+              ),
+            ),
+          Transform.translate(
+            offset: Offset(shake, 0),
+            child: Transform.scale(
+              scale: scale,
+              child: Container(
+                width: orbSize,
+                height: orbSize,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: t.accent,
+                  border: Border.all(
+                    color: focused ? t.focus : t.border,
+                    width: focused ? 4 : 2,
+                  ),
+                ),
+                child: Icon(
+                  orbStateIcon(state),
+                  key: Key('orbIcon_${state.name}'),
+                  size: 30,
+                  color: t.background,
+                ),
+              ),
+            ),
+          ),
+          // offline: เครื่องหมายเฉียงทับ (ไม่ใช้สีอย่างเดียว)
+          if (state == OrbState.offline)
+            Positioned(
+              right: 8,
+              top: 8,
+              child: Container(
+                padding: const EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  color: t.surface,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: t.border),
+                ),
+                child: Icon(Icons.wifi_off, size: 16, color: t.textPrimary),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OrbBubble extends StatelessWidget {
+  const _OrbBubble({super.key, required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Semantics(
+      liveRegion: true,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 260),
+        child: Material(
+          color: t.surface,
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(color: t.border),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icon, size: 20, color: t.textPrimary),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    text,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SpectrumPainter extends CustomPainter {
+  _SpectrumPainter({
+    required this.levels,
+    required this.active,
+    required this.color,
+    required this.idleColor,
+  });
+
+  final List<double> levels;
+  final bool active;
+  final Color color;
+  final Color idleColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final n = levels.length;
+    final gap = 3.0;
+    final w = (size.width - gap * (n - 1)) / n;
+    final paint = Paint()..color = active ? color : idleColor;
+    for (var i = 0; i < n; i++) {
+      // แถบกลางสูงกว่าขอบเล็กน้อย ให้ดูเป็นคลื่น
+      final weight = 1 - (i - (n - 1) / 2).abs() / n;
+      final h = 2 + (size.height - 2) * (active ? levels[i] * weight : 0);
+      final x = i * (w + gap);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(x, (size.height - h) / 2, w, h),
+          const Radius.circular(2),
+        ),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SpectrumPainter old) => true;
+}
+
+/// แผงปุ่มลัด 2x2 จาก FeatureRegistry คืนปุ่มที่ผู้ใช้เลือก
+Future<OrbShortcut?> showOrbShortcuts(BuildContext context) =>
+    showModalBottomSheet<OrbShortcut>(
+      context: context,
+      showDragHandle: true,
+      builder: (_) => const OrbShortcutPanel(),
+    );
+
+class OrbShortcutPanel extends ConsumerWidget {
+  const OrbShortcutPanel({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final t = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final shortcuts = ref
+        .watch(featureRegistryProvider)
+        .orbShortcuts
+        .take(FeatureRegistry.orbShortcutSlots)
+        .toList();
+    final rows = [
+      for (var i = 0; i < shortcuts.length; i += 2)
+        shortcuts.sublist(i, math.min(i + 2, shortcuts.length)),
+    ];
+    return SafeArea(
+      child: SingleChildScrollView(
+        key: const Key('orbShortcutPanel'),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(l10n.orbShortcutsTitle, style: text.titleMedium),
+            ),
+            const SizedBox(height: 12),
+            for (final row in rows) ...[
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < 2; i++) ...[
+                      if (i > 0) const SizedBox(width: 12),
+                      Expanded(
+                        child: i < row.length
+                            ? _ShortcutButton(shortcut: row[i])
+                            : const SizedBox(),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
+            Row(
+              children: [
+                Icon(
+                  Icons.touch_app_outlined,
+                  size: 18,
+                  color: t.textSecondary,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    l10n.orbShortcutVoice,
+                    style: text.bodySmall?.copyWith(color: t.textSecondary),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ShortcutButton extends StatelessWidget {
+  const _ShortcutButton({required this.shortcut});
+
+  final OrbShortcut shortcut;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = context.tokens;
+    return OutlinedButton(
+      key: Key('orbShortcut_${shortcut.id}'),
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 96),
+        padding: const EdgeInsets.all(12),
+        side: BorderSide(color: t.border, width: 2),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      onPressed: () => Navigator.of(context).pop(shortcut),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(shortcut.icon, size: 32, color: t.textPrimary),
+          const SizedBox(height: 8),
+          Text(
+            shortcut.label(l10n),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+        ],
+      ),
+    );
+  }
+}

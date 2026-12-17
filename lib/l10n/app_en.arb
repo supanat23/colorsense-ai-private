@@ -384,5 +384,46 @@
   "privacySendTitle": "When anything leaves the device",
   "privacySendBody": "• This version analyzes colors on the device only and does not send photos or history anywhere\n• Photos are sent out only if you choose the online or automatic AI mode and allow it\n• Voice commands use the phone's speech recognition (Google or Apple), which may process audio on that provider's servers\n• Spoken results use the phone's text-to-speech",
   "privacyDeleteTitle": "How to delete it",
-  "privacyDeleteBody": "• Delete single items in History (swipe or tap delete). Their photos are deleted too\n• Settings > Delete all history\n• Settings > Delete all data and start over: removes everything above\n• Uninstall the app: the system removes all of its data"
+  "privacyDeleteBody": "• Delete single items in History (swipe or tap delete). Their photos are deleted too\n• Settings > Delete all history\n• Settings > Delete all data and start over: removes everything above\n• Uninstall the app: the system removes all of its data",
+  "orbName": "CS Orb assistant",
+  "orbSemantics": "CS Orb assistant: {state}",
+  "@orbSemantics": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "orbHint": "Tap for shortcuts. Long-press to give a voice command.",
+  "orbStateIdle": "Ready",
+  "orbStateListening": "Listening…",
+  "orbStateProcessing": "Processing…",
+  "orbStateSpeaking": "Speaking…",
+  "orbStateOffline": "Offline",
+  "orbStateError": "Problem",
+  "orbOfflineHint": "No internet. Color analysis works on the device as usual, but voice commands may not work.",
+  "orbShortcutsTitle": "Shortcuts",
+  "orbShortcutAnalyze": "Analyze color",
+  "orbShortcutSpeakLast": "Read last color",
+  "orbShortcutHistory": "History",
+  "orbShortcutSettings": "Settings",
+  "orbShortcutVoice": "Long-press the Orb to give a voice command",
+  "orbNoResult": "No result yet. Try analyzing a color first.",
+  "orbLastSaved": "The last saved result is {name}",
+  "@orbLastSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orbNotUnderstood": "Didn't understand. Try saying: {examples}",
+  "@orbNotUnderstood": {
+    "placeholders": {
+      "examples": {
+        "type": "String"
+      }
+    }
+  },
+  "orbVoiceMissing": "No Thai voice on this phone yet. See Settings > Sound > Test voice for how to install it."
 }

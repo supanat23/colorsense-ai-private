@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -42,6 +43,34 @@ class OrbCommand {
   final List<String> keywordsEn;
 }
 
+/// ปุ่มลัดในแผง 2x2 ของ CS Orb
+///
+/// ระบุ [location] เพื่อเปิดหน้า หรือ [action] เพื่อทำงานอื่น (เช่น อ่านผลล่าสุด)
+/// แผงแสดง 4 ปุ่มแรกตาม [order] จากทุก module ใน FeatureRegistry
+@immutable
+class OrbShortcut {
+  const OrbShortcut({
+    required this.id,
+    required this.icon,
+    required this.label,
+    this.location,
+    this.action,
+    this.order = 100,
+  }) : assert(
+         (location == null) != (action == null),
+         'ต้องมี location หรือ action อย่างใดอย่างหนึ่ง',
+       );
+
+  final String id;
+  final IconData icon;
+  final String Function(AppLocalizations l10n) label;
+  final String? location;
+  final Future<void> Function(BuildContext context, WidgetRef ref)? action;
+
+  /// น้อย = อยู่ก่อน
+  final int order;
+}
+
 /// สัญญาของทุกฟีเจอร์ (ดู docs/PLAN.md หัวข้อ 2.2)
 ///
 /// เพิ่มหน้าจอใหม่ = สร้าง `lib/features/<name>/` + คลาสที่ implement
@@ -72,6 +101,12 @@ abstract class FeatureModule {
   List<RouteBase> get routes;
 
   List<OrbCommand> get orbCommands => const [];
+
+  /// ปุ่มลัดของ CS Orb ที่ module นี้เพิ่ม
+  List<OrbShortcut> get orbShortcuts => const [];
+
+  /// false = ไม่แสดง CS Orb ในหน้านี้ (เช่น กล้องเต็มจอ แบบคัดกรอง)
+  bool get showOrb => true;
 
   OfflineSupport get offlineSupport => const OfflineSupport.full();
 

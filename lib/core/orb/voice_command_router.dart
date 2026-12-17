@@ -107,7 +107,7 @@ class VoiceCommandResult {
 
 /// ฟังเสียง → แปลงเป็นข้อความ → จับคู่กับคำสั่ง
 ///
-/// การเปิดหน้าและการพูดตอบกลับทำโดย UI (ดู `VoiceCommandSheet`)
+/// การเปิดหน้าและการพูดตอบกลับทำโดย UI (ดู `CsOrb`)
 class VoiceCommandRouter {
   VoiceCommandRouter({required this.input, required this.matcher});
 

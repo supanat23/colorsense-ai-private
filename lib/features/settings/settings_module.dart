@@ -48,4 +48,15 @@ class SettingsModule extends FeatureModule {
       keywordsEn: ['settings', 'setting'],
     ),
   ];
+
+  @override
+  List<OrbShortcut> get orbShortcuts => [
+    OrbShortcut(
+      id: 'open_settings',
+      icon: Icons.settings_outlined,
+      label: (l10n) => l10n.orbShortcutSettings,
+      location: location,
+      order: 40,
+    ),
+  ];
 }

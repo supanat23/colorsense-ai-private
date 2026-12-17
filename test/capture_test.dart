@@ -7,6 +7,8 @@ import 'package:colorsense_ai/core/ai/analysis_pipeline.dart';
 import 'package:colorsense_ai/core/ai/offline/color_classifier.dart';
 import 'package:colorsense_ai/core/ai/offline/pixel_sampler.dart';
 import 'package:colorsense_ai/core/device/camera_service.dart';
+import 'package:colorsense_ai/core/device/network_status.dart';
+import 'package:colorsense_ai/core/device/speech_input.dart';
 import 'package:colorsense_ai/core/storage/app_database.dart';
 import 'package:colorsense_ai/features/history/data/analysis_history_repository.dart';
 import 'package:colorsense_ai/features/history/data/history_image_store.dart';
@@ -169,6 +171,8 @@ Future<Harness> openCapture(
       ttsServiceProvider.overrideWithValue(fakeTts),
       appDatabaseProvider.overrideWithValue(db),
       historyImageStoreProvider.overrideWithValue(images),
+      networkStatusProvider.overrideWithValue(FakeNetworkStatus()),
+      speechInputProvider.overrideWithValue(FakeSpeechInput([])),
       permissionServiceProvider.overrideWithValue(permissions),
       galleryPickerProvider.overrideWithValue(gallery),
       cameraServiceFactoryProvider.overrideWithValue(() {

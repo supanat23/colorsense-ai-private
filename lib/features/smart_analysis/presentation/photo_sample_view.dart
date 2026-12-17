@@ -13,6 +13,7 @@ import '../../../core/theme/color_tokens.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../l10n/app_localizations.dart';
 import 'analysis_result_panel.dart';
+import '../application/last_result.dart';
 
 /// แปลงจุดที่แตะบนกรอบแสดงภาพ เป็นพิกัดสัดส่วน 0..1 ของภาพ
 ///
@@ -74,7 +75,9 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _saving = true);
     try {
-      await ref.read(analysisHistoryRepositoryProvider).saveColorAnalysis(
+      await ref
+          .read(analysisHistoryRepositoryProvider)
+          .saveColorAnalysis(
             _result,
             saveImage: _saveImage,
             imageBytes: widget.bytes,
@@ -107,7 +110,9 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
 
   /// อ่านผลอัตโนมัติหลังวิเคราะห์ (ปิดได้ในการตั้งค่า)
   void _autoSpeak() {
-    if (mounted && ref.read(settingsProvider).autoSpeak) _speak();
+    if (!mounted) return;
+    ref.read(lastAnalysisProvider.notifier).set(_result);
+    if (ref.read(settingsProvider).autoSpeak) _speak();
   }
 
   Future<void> _speak() async {

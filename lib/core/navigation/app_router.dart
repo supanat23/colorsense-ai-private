@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../orb/cs_orb.dart';
 import '../storage/settings_store.dart';
 import 'feature_registry.dart';
 
@@ -23,7 +24,11 @@ String? deepLinkToLocation(Uri uri) {
 }
 
 /// หน้าที่เปิดได้ระหว่าง onboarding ครั้งแรก (01 → 02 → 03)
-const Set<String> onboardingLocations = {'/welcome', '/screening', '/vision-profile'};
+const Set<String> onboardingLocations = {
+  '/welcome',
+  '/screening',
+  '/vision-profile',
+};
 
 /// เส้นทางที่ต้องไปต่อ: deep link → location ปกติ,
 /// ยังไม่ผ่าน onboarding → /welcome
@@ -41,7 +46,14 @@ GoRouter buildAppRouter(
 }) {
   return GoRouter(
     initialLocation: isOnboardingDone() ? '/' : '/welcome',
-    routes: registry.routes,
+    routes: [
+      // หน้าหลักอยู่ใน ShellRoute เพื่อให้ CS Orb ลอยอยู่มุมขวาล่างทุกหน้า
+      ShellRoute(
+        builder: (context, state, child) => OrbShell(child: child),
+        routes: registry.orbRoutes,
+      ),
+      ...registry.noOrbRoutes,
+    ],
     redirect: (context, state) =>
         resolveRedirect(state.uri, onboardingDone: isOnboardingDone()),
   );
