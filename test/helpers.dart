@@ -1,4 +1,7 @@
+import 'package:colorsense_ai/core/api/online_ai_client.dart';
+
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:colorsense_ai/core/accessibility/tts_service.dart';
 import 'package:colorsense_ai/core/ai/offline/color_classifier.dart';
@@ -159,9 +162,19 @@ HistoryImageStore makeTestImageStore() {
 /// secure storage ปลอม นับจำนวนครั้งที่ถูกล้าง
 class FakeSecureStore implements SecureStore {
   int deleteAllCalls = 0;
+  final values = <String, String>{};
 
   @override
-  Future<void> deleteAll() async => deleteAllCalls++;
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String value) async => values[key] = value;
+
+  @override
+  Future<void> deleteAll() async {
+    deleteAllCalls++;
+    values.clear();
+  }
 }
 
 /// รู้จำเสียงปลอม คืนผลตามลำดับที่กำหนด ([hold] = ค้างสถานะกำลังฟังจนกว่าจะ [release])
@@ -214,3 +227,47 @@ class FakeNetworkStatus implements NetworkStatus {
   @override
   Stream<bool> get changes => _changes.stream;
 }
+
+/// Online AI ปลอม: ตอบสำเร็จ / โยนข้อผิดพลาด / ค้างไม่ตอบ (จำลอง timeout)
+class FakeOnlineAiClient implements OnlineAiClient {
+  FakeOnlineAiClient.succeed(OnlineAiResult this.result)
+    : error = null,
+      hang = false;
+
+  FakeOnlineAiClient.fail(OnlineAiError this.error)
+    : result = null,
+      hang = false;
+
+  FakeOnlineAiClient.hang() : result = null, error = null, hang = true;
+
+  final OnlineAiResult? result;
+  final OnlineAiError? error;
+  final bool hang;
+  final calls = <({int bytes, String feature, String language})>[];
+
+  @override
+  Future<OnlineAiResult> analyze({
+    required Uint8List jpeg,
+    required String feature,
+    required String language,
+  }) {
+    calls.add((bytes: jpeg.length, feature: feature, language: language));
+    if (hang) return Completer<OnlineAiResult>().future;
+    if (error != null) return Future.error(OnlineAiException(error!));
+    return Future.value(result);
+  }
+}
+
+const sampleOnlineResult = OnlineAiResult(
+  labels: ['shirt', 'cotton'],
+  colors: [OnlineAiColor(nameTh: 'แดง', nameEn: 'Red', hex: '#FF0000')],
+  objectType: 'T-shirt',
+  confidence: 0.82,
+  explanation: 'A plain T-shirt.',
+);
+
+/// ตั้งค่า proxy ปลอมให้ถือว่าตั้งค่าแล้ว (ไม่มีการเชื่อมต่อจริง)
+const testOnlineConfig = OnlineAiConfig(
+  endpoint: 'https://proxy.example.test',
+  seedToken: 'test-token',
+);

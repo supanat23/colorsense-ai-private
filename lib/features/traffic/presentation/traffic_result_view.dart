@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/online_insight_section.dart';
 import '../../../core/accessibility/color_name_label.dart';
 import '../../../core/accessibility/coloradd_symbol.dart';
 import '../../../core/accessibility/thai_voice_help.dart';
@@ -365,6 +366,11 @@ class _TrafficResultViewState extends ConsumerState<TrafficResultView> {
                             setState(() => _showThaiVoiceHelp = false),
                       ),
                     ],
+                    const SizedBox(height: 12),
+                    OnlineInsightSection(
+                      featureId: 'traffic',
+                      image: widget.image,
+                    ),
                     SwitchListTile(
                       key: const Key('saveImageSwitch'),
                       contentPadding: EdgeInsets.zero,

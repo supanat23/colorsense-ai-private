@@ -355,10 +355,6 @@
   "aiModeOfflineHint": "Analyzes on this device only. Photos never leave it.",
   "aiModeOnlineHint": "Sends photos to a server for analysis. Needs internet.",
   "aiModeAutoHint": "Uses online when internet is available, otherwise offline.",
-  "aiModeNotYet": "This version still analyzes on the device only. Online mode will work once it is ready.",
-  "aiOnlineConfirmTitle": "Allow photos to leave this device?",
-  "aiOnlineConfirmBody": "In this mode, photos you analyze are sent to a server over the internet. You can switch back to offline at any time.",
-  "aiOnlineConfirmAllow": "Allow",
   "settingsCancel": "Cancel",
   "settingsMetrics": "Collect usage metrics",
   "settingsMetricsHint": "Counts usage and processing time. Kept on this device only, no photos.",
@@ -380,9 +376,9 @@
   "privacyWhatTitle": "What we store",
   "privacyWhatBody": "• Settings such as language, theme and text size\n• History you choose to save: color values, color names and times\n• Photos, only when \"Also save the photo\" is on\n• Color vision screening results\n• A random user ID created on the device, with no name, email or phone number\n• Usage metrics, only when turned on in Settings",
   "privacyWhereTitle": "Where it is stored",
-  "privacyWhereBody": "Everything is kept in the app's own storage on this device: an SQLite database, key-value settings and the app's photo folder. Secrets (if any in future) go in the system's secure storage. Android automatic backup is turned off for this app. On iOS, app data may be included in your device backup (iCloud or computer) if you have it turned on.",
+  "privacyWhereBody": "Everything is kept in the app's own storage on this device: an SQLite database, key-value settings and the app's photo folder. The AI server token and a random device code for online mode go in the system's secure storage. Android automatic backup is turned off for this app. On iOS, app data may be included in your device backup (iCloud or computer) if you have it turned on.",
   "privacySendTitle": "When anything leaves the device",
-  "privacySendBody": "• This version analyzes colors on the device only and does not send photos or history anywhere\n• Photos are sent out only if you choose the online or automatic AI mode and allow it\n• Voice commands use the phone's speech recognition (Google or Apple), which may process audio on that provider's servers\n• Spoken results use the phone's text-to-speech",
+  "privacySendBody": "• By default colors are analyzed on the device, and no photos or history are sent anywhere\n• Photos are sent out only if you choose the online or automatic AI mode and allow it on the consent screen: a reduced copy goes to the app's server on Cloudflare, which passes it to Anthropic's Claude for analysis. The app's server keeps neither photos nor results\n• The statistics CSV leaves the device only when you export it yourself\n• Voice commands use the phone's speech recognition (Google or Apple), which may process audio on that provider's servers\n• Spoken results use the phone's text-to-speech",
   "privacyDeleteTitle": "How to delete it",
   "privacyDeleteBody": "• Delete single items in History (swipe or tap delete). Their photos are deleted too\n• Settings > Delete all history\n• Settings > Delete all data and start over: removes everything above\n• Uninstall the app: the system removes all of its data",
   "orbName": "CS Orb assistant",
@@ -705,5 +701,46 @@
   "statsClear": "Clear statistics",
   "statsClearTitle": "Clear all statistics?",
   "statsClearBody": "This deletes all analysis times and usage events. Your analysis history is kept. This can't be undone.",
-  "statsCleared": "Statistics cleared"
+  "statsCleared": "Statistics cleared",
+  "aiModeNote": "Color values (HEX/RGB) are always measured on this device. Online mode adds the object type and a description. You'll be asked before the first photo is sent, and if sending fails the offline result is used.",
+  "onlineConsentTitle": "Send photos for online analysis?",
+  "onlineConsentIntro": "The mode you chose sends photos to an AI that describes what is in them. Please read this before you decide.",
+  "onlineConsentWhereTitle": "Where the photo goes",
+  "onlineConsentWhereBody": "Over an encrypted connection to the app's server ({host}) on Cloudflare, which passes it to Anthropic's Claude for analysis.",
+  "@onlineConsentWhereBody": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "onlineConsentWhatTitle": "What is sent",
+  "onlineConsentWhatBody": "Only a reduced copy (longest side up to 768 pixels) of the photo being analyzed, the feature name, the language and a random device code used for rate limiting. No name, account or location.",
+  "onlineConsentKeepTitle": "Photos are not kept on the server",
+  "onlineConsentKeepBody": "The app's server uses the photo only to answer that request and keeps neither the photo nor the result. Anthropic processes it under Anthropic's data policy.",
+  "onlineConsentColorsTitle": "Colors are still measured on the device",
+  "onlineConsentColorsBody": "The HEX/RGB values shown always come from measuring pixels on the device. The AI only adds the object type and a description.",
+  "onlineConsentChoiceTitle": "Your choice",
+  "onlineConsentChoiceBody": "If you don't allow it, the app switches back to offline mode and keeps working. You can change this in Settings.",
+  "onlineConsentAllow": "Allow sending photos",
+  "onlineConsentDeny": "Don't allow, stay offline",
+  "onlineLoading": "Asking the AI for a description… the result above was measured on this device.",
+  "onlineBadge": "Online result",
+  "offlineBadge": "Offline result",
+  "onlineObjectType": "What the AI sees",
+  "onlineConfidence": "AI confidence {percent}%",
+  "@onlineConfidence": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "onlineSupplementNote": "The color values above were measured on this device. This is an extra description from the AI and may be wrong.",
+  "offlineReasonDeclined": "Photo not sent. Using the on-device result.",
+  "offlineReasonNotConfigured": "This version of the app has no AI server set up, so the on-device result is used.",
+  "offlineReasonNoNetwork": "No internet, so the on-device result is used.",
+  "offlineReasonTimeout": "The AI didn't answer in time, so the on-device result is used.",
+  "offlineReasonServer": "The AI server had a problem, so the on-device result is used.",
+  "offlineReasonRateLimited": "Too many AI requests. Wait a moment and try again. Using the on-device result for now."
 }

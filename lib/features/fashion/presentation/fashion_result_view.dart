@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/online_insight_section.dart';
 import '../../../core/accessibility/color_name_label.dart';
 import '../../../core/ai/ai_mode.dart';
 import '../../../core/ai/analysis_pipeline.dart';
@@ -358,6 +359,11 @@ class _FashionResultViewState extends ConsumerState<FashionResultView> {
                           ),
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 12),
+                    OnlineInsightSection(
+                      featureId: 'fashion',
+                      image: widget.image,
                     ),
                     SwitchListTile(
                       key: const Key('saveImageSwitch'),

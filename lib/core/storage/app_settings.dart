@@ -20,6 +20,7 @@ class AppSettings {
     this.aiMode = AiMode.offline,
     this.metricsEnabled = false,
     this.metricsConsentAsked = false,
+    this.onlineImageConsent = false,
     this.onboardingDone = false,
   });
 
@@ -40,6 +41,9 @@ class AppSettings {
 
   /// ถามความยินยอมเก็บสถิติแล้วหรือยัง (ถามครั้งแรกครั้งเดียว)
   final bool metricsConsentAsked;
+
+  /// ผู้ใช้อนุญาตให้ส่งภาพไปวิเคราะห์ออนไลน์แล้ว (ถามตอนจะส่งภาพครั้งแรก)
+  final bool onlineImageConsent;
   final bool onboardingDone;
 
   static const Object _keep = Object();
@@ -55,6 +59,7 @@ class AppSettings {
     AiMode? aiMode,
     bool? metricsEnabled,
     bool? metricsConsentAsked,
+    bool? onlineImageConsent,
     bool? onboardingDone,
   }) {
     return AppSettings(
@@ -70,6 +75,7 @@ class AppSettings {
       aiMode: aiMode ?? this.aiMode,
       metricsEnabled: metricsEnabled ?? this.metricsEnabled,
       metricsConsentAsked: metricsConsentAsked ?? this.metricsConsentAsked,
+      onlineImageConsent: onlineImageConsent ?? this.onlineImageConsent,
       onboardingDone: onboardingDone ?? this.onboardingDone,
     );
   }
@@ -87,6 +93,7 @@ class AppSettings {
       other.aiMode == aiMode &&
       other.metricsEnabled == metricsEnabled &&
       other.metricsConsentAsked == metricsConsentAsked &&
+      other.onlineImageConsent == onlineImageConsent &&
       other.onboardingDone == onboardingDone;
 
   @override
@@ -101,6 +108,7 @@ class AppSettings {
     aiMode,
     metricsEnabled,
     metricsConsentAsked,
+    onlineImageConsent,
     onboardingDone,
   );
 }

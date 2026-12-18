@@ -716,20 +716,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Uses online when internet is available, otherwise offline.';
 
   @override
-  String get aiModeNotYet =>
-      'This version still analyzes on the device only. Online mode will work once it is ready.';
-
-  @override
-  String get aiOnlineConfirmTitle => 'Allow photos to leave this device?';
-
-  @override
-  String get aiOnlineConfirmBody =>
-      'In this mode, photos you analyze are sent to a server over the internet. You can switch back to offline at any time.';
-
-  @override
-  String get aiOnlineConfirmAllow => 'Allow';
-
-  @override
   String get settingsCancel => 'Cancel';
 
   @override
@@ -800,14 +786,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyWhereBody =>
-      'Everything is kept in the app\'s own storage on this device: an SQLite database, key-value settings and the app\'s photo folder. Secrets (if any in future) go in the system\'s secure storage. Android automatic backup is turned off for this app. On iOS, app data may be included in your device backup (iCloud or computer) if you have it turned on.';
+      'Everything is kept in the app\'s own storage on this device: an SQLite database, key-value settings and the app\'s photo folder. The AI server token and a random device code for online mode go in the system\'s secure storage. Android automatic backup is turned off for this app. On iOS, app data may be included in your device backup (iCloud or computer) if you have it turned on.';
 
   @override
   String get privacySendTitle => 'When anything leaves the device';
 
   @override
   String get privacySendBody =>
-      '• This version analyzes colors on the device only and does not send photos or history anywhere\n• Photos are sent out only if you choose the online or automatic AI mode and allow it\n• Voice commands use the phone\'s speech recognition (Google or Apple), which may process audio on that provider\'s servers\n• Spoken results use the phone\'s text-to-speech';
+      '• By default colors are analyzed on the device, and no photos or history are sent anywhere\n• Photos are sent out only if you choose the online or automatic AI mode and allow it on the consent screen: a reduced copy goes to the app\'s server on Cloudflare, which passes it to Anthropic\'s Claude for analysis. The app\'s server keeps neither photos nor results\n• The statistics CSV leaves the device only when you export it yourself\n• Voice commands use the phone\'s speech recognition (Google or Apple), which may process audio on that provider\'s servers\n• Spoken results use the phone\'s text-to-speech';
 
   @override
   String get privacyDeleteTitle => 'How to delete it';
@@ -1291,4 +1277,104 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsCleared => 'Statistics cleared';
+
+  @override
+  String get aiModeNote =>
+      'Color values (HEX/RGB) are always measured on this device. Online mode adds the object type and a description. You\'ll be asked before the first photo is sent, and if sending fails the offline result is used.';
+
+  @override
+  String get onlineConsentTitle => 'Send photos for online analysis?';
+
+  @override
+  String get onlineConsentIntro =>
+      'The mode you chose sends photos to an AI that describes what is in them. Please read this before you decide.';
+
+  @override
+  String get onlineConsentWhereTitle => 'Where the photo goes';
+
+  @override
+  String onlineConsentWhereBody(String host) {
+    return 'Over an encrypted connection to the app\'s server ($host) on Cloudflare, which passes it to Anthropic\'s Claude for analysis.';
+  }
+
+  @override
+  String get onlineConsentWhatTitle => 'What is sent';
+
+  @override
+  String get onlineConsentWhatBody =>
+      'Only a reduced copy (longest side up to 768 pixels) of the photo being analyzed, the feature name, the language and a random device code used for rate limiting. No name, account or location.';
+
+  @override
+  String get onlineConsentKeepTitle => 'Photos are not kept on the server';
+
+  @override
+  String get onlineConsentKeepBody =>
+      'The app\'s server uses the photo only to answer that request and keeps neither the photo nor the result. Anthropic processes it under Anthropic\'s data policy.';
+
+  @override
+  String get onlineConsentColorsTitle =>
+      'Colors are still measured on the device';
+
+  @override
+  String get onlineConsentColorsBody =>
+      'The HEX/RGB values shown always come from measuring pixels on the device. The AI only adds the object type and a description.';
+
+  @override
+  String get onlineConsentChoiceTitle => 'Your choice';
+
+  @override
+  String get onlineConsentChoiceBody =>
+      'If you don\'t allow it, the app switches back to offline mode and keeps working. You can change this in Settings.';
+
+  @override
+  String get onlineConsentAllow => 'Allow sending photos';
+
+  @override
+  String get onlineConsentDeny => 'Don\'t allow, stay offline';
+
+  @override
+  String get onlineLoading =>
+      'Asking the AI for a description… the result above was measured on this device.';
+
+  @override
+  String get onlineBadge => 'Online result';
+
+  @override
+  String get offlineBadge => 'Offline result';
+
+  @override
+  String get onlineObjectType => 'What the AI sees';
+
+  @override
+  String onlineConfidence(int percent) {
+    return 'AI confidence $percent%';
+  }
+
+  @override
+  String get onlineSupplementNote =>
+      'The color values above were measured on this device. This is an extra description from the AI and may be wrong.';
+
+  @override
+  String get offlineReasonDeclined =>
+      'Photo not sent. Using the on-device result.';
+
+  @override
+  String get offlineReasonNotConfigured =>
+      'This version of the app has no AI server set up, so the on-device result is used.';
+
+  @override
+  String get offlineReasonNoNetwork =>
+      'No internet, so the on-device result is used.';
+
+  @override
+  String get offlineReasonTimeout =>
+      'The AI didn\'t answer in time, so the on-device result is used.';
+
+  @override
+  String get offlineReasonServer =>
+      'The AI server had a problem, so the on-device result is used.';
+
+  @override
+  String get offlineReasonRateLimited =>
+      'Too many AI requests. Wait a moment and try again. Using the on-device result for now.';
 }

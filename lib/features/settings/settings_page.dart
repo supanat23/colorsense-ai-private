@@ -191,7 +191,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      l10n.aiModeNotYet,
+                      l10n.aiModeNote,
                       style: text.bodyMedium?.copyWith(color: t.textSecondary),
                     ),
                   ),
@@ -269,20 +269,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     }
   }
 
-  /// โหมดที่ส่งภาพออกนอกเครื่องต้องให้ผู้ใช้อนุญาตก่อน
-  Future<void> _selectAiMode(AppLocalizations l10n, AiMode mode) async {
-    if (mode != AiMode.offline &&
-        ref.read(settingsProvider).aiMode == AiMode.offline) {
-      final ok = await _confirm(
-        title: l10n.aiOnlineConfirmTitle,
-        body: l10n.aiOnlineConfirmBody,
-        confirm: l10n.aiOnlineConfirmAllow,
-        confirmKey: 'aiOnlineAllowButton',
-      );
-      if (!ok) return;
-    }
-    await _settings.setAiMode(mode);
-  }
+  /// เลือกโหมดเปลี่ยนได้ทันที ความยินยอมส่งภาพถามตอนจะส่งภาพครั้งแรก
+  /// (เลือกออนไลน์ใหม่หลังจากเคยปฏิเสธ ถือเป็นการขอให้ถามใหม่)
+  Future<void> _selectAiMode(AppLocalizations l10n, AiMode mode) =>
+      _settings.setAiMode(mode);
 
   Future<void> _deleteHistory(AppLocalizations l10n) async {
     final ok = await _confirm(

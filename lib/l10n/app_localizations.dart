@@ -1343,30 +1343,6 @@ abstract class AppLocalizations {
   /// **'Uses online when internet is available, otherwise offline.'**
   String get aiModeAutoHint;
 
-  /// No description provided for @aiModeNotYet.
-  ///
-  /// In en, this message translates to:
-  /// **'This version still analyzes on the device only. Online mode will work once it is ready.'**
-  String get aiModeNotYet;
-
-  /// No description provided for @aiOnlineConfirmTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow photos to leave this device?'**
-  String get aiOnlineConfirmTitle;
-
-  /// No description provided for @aiOnlineConfirmBody.
-  ///
-  /// In en, this message translates to:
-  /// **'In this mode, photos you analyze are sent to a server over the internet. You can switch back to offline at any time.'**
-  String get aiOnlineConfirmBody;
-
-  /// No description provided for @aiOnlineConfirmAllow.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow'**
-  String get aiOnlineConfirmAllow;
-
   /// No description provided for @settingsCancel.
   ///
   /// In en, this message translates to:
@@ -1496,7 +1472,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyWhereBody.
   ///
   /// In en, this message translates to:
-  /// **'Everything is kept in the app\'s own storage on this device: an SQLite database, key-value settings and the app\'s photo folder. Secrets (if any in future) go in the system\'s secure storage. Android automatic backup is turned off for this app. On iOS, app data may be included in your device backup (iCloud or computer) if you have it turned on.'**
+  /// **'Everything is kept in the app\'s own storage on this device: an SQLite database, key-value settings and the app\'s photo folder. The AI server token and a random device code for online mode go in the system\'s secure storage. Android automatic backup is turned off for this app. On iOS, app data may be included in your device backup (iCloud or computer) if you have it turned on.'**
   String get privacyWhereBody;
 
   /// No description provided for @privacySendTitle.
@@ -1508,7 +1484,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacySendBody.
   ///
   /// In en, this message translates to:
-  /// **'• This version analyzes colors on the device only and does not send photos or history anywhere\n• Photos are sent out only if you choose the online or automatic AI mode and allow it\n• Voice commands use the phone\'s speech recognition (Google or Apple), which may process audio on that provider\'s servers\n• Spoken results use the phone\'s text-to-speech'**
+  /// **'• By default colors are analyzed on the device, and no photos or history are sent anywhere\n• Photos are sent out only if you choose the online or automatic AI mode and allow it on the consent screen: a reduced copy goes to the app\'s server on Cloudflare, which passes it to Anthropic\'s Claude for analysis. The app\'s server keeps neither photos nor results\n• The statistics CSV leaves the device only when you export it yourself\n• Voice commands use the phone\'s speech recognition (Google or Apple), which may process audio on that provider\'s servers\n• Spoken results use the phone\'s text-to-speech'**
   String get privacySendBody;
 
   /// No description provided for @privacyDeleteTitle.
@@ -2326,6 +2302,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Statistics cleared'**
   String get statsCleared;
+
+  /// No description provided for @aiModeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Color values (HEX/RGB) are always measured on this device. Online mode adds the object type and a description. You\'ll be asked before the first photo is sent, and if sending fails the offline result is used.'**
+  String get aiModeNote;
+
+  /// No description provided for @onlineConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send photos for online analysis?'**
+  String get onlineConsentTitle;
+
+  /// No description provided for @onlineConsentIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The mode you chose sends photos to an AI that describes what is in them. Please read this before you decide.'**
+  String get onlineConsentIntro;
+
+  /// No description provided for @onlineConsentWhereTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the photo goes'**
+  String get onlineConsentWhereTitle;
+
+  /// No description provided for @onlineConsentWhereBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Over an encrypted connection to the app\'s server ({host}) on Cloudflare, which passes it to Anthropic\'s Claude for analysis.'**
+  String onlineConsentWhereBody(String host);
+
+  /// No description provided for @onlineConsentWhatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is sent'**
+  String get onlineConsentWhatTitle;
+
+  /// No description provided for @onlineConsentWhatBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a reduced copy (longest side up to 768 pixels) of the photo being analyzed, the feature name, the language and a random device code used for rate limiting. No name, account or location.'**
+  String get onlineConsentWhatBody;
+
+  /// No description provided for @onlineConsentKeepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos are not kept on the server'**
+  String get onlineConsentKeepTitle;
+
+  /// No description provided for @onlineConsentKeepBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app\'s server uses the photo only to answer that request and keeps neither the photo nor the result. Anthropic processes it under Anthropic\'s data policy.'**
+  String get onlineConsentKeepBody;
+
+  /// No description provided for @onlineConsentColorsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Colors are still measured on the device'**
+  String get onlineConsentColorsTitle;
+
+  /// No description provided for @onlineConsentColorsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The HEX/RGB values shown always come from measuring pixels on the device. The AI only adds the object type and a description.'**
+  String get onlineConsentColorsBody;
+
+  /// No description provided for @onlineConsentChoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your choice'**
+  String get onlineConsentChoiceTitle;
+
+  /// No description provided for @onlineConsentChoiceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If you don\'t allow it, the app switches back to offline mode and keeps working. You can change this in Settings.'**
+  String get onlineConsentChoiceBody;
+
+  /// No description provided for @onlineConsentAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow sending photos'**
+  String get onlineConsentAllow;
+
+  /// No description provided for @onlineConsentDeny.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t allow, stay offline'**
+  String get onlineConsentDeny;
+
+  /// No description provided for @onlineLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Asking the AI for a description… the result above was measured on this device.'**
+  String get onlineLoading;
+
+  /// No description provided for @onlineBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Online result'**
+  String get onlineBadge;
+
+  /// No description provided for @offlineBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline result'**
+  String get offlineBadge;
+
+  /// No description provided for @onlineObjectType.
+  ///
+  /// In en, this message translates to:
+  /// **'What the AI sees'**
+  String get onlineObjectType;
+
+  /// No description provided for @onlineConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'AI confidence {percent}%'**
+  String onlineConfidence(int percent);
+
+  /// No description provided for @onlineSupplementNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The color values above were measured on this device. This is an extra description from the AI and may be wrong.'**
+  String get onlineSupplementNote;
+
+  /// No description provided for @offlineReasonDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo not sent. Using the on-device result.'**
+  String get offlineReasonDeclined;
+
+  /// No description provided for @offlineReasonNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of the app has no AI server set up, so the on-device result is used.'**
+  String get offlineReasonNotConfigured;
+
+  /// No description provided for @offlineReasonNoNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet, so the on-device result is used.'**
+  String get offlineReasonNoNetwork;
+
+  /// No description provided for @offlineReasonTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI didn\'t answer in time, so the on-device result is used.'**
+  String get offlineReasonTimeout;
+
+  /// No description provided for @offlineReasonServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI server had a problem, so the on-device result is used.'**
+  String get offlineReasonServer;
+
+  /// No description provided for @offlineReasonRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many AI requests. Wait a moment and try again. Using the on-device result for now.'**
+  String get offlineReasonRateLimited;
 }
 
 class _AppLocalizationsDelegate

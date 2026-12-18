@@ -1,0 +1,17 @@
+{
+  // ColorSense AI proxy: ดูวิธี deploy ใน server/README.md
+  "name": "colorsense-ai-proxy",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  // rate limit ต่อเครื่อง: 10 คำขอต่อ 60 วินาที (period ต้องเป็น 10 หรือ 60)
+  "ratelimits": [
+    {
+      "name": "DEVICE_LIMITER",
+      "namespace_id": "16001",
+      "simple": { "limit": 10, "period": 60 }
+    }
+  ]
+  // secret (ห้ามใส่ในไฟล์นี้): ANTHROPIC_API_KEY, APP_TOKENS
+  // ตั้งด้วย: npx wrangler secret put ANTHROPIC_API_KEY
+}

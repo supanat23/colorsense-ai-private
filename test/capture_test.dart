@@ -1,6 +1,8 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:colorsense_ai/core/api/online_ai_client.dart';
+import 'package:colorsense_ai/core/ai/ai_mode.dart';
 import 'package:colorsense_ai/core/accessibility/coloradd_symbol.dart';
 import 'package:colorsense_ai/features/food/application/ripeness_rules.dart';
 import 'package:colorsense_ai/core/accessibility/color_name_label.dart';
@@ -151,6 +153,9 @@ Future<Harness> openCapture(
   String path = '/analyze',
   Uint8List Function()? galleryImage,
   bool metrics = false,
+  Map<String, Object> prefs = const {},
+  List extraOverrides = const [],
+  bool online = true,
 }) async {
   tester.view.physicalSize = const Size(1080, 2220);
   tester.view.devicePixelRatio = 3;
@@ -165,6 +170,7 @@ Future<Harness> openCapture(
       'settings.autoSpeak': autoSpeak,
       'settings.fontScale': fontScale,
       'settings.themeMode': themeMode,
+      ...prefs,
     },
   );
   final permissions = FakePermissions(permission, afterRequest: afterRequest);
@@ -184,8 +190,11 @@ Future<Harness> openCapture(
       ttsServiceProvider.overrideWithValue(fakeTts),
       appDatabaseProvider.overrideWithValue(db),
       historyImageStoreProvider.overrideWithValue(images),
-      networkStatusProvider.overrideWithValue(FakeNetworkStatus()),
+      networkStatusProvider.overrideWithValue(
+        FakeNetworkStatus(online: online),
+      ),
       speechInputProvider.overrideWithValue(FakeSpeechInput([])),
+      ...extraOverrides,
       permissionServiceProvider.overrideWithValue(permissions),
       galleryPickerProvider.overrideWithValue(gallery),
       cameraServiceFactoryProvider.overrideWithValue(() {
@@ -618,6 +627,11 @@ void main() {
           );
         }
 
+        await tester.dragUntilVisible(
+          find.byKey(const Key('saveButton')),
+          find.byKey(const Key('fashionResultList')),
+          const Offset(0, -200),
+        );
         await tester.ensureVisible(find.byKey(const Key('saveButton')));
         await tester.pumpAndSettle();
         await tester.runAsync(() async {
@@ -1024,6 +1038,222 @@ void main() {
         () => h.db.select(h.db.usageEvents).get(),
       );
       expect(events, isEmpty);
+    });
+  });
+
+  group('Online AI + offline fallback (Phase 16)', () {
+    /// เปิดภาพจากคลัง แล้วปล่อยเวลาให้ส่วนออนไลน์ทำงาน (ไม่ใช้ pumpAndSettle เพราะมีตัวหมุนรอ)
+    Future<void> openPhoto(WidgetTester tester) async {
+      await tester.tap(find.byKey(const Key('galleryButton')));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    Future<void> settleDb(WidgetTester tester) async {
+      for (var i = 0; i < 5; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump();
+      }
+    }
+
+    Future<Harness> openOnline(
+      WidgetTester tester,
+      FakeOnlineAiClient client, {
+      String mode = 'online',
+      bool consent = true,
+      bool online = true,
+      String path = '/analyze',
+    }) => openCapture(
+      tester,
+      path: path,
+      metrics: true,
+      online: online,
+      prefs: {'settings.aiMode': mode, 'settings.onlineImageConsent': consent},
+      extraOverrides: [
+        onlineAiClientProvider.overrideWithValue(client),
+        onlineAiConfigProvider.overrideWithValue(testOnlineConfig),
+      ],
+    );
+
+    testWidgets(
+      'mock client ค้างจนหมดเวลา: ได้ผลออฟไลน์ ป้าย "ผลออฟไลน์" และ error_code',
+      (tester) async {
+        final client = FakeOnlineAiClient.hang();
+        final h = await openOnline(tester, client);
+        await openPhoto(tester);
+        final hexBefore = textOf(tester, 'hexText');
+        expect(find.byKey(const Key('onlineLoading')), findsOneWidget);
+        expect(client.calls.single.feature, 'color');
+
+        await tester.pump(onlineAiTimeout + const Duration(milliseconds: 100));
+        await tester.pump();
+        expect(find.byKey(const Key('onlineLoading')), findsNothing);
+        expect(find.byKey(const Key('offlineResult')), findsOneWidget);
+        expect(find.text('Offline result'), findsOneWidget);
+        expect(
+          find.text(
+            "The AI didn't answer in time, so the on-device result is used.",
+          ),
+          findsOneWidget,
+        );
+        expect(
+          textOf(tester, 'hexText'),
+          hexBefore,
+          reason: 'ค่าสีจากในเครื่อง',
+        );
+
+        await settleDb(tester);
+        final logs = await tester.runAsync(
+          () => h.db.select(h.db.aiProcessingLogs).get(),
+        );
+        final online = logs!.where((l) => l.mode == 'online').single;
+        expect(
+          (online.feature, online.success, online.errorCode),
+          ('smart_analysis', 0, 'timeout'),
+        );
+        expect(logs.where((l) => l.mode == 'offline'), isNotEmpty);
+      },
+    );
+
+    testWidgets(
+      'สำเร็จ: ป้าย "ผลออนไลน์" ชนิดวัตถุและคำอธิบาย ค่าสียังมาจากในเครื่อง',
+      (tester) async {
+        final client = FakeOnlineAiClient.succeed(sampleOnlineResult);
+        await openOnline(tester, client);
+        await openPhoto(tester);
+        expect(find.byKey(const Key('onlineResult')), findsOneWidget);
+        expect(find.text('Online result'), findsOneWidget);
+        expect(find.text('T-shirt'), findsOneWidget);
+        expect(find.text('AI confidence 82%'), findsOneWidget);
+        expect(find.text('A plain T-shirt.'), findsOneWidget);
+        // AI บอกว่าแดง #FF0000 แต่ค่าที่แสดงต้องเป็นค่าที่วัดได้จากภาพ
+        expect(textOf(tester, 'hexText'), isNot('#FF0000'));
+        expect(client.calls.single.language, 'en');
+      },
+    );
+
+    testWidgets('ภาพที่ส่งถูกย่อ ด้านยาวไม่เกิน 768px', (tester) async {
+      final client = FakeOnlineAiClient.succeed(sampleOnlineResult);
+      await openOnline(tester, client);
+      await openPhoto(tester);
+      expect(client.calls, hasLength(1));
+      final big = img.Image(width: 2000, height: 1000);
+      final jpeg = img.decodeJpg(prepareOnlineJpeg(big))!;
+      expect((jpeg.width, jpeg.height), (768, 384));
+      expect((big.width, big.height), (2000, 1000), reason: 'ไม่แก้ภาพต้นฉบับ');
+    });
+
+    for (final error in [
+      OnlineAiError.noNetwork,
+      OnlineAiError.serverError,
+      OnlineAiError.invalidJson,
+    ]) {
+      testWidgets('${error.code}: ใช้ผลออฟไลน์และบันทึก error_code', (
+        tester,
+      ) async {
+        final h = await openOnline(tester, FakeOnlineAiClient.fail(error));
+        await openPhoto(tester);
+        expect(find.byKey(const Key('offlineResult')), findsOneWidget);
+        expect(find.byKey(const Key('hexText')), findsOneWidget);
+        await settleDb(tester);
+        final logs = await tester.runAsync(
+          () => h.db.select(h.db.aiProcessingLogs).get(),
+        );
+        expect(
+          logs!.where((l) => l.mode == 'online').single.errorCode,
+          error.code,
+        );
+      });
+    }
+
+    testWidgets('ครั้งแรกถามความยินยอม: ไม่อนุญาต = ไม่ส่งภาพ กลับไปออฟไลน์', (
+      tester,
+    ) async {
+      final client = FakeOnlineAiClient.succeed(sampleOnlineResult);
+      final h = await openOnline(tester, client, consent: false);
+      await openPhoto(tester);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('onlineConsentPage')), findsOneWidget);
+      expect(find.textContaining('proxy.example.test'), findsOneWidget);
+      expect(find.text('Photos are not kept on the server'), findsOneWidget);
+
+      await tester.ensureVisible(find.byKey(const Key('onlineConsentDeny')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('onlineConsentDeny')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('onlineConsentPage')), findsNothing);
+      expect(client.calls, isEmpty);
+      final s = h.container.read(settingsProvider);
+      expect((s.aiMode, s.onlineImageConsent), (AiMode.offline, false));
+      expect(
+        find.text('Photo not sent. Using the on-device result.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('hexText')), findsOneWidget);
+    });
+
+    testWidgets('ครั้งแรกถามความยินยอม: อนุญาต = ส่งภาพและไม่ถามซ้ำ', (
+      tester,
+    ) async {
+      final client = FakeOnlineAiClient.succeed(sampleOnlineResult);
+      final h = await openOnline(tester, client, consent: false);
+      await openPhoto(tester);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('onlineConsentAllow')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('onlineConsentAllow')));
+      await tester.pumpAndSettle();
+      expect(client.calls, hasLength(1));
+      expect(h.container.read(settingsProvider).onlineImageConsent, isTrue);
+      expect(find.byKey(const Key('onlineResult')), findsOneWidget);
+    });
+
+    testWidgets('โหมดอัตโนมัติ + ไม่มีเน็ต: ไม่เรียก server ใช้ผลออฟไลน์', (
+      tester,
+    ) async {
+      final client = FakeOnlineAiClient.succeed(sampleOnlineResult);
+      await openOnline(tester, client, mode: 'auto', online: false);
+      await openPhoto(tester);
+      expect(client.calls, isEmpty);
+      expect(
+        find.text('No internet, so the on-device result is used.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('โหมดออฟไลน์: ไม่เรียก server และไม่มีป้ายเพิ่ม', (
+      tester,
+    ) async {
+      final client = FakeOnlineAiClient.succeed(sampleOnlineResult);
+      await openOnline(tester, client, mode: 'offline');
+      await openPhoto(tester);
+      expect(client.calls, isEmpty);
+      expect(find.byKey(const Key('offlineResult')), findsNothing);
+      expect(find.byKey(const Key('onlineResult')), findsNothing);
+    });
+
+    testWidgets('อาหาร (ออฟไลน์ได้บางส่วน): แสดงข้อจำกัดตาม OfflineSupport', (
+      tester,
+    ) async {
+      final client = FakeOnlineAiClient.succeed(sampleOnlineResult);
+      await openOnline(tester, client, mode: 'offline', path: '/food/pork');
+      await tester.tap(find.byKey(const Key('galleryButton')));
+      await tester.pumpAndSettle();
+      await tester.dragUntilVisible(
+        find.byKey(const Key('offlineLimitation')),
+        find.byType(Scrollable).first,
+        const Offset(0, -150),
+      );
+      expect(
+        find.text(
+          'AI assessment of pork needs the internet. Fruit works offline.',
+        ),
+        findsOneWidget,
+      );
+      expect(client.calls, isEmpty);
     });
   });
 }

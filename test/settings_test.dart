@@ -201,24 +201,16 @@ void main() {
     expect(h.tts.spoken.single.rate, rate);
   });
 
-  testWidgets('โหมด AI ที่ส่งภาพออกนอกเครื่องต้องอนุญาตก่อน', (tester) async {
+  testWidgets('เลือกโหมด AI ได้ทันที ความยินยอมส่งภาพถามตอนส่งภาพครั้งแรก', (
+    tester,
+  ) async {
     final h = await openSettings(tester);
-    await tapKey(tester, 'aiMode_online');
-    expect(find.text('อนุญาตให้ส่งภาพออกนอกเครื่อง?'), findsOneWidget);
-    await tapKey(tester, 'settingsCancelButton');
-    expect(h.c.read(settingsProvider).aiMode, AiMode.offline);
-
-    await tapKey(tester, 'aiMode_auto');
-    debugPrint(
-      'DEBUG aiMode=${h.c.read(settingsProvider).aiMode} dialogs=${find.byType(AlertDialog).evaluate().length}',
-    );
-    await tapKey(tester, 'aiOnlineAllowButton');
-    expect(h.c.read(settingsProvider).aiMode, AiMode.auto);
-
-    // จาก auto ไป online ไม่ต้องถามซ้ำ, กลับ offline ไม่ต้องถาม
     await tapKey(tester, 'aiMode_online');
     expect(find.byType(AlertDialog), findsNothing);
     expect(h.c.read(settingsProvider).aiMode, AiMode.online);
+    expect(h.c.read(settingsProvider).onlineImageConsent, isFalse);
+    await tapKey(tester, 'aiMode_auto');
+    expect(h.c.read(settingsProvider).aiMode, AiMode.auto);
     await tapKey(tester, 'aiMode_offline');
     expect(h.c.read(settingsProvider).aiMode, AiMode.offline);
   });

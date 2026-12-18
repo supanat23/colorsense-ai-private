@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/online_insight_section.dart';
 import '../../../core/accessibility/thai_voice_help.dart';
 import '../../../core/accessibility/tts_service.dart';
 import '../../../core/ai/ai_mode.dart';
@@ -276,6 +277,11 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
                               setState(() => _showThaiVoiceHelp = false),
                         ),
                       ],
+                      const SizedBox(height: 12),
+                      OnlineInsightSection(
+                        featureId: 'smart_analysis',
+                        image: widget.image,
+                      ),
                       SwitchListTile(
                         key: const Key('saveImageSwitch'),
                         contentPadding: EdgeInsets.zero,

@@ -27,6 +27,7 @@ class SettingsStore {
   static const _aiMode = 'settings.aiMode';
   static const _metricsEnabled = 'settings.metricsEnabled';
   static const _metricsConsentAsked = 'settings.metricsConsentAsked';
+  static const _onlineImageConsent = 'settings.onlineImageConsent';
   static const _onboardingDone = 'settings.onboardingDone';
   static const _metricsDevice = 'metrics.device';
 
@@ -67,6 +68,8 @@ class SettingsStore {
       metricsEnabled: _prefs.getBool(_metricsEnabled) ?? d.metricsEnabled,
       metricsConsentAsked:
           _prefs.getBool(_metricsConsentAsked) ?? d.metricsConsentAsked,
+      onlineImageConsent:
+          _prefs.getBool(_onlineImageConsent) ?? d.onlineImageConsent,
       onboardingDone: _prefs.getBool(_onboardingDone) ?? d.onboardingDone,
     );
   }
@@ -95,6 +98,7 @@ class SettingsStore {
     await _prefs.setString(_aiMode, s.aiMode.name);
     await _prefs.setBool(_metricsEnabled, s.metricsEnabled);
     await _prefs.setBool(_metricsConsentAsked, s.metricsConsentAsked);
+    await _prefs.setBool(_onlineImageConsent, s.onlineImageConsent);
     await _prefs.setBool(_onboardingDone, s.onboardingDone);
   }
 }
@@ -146,6 +150,14 @@ class SettingsNotifier extends Notifier<AppSettings> {
       update((s) => s.copyWith(speechRate: v));
   Future<void> setAutoSpeak(bool v) => update((s) => s.copyWith(autoSpeak: v));
   Future<void> setAiMode(AiMode m) => update((s) => s.copyWith(aiMode: m));
+
+  /// คำตอบของหน้าขอความยินยอมส่งภาพ: ปฏิเสธ = กลับไปใช้ออฟไลน์
+  /// (เลือกออนไลน์ใหม่ในตั้งค่าได้ภายหลัง แล้วจะถามอีกครั้งก่อนส่งภาพ)
+  Future<void> setOnlineImageConsent(bool allow) => update(
+    (s) => allow
+        ? s.copyWith(onlineImageConsent: true)
+        : s.copyWith(onlineImageConsent: false, aiMode: AiMode.offline),
+  );
   Future<void> setMetricsEnabled(bool v) =>
       update((s) => s.copyWith(metricsEnabled: v, metricsConsentAsked: true));
   Future<void> setOnboardingDone(bool v) =>

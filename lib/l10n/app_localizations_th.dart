@@ -711,20 +711,6 @@ class AppLocalizationsTh extends AppLocalizations {
       'ใช้ออนไลน์เมื่อมีอินเทอร์เน็ต ไม่มีก็ใช้ออฟไลน์';
 
   @override
-  String get aiModeNotYet =>
-      'เวอร์ชันนี้ยังวิเคราะห์ในเครื่องเท่านั้น โหมดออนไลน์จะเริ่มทำงานเมื่อพร้อม';
-
-  @override
-  String get aiOnlineConfirmTitle => 'อนุญาตให้ส่งภาพออกนอกเครื่อง?';
-
-  @override
-  String get aiOnlineConfirmBody =>
-      'ในโหมดนี้ ภาพที่วิเคราะห์จะถูกส่งไปยังเซิร์ฟเวอร์ผ่านอินเทอร์เน็ต เปลี่ยนกลับเป็นออฟไลน์ได้ทุกเมื่อ';
-
-  @override
-  String get aiOnlineConfirmAllow => 'อนุญาต';
-
-  @override
   String get settingsCancel => 'ยกเลิก';
 
   @override
@@ -794,14 +780,14 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get privacyWhereBody =>
-      'ทุกอย่างเก็บในพื้นที่ของแอปในเครื่องนี้: ฐานข้อมูล SQLite การตั้งค่าแบบ key-value และโฟลเดอร์ภาพของแอป ข้อมูลลับ (ถ้ามีในอนาคต) เก็บใน secure storage ของระบบ แอปปิดการสำรองข้อมูลอัตโนมัติของ Android ไว้ บน iOS ข้อมูลของแอปอาจรวมอยู่ในการสำรองข้อมูลของเครื่อง (iCloud หรือคอมพิวเตอร์) หากคุณเปิดไว้';
+      'ทุกอย่างเก็บในพื้นที่ของแอปในเครื่องนี้: ฐานข้อมูล SQLite การตั้งค่าแบบ key-value และโฟลเดอร์ภาพของแอป token ของเซิร์ฟเวอร์ AI และรหัสสุ่มของเครื่องสำหรับโหมดออนไลน์ เก็บใน secure storage ของระบบ แอปปิดการสำรองข้อมูลอัตโนมัติของ Android ไว้ บน iOS ข้อมูลของแอปอาจรวมอยู่ในการสำรองข้อมูลของเครื่อง (iCloud หรือคอมพิวเตอร์) หากคุณเปิดไว้';
 
   @override
   String get privacySendTitle => 'ส่งออกนอกเครื่องเมื่อไร';
 
   @override
   String get privacySendBody =>
-      '• เวอร์ชันนี้วิเคราะห์สีในเครื่องเท่านั้น และไม่ส่งภาพหรือประวัติออกนอกเครื่อง\n• ภาพจะถูกส่งออกเฉพาะเมื่อคุณเลือกโหมด AI ออนไลน์หรืออัตโนมัติ และกดอนุญาตแล้ว\n• คำสั่งเสียงใช้ระบบรู้จำเสียงของเครื่อง (Google หรือ Apple) ซึ่งอาจประมวลผลเสียงบนเซิร์ฟเวอร์ของผู้ให้บริการนั้น\n• เสียงอ่านผลใช้ระบบอ่านออกเสียงของเครื่อง';
+      '• ค่าเริ่มต้นวิเคราะห์สีในเครื่อง และไม่ส่งภาพหรือประวัติออกนอกเครื่อง\n• ภาพจะถูกส่งออกเฉพาะเมื่อคุณเลือกโหมด AI ออนไลน์หรืออัตโนมัติ และกดอนุญาตในหน้าขอความยินยอมแล้ว: ส่งสำเนาที่ย่อแล้วไปที่เซิร์ฟเวอร์ของแอปบน Cloudflare ซึ่งส่งต่อให้ Claude ของ Anthropic วิเคราะห์ เซิร์ฟเวอร์ของแอปไม่เก็บภาพหรือผล\n• ไฟล์สถิติ CSV ออกจากเครื่องเมื่อคุณกดส่งออกเองเท่านั้น\n• คำสั่งเสียงใช้ระบบรู้จำเสียงของเครื่อง (Google หรือ Apple) ซึ่งอาจประมวลผลเสียงบนเซิร์ฟเวอร์ของผู้ให้บริการนั้น\n• เสียงอ่านผลใช้ระบบอ่านออกเสียงของเครื่อง';
 
   @override
   String get privacyDeleteTitle => 'ลบอย่างไร';
@@ -1284,4 +1270,101 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get statsCleared => 'ล้างสถิติแล้ว';
+
+  @override
+  String get aiModeNote =>
+      'ค่าสี HEX/RGB วัดจากภาพในเครื่องเสมอ โหมดออนไลน์เพิ่มชนิดวัตถุและคำอธิบาย ก่อนส่งภาพครั้งแรกจะถามความยินยอม และถ้าส่งไม่สำเร็จจะใช้ผลออฟไลน์แทน';
+
+  @override
+  String get onlineConsentTitle => 'ส่งภาพไปวิเคราะห์ออนไลน์?';
+
+  @override
+  String get onlineConsentIntro =>
+      'โหมดที่คุณเลือกจะส่งภาพไปให้ AI ช่วยบอกว่าในภาพคืออะไร อ่านรายละเอียดก่อนตัดสินใจ';
+
+  @override
+  String get onlineConsentWhereTitle => 'ภาพจะถูกส่งไปที่ไหน';
+
+  @override
+  String onlineConsentWhereBody(String host) {
+    return 'ส่งผ่านอินเทอร์เน็ตแบบเข้ารหัสไปที่เซิร์ฟเวอร์ของแอป ($host) บน Cloudflare แล้วส่งต่อให้ Claude ของ Anthropic เพื่อวิเคราะห์';
+  }
+
+  @override
+  String get onlineConsentWhatTitle => 'ส่งอะไรบ้าง';
+
+  @override
+  String get onlineConsentWhatBody =>
+      'เฉพาะสำเนาภาพที่ย่อแล้ว (ด้านยาวไม่เกิน 768 พิกเซล) ของภาพที่กำลังวิเคราะห์ ชื่อฟีเจอร์ ภาษา และรหัสสุ่มของเครื่องสำหรับจำกัดจำนวนครั้ง ไม่มีชื่อ บัญชี หรือตำแหน่งของคุณ';
+
+  @override
+  String get onlineConsentKeepTitle => 'ภาพไม่ถูกเก็บบนเซิร์ฟเวอร์';
+
+  @override
+  String get onlineConsentKeepBody =>
+      'เซิร์ฟเวอร์ของแอปใช้ภาพเพื่อตอบคำขอนั้นแล้วทิ้งทันที ไม่บันทึกภาพหรือผล ส่วน Anthropic ประมวลผลตามนโยบายข้อมูลของ Anthropic';
+
+  @override
+  String get onlineConsentColorsTitle => 'ค่าสียังวัดในเครื่อง';
+
+  @override
+  String get onlineConsentColorsBody =>
+      'ค่าสี HEX/RGB ที่แสดงมาจากการวัดพิกเซลในเครื่องเสมอ AI ช่วยเพิ่มเฉพาะชนิดวัตถุและคำอธิบาย';
+
+  @override
+  String get onlineConsentChoiceTitle => 'เลือกได้เสมอ';
+
+  @override
+  String get onlineConsentChoiceBody =>
+      'ถ้าไม่อนุญาต แอปจะกลับไปใช้โหมดออฟไลน์และใช้งานต่อได้ตามปกติ เปลี่ยนใจได้ที่หน้าตั้งค่า';
+
+  @override
+  String get onlineConsentAllow => 'อนุญาตให้ส่งภาพ';
+
+  @override
+  String get onlineConsentDeny => 'ไม่อนุญาต ใช้ออฟไลน์';
+
+  @override
+  String get onlineLoading => 'กำลังขอคำอธิบายจาก AI… ผลด้านบนวัดในเครื่องแล้ว';
+
+  @override
+  String get onlineBadge => 'ผลออนไลน์';
+
+  @override
+  String get offlineBadge => 'ผลออฟไลน์';
+
+  @override
+  String get onlineObjectType => 'สิ่งที่ AI เห็น';
+
+  @override
+  String onlineConfidence(int percent) {
+    return 'ความมั่นใจของ AI $percent%';
+  }
+
+  @override
+  String get onlineSupplementNote =>
+      'ค่าสีด้านบนวัดในเครื่อง ส่วนนี้เป็นคำอธิบายเสริมจาก AI อาจผิดพลาดได้';
+
+  @override
+  String get offlineReasonDeclined => 'ไม่ได้ส่งภาพ ใช้ผลวิเคราะห์ในเครื่อง';
+
+  @override
+  String get offlineReasonNotConfigured =>
+      'แอปรุ่นนี้ยังไม่ได้ตั้งค่าเซิร์ฟเวอร์ AI จึงใช้ผลวิเคราะห์ในเครื่อง';
+
+  @override
+  String get offlineReasonNoNetwork =>
+      'ไม่มีอินเทอร์เน็ต จึงใช้ผลวิเคราะห์ในเครื่อง';
+
+  @override
+  String get offlineReasonTimeout =>
+      'AI ตอบไม่ทันเวลา จึงใช้ผลวิเคราะห์ในเครื่อง';
+
+  @override
+  String get offlineReasonServer =>
+      'เซิร์ฟเวอร์ AI ขัดข้อง จึงใช้ผลวิเคราะห์ในเครื่อง';
+
+  @override
+  String get offlineReasonRateLimited =>
+      'ใช้ AI ถี่เกินไป รอสักครู่แล้วลองใหม่ ตอนนี้ใช้ผลวิเคราะห์ในเครื่อง';
 }
