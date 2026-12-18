@@ -935,4 +935,126 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get fashionNote =>
       'คำแนะนำมาจากกฎทฤษฎีสี เป็นแนวทางเท่านั้น ความชอบส่วนตัวสำคัญที่สุด';
+
+  @override
+  String get trafficTitle => 'ผลผู้ช่วยจราจร';
+
+  @override
+  String get trafficHint =>
+      'เล็งกรอบเล็กไปที่ดวงไฟที่ติดอยู่ หรือแถบสีของขอบทางเท้า แล้วกดถ่ายภาพ';
+
+  @override
+  String get trafficAim => 'กรอบเล็งดวงไฟกลางจอ';
+
+  @override
+  String get trafficTapHint => 'แตะบนภาพเพื่อย้ายกรอบเล็ง';
+
+  @override
+  String get trafficModeSignal => 'สัญญาณไฟ';
+
+  @override
+  String get trafficModeCurb => 'ขอบทางเท้า';
+
+  @override
+  String get trafficRedLight => 'ไฟแดง';
+
+  @override
+  String get trafficYellowLight => 'ไฟเหลือง';
+
+  @override
+  String get trafficGreenLight => 'ไฟเขียว';
+
+  @override
+  String get trafficUnknownLight => 'อ่านสีไฟไม่ได้';
+
+  @override
+  String get trafficRedAction => 'หยุด';
+
+  @override
+  String get trafficYellowAction => 'ระวัง';
+
+  @override
+  String get trafficGreenAction => 'ไปได้';
+
+  @override
+  String get trafficUnknownAction => 'ไม่แน่ใจ';
+
+  @override
+  String get trafficUnknownHelp =>
+      'อย่าใช้ผลนี้ตัดสินใจ เล็งให้ดวงไฟที่ติดอยู่เต็มกรอบ แล้วลองใหม่';
+
+  @override
+  String get trafficPositionTitle => 'ตำแหน่งดวงไฟปกติ';
+
+  @override
+  String get trafficPositionTop => 'บน';
+
+  @override
+  String get trafficPositionMiddle => 'กลาง';
+
+  @override
+  String get trafficPositionBottom => 'ล่าง';
+
+  @override
+  String get trafficPositionRed =>
+      'ดวงบนสุด (ถ้าโคมเป็นแนวนอน มักเป็นดวงซ้ายสุด)';
+
+  @override
+  String get trafficPositionYellow => 'ดวงกลาง';
+
+  @override
+  String get trafficPositionGreen =>
+      'ดวงล่างสุด (ถ้าโคมเป็นแนวนอน มักเป็นดวงขวาสุด)';
+
+  @override
+  String trafficConfidence(int percent) {
+    return 'ความมั่นใจ $percent%';
+  }
+
+  @override
+  String get trafficColorsFound => 'สีที่พบ';
+
+  @override
+  String trafficSpoken(String result, String action) {
+    return '$result $action โปรดสังเกตสัญญาณจริงด้วยทุกครั้ง';
+  }
+
+  @override
+  String get curbRedWhite => 'ขอบทางขาวแดง';
+
+  @override
+  String get curbRedWhiteMeaning =>
+      'ห้ามหยุดและห้ามจอดรถทุกชนิด รวมถึงการหยุดรับส่งคนหรือสิ่งของ';
+
+  @override
+  String get curbYellowWhite => 'ขอบทางขาวเหลือง';
+
+  @override
+  String get curbYellowWhiteMeaning =>
+      'ห้ามจอดรถ แต่หยุดรับส่งคนหรือสิ่งของได้ชั่วขณะ มักพบบริเวณป้ายรถประจำทาง';
+
+  @override
+  String get curbBlackWhite => 'ขอบทางขาวดำ';
+
+  @override
+  String get curbBlackWhiteMeaning =>
+      'ช่วยให้เห็นขอบทางหรือสิ่งกีดขวางชัดขึ้น จอดได้ถ้าไม่มีป้ายห้าม และต้องจอดชิดขอบทาง';
+
+  @override
+  String get curbYellow => 'ขอบทางหรือเส้นสีเหลือง';
+
+  @override
+  String get curbYellowMeaning =>
+      'มักใช้แบ่งทิศทางจราจรหรือเป็นเครื่องหมายห้าม ให้ดูป้ายจราจรประกอบ';
+
+  @override
+  String get curbUnknown => 'ไม่แน่ใจ';
+
+  @override
+  String get curbUnknownMeaning =>
+      'อ่านแถบสีไม่ได้ เล็งกรอบให้ครอบแถบสีของขอบทางหลายช่วง แล้วลองใหม่';
+
+  @override
+  String get curbReference =>
+      'ข้อมูลอ้างอิงตามกฎจราจรไทยเท่านั้น ป้ายจราจร เครื่องหมายอื่น และเจ้าหน้าที่ ณ จุดนั้นสำคัญกว่าเสมอ';
 }

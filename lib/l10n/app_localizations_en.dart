@@ -942,4 +942,126 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get fashionNote =>
       'Suggestions follow color theory rules. They are a guide only; your own taste matters most.';
+
+  @override
+  String get trafficTitle => 'Traffic assistant result';
+
+  @override
+  String get trafficHint =>
+      'Aim the small box at the lit lamp, or at the curb stripes, then take a photo.';
+
+  @override
+  String get trafficAim => 'Aiming box in the center';
+
+  @override
+  String get trafficTapHint => 'Tap the photo to move the aiming box';
+
+  @override
+  String get trafficModeSignal => 'Signal light';
+
+  @override
+  String get trafficModeCurb => 'Curb marking';
+
+  @override
+  String get trafficRedLight => 'Red light';
+
+  @override
+  String get trafficYellowLight => 'Yellow light';
+
+  @override
+  String get trafficGreenLight => 'Green light';
+
+  @override
+  String get trafficUnknownLight => 'Can\'t read the light';
+
+  @override
+  String get trafficRedAction => 'STOP';
+
+  @override
+  String get trafficYellowAction => 'CAUTION';
+
+  @override
+  String get trafficGreenAction => 'GO';
+
+  @override
+  String get trafficUnknownAction => 'NOT SURE';
+
+  @override
+  String get trafficUnknownHelp =>
+      'Don\'t rely on this result. Fill the box with the lit lamp and try again.';
+
+  @override
+  String get trafficPositionTitle => 'Usual lamp position';
+
+  @override
+  String get trafficPositionTop => 'Top';
+
+  @override
+  String get trafficPositionMiddle => 'Middle';
+
+  @override
+  String get trafficPositionBottom => 'Bottom';
+
+  @override
+  String get trafficPositionRed =>
+      'Top lamp (on horizontal signals, usually the leftmost)';
+
+  @override
+  String get trafficPositionYellow => 'Middle lamp';
+
+  @override
+  String get trafficPositionGreen =>
+      'Bottom lamp (on horizontal signals, usually the rightmost)';
+
+  @override
+  String trafficConfidence(int percent) {
+    return 'Confidence $percent%';
+  }
+
+  @override
+  String get trafficColorsFound => 'Colors found';
+
+  @override
+  String trafficSpoken(String result, String action) {
+    return '$result. $action. Always check the real signal too.';
+  }
+
+  @override
+  String get curbRedWhite => 'Red and white curb';
+
+  @override
+  String get curbRedWhiteMeaning =>
+      'No stopping or parking of any kind, including picking up or dropping off.';
+
+  @override
+  String get curbYellowWhite => 'Yellow and white curb';
+
+  @override
+  String get curbYellowWhiteMeaning =>
+      'No parking, but a brief stop to pick up or drop off is allowed. Common at bus stops.';
+
+  @override
+  String get curbBlackWhite => 'Black and white curb';
+
+  @override
+  String get curbBlackWhiteMeaning =>
+      'Makes the curb or an obstacle easier to see. Parking is allowed if no sign forbids it; park close to the curb.';
+
+  @override
+  String get curbYellow => 'Yellow curb or line';
+
+  @override
+  String get curbYellowMeaning =>
+      'Often divides traffic directions or marks a restriction. Check nearby signs.';
+
+  @override
+  String get curbUnknown => 'Not sure';
+
+  @override
+  String get curbUnknownMeaning =>
+      'Couldn\'t read the stripes. Aim the box over several stripes of the curb and try again.';
+
+  @override
+  String get curbReference =>
+      'Reference information based on Thai traffic rules only. Signs, other markings and officers on site always take priority.';
 }

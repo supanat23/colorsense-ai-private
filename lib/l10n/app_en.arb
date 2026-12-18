@@ -442,5 +442,58 @@
   "fashionRuleMonochromaticWhy": "The same color, lighter or darker. Looks tidy and coordinated.",
   "fashionRuleAccent": "Bright accent",
   "fashionRuleAccentWhy": "The clothing is a neutral, so almost any bright color works as one accent.",
-  "fashionNote": "Suggestions follow color theory rules. They are a guide only; your own taste matters most."
+  "fashionNote": "Suggestions follow color theory rules. They are a guide only; your own taste matters most.",
+  "trafficTitle": "Traffic assistant result",
+  "trafficHint": "Aim the small box at the lit lamp, or at the curb stripes, then take a photo.",
+  "trafficAim": "Aiming box in the center",
+  "trafficTapHint": "Tap the photo to move the aiming box",
+  "trafficModeSignal": "Signal light",
+  "trafficModeCurb": "Curb marking",
+  "trafficRedLight": "Red light",
+  "trafficYellowLight": "Yellow light",
+  "trafficGreenLight": "Green light",
+  "trafficUnknownLight": "Can't read the light",
+  "trafficRedAction": "STOP",
+  "trafficYellowAction": "CAUTION",
+  "trafficGreenAction": "GO",
+  "trafficUnknownAction": "NOT SURE",
+  "trafficUnknownHelp": "Don't rely on this result. Fill the box with the lit lamp and try again.",
+  "trafficPositionTitle": "Usual lamp position",
+  "trafficPositionTop": "Top",
+  "trafficPositionMiddle": "Middle",
+  "trafficPositionBottom": "Bottom",
+  "trafficPositionRed": "Top lamp (on horizontal signals, usually the leftmost)",
+  "trafficPositionYellow": "Middle lamp",
+  "trafficPositionGreen": "Bottom lamp (on horizontal signals, usually the rightmost)",
+  "trafficConfidence": "Confidence {percent}%",
+  "trafficColorsFound": "Colors found",
+  "trafficSpoken": "{result}. {action}. Always check the real signal too.",
+  "curbRedWhite": "Red and white curb",
+  "curbRedWhiteMeaning": "No stopping or parking of any kind, including picking up or dropping off.",
+  "curbYellowWhite": "Yellow and white curb",
+  "curbYellowWhiteMeaning": "No parking, but a brief stop to pick up or drop off is allowed. Common at bus stops.",
+  "curbBlackWhite": "Black and white curb",
+  "curbBlackWhiteMeaning": "Makes the curb or an obstacle easier to see. Parking is allowed if no sign forbids it; park close to the curb.",
+  "curbYellow": "Yellow curb or line",
+  "curbYellowMeaning": "Often divides traffic directions or marks a restriction. Check nearby signs.",
+  "curbUnknown": "Not sure",
+  "curbUnknownMeaning": "Couldn't read the stripes. Aim the box over several stripes of the curb and try again.",
+  "curbReference": "Reference information based on Thai traffic rules only. Signs, other markings and officers on site always take priority.",
+  "@trafficConfidence": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@trafficSpoken": {
+    "placeholders": {
+      "result": {
+        "type": "String"
+      },
+      "action": {
+        "type": "String"
+      }
+    }
+  }
 }

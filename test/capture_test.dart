@@ -668,4 +668,113 @@ void main() {
       );
     });
   });
+
+  group('ผู้ช่วยจราจร (Screen 08)', () {
+    testWidgets('หน้ากล้องมีแบนเนอร์เตือนถาวรและกรอบเล็งเล็ก', (tester) async {
+      await openCapture(tester, path: '/traffic', language: 'th');
+      expect(find.byKey(const Key('trafficSafetyBanner')), findsOneWidget);
+      expect(
+        find.text(
+          'ใช้ประกอบการตัดสินใจเท่านั้น ต้องสังเกตสภาพแวดล้อมและสัญญาณจริงทุกครั้ง',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('trafficAimBox')), findsOneWidget);
+      expect(find.byKey(const Key('crosshair')), findsNothing);
+      final box = tester.getSize(find.byKey(const Key('trafficAimBox')));
+      expect(box.width, lessThan(100));
+    });
+
+    testWidgets(
+      'ไม่ชัด = ไม่แน่ใจ, เล็งที่ไฟแดง = หยุด + แปดเหลี่ยม + ตำแหน่ง + เสียง, บันทึก',
+      (tester) async {
+        final h = await openCapture(tester, path: '/traffic');
+        await tester.tap(find.byKey(const Key('galleryButton')));
+        await tester.pumpAndSettle();
+        // กลางภาพแถบสีเป็นสีน้ำเงิน ไม่ใช่สีไฟจราจร
+        expect(find.byKey(const Key('trafficSafetyBanner')), findsOneWidget);
+        expect(
+          tester.widget<Text>(find.byKey(const Key('trafficAction'))).data,
+          'NOT SURE',
+        );
+        expect(find.byKey(const Key('signalShape_unknown')), findsOneWidget);
+        expect(find.byKey(const Key('trafficUnknownHelp')), findsOneWidget);
+        expect(h.tts.spoken.last.text, contains("Don't rely on this result"));
+
+        final rect = tester.getRect(find.byKey(const Key('trafficTapArea')));
+        await tester.tapAt(
+          Offset(rect.left + rect.width * 0.15, rect.center.dy),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<Text>(find.byKey(const Key('trafficAction'))).data,
+          'STOP',
+        );
+        expect(
+          tester.widget<Text>(find.byKey(const Key('trafficLight'))).data,
+          'Red light',
+        );
+        expect(find.byKey(const Key('signalShape_red')), findsOneWidget);
+        expect(find.byKey(const Key('lamp_red_on')), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('signalResult')),
+            matching: find.byType(ColorAddSymbol),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          h.tts.spoken.last.text,
+          'Red light. STOP. Always check the real signal too.',
+        );
+        expect(find.byKey(const Key('trafficSafetyBanner')), findsOneWidget);
+
+        await tester.dragUntilVisible(
+          find.byKey(const Key('saveButton')),
+          find.byKey(const Key('trafficResultList')),
+          const Offset(0, -150),
+        );
+        await tester.ensureVisible(find.byKey(const Key('saveButton')));
+        await tester.pumpAndSettle();
+        await tester.runAsync(() async {
+          await tester.tap(find.byKey(const Key('saveButton')));
+          await Future<void>.delayed(const Duration(milliseconds: 200));
+        });
+        await tester.pumpAndSettle();
+        final rows = await tester.runAsync(
+          () => h.db.select(h.db.trafficAnalysis).get(),
+        );
+        expect(rows!.single.signal, 'red');
+        expect(rows.single.source, 'offline');
+        final history = await tester.runAsync(
+          () => h.db.select(h.db.analysisHistory).get(),
+        );
+        expect(history!.single.feature, 'traffic');
+        expect(history.single.summaryTh, 'ไฟแดง: หยุด');
+        expect(history.single.summaryEn, 'Red light: STOP');
+      },
+    );
+
+    testWidgets('โหมดขอบทางเท้า: แสดงความหมายพร้อมข้อความอ้างอิง', (
+      tester,
+    ) async {
+      final h = await openCapture(tester, path: '/traffic');
+      await tester.tap(find.byKey(const Key('galleryButton')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('trafficModeCurb')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('curbResult')), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('curbTitle'))).data,
+        'Not sure',
+      );
+      await tester.dragUntilVisible(
+        find.byKey(const Key('curbReference')),
+        find.byKey(const Key('trafficResultList')),
+        const Offset(0, -100),
+      );
+      expect(find.byKey(const Key('curbReference')), findsOneWidget);
+      expect(h.tts.spoken.last.text, contains('Thai traffic rules'));
+    });
+  });
 }

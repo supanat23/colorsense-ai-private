@@ -163,6 +163,70 @@ class AnalysisHistoryRepository {
         ),
   );
 
+  /// บันทึกผลผู้ช่วยจราจรลง traffic_analysis
+  ///
+  /// [signal] คือ red / yellow / green / unknown สำหรับไฟจราจร
+  /// หรือ curb_<เครื่องหมาย> สำหรับขอบทางเท้า เช่น curb_redWhite
+  Future<int> saveTrafficAnalysis({
+    required String signal,
+    required double confidence,
+    required String source,
+    required String summaryTh,
+    required String summaryEn,
+    required int durationMs,
+    required bool saveImage,
+    Uint8List? imageBytes,
+    DateTime? at,
+  }) async {
+    final imagePath = saveImage && imageBytes != null
+        ? await _images.save(imageBytes)
+        : null;
+    final now = (at ?? DateTime.now()).millisecondsSinceEpoch;
+    try {
+      return await _db.transaction(() async {
+        final userId = await localUserId(_db);
+        final id = await _db
+            .into(_db.analysisHistory)
+            .insert(
+              AnalysisHistoryCompanion.insert(
+                userId: userId,
+                feature: 'traffic',
+                imagePath: Value(imagePath),
+                summaryTh: summaryTh,
+                summaryEn: summaryEn,
+                createdAt: now,
+              ),
+            );
+        await _db
+            .into(_db.trafficAnalysis)
+            .insert(
+              TrafficAnalysisCompanion.insert(
+                historyId: Value(id),
+                signal: signal,
+                confidence: confidence,
+                source: source,
+              ),
+            );
+        await _db
+            .into(_db.aiProcessingLogs)
+            .insert(
+              AiProcessingLogsCompanion.insert(
+                historyId: Value(id),
+                feature: 'traffic',
+                mode: source,
+                durationMs: durationMs,
+                success: 1,
+                createdAt: now,
+              ),
+            );
+        return id;
+      });
+    } catch (_) {
+      await _images.delete(imagePath);
+      rethrow;
+    }
+  }
+
   /// ประวัติเรียงล่าสุดก่อน
   ///
   /// [query] ค้นจากชื่อสี (ไทย/อังกฤษ) [features] คือฟีเจอร์ที่ชื่อตรงกับ [query]

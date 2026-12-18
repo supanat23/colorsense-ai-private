@@ -1744,6 +1744,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suggestions follow color theory rules. They are a guide only; your own taste matters most.'**
   String get fashionNote;
+
+  /// No description provided for @trafficTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Traffic assistant result'**
+  String get trafficTitle;
+
+  /// No description provided for @trafficHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim the small box at the lit lamp, or at the curb stripes, then take a photo.'**
+  String get trafficHint;
+
+  /// No description provided for @trafficAim.
+  ///
+  /// In en, this message translates to:
+  /// **'Aiming box in the center'**
+  String get trafficAim;
+
+  /// No description provided for @trafficTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the photo to move the aiming box'**
+  String get trafficTapHint;
+
+  /// No description provided for @trafficModeSignal.
+  ///
+  /// In en, this message translates to:
+  /// **'Signal light'**
+  String get trafficModeSignal;
+
+  /// No description provided for @trafficModeCurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Curb marking'**
+  String get trafficModeCurb;
+
+  /// No description provided for @trafficRedLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Red light'**
+  String get trafficRedLight;
+
+  /// No description provided for @trafficYellowLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow light'**
+  String get trafficYellowLight;
+
+  /// No description provided for @trafficGreenLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Green light'**
+  String get trafficGreenLight;
+
+  /// No description provided for @trafficUnknownLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t read the light'**
+  String get trafficUnknownLight;
+
+  /// No description provided for @trafficRedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'STOP'**
+  String get trafficRedAction;
+
+  /// No description provided for @trafficYellowAction.
+  ///
+  /// In en, this message translates to:
+  /// **'CAUTION'**
+  String get trafficYellowAction;
+
+  /// No description provided for @trafficGreenAction.
+  ///
+  /// In en, this message translates to:
+  /// **'GO'**
+  String get trafficGreenAction;
+
+  /// No description provided for @trafficUnknownAction.
+  ///
+  /// In en, this message translates to:
+  /// **'NOT SURE'**
+  String get trafficUnknownAction;
+
+  /// No description provided for @trafficUnknownHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t rely on this result. Fill the box with the lit lamp and try again.'**
+  String get trafficUnknownHelp;
+
+  /// No description provided for @trafficPositionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Usual lamp position'**
+  String get trafficPositionTitle;
+
+  /// No description provided for @trafficPositionTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Top'**
+  String get trafficPositionTop;
+
+  /// No description provided for @trafficPositionMiddle.
+  ///
+  /// In en, this message translates to:
+  /// **'Middle'**
+  String get trafficPositionMiddle;
+
+  /// No description provided for @trafficPositionBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom'**
+  String get trafficPositionBottom;
+
+  /// No description provided for @trafficPositionRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Top lamp (on horizontal signals, usually the leftmost)'**
+  String get trafficPositionRed;
+
+  /// No description provided for @trafficPositionYellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Middle lamp'**
+  String get trafficPositionYellow;
+
+  /// No description provided for @trafficPositionGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom lamp (on horizontal signals, usually the rightmost)'**
+  String get trafficPositionGreen;
+
+  /// No description provided for @trafficConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence {percent}%'**
+  String trafficConfidence(int percent);
+
+  /// No description provided for @trafficColorsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Colors found'**
+  String get trafficColorsFound;
+
+  /// No description provided for @trafficSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'{result}. {action}. Always check the real signal too.'**
+  String trafficSpoken(String result, String action);
+
+  /// No description provided for @curbRedWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'Red and white curb'**
+  String get curbRedWhite;
+
+  /// No description provided for @curbRedWhiteMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'No stopping or parking of any kind, including picking up or dropping off.'**
+  String get curbRedWhiteMeaning;
+
+  /// No description provided for @curbYellowWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow and white curb'**
+  String get curbYellowWhite;
+
+  /// No description provided for @curbYellowWhiteMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'No parking, but a brief stop to pick up or drop off is allowed. Common at bus stops.'**
+  String get curbYellowWhiteMeaning;
+
+  /// No description provided for @curbBlackWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'Black and white curb'**
+  String get curbBlackWhite;
+
+  /// No description provided for @curbBlackWhiteMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Makes the curb or an obstacle easier to see. Parking is allowed if no sign forbids it; park close to the curb.'**
+  String get curbBlackWhiteMeaning;
+
+  /// No description provided for @curbYellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow curb or line'**
+  String get curbYellow;
+
+  /// No description provided for @curbYellowMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Often divides traffic directions or marks a restriction. Check nearby signs.'**
+  String get curbYellowMeaning;
+
+  /// No description provided for @curbUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure'**
+  String get curbUnknown;
+
+  /// No description provided for @curbUnknownMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the stripes. Aim the box over several stripes of the curb and try again.'**
+  String get curbUnknownMeaning;
+
+  /// No description provided for @curbReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference information based on Thai traffic rules only. Signs, other markings and officers on site always take priority.'**
+  String get curbReference;
 }
 
 class _AppLocalizationsDelegate

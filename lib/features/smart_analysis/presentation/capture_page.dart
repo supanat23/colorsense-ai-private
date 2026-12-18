@@ -25,7 +25,23 @@ typedef CaptureResultBuilder = Widget Function(
 );
 
 class CapturePage extends ConsumerStatefulWidget {
-  const CapturePage({super.key, this.title, this.resultBuilder});
+  const CapturePage({
+    super.key,
+    this.title,
+    this.resultBuilder,
+    this.hint,
+    this.aim,
+    this.banner,
+  });
+
+  /// ข้อความแนะนำบนภาพสด (ค่าเริ่มต้น: เล็งวงกลมไปที่สี)
+  final String Function(AppLocalizations l10n)? hint;
+
+  /// เป้าเล็งกลางจอ (ค่าเริ่มต้น: วงกลมเล็ง)
+  final WidgetBuilder? aim;
+
+  /// แถบที่แสดงตลอดเหนือหน้ากล้อง เช่น คำเตือนของผู้ช่วยจราจร
+  final Widget? banner;
 
   /// ชื่อหน้า (ค่าเริ่มต้น: วิเคราะห์สี)
   final String Function(AppLocalizations l10n)? title;
@@ -197,24 +213,48 @@ class _CapturePageState extends ConsumerState<CapturePage>
       appBar: _stage == _CameraStage.ready
           ? null
           : AppBar(title: Text(widget.title?.call(l10n) ?? l10n.screenAnalyze)),
-      body: Stack(
-        children: [
-          Positioned.fill(child: _buildStage(context, l10n)),
-          if (_busy)
-            Positioned.fill(
-              child: ColoredBox(
-                color: context.tokens.background.withValues(alpha: 0.7),
-                child: Center(
-                  child: Semantics(
-                    liveRegion: true,
-                    label: l10n.photoProcessing,
-                    child: const CircularProgressIndicator(),
+      body: _withBanner(
+        context,
+        Stack(
+          children: [
+            Positioned.fill(child: _buildStage(context, l10n)),
+            if (_busy)
+              Positioned.fill(
+                child: ColoredBox(
+                  color: context.tokens.background.withValues(alpha: 0.7),
+                  child: Center(
+                    child: Semantics(
+                      liveRegion: true,
+                      label: l10n.photoProcessing,
+                      child: const CircularProgressIndicator(),
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
+    );
+  }
+
+  /// แถบถาวรด้านบน (ถ้ามี) แล้วเนื้อหาด้านล่าง
+  Widget _withBanner(BuildContext context, Widget child) {
+    final banner = widget.banner;
+    if (banner == null) return child;
+    final fullScreen = _photo == null && _stage == _CameraStage.ready;
+    return Column(
+      children: [
+        if (fullScreen) SafeArea(bottom: false, child: banner) else banner,
+        Expanded(
+          child: fullScreen
+              ? MediaQuery.removePadding(
+                  context: context,
+                  removeTop: true,
+                  child: child,
+                )
+              : child,
+        ),
+      ],
     );
   }
 
@@ -227,6 +267,8 @@ class _CapturePageState extends ConsumerState<CapturePage>
           camera: _camera!,
           busy: _busy,
           onShutter: _takePicture,
+          hint: widget.hint?.call(l10n) ?? l10n.captureHint,
+          aim: widget.aim,
           onGallery: _pickFromGallery,
           onTorch: _toggleTorch,
         );
@@ -298,8 +340,12 @@ class _CameraView extends StatelessWidget {
     required this.onShutter,
     required this.onGallery,
     required this.onTorch,
+    required this.hint,
+    this.aim,
   });
 
+  final String hint;
+  final WidgetBuilder? aim;
   final CameraService camera;
   final bool busy;
   final VoidCallback onShutter;
@@ -325,16 +371,22 @@ class _CameraView extends StatelessWidget {
             ),
           ),
         ),
-        Center(
-          child: Semantics(
-            label: l10n.captureCrosshair,
-            child: CustomPaint(
-              key: const Key('crosshair'),
-              size: const Size.square(88),
-              painter: CrosshairPainter(light: t.surface, dark: t.textPrimary),
+        if (aim != null)
+          Center(child: aim!(context))
+        else
+          Center(
+            child: Semantics(
+              label: l10n.captureCrosshair,
+              child: CustomPaint(
+                key: const Key('crosshair'),
+                size: const Size.square(88),
+                painter: CrosshairPainter(
+                  light: t.surface,
+                  dark: t.textPrimary,
+                ),
+              ),
             ),
           ),
-        ),
         SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(12),
@@ -357,7 +409,7 @@ class _CameraView extends StatelessWidget {
                       color: t.surface.withValues(alpha: 0.9),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Text(l10n.captureHint, style: text.bodyMedium),
+                    child: Text(hint, style: text.bodyMedium),
                   ),
                 ),
               ],
