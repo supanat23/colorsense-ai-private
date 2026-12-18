@@ -1,0 +1,212 @@
+// ตัวช่วยเปิดหน้ากล้อง/ผลวิเคราะห์ด้วยของปลอม (ใช้ร่วมกันหลายไฟล์ test)
+import 'dart:typed_data';
+
+import 'package:colorsense_ai/features/food/application/ripeness_rules.dart';
+import 'package:colorsense_ai/core/accessibility/tts_service.dart';
+import 'package:colorsense_ai/core/ai/offline/color_classifier.dart';
+import 'package:colorsense_ai/core/ai/offline/pixel_sampler.dart';
+import 'package:colorsense_ai/core/device/camera_service.dart';
+import 'package:colorsense_ai/core/device/network_status.dart';
+import 'package:colorsense_ai/core/device/speech_input.dart';
+import 'package:colorsense_ai/core/storage/app_database.dart';
+import 'package:colorsense_ai/features/history/data/history_image_store.dart';
+import 'package:colorsense_ai/core/device/permission_service.dart';
+import 'package:colorsense_ai/core/navigation/app_router.dart';
+import 'package:colorsense_ai/core/storage/settings_store.dart';
+import 'package:colorsense_ai/core/theme/theme_providers.dart';
+import 'package:colorsense_ai/features/smart_analysis/application/image_decoder.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
+import 'package:material_ui/material_ui.dart';
+
+import 'helpers.dart';
+
+/// ภาพทดสอบ 90x60 แบ่ง 3 แถบแนวตั้ง: #CC3333 | #3366CC | #33CC66
+Uint8List stripesPng() {
+  final image = img.Image(width: 90, height: 60);
+  for (var y = 0; y < 60; y++) {
+    for (var x = 0; x < 90; x++) {
+      if (x < 30) {
+        image.setPixelRgb(x, y, 0xCC, 0x33, 0x33);
+      } else if (x < 60) {
+        image.setPixelRgb(x, y, 0x33, 0x66, 0xCC);
+      } else {
+        image.setPixelRgb(x, y, 0x33, 0xCC, 0x66);
+      }
+    }
+  }
+  return img.encodePng(image);
+}
+
+class FakePermissions implements PermissionService {
+  FakePermissions(this.status, {this.afterRequest});
+
+  CameraPermission status;
+  CameraPermission? afterRequest;
+  int settingsOpened = 0;
+
+  @override
+  Future<CameraPermission> cameraStatus() async => status;
+
+  @override
+  Future<CameraPermission> requestCamera() async =>
+      status = afterRequest ?? status;
+
+  @override
+  Future<bool> openSystemSettings() async {
+    settingsOpened++;
+    return true;
+  }
+}
+
+class FakeCamera implements CameraService {
+  FakeCamera({this.available = true});
+
+  final bool available;
+  bool _ready = false;
+  bool _torch = false;
+  bool disposed = false;
+
+  @override
+  Future<bool> initialize() async => _ready = available;
+
+  @override
+  bool get isReady => _ready;
+
+  @override
+  Widget buildPreview() => const SizedBox.expand(key: Key('fakePreview'));
+
+  @override
+  double get previewAspectRatio => 3 / 4;
+
+  @override
+  bool get torchOn => _torch;
+
+  @override
+  Future<bool> setTorch(bool on) async => _torch = on;
+
+  @override
+  Future<Uint8List> takePicture() async => stripesPng();
+
+  @override
+  Future<void> dispose() async {
+    disposed = true;
+    _ready = false;
+  }
+}
+
+class FakeGallery implements GalleryPicker {
+  FakeGallery([this.image = stripesPng]);
+
+  final Uint8List Function() image;
+  int calls = 0;
+
+  @override
+  Future<Uint8List?> pickImage() async {
+    calls++;
+    return image();
+  }
+}
+
+class Harness {
+  Harness(
+    this.container,
+    this.permissions,
+    this.gallery,
+    this.cameras,
+    this.tts,
+    this.db,
+    this.images,
+  );
+
+  final AppDatabase db;
+  final HistoryImageStore images;
+
+  final ProviderContainer container;
+  final FakePermissions permissions;
+  final FakeGallery gallery;
+  final List<FakeCamera> cameras;
+  final FakeTts tts;
+}
+
+Future<Harness> openCapture(
+  WidgetTester tester, {
+  CameraPermission permission = CameraPermission.granted,
+  CameraPermission? afterRequest,
+  bool cameraAvailable = true,
+  double fontScale = 1.0,
+  String themeMode = 'light',
+  String language = 'en',
+  bool autoSpeak = true,
+  FakeTts? tts,
+  String path = '/analyze',
+  Uint8List Function()? galleryImage,
+  bool metrics = false,
+  Map<String, Object> prefs = const {},
+  List extraOverrides = const [],
+  bool online = true,
+}) async {
+  tester.view.physicalSize = const Size(1080, 2220);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+
+  final store = await makeSettingsStore(
+    initial: {
+      'settings.onboardingDone': true,
+      'settings.metricsConsentAsked': true,
+      'settings.metricsEnabled': metrics,
+      'settings.language': language,
+      'settings.autoSpeak': autoSpeak,
+      'settings.fontScale': fontScale,
+      'settings.themeMode': themeMode,
+      ...prefs,
+    },
+  );
+  final permissions = FakePermissions(permission, afterRequest: afterRequest);
+  final gallery = galleryImage == null
+      ? FakeGallery()
+      : FakeGallery(galleryImage);
+  final cameras = <FakeCamera>[];
+  final fakeTts = tts ?? FakeTts();
+  final db = await makeTestDatabase();
+  final images = makeTestImageStore();
+  final c = ProviderContainer(
+    overrides: [
+      themeRepositoryProvider.overrideWithValue(loadTestThemes()),
+      settingsStoreProvider.overrideWithValue(store),
+      colorClassifierProvider.overrideWithValue(loadTestClassifier()),
+      ripenessRulesProvider.overrideWithValue(loadTestRipeness()),
+      ttsServiceProvider.overrideWithValue(fakeTts),
+      appDatabaseProvider.overrideWithValue(db),
+      historyImageStoreProvider.overrideWithValue(images),
+      networkStatusProvider.overrideWithValue(
+        FakeNetworkStatus(online: online),
+      ),
+      speechInputProvider.overrideWithValue(FakeSpeechInput([])),
+      ...extraOverrides,
+      permissionServiceProvider.overrideWithValue(permissions),
+      galleryPickerProvider.overrideWithValue(gallery),
+      cameraServiceFactoryProvider.overrideWithValue(() {
+        final cam = FakeCamera(available: cameraAvailable);
+        cameras.add(cam);
+        return cam;
+      }),
+      imageDecoderProvider.overrideWithValue(
+        (bytes) async => decodeOriented(bytes),
+      ),
+    ],
+  );
+  addTearDown(c.dispose);
+  await tester.pumpWidget(buildApp(c));
+  await tester.pumpAndSettle();
+  c.read(appRouterProvider).push(path);
+  await tester.pumpAndSettle();
+  return Harness(c, permissions, gallery, cameras, fakeTts, db, images);
+}
+
+String textOf(WidgetTester tester, String key) =>
+    tester.widget<Text>(find.byKey(Key(key))).data!;
+
+String rgbText(WidgetTester tester) =>
+    tester.widget<Text>(find.byKey(const Key('rgbText'))).data!;

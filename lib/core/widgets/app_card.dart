@@ -24,7 +24,8 @@ class AppCard extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 48),
       child: Padding(padding: padding, child: child),
     );
-    return Semantics(
+    // รวมข้อความในการ์ดเป็นปุ่มเดียว ให้ TalkBack/VoiceOver อ่านชื่อและคำอธิบายพร้อมกัน
+    final card = Semantics(
       button: onTap != null,
       label: semanticLabel,
       child: Card(
@@ -40,6 +41,7 @@ class AppCard extends StatelessWidget {
               ),
       ),
     );
+    return onTap == null ? card : MergeSemantics(child: card);
   }
 }
 

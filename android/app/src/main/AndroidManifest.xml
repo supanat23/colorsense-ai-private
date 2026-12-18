@@ -7,6 +7,8 @@
     <!-- ไมโครโฟนสำหรับคำสั่งเสียง (speech_to_text) ระบบจะถามสิทธิ์เมื่อผู้ใช้กดปุ่มสั่งด้วยเสียง -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- อินเทอร์เน็ตสำหรับโหมด AI ออนไลน์เท่านั้น (ส่งภาพเมื่อผู้ใช้อนุญาตแล้ว) -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="ColorSense AI"
         android:name="${applicationName}"

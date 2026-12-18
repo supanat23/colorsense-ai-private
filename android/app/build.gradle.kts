@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "com.colorsense.colorsense_ai"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler_android รุ่นปัจจุบันต้อง compile กับ API 37 ขึ้นไป (targetSdk ยังตาม Flutter)
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
