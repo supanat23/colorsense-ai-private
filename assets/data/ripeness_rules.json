@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "note": "กฎความสุกจากสีผิว (รุ่นแรก) แก้ไขได้ที่ไฟล์นี้ classes: จัดพิกเซลในกรอบเป็นกลุ่มสี ตามลำดับ (กลุ่มแรกที่ตรงชนะ) hue เป็นองศา 0-360 s และ v เป็น 0-1 ref คือ id ใน color_references.json ใช้แสดงชื่อสีและ ColorADD rules: ตรวจตามลำดับ กฎแรกที่ตรงทุกเงื่อนไขคือผล key ที่มี + คือผลรวมของหลายกลุ่ม min_coverage: สัดส่วนพิกเซลที่ต้องอยู่ในกลุ่มที่รู้จัก ไม่ถึงตอบ unknown",
+  "foods": [
+    {
+      "id": "mango",
+      "kind": "fruit",
+      "name_th": "มะม่วง",
+      "name_en": "Mango",
+      "aim": 0.5,
+      "min_coverage": 0.5,
+      "classes": [
+        {"id": "dark", "ref": "dark_brown", "match": [{"v_max": 0.3}, {"hue": [5, 40], "s_min": 0.3, "v_max": 0.5}]},
+        {"id": "green", "ref": "green", "match": [{"hue": [68, 170], "s_min": 0.2, "v_min": 0.2}]},
+        {"id": "yellow", "ref": "yellow", "match": [{"hue": [42, 68], "s_min": 0.3, "v_min": 0.45}]},
+        {"id": "orange", "ref": "orange", "match": [{"hue": [15, 42], "s_min": 0.35, "v_min": 0.5}]}
+      ],
+      "rules": [
+        {"stage": "overripe", "min": {"dark": 0.25}},
+        {"stage": "unripe", "min": {"green": 0.6}},
+        {"stage": "ripening", "min": {"green": 0.2}},
+        {"stage": "ripe", "min": {"yellow+orange": 0.5}}
+      ],
+      "note_th": "มะม่วงบางพันธุ์ผิวยังเขียวแม้สุกแล้ว ให้กดเบา ๆ และดมกลิ่นที่ขั้วประกอบ",
+      "note_en": "Some mango varieties stay green when ripe. Also press gently and smell near the stem."
+    },
+    {
+      "id": "banana",
+      "kind": "fruit",
+      "name_th": "กล้วย",
+      "name_en": "Banana",
+      "aim": 0.5,
+      "min_coverage": 0.5,
+      "classes": [
+        {"id": "dark", "ref": "dark_brown", "match": [{"v_max": 0.35}, {"hue": [5, 38], "s_min": 0.3, "v_max": 0.55}]},
+        {"id": "green", "ref": "green", "match": [{"hue": [65, 170], "s_min": 0.2, "v_min": 0.2}]},
+        {"id": "yellow", "ref": "yellow", "match": [{"hue": [38, 65], "s_min": 0.3, "v_min": 0.45}]}
+      ],
+      "rules": [
+        {"stage": "overripe", "min": {"dark": 0.25}},
+        {"stage": "unripe", "min": {"green": 0.5}},
+        {"stage": "ripening", "min": {"green": 0.15}},
+        {"stage": "ripe", "min": {"yellow": 0.5}}
+      ],
+      "note_th": "จุดดำเล็กน้อยบนกล้วยสุกเป็นเรื่องปกติ ถ้าเปลือกดำเกือบทั้งลูกหรือเนื้อเละ มีกลิ่นหมัก ไม่ควรรับประทาน",
+      "note_en": "A few dark spots are normal on ripe bananas. If the peel is mostly black, or the flesh is mushy or smells fermented, don't eat it."
+    },
+    {
+      "id": "papaya",
+      "kind": "fruit",
+      "name_th": "มะละกอ",
+      "name_en": "Papaya",
+      "aim": 0.5,
+      "min_coverage": 0.5,
+      "classes": [
+        {"id": "dark", "ref": "dark_brown", "match": [{"v_max": 0.3}, {"hue": [5, 35], "s_min": 0.3, "v_max": 0.45}]},
+        {"id": "green", "ref": "green", "match": [{"hue": [68, 170], "s_min": 0.2, "v_min": 0.2}]},
+        {"id": "yellow", "ref": "yellow", "match": [{"hue": [42, 68], "s_min": 0.3, "v_min": 0.45}]},
+        {"id": "orange", "ref": "orange", "match": [{"hue": [12, 42], "s_min": 0.35, "v_min": 0.5}]}
+      ],
+      "rules": [
+        {"stage": "overripe", "min": {"dark": 0.2}},
+        {"stage": "unripe", "min": {"green": 0.7}},
+        {"stage": "ripening", "min": {"green": 0.25}},
+        {"stage": "ripe", "min": {"yellow+orange": 0.5}}
+      ],
+      "note_th": "มะละกอสุกกดแล้วนิ่มเล็กน้อย ถ้ามีรอยช้ำนิ่มเป็นวงหรือมีเชื้อราไม่ควรรับประทาน",
+      "note_en": "A ripe papaya gives slightly when pressed. Soft bruised patches or mould mean don't eat it."
+    },
+    {
+      "id": "avocado",
+      "kind": "fruit",
+      "name_th": "อะโวคาโด",
+      "name_en": "Avocado",
+      "aim": 0.5,
+      "min_coverage": 0.5,
+      "classes": [
+        {"id": "dark", "ref": "dark_purple", "match": [{"v_max": 0.28}, {"hue": [250, 360], "v_max": 0.45}, {"hue": [0, 30], "s_min": 0.2, "v_max": 0.4}]},
+        {"id": "green", "ref": "green", "match": [{"hue": [60, 170], "s_min": 0.2, "v_min": 0.28}]}
+      ],
+      "rules": [
+        {"stage": "unripe", "min": {"green": 0.6}},
+        {"stage": "ripening", "min": {"green": 0.25}},
+        {"stage": "ripe", "min": {"dark": 0.6}}
+      ],
+      "note_th": "ใช้ได้กับพันธุ์ที่ผิวเปลี่ยนเป็นสีเข้มเมื่อสุก (เช่น Hass) สีบอกความสุกมากเกินไม่ได้ ให้กดเบา ๆ ถ้ายุบลึกหรือเนื้อมีเส้นดำ ไม่ควรรับประทาน",
+      "note_en": "Works for varieties whose skin darkens when ripe (such as Hass). Color can't show overripeness; press gently, and avoid fruit that dents deeply or has dark streaks inside."
+    },
+    {
+      "id": "pork",
+      "kind": "meat",
+      "name_th": "เนื้อหมู",
+      "name_en": "Pork",
+      "aim": 0.4,
+      "min_coverage": 0,
+      "classes": [],
+      "rules": []
+    }
+  ]
+}

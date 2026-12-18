@@ -1,0 +1,693 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image/image.dart' as img;
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/accessibility/color_name_label.dart';
+import '../../../core/accessibility/thai_voice_help.dart';
+import '../../../core/accessibility/tts_service.dart';
+import '../../../core/ai/analysis_pipeline.dart';
+import '../../../core/ai/offline/color_classifier.dart';
+import '../../../core/storage/settings_store.dart';
+import '../../../core/theme/color_tokens.dart';
+import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/disclaimer_banner.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../history/data/analysis_history_repository.dart';
+import '../../smart_analysis/application/last_result.dart';
+import '../../smart_analysis/presentation/photo_sample_view.dart'
+    show containRect, tapToImageFraction;
+import '../application/ripeness_analyzer.dart';
+import '../application/ripeness_rules.dart';
+import 'food_labels.dart';
+
+final foodPipelineProvider = Provider<AnalysisPipeline>(
+  (ref) =>
+      AnalysisPipeline(ref.watch(colorClassifierProvider), feature: 'food'),
+);
+
+final ripenessAnalyzerProvider = Provider((ref) => const RipenessAnalyzer());
+
+/// ชื่อกลุ่มสี (มาจากสีอ้างอิง เพื่อให้ตรงกับชื่อที่แสดงคู่กับ ColorADD)
+String classNames(
+  List<String> ids,
+  FoodType food,
+  List<ColorReference> refs,
+  String lang,
+) {
+  String nameOf(String id) {
+    final refId = food.classes.firstWhere((c) => c.id == id).refId;
+    final r = refs.firstWhere((r) => r.id == refId);
+    return lang == 'th' ? r.nameTh : r.nameEn;
+  }
+
+  return ids.map(nameOf).join(' + ');
+}
+
+/// ข้อความที่อ่านออกเสียง (ลงท้ายด้วยคำเตือนความปลอดภัยของอาหารเสมอ)
+String spokenFood(
+  AppLocalizations l10n,
+  FoodType food, {
+  RipenessResult? ripeness,
+  required AnalysisResult color,
+}) {
+  final lang = l10n.localeName;
+  final ref = color.match.reference;
+  final main = food.kind == FoodKind.meat || ripeness == null
+      ? l10n.foodSpokenMeat(
+          food.name(lang),
+          lang == 'th' ? ref.nameTh : ref.nameEn,
+        )
+      : l10n.foodSpokenFruit(food.name(lang), stageName(l10n, ripeness.stage));
+  return '$main ${l10n.disclaimerFood}';
+}
+
+/// Screen 06 ผล: ความสุกของผลไม้ หรือสีเนื้อหมู + รายการตรวจเอง
+class FoodResultView extends ConsumerStatefulWidget {
+  const FoodResultView({
+    super.key,
+    required this.food,
+    required this.bytes,
+    required this.image,
+    required this.onRetake,
+    required this.onPickAnother,
+  });
+
+  final FoodType food;
+  final Uint8List bytes;
+  final img.Image image;
+  final VoidCallback onRetake;
+  final VoidCallback onPickAnother;
+
+  @override
+  ConsumerState<FoodResultView> createState() => _FoodResultViewState();
+}
+
+class _FoodResultViewState extends ConsumerState<FoodResultView> {
+  Offset _point = const Offset(0.5, 0.5);
+  late AnalysisResult _color;
+  RipenessResult? _ripeness;
+  bool _saveImage = false;
+  bool _saving = false;
+  bool _saved = false;
+  bool _showThaiVoiceHelp = false;
+  late final TtsService _tts = ref.read(ttsServiceProvider);
+
+  bool get _isMeat => widget.food.kind == FoodKind.meat;
+
+  @override
+  void initState() {
+    super.initState();
+    _analyze();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _publish());
+  }
+
+  @override
+  void didUpdateWidget(FoodResultView old) {
+    super.didUpdateWidget(old);
+    if (!identical(old.image, widget.image)) {
+      _point = const Offset(0.5, 0.5);
+      _changed();
+    }
+  }
+
+  @override
+  void dispose() {
+    _tts.stop();
+    super.dispose();
+  }
+
+  void _analyze() {
+    _color = ref
+        .read(foodPipelineProvider)
+        .analyze(widget.image, _point.dx, _point.dy);
+    _ripeness = _isMeat
+        ? null
+        : ref
+              .read(ripenessAnalyzerProvider)
+              .analyze(widget.image, widget.food, cx: _point.dx, cy: _point.dy);
+  }
+
+  void _changed() {
+    setState(() {
+      _analyze();
+      _saved = false;
+    });
+    _publish();
+  }
+
+  void _publish() {
+    if (!mounted) return;
+    ref.read(lastAnalysisProvider.notifier).set(_color);
+    if (ref.read(settingsProvider).autoSpeak) _speak();
+  }
+
+  Future<void> _speak() async {
+    final l10n = AppLocalizations.of(context);
+    final lang = l10n.localeName;
+    final outcome = await _tts.speak(
+      spokenFood(l10n, widget.food, ripeness: _ripeness, color: _color),
+      languageCode: lang,
+      rate: ref.read(settingsProvider).speechRate,
+    );
+    if (mounted && outcome == SpeakOutcome.missingVoice && lang == 'th') {
+      setState(() => _showThaiVoiceHelp = true);
+    }
+  }
+
+  String _summary(String lang) {
+    final l10n = lookupAppLocalizations(Locale(lang));
+    final ref = _color.match.reference;
+    final detail = _isMeat
+        ? (lang == 'th' ? ref.nameTh : ref.nameEn)
+        : stageName(l10n, _ripeness!.stage);
+    return '${widget.food.name(lang)}: $detail';
+  }
+
+  String _explanation(AppLocalizations l10n) {
+    final r = _ripeness;
+    return jsonEncode({
+      if (r != null) ...{
+        'shares': {
+          for (final e in r.shares.entries)
+            e.key: double.parse(e.value.toStringAsFixed(3)),
+        },
+        'coverage': double.parse(r.coverage.toStringAsFixed(3)),
+        if (r.rule != null) 'rule': {'min': r.rule!.min, 'max': r.rule!.max},
+      } else
+        'checks': ['smell', 'texture', 'expiry', 'storage', 'color'],
+      'disclaimer': l10n.disclaimerFood,
+    });
+  }
+
+  Future<void> _save() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final r = _ripeness;
+    setState(() => _saving = true);
+    try {
+      await ref
+          .read(analysisHistoryRepositoryProvider)
+          .saveFoodAnalysis(
+            _color,
+            foodType: widget.food.id,
+            stage: r?.stage.name ?? 'color_only',
+            confidence: r?.confidence ?? _color.match.confidence,
+            explanation: _explanation(l10n),
+            summaryTh: _summary('th'),
+            summaryEn: _summary('en'),
+            saveImage: _saveImage,
+            imageBytes: widget.bytes,
+          );
+      if (!mounted) return;
+      setState(() => _saved = true);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.resultSaved)));
+    } catch (_) {
+      if (!mounted) return;
+      messenger.showSnackBar(SnackBar(content: Text(l10n.resultSaveError)));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final imageSize = Size(
+      widget.image.width.toDouble(),
+      widget.image.height.toDouble(),
+    );
+    final foodName = widget.food.name(l10n.localeName);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.foodResultTitle(foodName))),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+            child: DisclaimerBanner(
+              key: const Key('foodDisclaimer'),
+              message: l10n.disclaimerFood,
+              icon: Icons.warning_amber_rounded,
+            ),
+          ),
+          Expanded(
+            flex: 2,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final box = constraints.biggest;
+                final rect = containRect(box, imageSize);
+                final side = rect.shortestSide * widget.food.aim;
+                return GestureDetector(
+                  key: const Key('foodTapArea'),
+                  behavior: HitTestBehavior.opaque,
+                  onTapDown: (d) {
+                    final f = tapToImageFraction(
+                      d.localPosition,
+                      box,
+                      imageSize,
+                    );
+                    if (f != null) {
+                      _point = f;
+                      _changed();
+                    }
+                  },
+                  child: Stack(
+                    children: [
+                      Positioned.fromRect(
+                        rect: rect,
+                        child: Semantics(
+                          image: true,
+                          label: l10n.foodTapHint,
+                          child: Image.memory(
+                            widget.bytes,
+                            fit: BoxFit.fill,
+                            gaplessPlayback: true,
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        left: rect.left + _point.dx * rect.width - side / 2,
+                        top: rect.top + _point.dy * rect.height - side / 2,
+                        width: side,
+                        height: side,
+                        child: IgnorePointer(
+                          child: Container(
+                            key: const Key('foodResultAim'),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: t.surface, width: 4),
+                            ),
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                  color: t.textPrimary,
+                                  width: 2,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+          Expanded(
+            flex: 3,
+            child: Material(
+              color: t.surface,
+              child: SafeArea(
+                top: false,
+                child: ListView(
+                  key: const Key('foodResultList'),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.touch_app_outlined, color: t.textSecondary),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            l10n.foodTapHint,
+                            style: text.bodyMedium?.copyWith(
+                              color: t.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    if (_isMeat)
+                      _MeatResult(color: _color)
+                    else
+                      _RipenessResultView(result: _ripeness!),
+                    if (_showThaiVoiceHelp) ...[
+                      const SizedBox(height: 12),
+                      ThaiVoiceHelp(
+                        key: const Key('thaiVoiceHelp'),
+                        onDismiss: () =>
+                            setState(() => _showThaiVoiceHelp = false),
+                      ),
+                    ],
+                    SwitchListTile(
+                      key: const Key('saveImageSwitch'),
+                      contentPadding: EdgeInsets.zero,
+                      secondary: const Icon(Icons.image_outlined),
+                      title: Text(l10n.resultSaveImage),
+                      subtitle: Text(l10n.resultSaveImageHint),
+                      value: _saveImage,
+                      onChanged: (v) => setState(() => _saveImage = v),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: [
+                        AppButton(
+                          key: const Key('speakAgainButton'),
+                          label: l10n.resultSpeakAgain,
+                          icon: Icons.volume_up_outlined,
+                          onPressed: _speak,
+                        ),
+                        AppButton(
+                          key: const Key('saveButton'),
+                          label: _saved ? l10n.resultSaved : l10n.resultSave,
+                          icon: _saved ? Icons.check : Icons.save_outlined,
+                          variant: AppButtonVariant.secondary,
+                          onPressed: _saved || _saving ? null : _save,
+                        ),
+                        AppButton(
+                          key: const Key('retakeButton'),
+                          label: l10n.photoRetake,
+                          icon: Icons.photo_camera_outlined,
+                          onPressed: widget.onRetake,
+                        ),
+                        AppButton(
+                          key: const Key('pickAnotherButton'),
+                          label: l10n.photoPickAnother,
+                          icon: Icons.photo_library_outlined,
+                          variant: AppButtonVariant.secondary,
+                          onPressed: widget.onPickAnother,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// ระดับความสุก + ลำดับ 4 ระดับ + สีที่ใช้ตัดสิน + เกณฑ์
+class _RipenessResultView extends ConsumerWidget {
+  const _RipenessResultView({required this.result});
+
+  final RipenessResult result;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final t = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final lang = l10n.localeName;
+    final refs = ref.read(colorClassifierProvider).references;
+    final food = result.food;
+    final s = result.stage;
+    final percent = (result.confidence * 100).round();
+    final rule = result.rule;
+
+    return Column(
+      key: const Key('ripenessResult'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          liveRegion: true,
+          container: true,
+          label:
+              '${food.name(lang)} ${stageName(l10n, s)} ${l10n.foodConfidence(percent)}',
+          excludeSemantics: true,
+          child: Row(
+            children: [
+              Icon(stageIcon(s), size: 48, color: t.textPrimary),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      stageName(l10n, s),
+                      key: const Key('ripenessStage'),
+                      style: text.headlineMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      l10n.foodConfidence(percent),
+                      key: const Key('ripenessConfidence'),
+                      style: text.bodyMedium?.copyWith(color: t.textSecondary),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _StageTrack(stage: s),
+        const SizedBox(height: 16),
+        if (s == RipenessStage.unknown) ...[
+          Text(
+            l10n.foodUnknownHelp(food.name(lang)),
+            key: const Key('ripenessUnknownHelp'),
+            style: text.titleMedium,
+          ),
+          const SizedBox(height: 12),
+        ],
+        Text(l10n.foodBasedOn, style: text.titleSmall),
+        const SizedBox(height: 6),
+        for (final e in result.found())
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: ColorNameLabel.reference(
+                    refs.firstWhere((r) => r.id == e.key.refId),
+                    style: text.bodyLarge,
+                  ),
+                ),
+                SizedBox(
+                  width: 80,
+                  child: LinearProgressIndicator(
+                    value: e.value,
+                    minHeight: 8,
+                    color: t.textPrimary,
+                    backgroundColor: t.surfaceVariant,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                SizedBox(
+                  width: 48,
+                  child: Text(
+                    '${(e.value * 100).round()}%',
+                    key: Key('share_${e.key.id}'),
+                    textAlign: TextAlign.end,
+                    style: text.bodyLarge,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        if (result.coverage < 0.97)
+          Text(
+            l10n.foodOtherColors(((1 - result.coverage) * 100).round()),
+            key: const Key('foodOtherColors'),
+            style: text.bodyMedium?.copyWith(color: t.textSecondary),
+          ),
+        if (rule != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            [
+              for (final e in rule.min.entries)
+                l10n.foodRuleMin(
+                  classNames(e.key.split('+'), food, refs, lang),
+                  (e.value * 100).round(),
+                ),
+              for (final e in rule.max.entries)
+                l10n.foodRuleMax(
+                  classNames(e.key.split('+'), food, refs, lang),
+                  (e.value * 100).round(),
+                ),
+            ].join(' '),
+            key: const Key('ripenessRule'),
+            style: text.bodyMedium,
+          ),
+        ],
+        if (food.note(lang) != null) ...[
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.info_outline, size: 18, color: t.textSecondary),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  food.note(lang)!,
+                  style: text.bodyMedium?.copyWith(color: t.textSecondary),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// ลำดับระดับความสุก 4 ขั้น ขั้นปัจจุบันมีไอคอน ขอบหนา และตัวหนา (ไม่ใช้สีอย่างเดียว)
+class _StageTrack extends StatelessWidget {
+  const _StageTrack({required this.stage});
+
+  final RipenessStage stage;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = context.tokens;
+    final text = Theme.of(context).textTheme;
+    const stages = [
+      RipenessStage.unripe,
+      RipenessStage.ripening,
+      RipenessStage.ripe,
+      RipenessStage.overripe,
+    ];
+    return ExcludeSemantics(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final s in stages)
+            Expanded(
+              child: Container(
+                key: Key('stage_${s.name}${s == stage ? '_on' : ''}'),
+                margin: const EdgeInsets.symmetric(horizontal: 2),
+                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+                decoration: BoxDecoration(
+                  color: s == stage ? t.surfaceVariant : null,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: s == stage ? t.textPrimary : t.border,
+                    width: s == stage ? 3 : 1,
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    Icon(
+                      stageIcon(s),
+                      size: 20,
+                      color: s == stage ? t.textPrimary : t.textSecondary,
+                    ),
+                    Text(
+                      stageName(l10n, s),
+                      textAlign: TextAlign.center,
+                      style: text.bodySmall?.copyWith(
+                        fontWeight: s == stage
+                            ? FontWeight.w800
+                            : FontWeight.normal,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// เนื้อหมู: สีที่วัดได้ + รายการสิ่งที่ควรตรวจเอง
+class _MeatResult extends StatelessWidget {
+  const _MeatResult({required this.color});
+
+  final AnalysisResult color;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final m = color.match;
+    final checks = [
+      (Icons.air, l10n.meatCheckSmell),
+      (Icons.back_hand_outlined, l10n.meatCheckSlime),
+      (Icons.event_outlined, l10n.meatCheckExpiry),
+      (Icons.kitchen_outlined, l10n.meatCheckStorage),
+      (Icons.visibility_outlined, l10n.meatCheckColor),
+    ];
+    final v = int.parse(m.hex.substring(1), radix: 16);
+    return Column(
+      key: const Key('meatResult'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l10n.meatMeasured, style: text.titleSmall),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            ExcludeSemantics(
+              child: Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  // ค่าสีจริงที่วัดได้จากภาพ (ไม่ผ่านธีม)
+                  color: Color(0xFF000000 | v),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: t.border, width: 2),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ColorNameLabel.match(
+                    m,
+                    key: const Key('meatColorLabel'),
+                    style: text.titleLarge,
+                  ),
+                  Text(
+                    '${m.hex} · RGB ${m.rgb.r}, ${m.rgb.g}, ${m.rgb.b}',
+                    style: text.bodyMedium?.copyWith(color: t.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Semantics(
+          header: true,
+          child: Text(l10n.meatCheckTitle, style: text.titleMedium),
+        ),
+        const SizedBox(height: 4),
+        for (final (icon, label) in checks)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icon, color: t.textPrimary),
+                const SizedBox(width: 10),
+                Expanded(child: Text(label, style: text.bodyLarge)),
+              ],
+            ),
+          ),
+        const SizedBox(height: 8),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.cloud_outlined, size: 18, color: t.textSecondary),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                l10n.meatOnlineLater,
+                key: const Key('meatOnlineLater'),
+                style: text.bodySmall?.copyWith(color: t.textSecondary),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}

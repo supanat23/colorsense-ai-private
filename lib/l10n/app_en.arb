@@ -495,5 +495,107 @@
         "type": "String"
       }
     }
+  },
+  "foodPickTitle": "Choose the food first",
+  "foodPickHint": "Each food uses its own color rules",
+  "foodHint": "Aim the box at the {food} so its surface fills the box in good light, then take a photo.",
+  "foodAim": "Aiming box in the center",
+  "foodTapHint": "Tap the photo to move the box",
+  "foodResultTitle": "{food} result",
+  "foodStageUnripe": "Unripe",
+  "foodStageRipening": "Ripening",
+  "foodStageRipe": "Ripe",
+  "foodStageOverripe": "Overripe",
+  "foodStageUnknown": "Not sure",
+  "foodUnknownHelp": "The colors in the box don't match the {food} rules. Aim the box on the skin in good light and try again.",
+  "foodConfidence": "Confidence {percent}%",
+  "foodBasedOn": "Based on the skin colors in the box",
+  "foodRuleMin": "Rule for this stage: {colors} at least {percent}%",
+  "foodRuleMax": "and {colors} at most {percent}%",
+  "foodOtherColors": "Other colors not used {percent}%",
+  "foodSpokenFruit": "{food}: {stage}.",
+  "meatMeasured": "Measured color",
+  "meatCheckTitle": "Check these yourself",
+  "meatCheckSmell": "Smell: there should be no sour, musty or sharp unusual smell.",
+  "meatCheckSlime": "Texture: it should not feel sticky or slimy; the meat should spring back when pressed.",
+  "meatCheckExpiry": "Expiry date: check the label; don't eat it after that date.",
+  "meatCheckStorage": "Storage: it should stay in the fridge or freezer, not at room temperature for long.",
+  "meatCheckColor": "Color: if it looks different from usual, dull, darkened or has odd spots, don't eat it.",
+  "meatOnlineLater": "Online AI assessment will come in a later version, when online mode is on.",
+  "foodSpokenMeat": "{food}. Measured color: {color}. Please check the smell, texture, expiry date and storage yourself.",
+  "@foodHint": {
+    "placeholders": {
+      "food": {
+        "type": "String"
+      }
+    }
+  },
+  "@foodResultTitle": {
+    "placeholders": {
+      "food": {
+        "type": "String"
+      }
+    }
+  },
+  "@foodUnknownHelp": {
+    "placeholders": {
+      "food": {
+        "type": "String"
+      }
+    }
+  },
+  "@foodConfidence": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@foodRuleMin": {
+    "placeholders": {
+      "colors": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@foodRuleMax": {
+    "placeholders": {
+      "colors": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@foodOtherColors": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@foodSpokenFruit": {
+    "placeholders": {
+      "food": {
+        "type": "String"
+      },
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "@foodSpokenMeat": {
+    "placeholders": {
+      "food": {
+        "type": "String"
+      },
+      "color": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -1,6 +1,6 @@
 import 'package:image/image.dart' as img;
 
-import 'hsv.dart';
+import '../../../core/ai/offline/hsv.dart';
 
 /// เครื่องหมายสีขอบทางเท้า (ข้อมูลอ้างอิงตามกฎจราจรไทย)
 enum CurbMarking { redWhite, yellowWhite, blackWhite, yellow, unknown }

@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/navigation/feature_module.dart';
+import '../../core/widgets/aim_box.dart';
 import '../../l10n/app_localizations.dart';
 import '../smart_analysis/presentation/capture_page.dart';
 import 'application/traffic_signal_classifier.dart';
@@ -45,8 +46,11 @@ class TrafficModule extends FeatureModule {
       builder: (context, state) => CapturePage(
         title: (l10n) => l10n.screenTraffic,
         hint: (l10n) => l10n.trafficHint,
-        aim: (context) =>
-            const TrafficAimBox(fraction: TrafficSignalClassifier.aimFraction),
+        aim: (context) => AimBox(
+          key: const Key('trafficAimBox'),
+          fraction: TrafficSignalClassifier.aimFraction,
+          label: AppLocalizations.of(context).trafficAim,
+        ),
         banner: const TrafficSafetyBanner(),
         resultBuilder: (bytes, image, onRetake, onPickAnother) =>
             TrafficResultView(

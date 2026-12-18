@@ -1,11 +1,18 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/navigation/feature_module.dart';
-import '../../core/navigation/placeholder_module.dart';
+import '../../core/widgets/aim_box.dart';
+import '../../core/widgets/disclaimer_banner.dart';
 import '../../l10n/app_localizations.dart';
+import '../smart_analysis/presentation/capture_page.dart';
+import 'application/ripeness_rules.dart';
+import 'presentation/food_picker_page.dart';
+import 'presentation/food_result_view.dart';
 
-/// Screen 06 อาหาร (หน้าชั่วคราว)
-class FoodModule extends PlaceholderFeatureModule {
+/// Screen 06 ความสุกของผลไม้และความสดของเนื้อหมู (รุ่นแรก)
+class FoodModule extends FeatureModule {
   const FoodModule();
 
   @override
@@ -30,9 +37,74 @@ class FoodModule extends PlaceholderFeatureModule {
   String? subtitle(AppLocalizations l10n) => l10n.subtitleFood;
 
   @override
-  String? disclaimer(AppLocalizations l10n) => l10n.disclaimerFood;
-
-  @override
   OfflineSupport get offlineSupport =>
       OfflineSupport.partial((l10n) => l10n.offlineFoodLimitation);
+
+  /// หน้าเลือกชนิดและหน้ากล้องเต็มจอ ไม่แสดง CS Orb
+  @override
+  bool get showOrb => false;
+
+  @override
+  List<RouteBase> get routes => [
+    GoRoute(
+      path: location,
+      name: id,
+      builder: (context, state) => const FoodPickerPage(),
+      routes: [
+        GoRoute(
+          path: ':type',
+          builder: (context, state) =>
+              _FoodCapture(typeId: state.pathParameters['type']!),
+        ),
+      ],
+    ),
+  ];
+
+  @override
+  List<OrbCommand> get orbCommands => const [
+    OrbCommand(
+      id: 'food_ripeness',
+      location: '/food',
+      keywordsTh: ['ความสุก', 'ผลไม้สุก', 'อาหาร', 'เนื้อหมู'],
+      keywordsEn: ['ripeness', 'ripe', 'food', 'pork'],
+    ),
+  ];
+}
+
+class _FoodCapture extends ConsumerWidget {
+  const _FoodCapture({required this.typeId});
+
+  final String typeId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final food = ref.watch(ripenessRulesProvider).byId(typeId);
+    if (food == null) return const FoodPickerPage();
+    return CapturePage(
+      title: (l10n) => food.name(l10n.localeName),
+      hint: (l10n) => l10n.foodHint(food.name(l10n.localeName)),
+      aim: (context) => AimBox(
+        key: const Key('foodAimBox'),
+        fraction: food.aim,
+        label: AppLocalizations.of(context).foodAim,
+      ),
+      banner: Builder(
+        builder: (context) => Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          child: DisclaimerBanner(
+            key: const Key('foodDisclaimer'),
+            message: AppLocalizations.of(context).disclaimerFood,
+            icon: Icons.warning_amber_rounded,
+          ),
+        ),
+      ),
+      resultBuilder: (bytes, image, onRetake, onPickAnother) => FoodResultView(
+        food: food,
+        bytes: bytes,
+        image: image,
+        onRetake: onRetake,
+        onPickAnother: onPickAnother,
+      ),
+    );
+  }
 }

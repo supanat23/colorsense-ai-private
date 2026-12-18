@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:colorsense_ai/core/accessibility/coloradd_symbol.dart';
+import 'package:colorsense_ai/features/food/application/ripeness_rules.dart';
 import 'package:colorsense_ai/core/accessibility/color_name_label.dart';
 import 'package:colorsense_ai/core/accessibility/tts_service.dart';
 import 'package:colorsense_ai/core/ai/analysis_pipeline.dart';
@@ -104,12 +105,15 @@ class FakeCamera implements CameraService {
 }
 
 class FakeGallery implements GalleryPicker {
+  FakeGallery([this.image = stripesPng]);
+
+  final Uint8List Function() image;
   int calls = 0;
 
   @override
   Future<Uint8List?> pickImage() async {
     calls++;
-    return stripesPng();
+    return image();
   }
 }
 
@@ -145,6 +149,7 @@ Future<Harness> openCapture(
   bool autoSpeak = true,
   FakeTts? tts,
   String path = '/analyze',
+  Uint8List Function()? galleryImage,
 }) async {
   tester.view.physicalSize = const Size(1080, 2220);
   tester.view.devicePixelRatio = 3;
@@ -160,7 +165,9 @@ Future<Harness> openCapture(
     },
   );
   final permissions = FakePermissions(permission, afterRequest: afterRequest);
-  final gallery = FakeGallery();
+  final gallery = galleryImage == null
+      ? FakeGallery()
+      : FakeGallery(galleryImage);
   final cameras = <FakeCamera>[];
   final fakeTts = tts ?? FakeTts();
   final db = await makeTestDatabase();
@@ -170,6 +177,7 @@ Future<Harness> openCapture(
       themeRepositoryProvider.overrideWithValue(loadTestThemes()),
       settingsStoreProvider.overrideWithValue(store),
       colorClassifierProvider.overrideWithValue(loadTestClassifier()),
+      ripenessRulesProvider.overrideWithValue(loadTestRipeness()),
       ttsServiceProvider.overrideWithValue(fakeTts),
       appDatabaseProvider.overrideWithValue(db),
       historyImageStoreProvider.overrideWithValue(images),
@@ -777,4 +785,219 @@ void main() {
       expect(h.tts.spoken.last.text, contains('Thai traffic rules'));
     });
   });
+
+  group('ความสุกของอาหาร (Screen 06)', () {
+    Uint8List Function() skin(List<(List<int>, double)> parts) =>
+        () => img.encodePng(skinImage(parts));
+
+    const green = [120, 170, 60];
+    const yellow = [235, 205, 50];
+    const dark = [70, 45, 25];
+    const grey = [128, 128, 128];
+    const pink = [222, 150, 150];
+
+    Future<void> pickPhoto(WidgetTester tester) async {
+      await tester.tap(find.byKey(const Key('galleryButton')));
+      await tester.pumpAndSettle();
+    }
+
+    String stage(WidgetTester tester) =>
+        tester.widget<Text>(find.byKey(const Key('ripenessStage'))).data!;
+
+    testWidgets('เลือกชนิดก่อน: 5 ชนิด และหน้ากล้องมีคำเตือนและกรอบเล็ง', (
+      tester,
+    ) async {
+      await openCapture(tester, path: '/food', language: 'th');
+      expect(
+        find.text(
+          'ผลจากภาพไม่สามารถยืนยันความปลอดภัยของอาหารได้ หากสงสัยไม่ควรรับประทาน',
+        ),
+        findsOneWidget,
+      );
+      for (final id in ['mango', 'banana', 'papaya', 'avocado', 'pork']) {
+        expect(find.byKey(Key('foodType_$id')), findsOneWidget);
+      }
+      expect(find.text('กล้วย'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('foodType_banana')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('foodDisclaimer')), findsOneWidget);
+      expect(find.byKey(const Key('foodAimBox')), findsOneWidget);
+      expect(find.textContaining('กล้วย'), findsWidgets);
+    });
+
+    testWidgets('กล้วยเขียว เหลือง มีจุดดำ ได้ระดับต่างกัน + บันทึก', (
+      tester,
+    ) async {
+      var h = await openCapture(
+        tester,
+        path: '/food/banana',
+        galleryImage: skin([(green, 1)]),
+      );
+      await pickPhoto(tester);
+      expect(stage(tester), 'Unripe');
+      expect(find.byKey(const Key('stage_unripe_on')), findsOneWidget);
+
+      h = await openCapture(
+        tester,
+        path: '/food/banana',
+        galleryImage: skin([(yellow, 1)]),
+      );
+      await pickPhoto(tester);
+      expect(stage(tester), 'Ripe');
+      expect(find.byKey(const Key('share_yellow')), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('share_yellow'))).data,
+        '100%',
+      );
+      expect(find.byKey(const Key('ripenessRule')), findsOneWidget);
+      expect(h.tts.spoken.last.text, startsWith('Banana: Ripe.'));
+      expect(h.tts.spoken.last.text, contains('cannot confirm'));
+
+      await tester.dragUntilVisible(
+        find.byKey(const Key('saveButton')),
+        find.byKey(const Key('foodResultList')),
+        const Offset(0, -150),
+      );
+      await tester.ensureVisible(find.byKey(const Key('saveButton')));
+      await tester.pumpAndSettle();
+      await tester.runAsync(() async {
+        await tester.tap(find.byKey(const Key('saveButton')));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      });
+      await tester.pumpAndSettle();
+      final rows = await tester.runAsync(
+        () => h.db.select(h.db.foodAnalysis).get(),
+      );
+      expect(rows!.single.foodType, 'banana');
+      expect(rows.single.stage, 'ripe');
+      expect(rows.single.explanation, contains('"yellow":1.0'));
+      final history = await tester.runAsync(
+        () => h.db.select(h.db.analysisHistory).get(),
+      );
+      expect(history!.single.feature, 'food');
+      expect(history.single.summaryTh, 'กล้วย: สุก');
+
+      await openCapture(
+        tester,
+        path: '/food/banana',
+        galleryImage: skin([(yellow, 0.6), (dark, 0.4)]),
+      );
+      await pickPhoto(tester);
+      expect(stage(tester), 'Overripe');
+    });
+
+    testWidgets('เนื้อหมู: สีที่วัดได้ (ColorADD) + รายการตรวจเอง + บันทึก', (
+      tester,
+    ) async {
+      final h = await openCapture(
+        tester,
+        path: '/food/pork',
+        galleryImage: skin([(pink, 1)]),
+      );
+      await pickPhoto(tester);
+      expect(find.byKey(const Key('meatResult')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('meatColorLabel')),
+          matching: find.byType(ColorAddSymbol),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('ripenessStage')), findsNothing);
+      await tester.dragUntilVisible(
+        find.byKey(const Key('meatOnlineLater')),
+        find.byKey(const Key('foodResultList')),
+        const Offset(0, -150),
+      );
+      for (final t in [
+        'Smell:',
+        'Texture:',
+        'Expiry date:',
+        'Storage:',
+        'Color:',
+      ]) {
+        expect(find.textContaining(t), findsOneWidget, reason: t);
+      }
+      expect(h.tts.spoken.last.text, contains('check the smell'));
+      expect(h.tts.spoken.last.text, contains('cannot confirm'));
+
+      await tester.dragUntilVisible(
+        find.byKey(const Key('saveButton')),
+        find.byKey(const Key('foodResultList')),
+        const Offset(0, -150),
+      );
+      await tester.ensureVisible(find.byKey(const Key('saveButton')));
+      await tester.pumpAndSettle();
+      await tester.runAsync(() async {
+        await tester.tap(find.byKey(const Key('saveButton')));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      });
+      await tester.pumpAndSettle();
+      final rows = await tester.runAsync(
+        () => h.db.select(h.db.foodAnalysis).get(),
+      );
+      expect(rows!.single.stage, 'color_only');
+    });
+
+    testWidgets('ผลทุกแบบ (ทุกชนิด ทุกระดับ และไม่แน่ใจ) มีข้อความเตือน', (
+      tester,
+    ) async {
+      const samples = {
+        'green': [(green, 1.0)],
+        'yellow': [(yellow, 1.0)],
+        'spotted': [(yellow, 0.6), (dark, 0.4)],
+        'mixed': [(yellow, 0.7), (green, 0.3)],
+        'dark': [
+          ([40, 30, 40], 1.0),
+        ],
+        'grey': [(grey, 1.0)],
+      };
+      final seen = <String>{};
+      for (final food in loadTestRipeness().foods) {
+        for (final sample in samples.entries) {
+          await openCapture(
+            tester,
+            path: '/food/${food.id}',
+            galleryImage: skin(sample.value),
+          );
+          await pickPhoto(tester);
+          final reason = '${food.id} ${sample.key}';
+          expect(
+            find.byKey(const Key('foodDisclaimer')),
+            findsOneWidget,
+            reason: reason,
+          );
+          expect(
+            find.text(
+              'Results from a photo cannot confirm that food is safe. If in doubt, do not eat it.',
+            ),
+            findsOneWidget,
+            reason: reason,
+          );
+          if (food.kind == FoodKind.fruit) seen.add(stage(tester));
+        }
+      }
+      expect(
+        seen,
+        containsAll(['Unripe', 'Ripening', 'Ripe', 'Overripe', 'Not sure']),
+      );
+    });
+  });
+}
+
+/// ผิวสังเคราะห์: แถบแนวตั้งซ้ำตามสัดส่วน [parts] (สัดส่วนในทุกกรอบเท่ากัน)
+img.Image skinImage(List<(List<int>, double)> parts, {int size = 120}) {
+  final image = img.Image(width: size, height: size);
+  for (final p in image) {
+    final pos = (p.x % 20) / 20;
+    var acc = 0.0;
+    for (final (c, f) in parts) {
+      acc += f;
+      if (pos < acc - 1e-9 || identical(parts.last.$1, c)) {
+        p.setRgb(c[0], c[1], c[2]);
+        break;
+      }
+    }
+  }
+  return image;
 }

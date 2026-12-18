@@ -2,7 +2,7 @@ import 'package:colorsense_ai/core/navigation/feature_registry.dart';
 import 'package:colorsense_ai/core/orb/voice_command_router.dart';
 import 'package:colorsense_ai/features/feature_list.dart';
 import 'package:colorsense_ai/features/traffic/application/curb_marking_analyzer.dart';
-import 'package:colorsense_ai/features/traffic/application/hsv.dart';
+import 'package:colorsense_ai/core/ai/offline/hsv.dart';
 import 'package:colorsense_ai/features/traffic/application/traffic_signal_classifier.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;

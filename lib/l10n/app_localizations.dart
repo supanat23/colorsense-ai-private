@@ -1960,6 +1960,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reference information based on Thai traffic rules only. Signs, other markings and officers on site always take priority.'**
   String get curbReference;
+
+  /// No description provided for @foodPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the food first'**
+  String get foodPickTitle;
+
+  /// No description provided for @foodPickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each food uses its own color rules'**
+  String get foodPickHint;
+
+  /// No description provided for @foodHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim the box at the {food} so its surface fills the box in good light, then take a photo.'**
+  String foodHint(String food);
+
+  /// No description provided for @foodAim.
+  ///
+  /// In en, this message translates to:
+  /// **'Aiming box in the center'**
+  String get foodAim;
+
+  /// No description provided for @foodTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the photo to move the box'**
+  String get foodTapHint;
+
+  /// No description provided for @foodResultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{food} result'**
+  String foodResultTitle(String food);
+
+  /// No description provided for @foodStageUnripe.
+  ///
+  /// In en, this message translates to:
+  /// **'Unripe'**
+  String get foodStageUnripe;
+
+  /// No description provided for @foodStageRipening.
+  ///
+  /// In en, this message translates to:
+  /// **'Ripening'**
+  String get foodStageRipening;
+
+  /// No description provided for @foodStageRipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Ripe'**
+  String get foodStageRipe;
+
+  /// No description provided for @foodStageOverripe.
+  ///
+  /// In en, this message translates to:
+  /// **'Overripe'**
+  String get foodStageOverripe;
+
+  /// No description provided for @foodStageUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure'**
+  String get foodStageUnknown;
+
+  /// No description provided for @foodUnknownHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The colors in the box don\'t match the {food} rules. Aim the box on the skin in good light and try again.'**
+  String foodUnknownHelp(String food);
+
+  /// No description provided for @foodConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence {percent}%'**
+  String foodConfidence(int percent);
+
+  /// No description provided for @foodBasedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on the skin colors in the box'**
+  String get foodBasedOn;
+
+  /// No description provided for @foodRuleMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule for this stage: {colors} at least {percent}%'**
+  String foodRuleMin(String colors, int percent);
+
+  /// No description provided for @foodRuleMax.
+  ///
+  /// In en, this message translates to:
+  /// **'and {colors} at most {percent}%'**
+  String foodRuleMax(String colors, int percent);
+
+  /// No description provided for @foodOtherColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Other colors not used {percent}%'**
+  String foodOtherColors(int percent);
+
+  /// No description provided for @foodSpokenFruit.
+  ///
+  /// In en, this message translates to:
+  /// **'{food}: {stage}.'**
+  String foodSpokenFruit(String food, String stage);
+
+  /// No description provided for @meatMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured color'**
+  String get meatMeasured;
+
+  /// No description provided for @meatCheckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check these yourself'**
+  String get meatCheckTitle;
+
+  /// No description provided for @meatCheckSmell.
+  ///
+  /// In en, this message translates to:
+  /// **'Smell: there should be no sour, musty or sharp unusual smell.'**
+  String get meatCheckSmell;
+
+  /// No description provided for @meatCheckSlime.
+  ///
+  /// In en, this message translates to:
+  /// **'Texture: it should not feel sticky or slimy; the meat should spring back when pressed.'**
+  String get meatCheckSlime;
+
+  /// No description provided for @meatCheckExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry date: check the label; don\'t eat it after that date.'**
+  String get meatCheckExpiry;
+
+  /// No description provided for @meatCheckStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage: it should stay in the fridge or freezer, not at room temperature for long.'**
+  String get meatCheckStorage;
+
+  /// No description provided for @meatCheckColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Color: if it looks different from usual, dull, darkened or has odd spots, don\'t eat it.'**
+  String get meatCheckColor;
+
+  /// No description provided for @meatOnlineLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Online AI assessment will come in a later version, when online mode is on.'**
+  String get meatOnlineLater;
+
+  /// No description provided for @foodSpokenMeat.
+  ///
+  /// In en, this message translates to:
+  /// **'{food}. Measured color: {color}. Please check the smell, texture, expiry date and storage yourself.'**
+  String foodSpokenMeat(String food, String color);
 }
 
 class _AppLocalizationsDelegate

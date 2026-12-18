@@ -21,10 +21,16 @@ import 'package:colorsense_ai/core/device/speech_input.dart';
 
 import 'dart:async';
 
+import 'package:colorsense_ai/features/food/application/ripeness_rules.dart';
+
 /// โหลดชุดสีจากไฟล์ asset โดยตรง (ใช้ใน test ที่ไม่มี asset bundle)
 /// ตัวจำแนกสีจากไฟล์สีอ้างอิงจริงของแอป
 ColorClassifier loadTestClassifier() => ColorClassifier.fromJsonString(
   File(ColorClassifier.assetPath).readAsStringSync(),
+);
+
+RipenessRules loadTestRipeness() => RipenessRules.fromJsonString(
+  File(RipenessRules.assetPath).readAsStringSync(),
 );
 
 ThemeRepository loadTestThemes() => ThemeRepository.fromJsonString(
@@ -66,6 +72,7 @@ Future<ProviderContainer> makeContainer({
       themeRepositoryProvider.overrideWithValue(loadTestThemes()),
       settingsStoreProvider.overrideWithValue(store),
       colorClassifierProvider.overrideWithValue(loadTestClassifier()),
+      ripenessRulesProvider.overrideWithValue(loadTestRipeness()),
       ttsServiceProvider.overrideWithValue(tts ?? FakeTts()),
       appDatabaseProvider.overrideWithValue(
         database ?? await makeTestDatabase(),

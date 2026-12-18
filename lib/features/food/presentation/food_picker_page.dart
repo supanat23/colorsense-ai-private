@@ -1,0 +1,57 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/color_tokens.dart';
+import '../../../core/widgets/disclaimer_banner.dart';
+import '../../../l10n/app_localizations.dart';
+import '../application/ripeness_rules.dart';
+import 'food_labels.dart';
+
+/// Screen 06 ขั้นแรก: เลือกชนิดอาหาร
+class FoodPickerPage extends ConsumerWidget {
+  const FoodPickerPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final t = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final foods = ref.watch(ripenessRulesProvider).foods;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.screenFood)),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          DisclaimerBanner(
+            key: const Key('foodDisclaimer'),
+            message: l10n.disclaimerFood,
+            icon: Icons.warning_amber_rounded,
+          ),
+          const SizedBox(height: 16),
+          Semantics(
+            header: true,
+            child: Text(l10n.foodPickTitle, style: text.titleLarge),
+          ),
+          Text(
+            l10n.foodPickHint,
+            style: text.bodyMedium?.copyWith(color: t.textSecondary),
+          ),
+          const SizedBox(height: 12),
+          for (final f in foods)
+            Card(
+              margin: const EdgeInsets.symmetric(vertical: 6),
+              child: ListTile(
+                key: Key('foodType_${f.id}'),
+                minVerticalPadding: 16,
+                leading: Icon(foodIcon(f), size: 32, color: t.textPrimary),
+                title: Text(f.name(l10n.localeName), style: text.titleMedium),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/food/${f.id}'),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

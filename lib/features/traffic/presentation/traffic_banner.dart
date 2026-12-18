@@ -43,32 +43,3 @@ class TrafficSafetyBanner extends StatelessWidget {
     );
   }
 }
-
-/// กรอบเล็งสี่เหลี่ยมเล็กกลางจอ ขนาดเป็นสัดส่วน [fraction] ของด้านสั้นของจอ
-class TrafficAimBox extends StatelessWidget {
-  const TrafficAimBox({super.key, required this.fraction});
-
-  final double fraction;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    final size = MediaQuery.sizeOf(context).shortestSide * fraction;
-    return Semantics(
-      label: AppLocalizations.of(context).trafficAim,
-      child: Container(
-        key: const Key('trafficAimBox'),
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          border: Border.all(color: t.surface, width: 4),
-        ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border.all(color: t.textPrimary, width: 2),
-          ),
-        ),
-      ),
-    );
-  }
-}

@@ -1,6 +1,6 @@
 import 'package:image/image.dart' as img;
 
-import 'hsv.dart';
+import '../../../core/ai/offline/hsv.dart';
 
 /// สัญญาณไฟจราจร
 enum TrafficSignal { red, yellow, green, unknown }

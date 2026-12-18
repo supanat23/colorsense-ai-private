@@ -72,6 +72,8 @@ class AnalysisHistoryRepository {
     Uint8List? imageBytes,
     DateTime? at,
     Future<void> Function(int historyId)? details,
+    String? summaryTh,
+    String? summaryEn,
   }) async {
     final imagePath = saveImage && imageBytes != null
         ? await _images.save(imageBytes)
@@ -91,8 +93,8 @@ class AnalysisHistoryRepository {
                 userId: userId,
                 feature: result.feature,
                 imagePath: Value(imagePath),
-                summaryTh: ref.nameTh,
-                summaryEn: ref.nameEn,
+                summaryTh: summaryTh ?? ref.nameTh,
+                summaryEn: summaryEn ?? ref.nameEn,
                 createdAt: now,
               ),
             );
@@ -159,6 +161,39 @@ class AnalysisHistoryRepository {
             mainName: result.match.reference.id,
             suggestionsJson: suggestionsJson,
             harmonyRule: harmonyRules,
+          ),
+        ),
+  );
+
+  /// บันทึกผลอาหาร: สีที่วัดได้ (color_analysis) และผลประเมิน (food_analysis)
+  Future<int> saveFoodAnalysis(
+    AnalysisResult result, {
+    required String foodType,
+    required String stage,
+    required double confidence,
+    required String explanation,
+    required String summaryTh,
+    required String summaryEn,
+    required bool saveImage,
+    Uint8List? imageBytes,
+    DateTime? at,
+  }) => saveColorAnalysis(
+    result,
+    saveImage: saveImage,
+    imageBytes: imageBytes,
+    at: at,
+    summaryTh: summaryTh,
+    summaryEn: summaryEn,
+    details: (id) => _db
+        .into(_db.foodAnalysis)
+        .insert(
+          FoodAnalysisCompanion.insert(
+            historyId: Value(id),
+            foodType: foodType,
+            stage: stage,
+            confidence: confidence,
+            explanation: explanation,
+            source: result.source,
           ),
         ),
   );

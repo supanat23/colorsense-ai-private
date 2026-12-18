@@ -1057,4 +1057,109 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get curbReference =>
       'ข้อมูลอ้างอิงตามกฎจราจรไทยเท่านั้น ป้ายจราจร เครื่องหมายอื่น และเจ้าหน้าที่ ณ จุดนั้นสำคัญกว่าเสมอ';
+
+  @override
+  String get foodPickTitle => 'เลือกชนิดอาหารก่อน';
+
+  @override
+  String get foodPickHint => 'แต่ละชนิดใช้กฎสีต่างกัน';
+
+  @override
+  String foodHint(String food) {
+    return 'เล็งกรอบไปที่ผิว$food ให้ผิวเต็มกรอบในที่แสงสว่างพอ แล้วกดถ่ายภาพ';
+  }
+
+  @override
+  String get foodAim => 'กรอบเล็งกลางจอ';
+
+  @override
+  String get foodTapHint => 'แตะบนภาพเพื่อย้ายกรอบ';
+
+  @override
+  String foodResultTitle(String food) {
+    return 'ผลประเมิน$food';
+  }
+
+  @override
+  String get foodStageUnripe => 'ยังไม่สุก';
+
+  @override
+  String get foodStageRipening => 'กำลังสุก';
+
+  @override
+  String get foodStageRipe => 'สุก';
+
+  @override
+  String get foodStageOverripe => 'สุกมาก';
+
+  @override
+  String get foodStageUnknown => 'ไม่แน่ใจ';
+
+  @override
+  String foodUnknownHelp(String food) {
+    return 'สีผิวในกรอบไม่ตรงกับกฎของ$food เล็งกรอบให้อยู่บนผิวผลไม้ในที่แสงสว่างพอ แล้วลองใหม่';
+  }
+
+  @override
+  String foodConfidence(int percent) {
+    return 'ความมั่นใจ $percent%';
+  }
+
+  @override
+  String get foodBasedOn => 'ตัดสินจากสีผิวในกรอบ';
+
+  @override
+  String foodRuleMin(String colors, int percent) {
+    return 'เกณฑ์ของระดับนี้: $colors อย่างน้อย $percent%';
+  }
+
+  @override
+  String foodRuleMax(String colors, int percent) {
+    return 'และ $colors ไม่เกิน $percent%';
+  }
+
+  @override
+  String foodOtherColors(int percent) {
+    return 'สีอื่นที่ไม่ได้ใช้ตัดสิน $percent%';
+  }
+
+  @override
+  String foodSpokenFruit(String food, String stage) {
+    return '$food $stage';
+  }
+
+  @override
+  String get meatMeasured => 'สีที่วัดได้';
+
+  @override
+  String get meatCheckTitle => 'สิ่งที่ควรตรวจเอง';
+
+  @override
+  String get meatCheckSmell =>
+      'กลิ่น: ไม่ควรมีกลิ่นเหม็นเปรี้ยว เหม็นอับ หรือกลิ่นฉุนผิดปกติ';
+
+  @override
+  String get meatCheckSlime =>
+      'ผิวสัมผัส: ไม่ควรเหนียวเมือกหรือลื่น เนื้อควรยืดหยุ่น กดแล้วคืนตัว';
+
+  @override
+  String get meatCheckExpiry =>
+      'วันหมดอายุ: ดูวันที่บนฉลาก ถ้าเลยวันแล้วไม่ควรรับประทาน';
+
+  @override
+  String get meatCheckStorage =>
+      'การเก็บรักษา: ควรอยู่ในตู้เย็นหรือช่องแช่แข็งตลอด ไม่ควรวางไว้ที่อุณหภูมิห้องนาน';
+
+  @override
+  String get meatCheckColor =>
+      'สี: ถ้าสีเปลี่ยนไปจากปกติ ดูหมอง คล้ำ หรือมีจุดสีแปลก ๆ ไม่ควรรับประทาน';
+
+  @override
+  String get meatOnlineLater =>
+      'การให้ AI ออนไลน์ช่วยประเมินจะเพิ่มในรุ่นถัดไป เมื่อเปิดใช้โหมดออนไลน์';
+
+  @override
+  String foodSpokenMeat(String food, String color) {
+    return '$food สีที่วัดได้คือ $color โปรดตรวจกลิ่น ผิวสัมผัส วันหมดอายุ และการเก็บรักษาด้วยตนเอง';
+  }
 }

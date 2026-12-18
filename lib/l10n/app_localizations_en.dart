@@ -1064,4 +1064,109 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get curbReference =>
       'Reference information based on Thai traffic rules only. Signs, other markings and officers on site always take priority.';
+
+  @override
+  String get foodPickTitle => 'Choose the food first';
+
+  @override
+  String get foodPickHint => 'Each food uses its own color rules';
+
+  @override
+  String foodHint(String food) {
+    return 'Aim the box at the $food so its surface fills the box in good light, then take a photo.';
+  }
+
+  @override
+  String get foodAim => 'Aiming box in the center';
+
+  @override
+  String get foodTapHint => 'Tap the photo to move the box';
+
+  @override
+  String foodResultTitle(String food) {
+    return '$food result';
+  }
+
+  @override
+  String get foodStageUnripe => 'Unripe';
+
+  @override
+  String get foodStageRipening => 'Ripening';
+
+  @override
+  String get foodStageRipe => 'Ripe';
+
+  @override
+  String get foodStageOverripe => 'Overripe';
+
+  @override
+  String get foodStageUnknown => 'Not sure';
+
+  @override
+  String foodUnknownHelp(String food) {
+    return 'The colors in the box don\'t match the $food rules. Aim the box on the skin in good light and try again.';
+  }
+
+  @override
+  String foodConfidence(int percent) {
+    return 'Confidence $percent%';
+  }
+
+  @override
+  String get foodBasedOn => 'Based on the skin colors in the box';
+
+  @override
+  String foodRuleMin(String colors, int percent) {
+    return 'Rule for this stage: $colors at least $percent%';
+  }
+
+  @override
+  String foodRuleMax(String colors, int percent) {
+    return 'and $colors at most $percent%';
+  }
+
+  @override
+  String foodOtherColors(int percent) {
+    return 'Other colors not used $percent%';
+  }
+
+  @override
+  String foodSpokenFruit(String food, String stage) {
+    return '$food: $stage.';
+  }
+
+  @override
+  String get meatMeasured => 'Measured color';
+
+  @override
+  String get meatCheckTitle => 'Check these yourself';
+
+  @override
+  String get meatCheckSmell =>
+      'Smell: there should be no sour, musty or sharp unusual smell.';
+
+  @override
+  String get meatCheckSlime =>
+      'Texture: it should not feel sticky or slimy; the meat should spring back when pressed.';
+
+  @override
+  String get meatCheckExpiry =>
+      'Expiry date: check the label; don\'t eat it after that date.';
+
+  @override
+  String get meatCheckStorage =>
+      'Storage: it should stay in the fridge or freezer, not at room temperature for long.';
+
+  @override
+  String get meatCheckColor =>
+      'Color: if it looks different from usual, dull, darkened or has odd spots, don\'t eat it.';
+
+  @override
+  String get meatOnlineLater =>
+      'Online AI assessment will come in a later version, when online mode is on.';
+
+  @override
+  String foodSpokenMeat(String food, String color) {
+    return '$food. Measured color: $color. Please check the smell, texture, expiry date and storage yourself.';
+  }
 }
