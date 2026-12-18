@@ -3,6 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'color_tokens.dart';
 import 'contrast.dart';
 
+/// ฟอนต์หลักของแอป (ฝังในแอป ใช้ได้โดยไม่ต้องมีเน็ต ใบอนุญาต SIL OFL 1.1)
+/// Noto Sans สำหรับตัวอักษรละติน และ Noto Sans Thai สำหรับภาษาไทย
+/// ไฟล์อยู่ใน assets/fonts/ ประกาศใน pubspec.yaml
+const String appFontFamily = 'NotoSans';
+const List<String> appFontFallback = ['NotoSansThai'];
+
 /// สร้าง ThemeData (Material 3) จาก [ColorTokens]
 ///
 /// สีทุกตัวมาจาก token เท่านั้น และแนบ [ColorTokens] เป็น extension
@@ -114,6 +120,8 @@ ThemeData buildAppTheme(ColorTokens t, {double fontScale = 1.0}) {
   final sized = Typography.material2021().englishLike.merge(base.textTheme);
   return base.copyWith(
     textTheme: sized.apply(
+      fontFamily: appFontFamily,
+      fontFamilyFallback: appFontFallback,
       fontSizeFactor: fontScale,
       bodyColor: t.textPrimary,
       displayColor: t.textPrimary,

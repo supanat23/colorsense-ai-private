@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart'
+    show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +16,15 @@ import 'features/food/application/ripeness_rules.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // ใบอนุญาตฟอนต์ (SIL OFL) แสดงในหน้า License ของระบบ
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks([
+      'Noto Sans',
+    ], await rootBundle.loadString('assets/fonts/OFL-NotoSans.txt'));
+    yield LicenseEntryWithLineBreaks([
+      'Noto Sans Thai',
+    ], await rootBundle.loadString('assets/fonts/OFL-NotoSansThai.txt'));
+  });
   final themes = await ThemeRepository.load(rootBundle);
   final settings = await SettingsStore.create();
   final classifier = await ColorClassifier.load(rootBundle);

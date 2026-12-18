@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'capture_harness.dart';
+import 'font_helpers.dart';
 import 'helpers.dart';
 
 const _modes = ['light', 'dark'];
@@ -28,6 +29,9 @@ void usePhone(WidgetTester tester) {
 }
 
 void main() {
+  // ใช้ฟอนต์จริงของแอป (กว้าง/สูงกว่าฟอนต์ทดสอบ) เพื่อให้ตรวจ overflow ตรงกับเครื่องจริง
+  setUpAll(loadAppFonts);
+
   for (final profile in VisionProfile.values) {
     for (final mode in _modes) {
       for (final scale in _scales) {

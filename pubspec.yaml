@@ -85,12 +85,26 @@ flutter:
   uses-material-design: true
   generate: true
 
+  fonts:
+    - family: NotoSans
+      fonts:
+        - asset: assets/fonts/NotoSans-Regular.ttf
+        - asset: assets/fonts/NotoSans-Bold.ttf
+          weight: 700
+    - family: NotoSansThai
+      fonts:
+        - asset: assets/fonts/NotoSansThai-Regular.ttf
+        - asset: assets/fonts/NotoSansThai-Bold.ttf
+          weight: 700
+
   assets:
     - assets/tokens/theme_tokens.json
     - assets/data/color_references.json
     - assets/data/ripeness_rules.json
     - assets/samples/red_paper.png
     - assets/colorsym/
+    - assets/fonts/OFL-NotoSans.txt
+    - assets/fonts/OFL-NotoSansThai.txt
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
