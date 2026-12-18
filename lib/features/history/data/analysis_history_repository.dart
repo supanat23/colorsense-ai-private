@@ -71,6 +71,7 @@ class AnalysisHistoryRepository {
     required bool saveImage,
     Uint8List? imageBytes,
     DateTime? at,
+    Future<void> Function(int historyId)? details,
   }) async {
     final imagePath = saveImage && imageBytes != null
         ? await _images.save(imageBytes)
@@ -114,6 +115,7 @@ class AnalysisHistoryRepository {
                 source: result.source,
               ),
             );
+        if (details != null) await details(id);
         await _db
             .into(_db.aiProcessingLogs)
             .insert(
@@ -134,6 +136,32 @@ class AnalysisHistoryRepository {
       rethrow;
     }
   }
+
+  /// บันทึกผลจับคู่สีเสื้อผ้า: สีที่วัดได้ (color_analysis) และคำแนะนำ (fashion_analysis)
+  Future<int> saveFashionAnalysis(
+    AnalysisResult result, {
+    required String harmonyRules,
+    required String suggestionsJson,
+    required bool saveImage,
+    Uint8List? imageBytes,
+    DateTime? at,
+  }) => saveColorAnalysis(
+    result,
+    saveImage: saveImage,
+    imageBytes: imageBytes,
+    at: at,
+    details: (id) => _db
+        .into(_db.fashionAnalysis)
+        .insert(
+          FashionAnalysisCompanion.insert(
+            historyId: Value(id),
+            mainHex: result.match.hex,
+            mainName: result.match.reference.id,
+            suggestionsJson: suggestionsJson,
+            harmonyRule: harmonyRules,
+          ),
+        ),
+  );
 
   /// ประวัติเรียงล่าสุดก่อน
   ///

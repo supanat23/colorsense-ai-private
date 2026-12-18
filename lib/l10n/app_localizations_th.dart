@@ -877,4 +877,62 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get orbVoiceMissing =>
       'เครื่องยังไม่มีเสียงอ่านภาษาไทย ดูวิธีติดตั้งที่ ตั้งค่า > เสียง > ทดลองฟัง';
+
+  @override
+  String get fashionTitle => 'ผลจับคู่สีเสื้อผ้า';
+
+  @override
+  String get fashionModeDominant =>
+      'ใช้สีเด่นในกรอบกลางภาพ แตะภาพเพื่อเลือกจุดเอง';
+
+  @override
+  String get fashionModePoint => 'ใช้สีจากจุดที่แตะ';
+
+  @override
+  String get fashionUseDominant => 'ใช้สีเด่นกลางภาพ';
+
+  @override
+  String get fashionGarmentColor => 'สีของเสื้อผ้า';
+
+  @override
+  String get fashionMatchesTitle => 'ชุดสีที่เข้ากัน';
+
+  @override
+  String get fashionRuleNeutral => 'สีกลาง';
+
+  @override
+  String get fashionRuleNeutralWhy =>
+      'ขาว เทา ดำ กรมท่า และเบจ เข้ากับทุกสี เลือกสีที่ต่างความสว่างให้ดูตัดกันชัด';
+
+  @override
+  String get fashionRuleComplementary => 'สีตรงข้าม';
+
+  @override
+  String get fashionRuleComplementaryWhy =>
+      'อยู่ฝั่งตรงข้ามบนวงล้อสี ทำให้ทั้งสองสีดูเด่น เหมาะใช้เป็นจุดเล็ก ๆ';
+
+  @override
+  String get fashionRuleAnalogous => 'สีใกล้เคียง';
+
+  @override
+  String get fashionRuleAnalogousWhy =>
+      'อยู่ติดกันบนวงล้อสี ดูกลมกลืนและสบายตา';
+
+  @override
+  String get fashionRuleMonochromatic => 'โทนเดียวกัน';
+
+  @override
+  String get fashionRuleMonochromaticWhy =>
+      'สีเดียวกันแต่อ่อนหรือเข้มกว่า ดูเรียบร้อยเป็นชุดเดียวกัน';
+
+  @override
+  String get fashionRuleAccent => 'สีสดเป็นจุดเด่น';
+
+  @override
+  String get fashionRuleAccentWhy =>
+      'เสื้อผ้าเป็นสีกลาง จึงเข้ากับสีสดได้เกือบทุกสี ใช้เป็นจุดเด่นหนึ่งจุด';
+
+  @override
+  String get fashionNote =>
+      'คำแนะนำมาจากกฎทฤษฎีสี เป็นแนวทางเท่านั้น ความชอบส่วนตัวสำคัญที่สุด';
 }

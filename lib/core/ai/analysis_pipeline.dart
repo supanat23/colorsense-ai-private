@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart' show immutable;
 
 import 'ai_mode.dart';
 import 'offline/color_classifier.dart';
+import 'offline/dominant_color.dart';
 import 'offline/pixel_sampler.dart';
 
 /// ผลวิเคราะห์สีหนึ่งจุดของภาพ (รูปแบบ JSON ตาม PLAN หัวข้อ 3)
@@ -77,6 +78,24 @@ class AnalysisPipeline {
       feature: feature,
       x: fx,
       y: fy,
+      match: match,
+      source: AiMode.offline.name,
+      durationMs: stopwatch.elapsedMilliseconds,
+    );
+  }
+
+  /// หาสีเด่นในกรอบกลางภาพ (k-means k=3 บนภาพย่อ) แล้วจำแนกสี
+  ///
+  /// ใช้เมื่อผู้ใช้ไม่ได้แตะเลือกจุด จุดของผลคือกลางภาพ
+  AnalysisResult analyzeDominant(img.Image image) {
+    final stopwatch = Stopwatch()..start();
+    final dominant = dominantColor(image);
+    final match = classifier.classify(dominant.sample);
+    stopwatch.stop();
+    return AnalysisResult(
+      feature: feature,
+      x: 0.5,
+      y: 0.5,
       match: match,
       source: AiMode.offline.name,
       durationMs: stopwatch.elapsedMilliseconds,

@@ -333,5 +333,22 @@
       }
     }
   },
-  "orbVoiceMissing": "เครื่องยังไม่มีเสียงอ่านภาษาไทย ดูวิธีติดตั้งที่ ตั้งค่า > เสียง > ทดลองฟัง"
+  "orbVoiceMissing": "เครื่องยังไม่มีเสียงอ่านภาษาไทย ดูวิธีติดตั้งที่ ตั้งค่า > เสียง > ทดลองฟัง",
+  "fashionTitle": "ผลจับคู่สีเสื้อผ้า",
+  "fashionModeDominant": "ใช้สีเด่นในกรอบกลางภาพ แตะภาพเพื่อเลือกจุดเอง",
+  "fashionModePoint": "ใช้สีจากจุดที่แตะ",
+  "fashionUseDominant": "ใช้สีเด่นกลางภาพ",
+  "fashionGarmentColor": "สีของเสื้อผ้า",
+  "fashionMatchesTitle": "ชุดสีที่เข้ากัน",
+  "fashionRuleNeutral": "สีกลาง",
+  "fashionRuleNeutralWhy": "ขาว เทา ดำ กรมท่า และเบจ เข้ากับทุกสี เลือกสีที่ต่างความสว่างให้ดูตัดกันชัด",
+  "fashionRuleComplementary": "สีตรงข้าม",
+  "fashionRuleComplementaryWhy": "อยู่ฝั่งตรงข้ามบนวงล้อสี ทำให้ทั้งสองสีดูเด่น เหมาะใช้เป็นจุดเล็ก ๆ",
+  "fashionRuleAnalogous": "สีใกล้เคียง",
+  "fashionRuleAnalogousWhy": "อยู่ติดกันบนวงล้อสี ดูกลมกลืนและสบายตา",
+  "fashionRuleMonochromatic": "โทนเดียวกัน",
+  "fashionRuleMonochromaticWhy": "สีเดียวกันแต่อ่อนหรือเข้มกว่า ดูเรียบร้อยเป็นชุดเดียวกัน",
+  "fashionRuleAccent": "สีสดเป็นจุดเด่น",
+  "fashionRuleAccentWhy": "เสื้อผ้าเป็นสีกลาง จึงเข้ากับสีสดได้เกือบทุกสี ใช้เป็นจุดเด่นหนึ่งจุด",
+  "fashionNote": "คำแนะนำมาจากกฎทฤษฎีสี เป็นแนวทางเท่านั้น ความชอบส่วนตัวสำคัญที่สุด"
 }

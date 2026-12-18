@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:colorsense_ai/core/accessibility/coloradd_symbol.dart';
+import 'package:colorsense_ai/core/accessibility/color_name_label.dart';
 import 'package:colorsense_ai/core/accessibility/tts_service.dart';
 import 'package:colorsense_ai/core/ai/analysis_pipeline.dart';
 import 'package:colorsense_ai/core/ai/offline/color_classifier.dart';
@@ -143,6 +144,7 @@ Future<Harness> openCapture(
   String language = 'en',
   bool autoSpeak = true,
   FakeTts? tts,
+  String path = '/analyze',
 }) async {
   tester.view.physicalSize = const Size(1080, 2220);
   tester.view.devicePixelRatio = 3;
@@ -188,7 +190,7 @@ Future<Harness> openCapture(
   addTearDown(c.dispose);
   await tester.pumpWidget(buildApp(c));
   await tester.pumpAndSettle();
-  c.read(appRouterProvider).push('/analyze');
+  c.read(appRouterProvider).push(path);
   await tester.pumpAndSettle();
   return Harness(c, permissions, gallery, cameras, fakeTts, db, images);
 }
@@ -563,6 +565,107 @@ void main() {
         () => File(e.imagePath!).readAsBytes(),
       );
       expect(bytes, stripesPng());
+    });
+  });
+
+  group('จับคู่สีเสื้อผ้า (Screen 07)', () {
+    testWidgets(
+      'สีเด่นกลางภาพ + ชุดสี 4 ชุดที่มี ColorADD + บันทึกลง fashion_analysis',
+      (tester) async {
+        final h = await openCapture(tester, path: '/fashion', language: 'th');
+        await tester.tap(find.byKey(const Key('galleryButton')));
+        await tester.pumpAndSettle();
+
+        // กรอบกลางของภาพแถบสีส่วนใหญ่เป็นแถบน้ำเงิน
+        expect(find.byKey(const Key('dominantBox')), findsOneWidget);
+        final garment = tester.widget<ColorNameLabel>(
+          find.byKey(const Key('garmentLabel')),
+        );
+        expect(garment.reference.family, 'blue');
+        expect(find.text('ชุดสีที่เข้ากัน'), findsOneWidget);
+        for (final rule in [
+          'neutral',
+          'complementary',
+          'analogous',
+          'monochromatic',
+        ]) {
+          await tester.dragUntilVisible(
+            find.byKey(Key('suggestion_$rule')),
+            find.byKey(const Key('fashionResultList')),
+            const Offset(0, -200),
+          );
+          final card = find.byKey(Key('suggestion_$rule'));
+          final labels = find.descendant(
+            of: card,
+            matching: find.byType(ColorNameLabel),
+          );
+          expect(labels, findsWidgets, reason: rule);
+          expect(
+            find.descendant(of: card, matching: find.byType(ColorAddSymbol)),
+            findsNWidgets(tester.widgetList(labels).length),
+            reason: 'ทุกชื่อสีมี ColorADD ($rule)',
+          );
+        }
+
+        await tester.ensureVisible(find.byKey(const Key('saveButton')));
+        await tester.pumpAndSettle();
+        await tester.runAsync(() async {
+          await tester.tap(find.byKey(const Key('saveButton')));
+          await Future<void>.delayed(const Duration(milliseconds: 200));
+        });
+        await tester.pumpAndSettle();
+        expect(find.text('บันทึกแล้ว'), findsWidgets);
+        final rows = await tester.runAsync(
+          () => h.db.select(h.db.fashionAnalysis).get(),
+        );
+        expect(rows, hasLength(1));
+        expect(
+          rows!.single.harmonyRule,
+          'neutral,complementary,analogous,monochromatic',
+        );
+        expect(rows.single.mainName, garment.reference.id);
+        final history = await tester.runAsync(
+          () => h.db.select(h.db.analysisHistory).get(),
+        );
+        expect(history!.single.feature, 'fashion');
+        await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets('แตะจุดบนภาพแล้วใช้สีจุดนั้น และกลับไปใช้สีเด่นได้', (
+      tester,
+    ) async {
+      await openCapture(tester, path: '/fashion');
+      await tester.tap(find.byKey(const Key('galleryButton')));
+      await tester.pumpAndSettle();
+      final area = find.byKey(const Key('fashionTapArea'));
+      final rect = tester.getRect(area);
+      // ภาพ 90x60 แสดงเต็มความกว้าง: แตะแถบซ้าย (แดง)
+      await tester.tapAt(Offset(rect.left + rect.width * 0.1, rect.center.dy));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('fashionMarker')), findsOneWidget);
+      expect(
+        tester
+            .widget<ColorNameLabel>(find.byKey(const Key('garmentLabel')))
+            .reference
+            .family,
+        'red',
+      );
+      expect(
+        find.text('Using the color at the spot you tapped'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('useDominantButton')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('dominantBox')), findsOneWidget);
+      expect(
+        tester
+            .widget<ColorNameLabel>(find.byKey(const Key('garmentLabel')))
+            .reference
+            .family,
+        'blue',
+      );
     });
   });
 }

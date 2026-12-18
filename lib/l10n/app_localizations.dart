@@ -1642,6 +1642,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No Thai voice on this phone yet. See Settings > Sound > Test voice for how to install it.'**
   String get orbVoiceMissing;
+
+  /// No description provided for @fashionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Outfit color match'**
+  String get fashionTitle;
+
+  /// No description provided for @fashionModeDominant.
+  ///
+  /// In en, this message translates to:
+  /// **'Using the main color in the center box. Tap the photo to pick a spot yourself.'**
+  String get fashionModeDominant;
+
+  /// No description provided for @fashionModePoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Using the color at the spot you tapped'**
+  String get fashionModePoint;
+
+  /// No description provided for @fashionUseDominant.
+  ///
+  /// In en, this message translates to:
+  /// **'Use center main color'**
+  String get fashionUseDominant;
+
+  /// No description provided for @fashionGarmentColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Clothing color'**
+  String get fashionGarmentColor;
+
+  /// No description provided for @fashionMatchesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Colors that go well'**
+  String get fashionMatchesTitle;
+
+  /// No description provided for @fashionRuleNeutral.
+  ///
+  /// In en, this message translates to:
+  /// **'Neutrals'**
+  String get fashionRuleNeutral;
+
+  /// No description provided for @fashionRuleNeutralWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'White, grey, black, navy and beige go with every color. These differ most in lightness, so they stand out clearly.'**
+  String get fashionRuleNeutralWhy;
+
+  /// No description provided for @fashionRuleComplementary.
+  ///
+  /// In en, this message translates to:
+  /// **'Complementary'**
+  String get fashionRuleComplementary;
+
+  /// No description provided for @fashionRuleComplementaryWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Opposite on the color wheel, so both colors stand out. Best as a small accent.'**
+  String get fashionRuleComplementaryWhy;
+
+  /// No description provided for @fashionRuleAnalogous.
+  ///
+  /// In en, this message translates to:
+  /// **'Analogous'**
+  String get fashionRuleAnalogous;
+
+  /// No description provided for @fashionRuleAnalogousWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Next to each other on the color wheel, so they blend calmly.'**
+  String get fashionRuleAnalogousWhy;
+
+  /// No description provided for @fashionRuleMonochromatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Same tone'**
+  String get fashionRuleMonochromatic;
+
+  /// No description provided for @fashionRuleMonochromaticWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'The same color, lighter or darker. Looks tidy and coordinated.'**
+  String get fashionRuleMonochromaticWhy;
+
+  /// No description provided for @fashionRuleAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'Bright accent'**
+  String get fashionRuleAccent;
+
+  /// No description provided for @fashionRuleAccentWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'The clothing is a neutral, so almost any bright color works as one accent.'**
+  String get fashionRuleAccentWhy;
+
+  /// No description provided for @fashionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions follow color theory rules. They are a guide only; your own taste matters most.'**
+  String get fashionNote;
 }
 
 class _AppLocalizationsDelegate

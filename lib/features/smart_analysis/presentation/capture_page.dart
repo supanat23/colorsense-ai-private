@@ -16,8 +16,22 @@ enum _CameraStage { checking, needPermission, blocked, ready, unavailable }
 
 /// Screen 05 ส่วนรับภาพ: กล้องสดพร้อมเป้าเล็ง ถ่ายภาพ แกลเลอรี ไฟฉาย
 /// แล้วแสดงภาพนิ่งให้แตะเลือกจุดที่จะวัดสี
+/// สร้างหน้าผลหลังได้ภาพ (ให้ฟีเจอร์อื่นใช้หน้ากล้องเดียวกันได้ เช่น จับคู่สีเสื้อผ้า)
+typedef CaptureResultBuilder = Widget Function(
+  Uint8List bytes,
+  img.Image image,
+  VoidCallback onRetake,
+  VoidCallback onPickAnother,
+);
+
 class CapturePage extends ConsumerStatefulWidget {
-  const CapturePage({super.key});
+  const CapturePage({super.key, this.title, this.resultBuilder});
+
+  /// ชื่อหน้า (ค่าเริ่มต้น: วิเคราะห์สี)
+  final String Function(AppLocalizations l10n)? title;
+
+  /// หน้าผล (ค่าเริ่มต้น: PhotoSampleView ของการวิเคราะห์สี)
+  final CaptureResultBuilder? resultBuilder;
 
   @override
   ConsumerState<CapturePage> createState() => _CapturePageState();
@@ -49,7 +63,8 @@ class _CapturePageState extends ConsumerState<CapturePage>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.inactive || state == AppLifecycleState.paused) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused) {
       _releaseCamera();
     } else if (state == AppLifecycleState.resumed && _photo == null) {
       // ผู้ใช้อาจกลับมาจากหน้าตั้งค่าของระบบหลังเปิดสิทธิ์แล้ว
@@ -92,7 +107,9 @@ class _CapturePageState extends ConsumerState<CapturePage>
         return;
       }
       _camera = camera;
-      setState(() => _stage = ok ? _CameraStage.ready : _CameraStage.unavailable);
+      setState(
+        () => _stage = ok ? _CameraStage.ready : _CameraStage.unavailable,
+      );
     } on Object {
       await camera.dispose();
       if (mounted) setState(() => _stage = _CameraStage.unavailable);
@@ -159,6 +176,14 @@ class _CapturePageState extends ConsumerState<CapturePage>
 
   @override
   Widget build(BuildContext context) {
+    if (_photo != null && widget.resultBuilder != null) {
+      return widget.resultBuilder!(
+        _photoBytes!,
+        _photo!,
+        _backToCamera,
+        _pickFromGallery,
+      );
+    }
     if (_photo != null) {
       return PhotoSampleView(
         bytes: _photoBytes!,
@@ -171,7 +196,7 @@ class _CapturePageState extends ConsumerState<CapturePage>
     return Scaffold(
       appBar: _stage == _CameraStage.ready
           ? null
-          : AppBar(title: Text(l10n.screenAnalyze)),
+          : AppBar(title: Text(widget.title?.call(l10n) ?? l10n.screenAnalyze)),
       body: Stack(
         children: [
           Positioned.fill(child: _buildStage(context, l10n)),
@@ -324,7 +349,10 @@ class _CameraView extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: t.surface.withValues(alpha: 0.9),
                       borderRadius: BorderRadius.circular(12),
@@ -343,7 +371,10 @@ class _CameraView extends StatelessWidget {
             child: SafeArea(
               top: false,
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 12,
+                  horizontal: 8,
+                ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -362,13 +393,19 @@ class _CameraView extends StatelessWidget {
                       child: Material(
                         key: const Key('shutterButton'),
                         color: t.button,
-                        shape: CircleBorder(side: BorderSide(color: t.border, width: 3)),
+                        shape: CircleBorder(
+                          side: BorderSide(color: t.border, width: 3),
+                        ),
                         child: InkWell(
                           customBorder: const CircleBorder(),
                           onTap: busy ? null : onShutter,
                           child: SizedBox.square(
                             dimension: 76,
-                            child: Icon(Icons.camera_alt, size: 36, color: t.buttonText),
+                            child: Icon(
+                              Icons.camera_alt,
+                              size: 36,
+                              color: t.buttonText,
+                            ),
                           ),
                         ),
                       ),
@@ -376,8 +413,12 @@ class _CameraView extends StatelessWidget {
                     Expanded(
                       child: _LabeledIconButton(
                         key: const Key('torchButton'),
-                        icon: camera.torchOn ? Icons.flashlight_on : Icons.flashlight_off,
-                        label: camera.torchOn ? l10n.captureTorchOn : l10n.captureTorchOff,
+                        icon: camera.torchOn
+                            ? Icons.flashlight_on
+                            : Icons.flashlight_off,
+                        label: camera.torchOn
+                            ? l10n.captureTorchOn
+                            : l10n.captureTorchOff,
                         selected: camera.torchOn,
                         onPressed: busy ? null : onTorch,
                       ),
@@ -406,25 +447,46 @@ class CrosshairPainter extends CustomPainter {
     final c = size.center(Offset.zero);
     final r = size.shortestSide / 2 - 4;
     canvas
-      ..drawCircle(c, r, Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 6
-        ..color = light)
-      ..drawCircle(c, r, Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.5
-        ..color = dark);
+      ..drawCircle(
+        c,
+        r,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 6
+          ..color = light,
+      )
+      ..drawCircle(
+        c,
+        r,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5
+          ..color = dark,
+      );
     // ขีดสั้นสี่ทิศช่วยให้เห็นจุดกลาง โดยไม่บังสีตรงกลาง
-    for (final d in [const Offset(1, 0), const Offset(-1, 0), const Offset(0, 1), const Offset(0, -1)]) {
+    for (final d in [
+      const Offset(1, 0),
+      const Offset(-1, 0),
+      const Offset(0, 1),
+      const Offset(0, -1),
+    ]) {
       final a = c + d * (r - 10);
       final b = c + d * (r + 2);
       canvas
-        ..drawLine(a, b, Paint()
-          ..strokeWidth = 6
-          ..color = light)
-        ..drawLine(a, b, Paint()
-          ..strokeWidth = 2.5
-          ..color = dark);
+        ..drawLine(
+          a,
+          b,
+          Paint()
+            ..strokeWidth = 6
+            ..color = light,
+        )
+        ..drawLine(
+          a,
+          b,
+          Paint()
+            ..strokeWidth = 2.5
+            ..color = dark,
+        );
     }
   }
 
@@ -505,7 +567,8 @@ class _LabeledIconButton extends StatelessWidget {
                 Text(
                   label,
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color),
+                  style: Theme.of(context).textTheme.labelMedium
+                      ?.copyWith(color: color),
                 ),
               ],
             ),
@@ -559,8 +622,10 @@ class _MessageView extends StatelessWidget {
               Icon(Icons.disabled_by_default, color: t.error),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(l10n.photoDecodeError,
-                    style: text.bodyMedium?.copyWith(color: t.error)),
+                child: Text(
+                  l10n.photoDecodeError,
+                  style: text.bodyMedium?.copyWith(color: t.error),
+                ),
               ),
             ],
           ),

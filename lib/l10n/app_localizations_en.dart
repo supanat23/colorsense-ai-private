@@ -884,4 +884,62 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get orbVoiceMissing =>
       'No Thai voice on this phone yet. See Settings > Sound > Test voice for how to install it.';
+
+  @override
+  String get fashionTitle => 'Outfit color match';
+
+  @override
+  String get fashionModeDominant =>
+      'Using the main color in the center box. Tap the photo to pick a spot yourself.';
+
+  @override
+  String get fashionModePoint => 'Using the color at the spot you tapped';
+
+  @override
+  String get fashionUseDominant => 'Use center main color';
+
+  @override
+  String get fashionGarmentColor => 'Clothing color';
+
+  @override
+  String get fashionMatchesTitle => 'Colors that go well';
+
+  @override
+  String get fashionRuleNeutral => 'Neutrals';
+
+  @override
+  String get fashionRuleNeutralWhy =>
+      'White, grey, black, navy and beige go with every color. These differ most in lightness, so they stand out clearly.';
+
+  @override
+  String get fashionRuleComplementary => 'Complementary';
+
+  @override
+  String get fashionRuleComplementaryWhy =>
+      'Opposite on the color wheel, so both colors stand out. Best as a small accent.';
+
+  @override
+  String get fashionRuleAnalogous => 'Analogous';
+
+  @override
+  String get fashionRuleAnalogousWhy =>
+      'Next to each other on the color wheel, so they blend calmly.';
+
+  @override
+  String get fashionRuleMonochromatic => 'Same tone';
+
+  @override
+  String get fashionRuleMonochromaticWhy =>
+      'The same color, lighter or darker. Looks tidy and coordinated.';
+
+  @override
+  String get fashionRuleAccent => 'Bright accent';
+
+  @override
+  String get fashionRuleAccentWhy =>
+      'The clothing is a neutral, so almost any bright color works as one accent.';
+
+  @override
+  String get fashionNote =>
+      'Suggestions follow color theory rules. They are a guide only; your own taste matters most.';
 }

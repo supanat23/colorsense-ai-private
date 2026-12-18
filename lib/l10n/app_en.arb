@@ -425,5 +425,22 @@
       }
     }
   },
-  "orbVoiceMissing": "No Thai voice on this phone yet. See Settings > Sound > Test voice for how to install it."
+  "orbVoiceMissing": "No Thai voice on this phone yet. See Settings > Sound > Test voice for how to install it.",
+  "fashionTitle": "Outfit color match",
+  "fashionModeDominant": "Using the main color in the center box. Tap the photo to pick a spot yourself.",
+  "fashionModePoint": "Using the color at the spot you tapped",
+  "fashionUseDominant": "Use center main color",
+  "fashionGarmentColor": "Clothing color",
+  "fashionMatchesTitle": "Colors that go well",
+  "fashionRuleNeutral": "Neutrals",
+  "fashionRuleNeutralWhy": "White, grey, black, navy and beige go with every color. These differ most in lightness, so they stand out clearly.",
+  "fashionRuleComplementary": "Complementary",
+  "fashionRuleComplementaryWhy": "Opposite on the color wheel, so both colors stand out. Best as a small accent.",
+  "fashionRuleAnalogous": "Analogous",
+  "fashionRuleAnalogousWhy": "Next to each other on the color wheel, so they blend calmly.",
+  "fashionRuleMonochromatic": "Same tone",
+  "fashionRuleMonochromaticWhy": "The same color, lighter or darker. Looks tidy and coordinated.",
+  "fashionRuleAccent": "Bright accent",
+  "fashionRuleAccentWhy": "The clothing is a neutral, so almost any bright color works as one accent.",
+  "fashionNote": "Suggestions follow color theory rules. They are a guide only; your own taste matters most."
 }
