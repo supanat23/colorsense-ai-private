@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "สีอ้างอิงสำหรับจำแนกสีแบบออฟไลน์ (sRGB) coloradd_code อ้างตระกูลสีหลักของ ColorADD และระดับ light/dark ยังต้องเทียบกับคู่มือทางการใน Phase 6",
+  "note": "ค่าอ้างอิงสำหรับจับคู่สี (sRGB) colorsym_code คือรหัสสัญลักษณ์ ColorSym 1 ตัวอักษร (R แดง, Y เหลือง, B น้ำเงิน, K ดำ, W ขาว, O ส้ม, G เขียว, N น้ำตาล, V ม่วง, P ชมพู, A เทา) ระบบนี้ไม่มีสัญลักษณ์แยกสีอ่อน/เข้ม สีเข้มและอ่อนของตระกูลเดียวกันจึงใช้สัญลักษณ์เดียวกัน ชื่อสีที่แสดงคู่กันบอกระดับ",
   "colors": [
     {
       "id": "red",
@@ -8,7 +8,7 @@
       "name_en": "Red",
       "hex": "#D32F2F",
       "family": "red",
-      "coloradd_code": "red"
+      "colorsym_code": "R"
     },
     {
       "id": "dark_red",
@@ -16,7 +16,7 @@
       "name_en": "Dark red",
       "hex": "#8B1A1A",
       "family": "red",
-      "coloradd_code": "red_dark"
+      "colorsym_code": "R"
     },
     {
       "id": "burgundy",
@@ -24,7 +24,7 @@
       "name_en": "Burgundy",
       "hex": "#6D1A2E",
       "family": "red",
-      "coloradd_code": "red_dark"
+      "colorsym_code": "R"
     },
     {
       "id": "pink",
@@ -32,7 +32,7 @@
       "name_en": "Pink",
       "hex": "#F48FB1",
       "family": "pink",
-      "coloradd_code": "red_light"
+      "colorsym_code": "P"
     },
     {
       "id": "hot_pink",
@@ -40,7 +40,7 @@
       "name_en": "Hot pink",
       "hex": "#E0457B",
       "family": "pink",
-      "coloradd_code": "red_light"
+      "colorsym_code": "P"
     },
     {
       "id": "light_pink",
@@ -48,7 +48,7 @@
       "name_en": "Light pink",
       "hex": "#F8C8D8",
       "family": "pink",
-      "coloradd_code": "red_light"
+      "colorsym_code": "P"
     },
     {
       "id": "orange",
@@ -56,7 +56,7 @@
       "name_en": "Orange",
       "hex": "#F57C00",
       "family": "orange",
-      "coloradd_code": "orange"
+      "colorsym_code": "O"
     },
     {
       "id": "dark_orange",
@@ -64,7 +64,7 @@
       "name_en": "Dark orange",
       "hex": "#C2500A",
       "family": "orange",
-      "coloradd_code": "orange_dark"
+      "colorsym_code": "O"
     },
     {
       "id": "peach",
@@ -72,7 +72,7 @@
       "name_en": "Peach",
       "hex": "#FFC499",
       "family": "orange",
-      "coloradd_code": "orange_light"
+      "colorsym_code": "O"
     },
     {
       "id": "yellow",
@@ -80,7 +80,7 @@
       "name_en": "Yellow",
       "hex": "#FFE01B",
       "family": "yellow",
-      "coloradd_code": "yellow"
+      "colorsym_code": "Y"
     },
     {
       "id": "mustard",
@@ -88,7 +88,7 @@
       "name_en": "Mustard",
       "hex": "#C9A227",
       "family": "yellow",
-      "coloradd_code": "yellow_dark"
+      "colorsym_code": "Y"
     },
     {
       "id": "light_yellow",
@@ -96,7 +96,7 @@
       "name_en": "Light yellow",
       "hex": "#FFF59D",
       "family": "yellow",
-      "coloradd_code": "yellow_light"
+      "colorsym_code": "Y"
     },
     {
       "id": "gold",
@@ -104,7 +104,7 @@
       "name_en": "Gold",
       "hex": "#D4AF37",
       "family": "gold",
-      "coloradd_code": "yellow_dark"
+      "colorsym_code": "Y"
     },
     {
       "id": "cream",
@@ -112,7 +112,7 @@
       "name_en": "Cream",
       "hex": "#FFF8DC",
       "family": "beige",
-      "coloradd_code": "yellow_light"
+      "colorsym_code": "Y"
     },
     {
       "id": "beige",
@@ -120,7 +120,7 @@
       "name_en": "Beige",
       "hex": "#D9C4A0",
       "family": "beige",
-      "coloradd_code": "brown_light"
+      "colorsym_code": "N"
     },
     {
       "id": "khaki",
@@ -128,7 +128,7 @@
       "name_en": "Khaki",
       "hex": "#B5A47A",
       "family": "brown",
-      "coloradd_code": "brown_light"
+      "colorsym_code": "N"
     },
     {
       "id": "brown",
@@ -136,7 +136,7 @@
       "name_en": "Brown",
       "hex": "#8B5A2B",
       "family": "brown",
-      "coloradd_code": "brown"
+      "colorsym_code": "N"
     },
     {
       "id": "dark_brown",
@@ -144,7 +144,7 @@
       "name_en": "Dark brown",
       "hex": "#4E342E",
       "family": "brown",
-      "coloradd_code": "brown_dark"
+      "colorsym_code": "N"
     },
     {
       "id": "light_brown",
@@ -152,7 +152,7 @@
       "name_en": "Light brown",
       "hex": "#B5835A",
       "family": "brown",
-      "coloradd_code": "brown_light"
+      "colorsym_code": "N"
     },
     {
       "id": "green",
@@ -160,7 +160,7 @@
       "name_en": "Green",
       "hex": "#2E9E44",
       "family": "green",
-      "coloradd_code": "green"
+      "colorsym_code": "G"
     },
     {
       "id": "light_green",
@@ -168,7 +168,7 @@
       "name_en": "Light green",
       "hex": "#8BC34A",
       "family": "green",
-      "coloradd_code": "green_light"
+      "colorsym_code": "G"
     },
     {
       "id": "dark_green",
@@ -176,7 +176,7 @@
       "name_en": "Dark green",
       "hex": "#1B5E20",
       "family": "green",
-      "coloradd_code": "green_dark"
+      "colorsym_code": "G"
     },
     {
       "id": "olive",
@@ -184,7 +184,7 @@
       "name_en": "Olive",
       "hex": "#5B6B2F",
       "family": "green",
-      "coloradd_code": "green_dark"
+      "colorsym_code": "G"
     },
     {
       "id": "mint",
@@ -192,7 +192,7 @@
       "name_en": "Mint",
       "hex": "#A8E6CF",
       "family": "green",
-      "coloradd_code": "green_light"
+      "colorsym_code": "G"
     },
     {
       "id": "sky_blue",
@@ -200,7 +200,7 @@
       "name_en": "Sky blue",
       "hex": "#5AB4F0",
       "family": "blue",
-      "coloradd_code": "blue_light"
+      "colorsym_code": "B"
     },
     {
       "id": "light_blue",
@@ -208,7 +208,7 @@
       "name_en": "Light blue",
       "hex": "#BBDEFB",
       "family": "blue",
-      "coloradd_code": "blue_light"
+      "colorsym_code": "B"
     },
     {
       "id": "bright_blue",
@@ -216,7 +216,7 @@
       "name_en": "Bright blue",
       "hex": "#3A6FD8",
       "family": "blue",
-      "coloradd_code": "blue"
+      "colorsym_code": "B"
     },
     {
       "id": "blue",
@@ -224,7 +224,7 @@
       "name_en": "Blue",
       "hex": "#1E40C8",
       "family": "blue",
-      "coloradd_code": "blue"
+      "colorsym_code": "B"
     },
     {
       "id": "navy",
@@ -232,7 +232,7 @@
       "name_en": "Navy blue",
       "hex": "#1F2A5A",
       "family": "blue",
-      "coloradd_code": "blue_dark"
+      "colorsym_code": "B"
     },
     {
       "id": "purple",
@@ -240,7 +240,7 @@
       "name_en": "Purple",
       "hex": "#7B3FA0",
       "family": "purple",
-      "coloradd_code": "purple"
+      "colorsym_code": "V"
     },
     {
       "id": "lavender",
@@ -248,7 +248,7 @@
       "name_en": "Lavender",
       "hex": "#C5A8E0",
       "family": "purple",
-      "coloradd_code": "purple_light"
+      "colorsym_code": "V"
     },
     {
       "id": "dark_purple",
@@ -256,7 +256,7 @@
       "name_en": "Dark purple",
       "hex": "#4A1B6B",
       "family": "purple",
-      "coloradd_code": "purple_dark"
+      "colorsym_code": "V"
     },
     {
       "id": "black",
@@ -264,7 +264,7 @@
       "name_en": "Black",
       "hex": "#141414",
       "family": "black",
-      "coloradd_code": "black"
+      "colorsym_code": "K"
     },
     {
       "id": "dark_grey",
@@ -272,7 +272,7 @@
       "name_en": "Dark grey",
       "hex": "#4A4A4A",
       "family": "grey",
-      "coloradd_code": "grey_dark"
+      "colorsym_code": "A"
     },
     {
       "id": "grey",
@@ -280,7 +280,7 @@
       "name_en": "Grey",
       "hex": "#808080",
       "family": "grey",
-      "coloradd_code": "grey"
+      "colorsym_code": "A"
     },
     {
       "id": "light_grey",
@@ -288,7 +288,7 @@
       "name_en": "Light grey",
       "hex": "#C8C8C8",
       "family": "grey",
-      "coloradd_code": "grey_light"
+      "colorsym_code": "A"
     },
     {
       "id": "silver",
@@ -296,7 +296,7 @@
       "name_en": "Silver",
       "hex": "#B8BCC4",
       "family": "silver",
-      "coloradd_code": "grey_light"
+      "colorsym_code": "A"
     },
     {
       "id": "white",
@@ -304,7 +304,7 @@
       "name_en": "White",
       "hex": "#FAFAFA",
       "family": "white",
-      "coloradd_code": "white"
+      "colorsym_code": "W"
     }
   ]
 }

@@ -26,9 +26,8 @@ void main() {
     test('มี 30–40 สี ทุกสีมีข้อมูลครบและไม่ซ้ำ', () {
       expect(colors.length, inInclusiveRange(30, 40));
       final hexPattern = RegExp(r'^#[0-9A-Fa-f]{6}$');
-      final codePattern = RegExp(
-        r'^(red|yellow|blue|orange|green|purple|brown|black|white|grey)(_light|_dark)?$',
-      );
+      // รหัส ColorSym ตัวอักษรเดียว: R Y B K W O G N V P A
+      final codePattern = RegExp(r'^[RYBKWOGNVPA]$');
       for (final c in colors) {
         for (final key in [
           'id',
@@ -36,7 +35,7 @@ void main() {
           'name_en',
           'hex',
           'family',
-          'coloradd_code',
+          'colorsym_code',
         ]) {
           expect(
             (c[key] as String).isNotEmpty,
@@ -50,9 +49,9 @@ void main() {
           reason: c['hex'] as String,
         );
         expect(
-          codePattern.hasMatch(c['coloradd_code'] as String),
+          codePattern.hasMatch(c['colorsym_code'] as String),
           isTrue,
-          reason: '${c['id']}: ${c['coloradd_code']}',
+          reason: '${c['id']}: ${c['colorsym_code']}',
         );
       }
       expect(colors.map((c) => c['id']).toSet().length, colors.length);
@@ -171,7 +170,7 @@ void main() {
       expect((json['color'] as Map)['rgb'], [0x33, 0x66, 0xCC]);
       expect(
         (json['match'] as Map).keys,
-        containsAll(['name_th', 'name_en', 'coloradd_code', 'delta_e']),
+        containsAll(['name_th', 'name_en', 'colorsym_code', 'delta_e']),
       );
       expect(json['confidence'], inInclusiveRange(0, 1));
       expect(json.keys, containsAll(['source', 'duration_ms']));

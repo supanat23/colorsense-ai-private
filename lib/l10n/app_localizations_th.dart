@@ -371,19 +371,19 @@ class AppLocalizationsTh extends AppLocalizations {
       'ColorSense AI ช่วยผู้มีภาวะบกพร่องการมองเห็นสีระบุสีด้วยกล้องมือถือ การวิเคราะห์สีทำงานในเครื่องนี้';
 
   @override
-  String get aboutColorAddTitle => 'สัญลักษณ์สี ColorADD';
+  String get aboutColorSymTitle => 'สัญลักษณ์สี ColorSym';
 
   @override
-  String get aboutColorAddBody =>
-      'ColorADD คือรหัสสัญลักษณ์สำหรับระบุสีเพื่อผู้มีภาวะบกพร่องการมองเห็นสี สร้างโดย Miguel Neiva สัญลักษณ์และลิขสิทธิ์เป็นของ ColorADD (coloradd.net)';
+  String get aboutColorSymBody =>
+      'ทุกชื่อสีในแอปแสดงคู่กับสัญลักษณ์ ColorSym ซึ่งเป็นระบบระบุสีแบบเปิดและใช้ได้ฟรี สร้างโดย Chris Eastridge และ Luis Francisco (colorsym.com) แอปใช้สัญลักษณ์ตามต้นฉบับ ไม่แก้รูปทรง เปลี่ยนเพียงสีเส้นให้ตรงกับธีม';
 
   @override
-  String get aboutColorAddPending =>
-      'ยังไม่แสดงสัญลักษณ์ เนื่องจากอยู่ระหว่างขออนุญาตและคู่มือทางการจาก ColorADD จะเพิ่มสัญลักษณ์เมื่อได้รับแล้ว';
+  String get aboutColorSymLicense =>
+      'สัญลักษณ์อยู่ภายใต้สัญญาอนุญาต CC BY-SA 4.0 (© 2026 ColorSym) นำไปใช้และดัดแปลงได้เมื่อให้เครดิต และงานที่ดัดแปลงต้องเผยแพร่ภายใต้สัญญาอนุญาตเดียวกัน';
 
   @override
-  String get aboutColorAddReady =>
-      'สัญลักษณ์ในแอปนี้วาดตามคู่มือทางการของ ColorADD';
+  String get aboutColorSymShadeNote =>
+      'ColorSym มีสัญลักษณ์อย่างละหนึ่งตัวต่อสีหลักหรือสีผสม ไม่มีสัญลักษณ์แยกสีอ่อนหรือสีเข้ม สีอ่อนและเข้มของสีเดียวกันจึงใช้สัญลักษณ์เดียวกัน ชื่อสีที่แสดงข้าง ๆ จะบอกระดับสี';
 
   @override
   String get aboutColorScienceTitle => 'หลักการวัดสี';

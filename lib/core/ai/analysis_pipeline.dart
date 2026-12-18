@@ -50,7 +50,7 @@ class AnalysisResult {
       'name_th': match.reference.nameTh,
       'name_en': match.reference.nameEn,
       'family': match.reference.family,
-      'coloradd_code': match.reference.colorAddCode,
+      'colorsym_code': match.reference.colorSymCode,
       'delta_e': double.parse(match.deltaE.toStringAsFixed(2)),
     },
     'confidence': double.parse(match.confidence.toStringAsFixed(2)),

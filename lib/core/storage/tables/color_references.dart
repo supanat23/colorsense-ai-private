@@ -14,6 +14,6 @@ class ColorReferences extends Table {
   RealColumn get l => real()();
   RealColumn get a => real()();
   RealColumn get b => real()();
-  TextColumn get coloraddCode => text()();
+  TextColumn get colorsymCode => text()();
   TextColumn get family => text()();
 }

@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../ai/offline/color_classifier.dart';
-import 'coloradd_symbol.dart';
+import 'colorsym_symbol.dart';
 
-/// ชื่อสีพร้อมสัญลักษณ์ ColorADD คู่กันเสมอ (CLAUDE.md กฎข้อ 3)
+/// ชื่อสีพร้อมสัญลักษณ์ ColorSym คู่กันเสมอ (CLAUDE.md กฎข้อ 3)
 ///
 /// ทุกที่ที่แสดงชื่อสีต้องใช้ widget นี้ ห้ามแสดงชื่อสีด้วย Text ตรง ๆ
 class ColorNameLabel extends StatelessWidget {
@@ -58,7 +58,7 @@ class ColorNameLabel extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ColorAddSymbol(code: reference.colorAddCode, size: size),
+        ColorSymSymbol(code: reference.colorSymCode, size: size),
         const SizedBox(width: 8),
         Flexible(
           child: Text(

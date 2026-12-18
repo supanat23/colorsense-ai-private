@@ -2,7 +2,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:colorsense_ai/core/accessibility/coloradd_symbol.dart';
+import 'package:colorsense_ai/core/accessibility/colorsym_symbol.dart';
 import 'package:colorsense_ai/core/accessibility/color_name_label.dart';
 import 'package:colorsense_ai/core/api/online_ai_client.dart';
 import 'package:colorsense_ai/core/theme/vision_profile.dart';
@@ -35,7 +35,7 @@ Uint8List landscapePng() {
 
 void main() {
   testWidgets(
-    'Functional: กระดาษสีแดงล้วน → ตระกูลแดง + HEX + RGB + ColorADD',
+    'Functional: กระดาษสีแดงล้วน → ตระกูลแดง + HEX + RGB + ColorSym',
     (tester) async {
       await openCapture(tester, galleryImage: redPaperPng);
       await tester.tap(find.byKey(const Key('galleryButton')));
@@ -55,7 +55,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const Key('colorNameLabel')),
-          matching: find.byType(ColorAddSymbol),
+          matching: find.byType(ColorSymSymbol),
         ),
         findsOneWidget,
       );

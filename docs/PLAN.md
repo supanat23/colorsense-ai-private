@@ -20,7 +20,7 @@
 |---|---|---|
 | 16–17 ธ.ค. | 0, 1, 2 | โปรเจกต์รันบนมือถือได้, ระบบธีม 10 ชุด, เมนูหลัก |
 | 18 ธ.ค. | 3, 4 | เลือกภาษา/Vision Profile, เปิดกล้องและเลือกภาพ |
-| 19 ธ.ค. | 5, 6 | วิเคราะห์สีออฟไลน์ แสดงชื่อสี HEX RGB และ ColorADD |
+| 19 ธ.ค. | 5, 6 | วิเคราะห์สีออฟไลน์ แสดงชื่อสี HEX RGB และ ColorSym |
 | 20 ธ.ค. | 7, 8 | อ่านชื่อสีด้วยเสียง, ฐานข้อมูลและหน้าประวัติ |
 | 21 ธ.ค. | 9, 10, 11 | คัดกรองสายตา, หน้าตั้งค่า, CS Orb |
 | 22 ธ.ค. | 12, 13 | จับคู่สีเสื้อผ้า, ผู้ช่วยสัญญาณไฟจราจร (ออฟไลน์) |
@@ -28,7 +28,7 @@
 | 24 ธ.ค. | 16, 17 | Online AI (ถ้ามี API key), ทดสอบรวมและ build APK |
 | 25 ธ.ค. | สำรอง | แก้บั๊ก, ถ่ายวิดีโอสาธิต |
 
-ถ้าเวลาไม่พอ ชุดขั้นต่ำที่สาธิตได้คือ Phase 0–8, 11 และ 17 (แอปวิเคราะห์สีจากกล้อง พร้อม ColorADD เสียงพูด ธีม 10 ชุด ประวัติ และ CS Orb)
+ถ้าเวลาไม่พอ ชุดขั้นต่ำที่สาธิตได้คือ Phase 0–8, 11 และ 17 (แอปวิเคราะห์สีจากกล้อง พร้อม ColorSym เสียงพูด ธีม 10 ชุด ประวัติ และ CS Orb)
 
 ### สิ่งที่ "ทำภายหลัง" (ไม่อยู่ในรุ่นแรก)
 
@@ -90,7 +90,7 @@
 | 6 | Online AI Services | ผู้ให้บริการ AI ฝั่ง server (อยู่นอกแอป) | `server/` (ทำภายหลังได้) |
 | 7 | Offline AI Engine | วิเคราะห์สีในเครื่อง: เฉลี่ยพิกเซล, Lab, จับคู่สีอ้างอิง, กฎ hue | `lib/core/ai/offline/` |
 | 8 | Device Hardware | กล้อง ไมโครโฟน ลำโพง สิทธิ์การใช้งาน | `lib/core/device/` |
-| 9 | Adaptive Theme & Accessibility | 10 ธีม, ขนาดตัวอักษร, ColorADD, TTS | `lib/core/theme/`, `lib/core/accessibility/` |
+| 9 | Adaptive Theme & Accessibility | 10 ธีม, ขนาดตัวอักษร, ColorSym, TTS | `lib/core/theme/`, `lib/core/accessibility/` |
 | 10 | Modular Navigation & Feature Management | Feature Registry, router, คำสั่ง CS Orb | `lib/core/navigation/`, `lib/core/orb/` |
 
 ### 2.1 Architecture Diagram
@@ -106,7 +106,7 @@ flowchart TB
     UI["Mobile Presentation<br/>10 หน้าจอ + Feature ใหม่"]
     NAV["Modular Navigation & Feature Registry"]
     ORB["CS Orb + Voice Command Router"]
-    THEME["Adaptive Theme & Accessibility Engine<br/>5 Vision Profile x Light/Dark, ColorADD, TTS, Font scale"]
+    THEME["Adaptive Theme & Accessibility Engine<br/>5 Vision Profile x Light/Dark, ColorSym, TTS, Font scale"]
     LOGIC["Application Logic (Riverpod)"]
     AIP["AI Processing Layer<br/>เลือกโหมด + จัดการผิดพลาด"]
     OFF["Offline AI Engine<br/>Lab / CIEDE2000 / กฎ hue"]
@@ -168,14 +168,14 @@ colorsense_ai/
 ├─ tools/theme_tokens.json       # ชุดสี 10 ธีม (แหล่งความจริงเดียว)
 ├─ assets/
 │  ├─ tokens/theme_tokens.json   # สำเนาที่แอปโหลด
-│  ├─ data/color_references.json # ชื่อสีไทย/อังกฤษ + HEX + ColorADD
-│  └─ coloradd/                  # สัญลักษณ์ ColorADD (จากคู่มือทางการ)
+│  ├─ data/color_references.json # ชื่อสีไทย/อังกฤษ + HEX + ColorSym
+│  └─ coloradd/                  # สัญลักษณ์ ColorSym (จากคู่มือทางการ)
 ├─ lib/
 │  ├─ main.dart, app.dart
 │  ├─ l10n/ (app_th.arb, app_en.arb)
 │  ├─ core/
 │  │  ├─ theme/          # VisionProfile, AppThemeMode, ColorTokens, contrast.dart
-│  │  ├─ accessibility/  # ColorAddSymbol widget, tts_service, font scale
+│  │  ├─ accessibility/  # ColorSymSymbol widget, tts_service, font scale
 │  │  ├─ navigation/     # FeatureModule, FeatureRegistry, app_router
 │  │  ├─ orb/            # CsOrb widget, OrbState, VoiceCommandRouter
 │  │  ├─ ai/             # AnalysisPipeline, AiModeSelector
@@ -293,7 +293,7 @@ erDiagram
     REAL l
     REAL a
     REAL b
-    TEXT coloradd_code
+    TEXT colorsym_code
     TEXT family
   }
   analysis_history {
@@ -374,7 +374,7 @@ erDiagram
 {
   "feature": "smart_analysis",
   "color": { "hex": "#C8102E", "rgb": [200, 16, 46], "lab": [43.1, 66.4, 37.9] },
-  "match": { "name_th": "แดง", "name_en": "Red", "coloradd_code": "red", "delta_e": 4.2 },
+  "match": { "name_th": "แดง", "name_en": "Red", "colorsym_code": "red", "delta_e": 4.2 },
   "confidence": 0.86,
   "source": "offline",
   "duration_ms": 38
@@ -833,7 +833,7 @@ flowchart TD
   F --> G[โหลดชุดสีของโปรไฟล์ + เลือก Light/Dark]
   B -- ไม่ --> G
   G --> H[04 Dashboard + CS Orb]
-  H --> I[05 วิเคราะห์สี] --> R[แสดงชื่อสี HEX RGB ColorADD + อ่านออกเสียง]
+  H --> I[05 วิเคราะห์สี] --> R[แสดงชื่อสี HEX RGB ColorSym + อ่านออกเสียง]
   H --> J[06 อาหาร] --> R2[ผล + ระดับความมั่นใจ + คำเตือนความปลอดภัย]
   H --> K[07 เสื้อผ้า] --> R3[ชื่อสี + ชุดสีที่เข้ากัน]
   H --> L[08 จราจร] --> R4[แดง/เหลือง/เขียว + ข้อความ + สัญลักษณ์ + คำเตือนให้สังเกตจริง]
@@ -879,7 +879,7 @@ flowchart TD
 5. เขียน CLAUDE.md ที่มีกฎเหล่านี้:
    - เป็นแอปมือถือ Flutter สำหรับ Android/iOS เท่านั้น
    - ห้าม hardcode สีใน widget ให้ใช้ ColorTokens จากระบบธีมเท่านั้น
-   - ทุกที่ที่แสดงชื่อสีต้องแสดงสัญลักษณ์ ColorADD คู่กัน
+   - ทุกที่ที่แสดงชื่อสีต้องแสดงสัญลักษณ์ ColorSym คู่กัน
    - ห้ามใช้สีอย่างเดียวในการสื่อความหมาย ต้องมีไอคอนหรือข้อความด้วย
    - ห้ามแก้ไขพิกเซลของภาพต้นฉบับก่อนวิเคราะห์ ธีมไม่มีผลกับค่าสีที่วัดได้
    - ข้อความคัดกรองสายตาต้องระบุว่าไม่ใช่การวินิจฉัยทางการแพทย์
@@ -1022,11 +1022,11 @@ flowchart TD
 ```text
 อ่าน CLAUDE.md ก่อน งาน Phase 5: Offline Color Classification
 1. lib/core/ai/offline/color_math.dart: แปลง sRGB → linear → XYZ (D65) → CIELAB, และ CIEDE2000 พร้อม unit test กับค่าอ้างอิงจากตารางของ Sharma et al. (2005) อย่างน้อย 5 คู่
-2. assets/data/color_references.json: สีอ้างอิงประมาณ 30–40 สีที่คนใช้ในชีวิตประจำวัน (แดง แดงเข้ม ชมพู ส้ม เหลือง เขียว เขียวอ่อน เขียวเข้ม ฟ้า น้ำเงิน กรมท่า ม่วง น้ำตาล เบจ ครีม เทา ดำ ขาว ทอง เงิน ฯลฯ) แต่ละสีมี name_th, name_en, hex, family และ coloradd_code (อ้างตระกูลสีหลักที่ ColorADD ใช้ เช่น red, yellow, blue, orange, green, purple, brown, black, white, grey พร้อมระดับ light/dark ถ้ามี)
+2. assets/data/color_references.json: สีอ้างอิงประมาณ 30–40 สีที่คนใช้ในชีวิตประจำวัน (แดง แดงเข้ม ชมพู ส้ม เหลือง เขียว เขียวอ่อน เขียวเข้ม ฟ้า น้ำเงิน กรมท่า ม่วง น้ำตาล เบจ ครีม เทา ดำ ขาว ทอง เงิน ฯลฯ) แต่ละสีมี name_th, name_en, hex, family และ colorsym_code (อ้างตระกูลสีหลักที่ ColorSym ใช้ เช่น red, yellow, blue, orange, green, purple, brown, black, white, grey พร้อมระดับ light/dark ถ้ามี)
 3. color_classifier.dart: หา reference ที่ ΔE2000 น้อยที่สุด คืน ColorMatch(name, hex, rgb, lab, deltaE, confidence, alternatives top 3)
    confidence คำนวณจาก ΔE: ≤5 → สูง, 5–12 → กลาง, >12 → ต่ำ (คืนเป็น 0–1 และป้ายข้อความ) ถ้าต่ำให้แสดงว่า "ใกล้เคียง <ชื่อ>"
 4. AnalysisPipeline ใน lib/core/ai/: รับภาพ+จุด → samplePatch → classify → AnalysisResult และวัดเวลา duration_ms ด้วย Stopwatch
-5. Screen 05 หน้าผลลัพธ์: แสดงช่องสีจริงที่วัดได้ (ใช้ค่าจริง ไม่ผ่านธีม) ชื่อสีตัวใหญ่ HEX RGB ระดับความมั่นใจ (ข้อความ + ไอคอน) และเว้นที่ไว้สำหรับสัญลักษณ์ ColorADD
+5. Screen 05 หน้าผลลัพธ์: แสดงช่องสีจริงที่วัดได้ (ใช้ค่าจริง ไม่ผ่านธีม) ชื่อสีตัวใหญ่ HEX RGB ระดับความมั่นใจ (ข้อความ + ไอคอน) และเว้นที่ไว้สำหรับสัญลักษณ์ ColorSym
 6. unit test: ป้อน #FF0000 ต้องได้ตระกูลแดง, #FFFF00 เหลือง, #0000FF น้ำเงิน, #808080 เทา, #8B4513 น้ำตาล
 ```
 
@@ -1039,24 +1039,26 @@ flowchart TD
 
 ---
 
-### Phase 6: สัญลักษณ์ ColorADD
+### Phase 6: สัญลักษณ์ ColorSym
 
-**เป้าหมาย:** ทุกที่ที่แสดงชื่อสีมีสัญลักษณ์ ColorADD คู่กัน
+> **เปลี่ยนแผน (18 ธ.ค. 2026):** เดิมใช้ ColorADD (มีเจ้าของสิทธิ์ ต้องขออนุญาต) เปลี่ยนเป็น ColorSym (colorsym.com, CC BY-SA 4.0) ซึ่งเปิดให้ใช้ฟรี ใช้ไฟล์ SVG ต้นฉบับ 11 ตัวใน `assets/colorsym/` แสดงด้วย flutter_svg แทน CustomPainter ระบบนี้ไม่มีสัญลักษณ์แยกสีอ่อน/เข้ม รายละเอียดข้างล่างเป็นแผนเดิม
 
-**ทำเองก่อน:** ColorADD เป็นระบบที่มีเจ้าของสิทธิ์ ให้อ่านเงื่อนไขการใช้งานที่เว็บไซต์ทางการของ ColorADD (coloradd.net) สำหรับงานการศึกษา และเตรียมภาพหรือคู่มือสัญลักษณ์ทางการไว้ในโฟลเดอร์ `assets/coloradd/source/` ระบุแหล่งที่มาในหน้า "เกี่ยวกับแอป" ไม่ควรให้ AI เดารูปสัญลักษณ์เอง
+**เป้าหมาย:** ทุกที่ที่แสดงชื่อสีมีสัญลักษณ์ ColorSym คู่กัน
+
+**ทำเองก่อน:** ColorSym เป็นระบบที่มีเจ้าของสิทธิ์ ให้อ่านเงื่อนไขการใช้งานที่เว็บไซต์ทางการของ ColorSym (colorsym.com) สำหรับงานการศึกษา และเตรียมภาพหรือคู่มือสัญลักษณ์ทางการไว้ในโฟลเดอร์ `assets/colorsym/` ระบุแหล่งที่มาในหน้า "เกี่ยวกับแอป" ไม่ควรให้ AI เดารูปสัญลักษณ์เอง
 
 **Prompt:**
 ```text
-อ่าน CLAUDE.md ก่อน งาน Phase 6: ColorADD
-1. ดูภาพ/คู่มือใน assets/coloradd/source/ แล้วสร้าง widget ColorAddSymbol(code, size) ใน lib/core/accessibility/ ที่วาดสัญลักษณ์ด้วย CustomPainter ให้ตรงตามคู่มือ (สัญลักษณ์สีหลัก, การผสมสี, และเครื่องหมายระดับอ่อน/เข้ม, ขาว, ดำ, เทา) สีของเส้นใช้ textPrimary ของธีมเพื่อให้ contrast ผ่าน
+อ่าน CLAUDE.md ก่อน งาน Phase 6: ColorSym
+1. ดูภาพ/คู่มือใน assets/colorsym/ แล้วสร้าง widget ColorSymSymbol(code, size) ใน lib/core/accessibility/ ที่วาดสัญลักษณ์ด้วย CustomPainter ให้ตรงตามคู่มือ (สัญลักษณ์สีหลัก, การผสมสี, และเครื่องหมายระดับอ่อน/เข้ม, ขาว, ดำ, เทา) สีของเส้นใช้ textPrimary ของธีมเพื่อให้ contrast ผ่าน
 2. ถ้า code ใดยังไม่มีในคู่มือ ให้คืน widget ว่างพร้อม log เตือน ห้ามเดารูปเอง และรายงานรายชื่อ code ที่ขาด
-3. สร้าง ColorNameLabel(match) ที่แสดง ColorAddSymbol + ชื่อสี เสมอ ใช้ widget นี้แทนการแสดงชื่อสีทุกที่ในแอป
+3. สร้าง ColorNameLabel(match) ที่แสดง ColorSymSymbol + ชื่อสี เสมอ ใช้ widget นี้แทนการแสดงชื่อสีทุกที่ในแอป
 4. ใส่ใน Screen 05 หน้าผลลัพธ์
 5. golden test หรือ widget test ว่า ColorNameLabel แสดงสัญลักษณ์ทุกครั้งที่มีชื่อสี
-6. เพิ่มหน้า About ที่ระบุแหล่งที่มาของ ColorADD
+6. เพิ่มหน้า About ที่ระบุแหล่งที่มาของ ColorSym
 ```
 
-**ไฟล์ที่จะเกิด:** `lib/core/accessibility/{coloradd_symbol,color_name_label}.dart`, `lib/features/settings/about_page.dart`, `test/coloradd_test.dart`
+**ไฟล์ที่จะเกิด:** `lib/core/accessibility/{colorsym_symbol,color_name_label}.dart`, `lib/features/settings/about_page.dart`, `test/colorsym_test.dart`
 
 **เกณฑ์ตรวจว่าเสร็จ:**
 - [ ] เทียบสัญลักษณ์บนจอกับคู่มือทางการทีละสีแล้วตรงกัน
@@ -1186,14 +1188,14 @@ flowchart TD
 อ่าน CLAUDE.md ก่อน งาน Phase 12: Fashion & Color Matching (ทำงานออฟไลน์ได้ทั้งหมด)
 1. ใช้ AnalysisPipeline เดิมหาสีหลักของเสื้อผ้า (ผู้ใช้แตะจุด หรือหาสีเด่นในกรอบกลางด้วย k-means k=3 บนภาพที่ย่อขนาด)
 2. FashionAdvisor ใน lib/features/fashion/application/: แนะนำสีที่เข้ากันด้วยกฎทฤษฎีสีบน LCh: สีกลาง (ขาว เทา ดำ กรมท่า เบจ), สีตรงข้าม (hue +180), สีใกล้เคียง (hue ±30), โทนเดียวกัน (เปลี่ยน lightness) แล้ว snap แต่ละคำแนะนำไปยังสีใน color_references ที่ใกล้ที่สุด
-3. UI: สีเสื้อผ้าที่วัดได้ (ColorNameLabel) + การ์ด "ชุดสีที่เข้ากัน" 3–4 ชุด แต่ละชุดมีช่องสี ชื่อ ColorADD และเหตุผลสั้น ๆ
+3. UI: สีเสื้อผ้าที่วัดได้ (ColorNameLabel) + การ์ด "ชุดสีที่เข้ากัน" 3–4 ชุด แต่ละชุดมีช่องสี ชื่อ ColorSym และเหตุผลสั้น ๆ
 4. บันทึกลง fashion_analysis ผ่าน analysis_history
 5. ลงทะเบียนเป็น FeatureModule พร้อมคำสั่ง Orb "จับคู่สีเสื้อ" / "match outfit"
 6. unit test กฎแนะนำสี
 ```
 
 **เกณฑ์ตรวจว่าเสร็จ:**
-- [ ] ถ่ายเสื้อจริงแล้วได้ชื่อสีและคำแนะนำ 3–4 ชุดที่มี ColorADD ครบ
+- [ ] ถ่ายเสื้อจริงแล้วได้ชื่อสีและคำแนะนำ 3–4 ชุดที่มี ColorSym ครบ
 - [ ] ใช้งานได้ตอนปิดเน็ต
 
 ---
@@ -1316,7 +1318,7 @@ flowchart TD
 
 | ประเภท | Test Case | ผลที่คาดหวัง |
 |---|---|---|
-| Functional | ถ่ายภาพกระดาษสีแดงล้วนแล้ววิเคราะห์ | ชื่อสีตระกูลแดง + HEX + RGB + ColorADD แสดงครบ |
+| Functional | ถ่ายภาพกระดาษสีแดงล้วนแล้ววิเคราะห์ | ชื่อสีตระกูลแดง + HEX + RGB + ColorSym แสดงครบ |
 | Functional | บันทึกผลแล้วเปิดประวัติ | พบรายการล่าสุดอยู่บนสุด |
 | UI | ทุกหน้าที่ fontScale 1.6 | ไม่มี overflow, เลื่อนอ่านได้ |
 | Camera | ปฏิเสธสิทธิ์กล้อง | มีคำอธิบาย ปุ่มไปตั้งค่า ยังใช้แกลเลอรีได้ |
@@ -1330,7 +1332,7 @@ flowchart TD
 | Database | ลบรายการที่มีภาพ | แถวและไฟล์ภาพถูกลบ |
 | Database | migrate จาก schemaVersion 1 → 2 (test) | ข้อมูลเดิมยังอยู่ |
 | Accessibility | TalkBack/VoiceOver บน Dashboard | อ่านชื่อปุ่มทุกปุ่มได้ถูกต้อง |
-| Accessibility | ทุกจุดที่แสดงชื่อสี | มี ColorADD คู่กัน |
+| Accessibility | ทุกจุดที่แสดงชื่อสี | มี ColorSym คู่กัน |
 | Performance | วิเคราะห์สีออฟไลน์ 20 ครั้งบนเครื่องเก่าและใหม่ | บันทึกเวลาเฉลี่ยจากหน้าสถิติ (รายงานตามจริง) |
 | Vision Profile | สลับครบ 5 โปรไฟล์ | สี UI เปลี่ยนตามตารางหัวข้อ 4.3 |
 | Dark/Light | สลับโหมดในแต่ละโปรไฟล์ | โปรไฟล์ไม่เปลี่ยน สีผลวิเคราะห์ไม่เปลี่ยน |

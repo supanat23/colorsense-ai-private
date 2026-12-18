@@ -26,7 +26,7 @@ const List<FeatureModule> featureModules = [
   HistoryModule(), //            Screen 09
   SettingsModule(), //           Screen 10
   PrivacyModule(), //            นโยบายข้อมูล
-  AboutModule(), //              เกี่ยวกับแอป / แหล่งที่มา ColorADD
+  AboutModule(), //              เกี่ยวกับแอป / แหล่งที่มา ColorSym
   WelcomeModule(), //            Screen 01
   ScreeningModule(), //          Screen 02
   VisionProfileModule(), //      Screen 03

@@ -374,19 +374,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'ColorSense AI helps people with color vision deficiency identify colors with the phone camera. Color analysis runs on this device.';
 
   @override
-  String get aboutColorAddTitle => 'ColorADD color symbols';
+  String get aboutColorSymTitle => 'ColorSym color symbols';
 
   @override
-  String get aboutColorAddBody =>
-      'ColorADD is a color identification code for people with color vision deficiency, created by Miguel Neiva. The symbols and their rights belong to ColorADD (coloradd.net).';
+  String get aboutColorSymBody =>
+      'Every color name in this app is shown with its ColorSym symbol. ColorSym is a free, open color-identification system created by Chris Eastridge and Luis Francisco (colorsym.com). The symbols are used unmodified; only their line color follows the app theme.';
 
   @override
-  String get aboutColorAddPending =>
-      'The symbols are not shown yet. We are asking ColorADD for permission and the official guide, and will add the symbols once they arrive.';
+  String get aboutColorSymLicense =>
+      'The symbols are licensed under CC BY-SA 4.0 (© 2026 ColorSym). You may share and adapt them with credit, and any adapted version must be shared under the same license.';
 
   @override
-  String get aboutColorAddReady =>
-      'The symbols in this app are drawn from the official ColorADD guide.';
+  String get aboutColorSymShadeNote =>
+      'ColorSym has one symbol per base or combined color and no separate light or dark symbols, so light and dark shades of a color share one symbol. The color name shown beside it gives the shade.';
 
   @override
   String get aboutColorScienceTitle => 'Color science';

@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:colorsense_ai/core/accessibility/color_name_label.dart';
-import 'package:colorsense_ai/core/accessibility/coloradd_symbol.dart';
+import 'package:colorsense_ai/core/accessibility/colorsym_symbol.dart';
 import 'package:colorsense_ai/core/ai/analysis_pipeline.dart';
 import 'package:colorsense_ai/core/navigation/app_router.dart';
 import 'package:colorsense_ai/core/storage/app_database.dart';
@@ -118,7 +118,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byWidget(l.widget),
-          matching: find.byType(ColorAddSymbol),
+          matching: find.byType(ColorSymSymbol),
         ),
         findsOneWidget,
       );

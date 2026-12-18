@@ -2919,12 +2919,12 @@ class $ColorReferencesTable extends ColorReferences
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _coloraddCodeMeta = const VerificationMeta(
-    'coloraddCode',
+  static const VerificationMeta _colorsymCodeMeta = const VerificationMeta(
+    'colorsymCode',
   );
   @override
-  late final GeneratedColumn<String> coloraddCode = GeneratedColumn<String>(
-    'coloradd_code',
+  late final GeneratedColumn<String> colorsymCode = GeneratedColumn<String>(
+    'colorsym_code',
     aliasedName,
     false,
     type: DriftSqlType.string,
@@ -2949,7 +2949,7 @@ class $ColorReferencesTable extends ColorReferences
     l,
     a,
     b,
-    coloraddCode,
+    colorsymCode,
     family,
   ];
   @override
@@ -3014,16 +3014,16 @@ class $ColorReferencesTable extends ColorReferences
     } else if (isInserting) {
       context.missing(_bMeta);
     }
-    if (data.containsKey('coloradd_code')) {
+    if (data.containsKey('colorsym_code')) {
       context.handle(
-        _coloraddCodeMeta,
-        coloraddCode.isAcceptableOrUnknown(
-          data['coloradd_code']!,
-          _coloraddCodeMeta,
+        _colorsymCodeMeta,
+        colorsymCode.isAcceptableOrUnknown(
+          data['colorsym_code']!,
+          _colorsymCodeMeta,
         ),
       );
     } else if (isInserting) {
-      context.missing(_coloraddCodeMeta);
+      context.missing(_colorsymCodeMeta);
     }
     if (data.containsKey('family')) {
       context.handle(
@@ -3074,9 +3074,9 @@ class $ColorReferencesTable extends ColorReferences
         DriftSqlType.double,
         data['${effectivePrefix}b'],
       )!,
-      coloraddCode: attachedDatabase.typeMapping.read(
+      colorsymCode: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}coloradd_code'],
+        data['${effectivePrefix}colorsym_code'],
       )!,
       family: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -3101,7 +3101,7 @@ class ColorReferenceRow extends DataClass
   final double l;
   final double a;
   final double b;
-  final String coloraddCode;
+  final String colorsymCode;
   final String family;
   const ColorReferenceRow({
     required this.id,
@@ -3112,7 +3112,7 @@ class ColorReferenceRow extends DataClass
     required this.l,
     required this.a,
     required this.b,
-    required this.coloraddCode,
+    required this.colorsymCode,
     required this.family,
   });
   @override
@@ -3126,7 +3126,7 @@ class ColorReferenceRow extends DataClass
     map['l'] = Variable<double>(l);
     map['a'] = Variable<double>(a);
     map['b'] = Variable<double>(b);
-    map['coloradd_code'] = Variable<String>(coloraddCode);
+    map['colorsym_code'] = Variable<String>(colorsymCode);
     map['family'] = Variable<String>(family);
     return map;
   }
@@ -3141,7 +3141,7 @@ class ColorReferenceRow extends DataClass
       l: Value(l),
       a: Value(a),
       b: Value(b),
-      coloraddCode: Value(coloraddCode),
+      colorsymCode: Value(colorsymCode),
       family: Value(family),
     );
   }
@@ -3160,7 +3160,7 @@ class ColorReferenceRow extends DataClass
       l: serializer.fromJson<double>(json['l']),
       a: serializer.fromJson<double>(json['a']),
       b: serializer.fromJson<double>(json['b']),
-      coloraddCode: serializer.fromJson<String>(json['coloraddCode']),
+      colorsymCode: serializer.fromJson<String>(json['colorsymCode']),
       family: serializer.fromJson<String>(json['family']),
     );
   }
@@ -3176,7 +3176,7 @@ class ColorReferenceRow extends DataClass
       'l': serializer.toJson<double>(l),
       'a': serializer.toJson<double>(a),
       'b': serializer.toJson<double>(b),
-      'coloraddCode': serializer.toJson<String>(coloraddCode),
+      'colorsymCode': serializer.toJson<String>(colorsymCode),
       'family': serializer.toJson<String>(family),
     };
   }
@@ -3190,7 +3190,7 @@ class ColorReferenceRow extends DataClass
     double? l,
     double? a,
     double? b,
-    String? coloraddCode,
+    String? colorsymCode,
     String? family,
   }) => ColorReferenceRow(
     id: id ?? this.id,
@@ -3201,7 +3201,7 @@ class ColorReferenceRow extends DataClass
     l: l ?? this.l,
     a: a ?? this.a,
     b: b ?? this.b,
-    coloraddCode: coloraddCode ?? this.coloraddCode,
+    colorsymCode: colorsymCode ?? this.colorsymCode,
     family: family ?? this.family,
   );
   ColorReferenceRow copyWithCompanion(ColorReferencesCompanion data) {
@@ -3214,9 +3214,9 @@ class ColorReferenceRow extends DataClass
       l: data.l.present ? data.l.value : this.l,
       a: data.a.present ? data.a.value : this.a,
       b: data.b.present ? data.b.value : this.b,
-      coloraddCode: data.coloraddCode.present
-          ? data.coloraddCode.value
-          : this.coloraddCode,
+      colorsymCode: data.colorsymCode.present
+          ? data.colorsymCode.value
+          : this.colorsymCode,
       family: data.family.present ? data.family.value : this.family,
     );
   }
@@ -3232,7 +3232,7 @@ class ColorReferenceRow extends DataClass
           ..write('l: $l, ')
           ..write('a: $a, ')
           ..write('b: $b, ')
-          ..write('coloraddCode: $coloraddCode, ')
+          ..write('colorsymCode: $colorsymCode, ')
           ..write('family: $family')
           ..write(')'))
         .toString();
@@ -3240,7 +3240,7 @@ class ColorReferenceRow extends DataClass
 
   @override
   int get hashCode =>
-      Object.hash(id, key, nameTh, nameEn, hex, l, a, b, coloraddCode, family);
+      Object.hash(id, key, nameTh, nameEn, hex, l, a, b, colorsymCode, family);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3253,7 +3253,7 @@ class ColorReferenceRow extends DataClass
           other.l == this.l &&
           other.a == this.a &&
           other.b == this.b &&
-          other.coloraddCode == this.coloraddCode &&
+          other.colorsymCode == this.colorsymCode &&
           other.family == this.family);
 }
 
@@ -3266,7 +3266,7 @@ class ColorReferencesCompanion extends UpdateCompanion<ColorReferenceRow> {
   final Value<double> l;
   final Value<double> a;
   final Value<double> b;
-  final Value<String> coloraddCode;
+  final Value<String> colorsymCode;
   final Value<String> family;
   const ColorReferencesCompanion({
     this.id = const Value.absent(),
@@ -3277,7 +3277,7 @@ class ColorReferencesCompanion extends UpdateCompanion<ColorReferenceRow> {
     this.l = const Value.absent(),
     this.a = const Value.absent(),
     this.b = const Value.absent(),
-    this.coloraddCode = const Value.absent(),
+    this.colorsymCode = const Value.absent(),
     this.family = const Value.absent(),
   });
   ColorReferencesCompanion.insert({
@@ -3289,7 +3289,7 @@ class ColorReferencesCompanion extends UpdateCompanion<ColorReferenceRow> {
     required double l,
     required double a,
     required double b,
-    required String coloraddCode,
+    required String colorsymCode,
     required String family,
   }) : key = Value(key),
        nameTh = Value(nameTh),
@@ -3298,7 +3298,7 @@ class ColorReferencesCompanion extends UpdateCompanion<ColorReferenceRow> {
        l = Value(l),
        a = Value(a),
        b = Value(b),
-       coloraddCode = Value(coloraddCode),
+       colorsymCode = Value(colorsymCode),
        family = Value(family);
   static Insertable<ColorReferenceRow> custom({
     Expression<int>? id,
@@ -3309,7 +3309,7 @@ class ColorReferencesCompanion extends UpdateCompanion<ColorReferenceRow> {
     Expression<double>? l,
     Expression<double>? a,
     Expression<double>? b,
-    Expression<String>? coloraddCode,
+    Expression<String>? colorsymCode,
     Expression<String>? family,
   }) {
     return RawValuesInsertable({
@@ -3321,7 +3321,7 @@ class ColorReferencesCompanion extends UpdateCompanion<ColorReferenceRow> {
       if (l != null) 'l': l,
       if (a != null) 'a': a,
       if (b != null) 'b': b,
-      if (coloraddCode != null) 'coloradd_code': coloraddCode,
+      if (colorsymCode != null) 'colorsym_code': colorsymCode,
       if (family != null) 'family': family,
     });
   }
@@ -3335,7 +3335,7 @@ class ColorReferencesCompanion extends UpdateCompanion<ColorReferenceRow> {
     Value<double>? l,
     Value<double>? a,
     Value<double>? b,
-    Value<String>? coloraddCode,
+    Value<String>? colorsymCode,
     Value<String>? family,
   }) {
     return ColorReferencesCompanion(
@@ -3347,7 +3347,7 @@ class ColorReferencesCompanion extends UpdateCompanion<ColorReferenceRow> {
       l: l ?? this.l,
       a: a ?? this.a,
       b: b ?? this.b,
-      coloraddCode: coloraddCode ?? this.coloraddCode,
+      colorsymCode: colorsymCode ?? this.colorsymCode,
       family: family ?? this.family,
     );
   }
@@ -3379,8 +3379,8 @@ class ColorReferencesCompanion extends UpdateCompanion<ColorReferenceRow> {
     if (b.present) {
       map['b'] = Variable<double>(b.value);
     }
-    if (coloraddCode.present) {
-      map['coloradd_code'] = Variable<String>(coloraddCode.value);
+    if (colorsymCode.present) {
+      map['colorsym_code'] = Variable<String>(colorsymCode.value);
     }
     if (family.present) {
       map['family'] = Variable<String>(family.value);
@@ -3399,7 +3399,7 @@ class ColorReferencesCompanion extends UpdateCompanion<ColorReferenceRow> {
           ..write('l: $l, ')
           ..write('a: $a, ')
           ..write('b: $b, ')
-          ..write('coloraddCode: $coloraddCode, ')
+          ..write('colorsymCode: $colorsymCode, ')
           ..write('family: $family')
           ..write(')'))
         .toString();
@@ -9983,7 +9983,7 @@ typedef $$ColorReferencesTableCreateCompanionBuilder =
       required double l,
       required double a,
       required double b,
-      required String coloraddCode,
+      required String colorsymCode,
       required String family,
     });
 typedef $$ColorReferencesTableUpdateCompanionBuilder =
@@ -9996,7 +9996,7 @@ typedef $$ColorReferencesTableUpdateCompanionBuilder =
       Value<double> l,
       Value<double> a,
       Value<double> b,
-      Value<String> coloraddCode,
+      Value<String> colorsymCode,
       Value<String> family,
     });
 
@@ -10081,8 +10081,8 @@ class $$ColorReferencesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get coloraddCode => $composableBuilder(
-    column: $table.coloraddCode,
+  ColumnFilters<String> get colorsymCode => $composableBuilder(
+    column: $table.colorsymCode,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10166,8 +10166,8 @@ class $$ColorReferencesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get coloraddCode => $composableBuilder(
-    column: $table.coloraddCode,
+  ColumnOrderings<String> get colorsymCode => $composableBuilder(
+    column: $table.colorsymCode,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -10210,8 +10210,8 @@ class $$ColorReferencesTableAnnotationComposer
   GeneratedColumn<double> get b =>
       $composableBuilder(column: $table.b, builder: (column) => column);
 
-  GeneratedColumn<String> get coloraddCode => $composableBuilder(
-    column: $table.coloraddCode,
+  GeneratedColumn<String> get colorsymCode => $composableBuilder(
+    column: $table.colorsymCode,
     builder: (column) => column,
   );
 
@@ -10282,7 +10282,7 @@ class $$ColorReferencesTableTableManager
                 Value<double> l = const Value.absent(),
                 Value<double> a = const Value.absent(),
                 Value<double> b = const Value.absent(),
-                Value<String> coloraddCode = const Value.absent(),
+                Value<String> colorsymCode = const Value.absent(),
                 Value<String> family = const Value.absent(),
               }) => ColorReferencesCompanion(
                 id: id,
@@ -10293,7 +10293,7 @@ class $$ColorReferencesTableTableManager
                 l: l,
                 a: a,
                 b: b,
-                coloraddCode: coloraddCode,
+                colorsymCode: colorsymCode,
                 family: family,
               ),
           createCompanionCallback:
@@ -10306,7 +10306,7 @@ class $$ColorReferencesTableTableManager
                 required double l,
                 required double a,
                 required double b,
-                required String coloraddCode,
+                required String colorsymCode,
                 required String family,
               }) => ColorReferencesCompanion.insert(
                 id: id,
@@ -10317,7 +10317,7 @@ class $$ColorReferencesTableTableManager
                 l: l,
                 a: a,
                 b: b,
-                coloraddCode: coloraddCode,
+                colorsymCode: colorsymCode,
                 family: family,
               ),
           withReferenceMapper: (p0) => p0

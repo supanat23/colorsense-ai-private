@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/online_insight_section.dart';
 import '../../../core/accessibility/color_name_label.dart';
-import '../../../core/accessibility/coloradd_symbol.dart';
+import '../../../core/accessibility/colorsym_symbol.dart';
 import '../../../core/accessibility/thai_voice_help.dart';
 import '../../../core/accessibility/tts_service.dart';
 import '../../../core/ai/ai_mode.dart';
@@ -73,7 +73,7 @@ String spokenSignal(AppLocalizations l10n, TrafficSignal s) =>
 String spokenCurb(AppLocalizations l10n, CurbMarking m) =>
     '${curbTitle(l10n, m)} ${curbMeaning(l10n, m)} ${l10n.curbReference}';
 
-/// id ของสีอ้างอิง (ใช้แสดงชื่อสีพร้อม ColorADD)
+/// id ของสีอ้างอิง (ใช้แสดงชื่อสีพร้อม ColorSym)
 const _signalColorId = {
   TrafficSignal.red: 'red',
   TrafficSignal.yellow: 'yellow',
@@ -514,7 +514,7 @@ class _SignalResult extends ConsumerWidget {
                     Row(
                       children: [
                         if (colorRef != null) ...[
-                          ColorAddSymbol(code: colorRef.colorAddCode, size: 28),
+                          ColorSymSymbol(code: colorRef.colorSymCode, size: 28),
                           const SizedBox(width: 8),
                         ],
                         Flexible(
@@ -640,7 +640,7 @@ class _LampPosition extends StatelessWidget {
   }
 }
 
-/// ผลเครื่องหมายขอบทางเท้า: ชื่อ + สีที่พบ (ColorADD) + ความหมาย + ข้อความอ้างอิง
+/// ผลเครื่องหมายขอบทางเท้า: ชื่อ + สีที่พบ (ColorSym) + ความหมาย + ข้อความอ้างอิง
 class _CurbResult extends ConsumerWidget {
   const _CurbResult({required this.result});
 

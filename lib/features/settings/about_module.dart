@@ -5,7 +5,7 @@ import '../../core/navigation/feature_module.dart';
 import '../../l10n/app_localizations.dart';
 import 'about_page.dart';
 
-/// หน้าเกี่ยวกับแอป: แหล่งที่มาของ ColorADD และหลักการวัดสี
+/// หน้าเกี่ยวกับแอป: แหล่งที่มาของ ColorSym และหลักการวัดสี
 class AboutModule extends FeatureModule {
   const AboutModule();
 

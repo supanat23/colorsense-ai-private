@@ -16,7 +16,7 @@ class ColorReference {
     required this.nameEn,
     required this.hex,
     required this.family,
-    required this.colorAddCode,
+    required this.colorSymCode,
   }) : rgb = _parseHex(hex),
        lab = _labOfHex(hex);
 
@@ -26,7 +26,7 @@ class ColorReference {
     nameEn: json['name_en'] as String,
     hex: (json['hex'] as String).toUpperCase(),
     family: json['family'] as String,
-    colorAddCode: json['coloradd_code'] as String,
+    colorSymCode: json['colorsym_code'] as String,
   );
 
   final String id;
@@ -37,8 +37,8 @@ class ColorReference {
   /// ตระกูลสี เช่น red, blue, grey
   final String family;
 
-  /// รหัสสัญลักษณ์ ColorADD เช่น red, blue_dark, grey_light
-  final String colorAddCode;
+  /// รหัสสัญลักษณ์ ColorSym ตัวอักษรเดียว เช่น R, B, A
+  final String colorSymCode;
   final RgbSample rgb;
   final Lab lab;
 

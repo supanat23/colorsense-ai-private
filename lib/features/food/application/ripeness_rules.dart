@@ -61,7 +61,7 @@ class SkinColorClass {
 
   final String id;
 
-  /// id ใน color_references (ใช้แสดงชื่อสีพร้อม ColorADD)
+  /// id ใน color_references (ใช้แสดงชื่อสีพร้อม ColorSym)
   final String refId;
   final List<HsvRange> match;
 

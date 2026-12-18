@@ -1,13 +1,17 @@
+import 'dart:io';
+
 import 'package:colorsense_ai/core/accessibility/color_name_label.dart';
-import 'package:colorsense_ai/core/accessibility/coloradd_symbol.dart';
+import 'package:colorsense_ai/core/accessibility/colorsym_symbol.dart';
 import 'package:colorsense_ai/core/ai/analysis_pipeline.dart';
 import 'package:colorsense_ai/core/navigation/app_router.dart';
 import 'package:colorsense_ai/core/theme/app_theme.dart';
+import 'package:colorsense_ai/core/theme/color_tokens.dart';
 import 'package:colorsense_ai/core/theme/theme_providers.dart';
 import 'package:colorsense_ai/features/settings/about_page.dart';
 import 'package:colorsense_ai/features/smart_analysis/presentation/analysis_result_panel.dart';
 import 'package:colorsense_ai/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
@@ -49,13 +53,13 @@ Future<void> pumpInApp(
 
 void main() {
   final classifier = loadTestClassifier();
-  final allCodes = classifier.references.map((r) => r.colorAddCode).toSet();
+  final allCodes = classifier.references.map((r) => r.colorSymCode).toSet();
 
-  setUp(resetColorAddWarnings);
+  setUp(resetColorSymWarnings);
 
-  group('ColorAddSymbol', () {
+  group('ColorSymSymbol', () {
     testWidgets(
-      'code ที่ยังไม่มีในคู่มือ: คืนช่องว่างขนาดเท่าเดิม ไม่เดารูป และเตือนครั้งเดียว',
+      'code ที่ไม่มีในระบบ: คืนช่องว่างขนาดเท่าเดิม ไม่เดารูป และเตือนครั้งเดียว',
       (tester) async {
         final logs = <String?>[];
         final original = debugPrint;
@@ -66,37 +70,71 @@ void main() {
           tester,
           const Column(
             children: [
-              ColorAddSymbol(code: 'not_in_guide', size: 30),
-              ColorAddSymbol(code: 'not_in_guide', size: 30),
+              ColorSymSymbol(code: 'not_in_system', size: 30),
+              ColorSymSymbol(code: 'not_in_system', size: 30),
             ],
           ),
         );
         final missing = find.byKey(
-          const ValueKey('colorAddMissing_not_in_guide'),
+          const ValueKey('colorSymMissing_not_in_system'),
         );
         expect(missing, findsNWidgets(2));
         expect(tester.getSize(missing.first), const Size(30, 30));
-        expect(
-          find.byType(CustomPaint).evaluate().where((e) {
-            final key = e.widget.key;
-            return key is ValueKey && '${key.value}'.startsWith('colorAdd_');
-          }),
-          isEmpty,
-        );
-        expect(warnedColorAddCodes, {'not_in_guide'});
-        expect(logs.where((m) => m!.contains('not_in_guide')), hasLength(1));
+        expect(find.byType(SvgPicture), findsNothing);
+        expect(warnedColorSymCodes, {'not_in_system'});
+        expect(logs.where((m) => m!.contains('not_in_system')), hasLength(1));
       },
     );
 
-    test('รายงาน code ที่ยังขาดรูปสัญลักษณ์', () {
-      final missing = missingColorAddCodes(allCodes);
-      for (final code in allCodes) {
-        expect(hasColorAddSymbol(code) || missing.contains(code), isTrue);
+    test('ทุกสีอ้างอิงมี code และมีไฟล์สัญลักษณ์ (ไม่มี code ที่ขาด)', () {
+      expect(missingColorSymCodes(allCodes), isEmpty);
+      expect(allCodes, everyElement(isIn(colorSymSymbols.keys)));
+    });
+
+    test('มี 11 สัญลักษณ์ตามระบบ ColorSym และไฟล์ SVG ครบ', () {
+      expect(colorSymSymbols.keys.toSet(), {
+        'R',
+        'Y',
+        'B',
+        'K',
+        'W',
+        'O',
+        'G',
+        'N',
+        'V',
+        'P',
+        'A',
+      });
+      for (final entry in colorSymSymbols.entries) {
+        final file = File(entry.value);
+        expect(file.existsSync(), isTrue, reason: entry.value);
+        expect(file.readAsStringSync(), contains('<svg'));
       }
-      // ignore: avoid_print
-      print(
-        'ColorADD code ที่ยังขาดรูป (${missing.length}): ${missing.join(', ')}',
+    });
+
+    testWidgets('แสดงสัญลักษณ์จาก SVG ทุกตัวและใช้สีเส้นจากธีม', (
+      tester,
+    ) async {
+      await pumpInApp(
+        tester,
+        Column(
+          children: [
+            for (final code in colorSymSymbols.keys)
+              ColorSymSymbol(code: code, size: 40),
+          ],
+        ),
       );
+      expect(find.byType(SvgPicture), findsNWidgets(colorSymSymbols.length));
+      final tokens = tester.element(find.byType(ColorSymSymbol).first).tokens;
+      for (final pic in tester.widgetList<SvgPicture>(
+        find.byType(SvgPicture),
+      )) {
+        expect(
+          pic.colorFilter,
+          ColorFilter.mode(tokens.textPrimary, BlendMode.srcIn),
+        );
+      }
+      expect(tester.takeException(), isNull);
     });
   });
 
@@ -124,14 +162,14 @@ void main() {
           );
           expect(label, findsOneWidget, reason: ref.id);
           expect(
-            find.descendant(of: label, matching: find.byType(ColorAddSymbol)),
+            find.descendant(of: label, matching: find.byType(ColorSymSymbol)),
             findsOneWidget,
             reason: '${ref.id} ต้องมีสัญลักษณ์คู่กับชื่อ',
           );
-          final symbol = tester.widget<ColorAddSymbol>(
-            find.descendant(of: label, matching: find.byType(ColorAddSymbol)),
+          final symbol = tester.widget<ColorSymSymbol>(
+            find.descendant(of: label, matching: find.byType(ColorSymSymbol)),
           );
-          expect(symbol.code, ref.colorAddCode);
+          expect(symbol.code, ref.colorSymCode);
         }
       });
     }
@@ -154,7 +192,7 @@ void main() {
       );
       expect(find.text('Close to ${approx.reference.nameEn}'), findsOneWidget);
       expect(find.text(low.reference.nameEn), findsOneWidget);
-      expect(find.byType(ColorAddSymbol), findsNWidgets(2));
+      expect(find.byType(ColorSymSymbol), findsNWidgets(2));
     });
   });
 
@@ -187,7 +225,7 @@ void main() {
             reason: '${(e.widget as Text).data} ต้องอยู่ใน ColorNameLabel',
           );
           expect(
-            find.descendant(of: label, matching: find.byType(ColorAddSymbol)),
+            find.descendant(of: label, matching: find.byType(ColorSymSymbol)),
             findsOneWidget,
           );
         }
@@ -197,7 +235,7 @@ void main() {
 
   group('หน้า About', () {
     for (final lang in ['en', 'th']) {
-      testWidgets('ระบุแหล่งที่มาของ ColorADD และสถานะ ($lang)', (
+      testWidgets('ระบุแหล่งที่มาของ ColorSym และสถานะ ($lang)', (
         tester,
       ) async {
         usePhoneView(tester);
@@ -210,13 +248,29 @@ void main() {
 
         expect(find.byType(AboutPage), findsOneWidget);
         final source = tester
-            .widget<Text>(find.byKey(const Key('aboutColorAddSource')))
+            .widget<Text>(find.byKey(const Key('aboutColorSymSource')))
             .data!;
-        expect(source, contains('ColorADD'));
-        expect(source, contains('Miguel Neiva'));
-        expect(source, contains('coloradd.net'));
-        final l10n = lookupAppLocalizations(Locale(lang));
-        expect(find.text(l10n.aboutColorAddPending), findsOneWidget);
+        expect(source, contains('ColorSym'));
+        expect(source, contains('Chris Eastridge'));
+        expect(source, contains('Luis Francisco'));
+        expect(source, contains('colorsym.com'));
+        await tester.dragUntilVisible(
+          find.byKey(const Key('aboutColorSymLicense')),
+          find.byKey(const Key('aboutList')),
+          const Offset(0, -200),
+        );
+        final license = tester
+            .widget<Text>(find.byKey(const Key('aboutColorSymLicense')))
+            .data!;
+        expect(license, contains('CC BY-SA 4.0'));
+        expect(license, contains('© 2026 ColorSym'));
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('aboutSymbolLegend')),
+            matching: find.byType(ColorSymSymbol),
+          ),
+          findsNWidgets(11),
+        );
         expect(tester.takeException(), isNull);
       });
     }

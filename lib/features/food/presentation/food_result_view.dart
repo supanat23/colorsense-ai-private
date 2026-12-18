@@ -33,7 +33,7 @@ final foodPipelineProvider = Provider<AnalysisPipeline>(
 
 final ripenessAnalyzerProvider = Provider((ref) => const RipenessAnalyzer());
 
-/// ชื่อกลุ่มสี (มาจากสีอ้างอิง เพื่อให้ตรงกับชื่อที่แสดงคู่กับ ColorADD)
+/// ชื่อกลุ่มสี (มาจากสีอ้างอิง เพื่อให้ตรงกับชื่อที่แสดงคู่กับ ColorSym)
 String classNames(
   List<String> ids,
   FoodType food,

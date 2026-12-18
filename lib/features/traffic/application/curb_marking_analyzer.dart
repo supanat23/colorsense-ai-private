@@ -19,7 +19,7 @@ class CurbMarkingResult {
   /// สัดส่วนของแต่ละสีในกรอบเล็ง
   final Map<CurbColor, double> shares;
 
-  /// สีที่ประกอบเป็นเครื่องหมายนี้ (ใช้แสดงชื่อสีพร้อม ColorADD)
+  /// สีที่ประกอบเป็นเครื่องหมายนี้ (ใช้แสดงชื่อสีพร้อม ColorSym)
   List<CurbColor> get colors => switch (marking) {
     CurbMarking.redWhite => const [CurbColor.red, CurbColor.white],
     CurbMarking.yellowWhite => const [CurbColor.yellow, CurbColor.white],

@@ -351,7 +351,7 @@ class _HistoryTile extends ConsumerWidget {
       nameEn: e.summaryEn,
       hex: e.color?.hex ?? '#000000',
       family: 'unknown',
-      colorAddCode: 'unknown',
+      colorSymCode: 'unknown',
     );
   }
 }

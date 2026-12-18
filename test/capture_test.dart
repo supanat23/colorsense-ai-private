@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:colorsense_ai/core/api/online_ai_client.dart';
 import 'package:colorsense_ai/core/ai/ai_mode.dart';
-import 'package:colorsense_ai/core/accessibility/coloradd_symbol.dart';
+import 'package:colorsense_ai/core/accessibility/colorsym_symbol.dart';
 import 'package:colorsense_ai/features/food/application/ripeness_rules.dart';
 import 'package:colorsense_ai/core/accessibility/color_name_label.dart';
 import 'package:colorsense_ai/core/accessibility/tts_service.dart';
@@ -79,7 +79,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const Key('colorNameLabel')),
-          matching: find.byType(ColorAddSymbol),
+          matching: find.byType(ColorSymSymbol),
         ),
         findsOneWidget,
       );
@@ -395,7 +395,7 @@ void main() {
 
   group('จับคู่สีเสื้อผ้า (Screen 07)', () {
     testWidgets(
-      'สีเด่นกลางภาพ + ชุดสี 4 ชุดที่มี ColorADD + บันทึกลง fashion_analysis',
+      'สีเด่นกลางภาพ + ชุดสี 4 ชุดที่มี ColorSym + บันทึกลง fashion_analysis',
       (tester) async {
         final h = await openCapture(tester, path: '/fashion', language: 'th');
         await tester.tap(find.byKey(const Key('galleryButton')));
@@ -426,9 +426,9 @@ void main() {
           );
           expect(labels, findsWidgets, reason: rule);
           expect(
-            find.descendant(of: card, matching: find.byType(ColorAddSymbol)),
+            find.descendant(of: card, matching: find.byType(ColorSymSymbol)),
             findsNWidgets(tester.widgetList(labels).length),
-            reason: 'ทุกชื่อสีมี ColorADD ($rule)',
+            reason: 'ทุกชื่อสีมี ColorSym ($rule)',
           );
         }
 
@@ -549,7 +549,7 @@ void main() {
         expect(
           find.descendant(
             of: find.byKey(const Key('signalResult')),
-            matching: find.byType(ColorAddSymbol),
+            matching: find.byType(ColorSymSymbol),
           ),
           findsOneWidget,
         );
@@ -708,7 +708,7 @@ void main() {
       expect(stage(tester), 'Overripe');
     });
 
-    testWidgets('เนื้อหมู: สีที่วัดได้ (ColorADD) + รายการตรวจเอง + บันทึก', (
+    testWidgets('เนื้อหมู: สีที่วัดได้ (ColorSym) + รายการตรวจเอง + บันทึก', (
       tester,
     ) async {
       final h = await openCapture(
@@ -721,7 +721,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const Key('meatColorLabel')),
-          matching: find.byType(ColorAddSymbol),
+          matching: find.byType(ColorSymSymbol),
         ),
         findsOneWidget,
       );

@@ -99,7 +99,7 @@ Future<void> seedDatabase(
               l: ref.lab.l,
               a: ref.lab.a,
               b: ref.lab.b,
-              coloraddCode: ref.colorAddCode,
+              colorsymCode: ref.colorSymCode,
               family: ref.family,
             ),
         ]);

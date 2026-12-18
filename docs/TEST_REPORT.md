@@ -37,7 +37,7 @@ commit ที่ทดสอบ: Phase 17 (ต่อจาก af4948e)
 
 | ประเภท | Test Case | ผล | หลักฐาน / หมายเหตุ |
 |---|---|---|---|
-| Functional | กระดาษสีแดงล้วน | ⚠️ | ภาพตัวอย่างใน assets ได้ตระกูลแดง + HEX + RGB + ColorADD (`test_plan_cases_test`) แต่ยังไม่ได้ถ่ายกระดาษจริงด้วยกล้อง |
+| Functional | กระดาษสีแดงล้วน | ⚠️ | ภาพตัวอย่างใน assets ได้ตระกูลแดง + HEX + RGB + ColorSym (`test_plan_cases_test`) แต่ยังไม่ได้ถ่ายกระดาษจริงด้วยกล้อง |
 | Functional | บันทึกแล้วเปิดประวัติ | ✅ | `history_test` (ล่าสุดอยู่บนสุด), `app_flow_test` |
 | UI | ทุกหน้าที่ fontScale 1.6 | ✅ | `theme_matrix_test` และ test fontScale 1.6 ของทุกหน้าจอเดิม |
 | Camera | ปฏิเสธสิทธิ์กล้อง | ⚠️ | `capture_test` ด้วย permission ปลอม ยังไม่ได้ทดสอบหน้าต่างขอสิทธิ์ของ Android/iOS จริง |
@@ -51,7 +51,7 @@ commit ที่ทดสอบ: Phase 17 (ต่อจาก af4948e)
 | Database | ลบรายการที่มีภาพ | ✅ | `database_test`, `history_test` |
 | Database | migrate schema 1 → 2 | ✅ | `database_test` (ไฟล์เวอร์ชัน 1 อัปเกรดแล้วข้อมูลยังอยู่) |
 | Accessibility | TalkBack/VoiceOver บน Dashboard | ⚠️ | `accessibility_test` ตรวจ label และขนาดแตะผ่าน guideline ของ flutter_test ยังไม่ได้เปิด TalkBack/VoiceOver ฟังจริง |
-| Accessibility | ColorADD ทุกจุดที่แสดงชื่อสี | ⚠️ | `coloradd_test` ตรวจว่าทุกชื่อสีอยู่ใน `ColorNameLabel` แต่ **ยังไม่มีรูปสัญลักษณ์ ColorADD จริง** (รอไฟล์คู่มือจาก ColorADD ทั้ง 26 code แสดงเป็นกรอบว่าง) |
+| Accessibility | ColorSym ทุกจุดที่แสดงชื่อสี | ✅ | `colorsym_test`: ทุกชื่อสีอยู่ใน `ColorNameLabel` พร้อมสัญลักษณ์ ColorSym จากไฟล์ SVG ต้นฉบับ 11 ตัว ทุกสีอ้างอิงมี code ไม่มีที่ขาด (ยังไม่ได้ดูบนมือถือจริง) |
 | Performance | วิเคราะห์ 20 ครั้ง เครื่องเก่า/ใหม่ | ⏳ | ยังไม่มีผล ต้องรันบนมือถือจริงแล้วดูหน้าสถิติ |
 | Vision Profile | สลับครบ 5 โปรไฟล์ | ✅ | `theme_test`, `onboarding_test` |
 | Dark/Light | สลับโหมดในแต่ละโปรไฟล์ | ✅ | `test_plan_cases_test`: HEX/RGB ของผลเหมือนกันทั้ง 10 ธีม |
@@ -67,7 +67,7 @@ commit ที่ทดสอบ: Phase 17 (ต่อจาก af4948e)
 2. **Integration test บนเครื่องจริง** เขียนแล้วแต่ยังไม่ได้รัน
 3. **iOS** ยังไม่ได้ build หรือทดสอบเลย (ต้องใช้ Mac)
 4. **ความแม่นยำ AI** (20 สี, ไฟจราจรจริง) และ **ประสิทธิภาพ** ยังไม่มีตัวเลข
-5. **ColorADD** ยังไม่มีรูปสัญลักษณ์ รอไฟล์คู่มือ
+5. **ColorSym** ไม่มีสัญลักษณ์แยกสีอ่อน/เข้ม สีเข้ม-อ่อนของตระกูลเดียวกันใช้สัญลักษณ์เดียวกัน ชื่อสีที่แสดงคู่กันบอกระดับ
 6. **Online AI** ตัว server (`server/`) ยังไม่ได้ typecheck, รัน test หรือ deploy (ไม่มี Node.js บนเครื่องนี้) ส่วนแอปทดสอบกับ client ปลอมเท่านั้น
 7. **แบบคัดกรองสายตา** แผ่นภาพสร้างจากโค้ด ไม่ได้ผ่านการรับรองทางคลินิก
 8. **APK เซ็นด้วย debug key** ใช้ติดตั้งทดสอบได้ แต่ส่งขึ้น Play Store ไม่ได้ ต้องสร้าง keystore ของตัวเองก่อน
