@@ -6,7 +6,9 @@ import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/accessibility/color_name_label.dart';
+import '../../../core/ai/ai_mode.dart';
 import '../../../core/ai/analysis_pipeline.dart';
+import '../../../core/metrics/metrics_service.dart';
 import '../../../core/ai/offline/color_classifier.dart';
 import '../../../core/theme/color_tokens.dart';
 import '../../../core/widgets/app_button.dart';
@@ -78,9 +80,15 @@ class _FashionResultViewState extends ConsumerState<FashionResultView> {
   AnalysisResult _analyze() {
     final pipeline = ref.read(fashionPipelineProvider);
     final p = _point;
-    return p == null
-        ? pipeline.analyzeDominant(widget.image)
-        : pipeline.analyze(widget.image, p.dx, p.dy);
+    return ref
+        .read(metricsServiceProvider)
+        .measure(
+          'fashion',
+          AiMode.offline.name,
+          () => p == null
+              ? pipeline.analyzeDominant(widget.image)
+              : pipeline.analyze(widget.image, p.dx, p.dy),
+        );
   }
 
   List<OutfitSuggestion> _suggest() => ref

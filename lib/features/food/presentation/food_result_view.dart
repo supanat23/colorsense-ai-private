@@ -8,7 +8,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/accessibility/color_name_label.dart';
 import '../../../core/accessibility/thai_voice_help.dart';
 import '../../../core/accessibility/tts_service.dart';
+import '../../../core/ai/ai_mode.dart';
 import '../../../core/ai/analysis_pipeline.dart';
+import '../../../core/metrics/metrics_service.dart';
 import '../../../core/ai/offline/color_classifier.dart';
 import '../../../core/storage/settings_store.dart';
 import '../../../core/theme/color_tokens.dart';
@@ -120,14 +122,30 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
   }
 
   void _analyze() {
-    _color = ref
-        .read(foodPipelineProvider)
-        .analyze(widget.image, _point.dx, _point.dy);
-    _ripeness = _isMeat
-        ? null
-        : ref
-              .read(ripenessAnalyzerProvider)
-              .analyze(widget.image, widget.food, cx: _point.dx, cy: _point.dy);
+    final metrics = ref.read(metricsServiceProvider);
+    final mode = AiMode.offline.name;
+    _ripeness = null;
+    if (_isMeat) {
+      // เนื้อหมูรุ่นแรกวัดสีอย่างเดียว: จับเวลาการวัดสี
+      _color = metrics.measure(
+        'food',
+        mode,
+        () => ref
+            .read(foodPipelineProvider)
+            .analyze(widget.image, _point.dx, _point.dy),
+      );
+    } else {
+      _color = ref
+          .read(foodPipelineProvider)
+          .analyze(widget.image, _point.dx, _point.dy);
+      _ripeness = metrics.measure(
+        'food',
+        mode,
+        () => ref
+            .read(ripenessAnalyzerProvider)
+            .analyze(widget.image, widget.food, cx: _point.dx, cy: _point.dy),
+      );
+    }
   }
 
   void _changed() {

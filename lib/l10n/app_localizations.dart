@@ -2122,6 +2122,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{food}. Measured color: {color}. Please check the smell, texture, expiry date and storage yourself.'**
   String foodSpokenMeat(String food, String color);
+
+  /// No description provided for @metricsConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep usage statistics on this device?'**
+  String get metricsConsentTitle;
+
+  /// No description provided for @metricsConsentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This helps measure how fast and accurate the app is. Only processing times, how often each feature is used, whether voice commands worked, and a rough device model are kept.\n\nNo photos, spoken words or personal details are kept. The data stays on this device unless you export a CSV yourself, and you can turn it off any time in Settings.'**
+  String get metricsConsentBody;
+
+  /// No description provided for @metricsConsentAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get metricsConsentAllow;
+
+  /// No description provided for @metricsConsentDeny.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t allow'**
+  String get metricsConsentDeny;
+
+  /// No description provided for @settingsUsageStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage statistics'**
+  String get settingsUsageStats;
+
+  /// No description provided for @settingsUsageStatsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis times, counts and CSV export'**
+  String get settingsUsageStatsHint;
+
+  /// No description provided for @statsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage statistics'**
+  String get statsTitle;
+
+  /// No description provided for @statsOffNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics are off. Nothing new is recorded.'**
+  String get statsOffNotice;
+
+  /// No description provided for @statsOnNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics are kept on this device, with no photos, spoken words or personal details.'**
+  String get statsOnNotice;
+
+  /// No description provided for @statsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No statistics yet'**
+  String get statsEmpty;
+
+  /// No description provided for @statsTimingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis time'**
+  String get statsTimingTitle;
+
+  /// No description provided for @statsTimingRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} times · mean {mean} ms · median {median} ms · max {max} ms'**
+  String statsTimingRow(int count, String mean, String median, int max);
+
+  /// No description provided for @statsSuccessRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{success} of {count} succeeded'**
+  String statsSuccessRow(int success, int count);
+
+  /// No description provided for @statsFeatureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Times each feature was opened'**
+  String get statsFeatureTitle;
+
+  /// No description provided for @statsTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} times'**
+  String statsTimes(int count);
+
+  /// No description provided for @statsVoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice commands'**
+  String get statsVoiceTitle;
+
+  /// No description provided for @statsVoiceRate.
+  ///
+  /// In en, this message translates to:
+  /// **'{success} of {total} succeeded ({percent}%)'**
+  String statsVoiceRate(int success, int total, int percent);
+
+  /// No description provided for @statsVoiceNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No voice commands yet'**
+  String get statsVoiceNone;
+
+  /// No description provided for @statsOtherTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Other use'**
+  String get statsOtherTitle;
+
+  /// No description provided for @statsAppOpens.
+  ///
+  /// In en, this message translates to:
+  /// **'App opened {count} times'**
+  String statsAppOpens(int count);
+
+  /// No description provided for @statsOrbUses.
+  ///
+  /// In en, this message translates to:
+  /// **'CS Orb used {count} times'**
+  String statsOrbUses(int count);
+
+  /// No description provided for @statsProfileChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Vision profile changed {count} times'**
+  String statsProfileChanges(int count);
+
+  /// No description provided for @statsDeviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Device (rough details)'**
+  String get statsDeviceTitle;
+
+  /// No description provided for @statsDeviceRam.
+  ///
+  /// In en, this message translates to:
+  /// **'About {ram} GB RAM'**
+  String statsDeviceRam(int ram);
+
+  /// No description provided for @statsDeviceUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No device details yet'**
+  String get statsDeviceUnknown;
+
+  /// No description provided for @statsFeatureCurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Curb marking'**
+  String get statsFeatureCurb;
+
+  /// No description provided for @statsExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export CSV'**
+  String get statsExport;
+
+  /// No description provided for @statsExportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You choose where it goes, using your phone\'s share menu.'**
+  String get statsExportHint;
+
+  /// No description provided for @statsExportSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'ColorSense AI usage statistics'**
+  String get statsExportSubject;
+
+  /// No description provided for @statsExportError.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed'**
+  String get statsExportError;
+
+  /// No description provided for @statsClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear statistics'**
+  String get statsClear;
+
+  /// No description provided for @statsClearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all statistics?'**
+  String get statsClearTitle;
+
+  /// No description provided for @statsClearBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes all analysis times and usage events. Your analysis history is kept. This can\'t be undone.'**
+  String get statsClearBody;
+
+  /// No description provided for @statsCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics cleared'**
+  String get statsCleared;
 }
 
 class _AppLocalizationsDelegate

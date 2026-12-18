@@ -1162,4 +1162,126 @@ class AppLocalizationsTh extends AppLocalizations {
   String foodSpokenMeat(String food, String color) {
     return '$food สีที่วัดได้คือ $color โปรดตรวจกลิ่น ผิวสัมผัส วันหมดอายุ และการเก็บรักษาด้วยตนเอง';
   }
+
+  @override
+  String get metricsConsentTitle => 'เก็บสถิติการใช้งานในเครื่องไหม';
+
+  @override
+  String get metricsConsentBody =>
+      'ช่วยให้วัดความเร็วและความแม่นยำของแอปได้ โดยเก็บเฉพาะเวลาประมวลผล จำนวนครั้งที่ใช้แต่ละฟีเจอร์ ผลของคำสั่งเสียง (สำเร็จหรือไม่) และรุ่นเครื่องแบบคร่าว ๆ\n\nไม่เก็บภาพ ข้อความที่พูด หรือข้อมูลที่ระบุตัวคุณ ข้อมูลอยู่ในเครื่องนี้เท่านั้น จะออกจากเครื่องเมื่อคุณกดส่งออก CSV เอง และปิดได้ตลอดเวลาในหน้าตั้งค่า';
+
+  @override
+  String get metricsConsentAllow => 'อนุญาต';
+
+  @override
+  String get metricsConsentDeny => 'ไม่อนุญาต';
+
+  @override
+  String get settingsUsageStats => 'สถิติการใช้งาน';
+
+  @override
+  String get settingsUsageStatsHint => 'เวลาวิเคราะห์ จำนวนครั้ง และส่งออก CSV';
+
+  @override
+  String get statsTitle => 'สถิติการใช้งาน';
+
+  @override
+  String get statsOffNotice => 'การเก็บสถิติปิดอยู่ จะไม่มีการบันทึกเพิ่ม';
+
+  @override
+  String get statsOnNotice =>
+      'กำลังเก็บสถิติในเครื่องนี้ ไม่มีภาพ ข้อความที่พูด หรือข้อมูลระบุตัวตน';
+
+  @override
+  String get statsEmpty => 'ยังไม่มีสถิติ';
+
+  @override
+  String get statsTimingTitle => 'เวลาวิเคราะห์';
+
+  @override
+  String statsTimingRow(int count, String mean, String median, int max) {
+    return '$count ครั้ง · เฉลี่ย $mean ms · มัธยฐาน $median ms · สูงสุด $max ms';
+  }
+
+  @override
+  String statsSuccessRow(int success, int count) {
+    return 'สำเร็จ $success จาก $count ครั้ง';
+  }
+
+  @override
+  String get statsFeatureTitle => 'จำนวนครั้งที่เปิดแต่ละฟีเจอร์';
+
+  @override
+  String statsTimes(int count) {
+    return '$count ครั้ง';
+  }
+
+  @override
+  String get statsVoiceTitle => 'คำสั่งเสียง';
+
+  @override
+  String statsVoiceRate(int success, int total, int percent) {
+    return 'สำเร็จ $success จาก $total ครั้ง ($percent%)';
+  }
+
+  @override
+  String get statsVoiceNone => 'ยังไม่เคยใช้คำสั่งเสียง';
+
+  @override
+  String get statsOtherTitle => 'การใช้งานอื่น';
+
+  @override
+  String statsAppOpens(int count) {
+    return 'เปิดแอป $count ครั้ง';
+  }
+
+  @override
+  String statsOrbUses(int count) {
+    return 'ใช้ CS Orb $count ครั้ง';
+  }
+
+  @override
+  String statsProfileChanges(int count) {
+    return 'เปลี่ยนโปรไฟล์การมองเห็น $count ครั้ง';
+  }
+
+  @override
+  String get statsDeviceTitle => 'อุปกรณ์ (ข้อมูลแบบคร่าว ๆ)';
+
+  @override
+  String statsDeviceRam(int ram) {
+    return 'RAM ประมาณ $ram GB';
+  }
+
+  @override
+  String get statsDeviceUnknown => 'ยังไม่มีข้อมูลอุปกรณ์';
+
+  @override
+  String get statsFeatureCurb => 'ขอบทางเท้า';
+
+  @override
+  String get statsExport => 'ส่งออก CSV';
+
+  @override
+  String get statsExportHint =>
+      'เลือกเองว่าจะส่งไปที่ใด ผ่านเมนูแชร์ของเครื่อง';
+
+  @override
+  String get statsExportSubject => 'สถิติการใช้งาน ColorSense AI';
+
+  @override
+  String get statsExportError => 'ส่งออกไม่สำเร็จ';
+
+  @override
+  String get statsClear => 'ล้างสถิติ';
+
+  @override
+  String get statsClearTitle => 'ล้างสถิติทั้งหมด?';
+
+  @override
+  String get statsClearBody =>
+      'ลบเวลาวิเคราะห์และเหตุการณ์การใช้งานทั้งหมด ประวัติการวิเคราะห์ไม่ถูกลบ และย้อนกลับไม่ได้';
+
+  @override
+  String get statsCleared => 'ล้างสถิติแล้ว';
 }

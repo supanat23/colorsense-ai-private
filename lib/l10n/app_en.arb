@@ -597,5 +597,113 @@
         "type": "String"
       }
     }
-  }
+  },
+  "metricsConsentTitle": "Keep usage statistics on this device?",
+  "metricsConsentBody": "This helps measure how fast and accurate the app is. Only processing times, how often each feature is used, whether voice commands worked, and a rough device model are kept.\n\nNo photos, spoken words or personal details are kept. The data stays on this device unless you export a CSV yourself, and you can turn it off any time in Settings.",
+  "metricsConsentAllow": "Allow",
+  "metricsConsentDeny": "Don't allow",
+  "settingsUsageStats": "Usage statistics",
+  "settingsUsageStatsHint": "Analysis times, counts and CSV export",
+  "statsTitle": "Usage statistics",
+  "statsOffNotice": "Statistics are off. Nothing new is recorded.",
+  "statsOnNotice": "Statistics are kept on this device, with no photos, spoken words or personal details.",
+  "statsEmpty": "No statistics yet",
+  "statsTimingTitle": "Analysis time",
+  "statsTimingRow": "{count} times · mean {mean} ms · median {median} ms · max {max} ms",
+  "@statsTimingRow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "mean": {
+        "type": "String"
+      },
+      "median": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "statsSuccessRow": "{success} of {count} succeeded",
+  "@statsSuccessRow": {
+    "placeholders": {
+      "success": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsFeatureTitle": "Times each feature was opened",
+  "statsTimes": "{count} times",
+  "@statsTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsVoiceTitle": "Voice commands",
+  "statsVoiceRate": "{success} of {total} succeeded ({percent}%)",
+  "@statsVoiceRate": {
+    "placeholders": {
+      "success": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "statsVoiceNone": "No voice commands yet",
+  "statsOtherTitle": "Other use",
+  "statsAppOpens": "App opened {count} times",
+  "@statsAppOpens": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsOrbUses": "CS Orb used {count} times",
+  "@statsOrbUses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsProfileChanges": "Vision profile changed {count} times",
+  "@statsProfileChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsDeviceTitle": "Device (rough details)",
+  "statsDeviceRam": "About {ram} GB RAM",
+  "@statsDeviceRam": {
+    "placeholders": {
+      "ram": {
+        "type": "int"
+      }
+    }
+  },
+  "statsDeviceUnknown": "No device details yet",
+  "statsFeatureCurb": "Curb marking",
+  "statsExport": "Export CSV",
+  "statsExportHint": "You choose where it goes, using your phone's share menu.",
+  "statsExportSubject": "ColorSense AI usage statistics",
+  "statsExportError": "Export failed",
+  "statsClear": "Clear statistics",
+  "statsClearTitle": "Clear all statistics?",
+  "statsClearBody": "This deletes all analysis times and usage events. Your analysis history is kept. This can't be undone.",
+  "statsCleared": "Statistics cleared"
 }

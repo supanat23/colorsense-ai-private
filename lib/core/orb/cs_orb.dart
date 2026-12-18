@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../accessibility/tts_service.dart';
 import '../device/speech_input.dart';
+import '../metrics/metrics_service.dart';
 import '../navigation/feature_module.dart';
 import '../navigation/feature_registry.dart';
 import '../theme/color_tokens.dart';
@@ -133,8 +134,11 @@ class _CsOrbState extends ConsumerState<CsOrb>
   /// (แผงปิดไปแล้ว ใช้ context ของแผงต่อไม่ได้)
   Future<void> _openShortcuts() async {
     final router = GoRouter.of(context);
+    final metrics = ref.read(metricsServiceProvider);
+    unawaited(metrics.logEvent(MetricsEvent.orbTap));
     final shortcut = await showOrbShortcuts(context);
     if (shortcut == null || !mounted) return;
+    unawaited(metrics.logEvent(MetricsEvent.orbShortcut, feature: shortcut.id));
     if (shortcut.location case final location?) {
       router.push(location);
     } else {
@@ -150,12 +154,22 @@ class _CsOrbState extends ConsumerState<CsOrb>
     final router = GoRouter.of(context);
     final orb = ref.read(orbActivityProvider.notifier);
     final voice = ref.read(voiceCommandRouterProvider);
+    final metrics = ref.read(metricsServiceProvider);
+    unawaited(metrics.logEvent(MetricsEvent.orbVoice));
 
     await ref.read(ttsServiceProvider).stop();
     orb.set(OrbState.listening);
     final result = await voice.listen(languageCode: lang);
     if (!mounted) return;
     orb.set(OrbState.processing);
+    // บันทึกเฉพาะผลและ id ของคำสั่ง ไม่เก็บข้อความที่พูด
+    unawaited(
+      metrics.logEvent(
+        MetricsEvent.voiceCommand,
+        feature: result.match?.command.id,
+        value: result.outcome == VoiceOutcome.matched ? 1 : 0,
+      ),
+    );
     switch (result.outcome) {
       case VoiceOutcome.matched:
         orb.clear();

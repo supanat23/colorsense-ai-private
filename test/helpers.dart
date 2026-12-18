@@ -64,7 +64,11 @@ Future<ProviderContainer> makeContainer({
   NetworkStatus? network,
 }) async {
   final store = await makeSettingsStore(
-    initial: {'settings.onboardingDone': onboarded, ...prefs},
+    initial: {
+      'settings.onboardingDone': onboarded,
+      'settings.metricsConsentAsked': true,
+      ...prefs,
+    },
     reset: resetPrefs,
   );
   return ProviderContainer(

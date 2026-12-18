@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/metrics/metrics_consent.dart';
 import '../../core/navigation/feature_registry.dart';
 import '../../core/theme/color_tokens.dart';
 import '../../core/theme/theme_providers.dart';
@@ -28,71 +29,76 @@ class DashboardPage extends ConsumerWidget {
     final primary = registry.primaryAction;
     final more = registry.collapsedModules;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.appTitle)),
-      body: ListView(
-        key: const Key('dashboardList'),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, orbSpace),
-        children: [
-          AppCard(
-            key: const Key('currentProfileCard'),
-            onTap: () => context.push('/vision-profile'),
-            child: Row(
-              children: [
-                Icon(Icons.visibility_outlined, color: t.primary),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    l10n.dashboardCurrentProfile(
-                      visionProfileLabel(l10n, profile),
+    return MetricsConsentGate(
+      child: Scaffold(
+        appBar: AppBar(title: Text(l10n.appTitle)),
+        body: ListView(
+          key: const Key('dashboardList'),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, orbSpace),
+          children: [
+            AppCard(
+              key: const Key('currentProfileCard'),
+              onTap: () => context.push('/vision-profile'),
+              child: Row(
+                children: [
+                  Icon(Icons.visibility_outlined, color: t.primary),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      l10n.dashboardCurrentProfile(
+                        visionProfileLabel(l10n, profile),
+                      ),
                     ),
                   ),
-                ),
-                Icon(Icons.chevron_right, color: t.textSecondary),
-              ],
+                  Icon(Icons.chevron_right, color: t.textSecondary),
+                ],
+              ),
             ),
-          ),
-          if (primary != null) ...[
-            const SizedBox(height: 16),
-            AppButton(
-              key: const Key('primaryActionButton'),
-              label: primary.title(l10n),
-              icon: primary.icon,
-              large: true,
-              expand: true,
-              onPressed: () => context.push(primary.location),
-            ),
+            if (primary != null) ...[
+              const SizedBox(height: 16),
+              AppButton(
+                key: const Key('primaryActionButton'),
+                label: primary.title(l10n),
+                icon: primary.icon,
+                large: true,
+                expand: true,
+                onPressed: () => context.push(primary.location),
+              ),
+            ],
+            SectionHeader(l10n.dashboardMainMenu),
+            for (final m in registry.dashboardModules) ...[
+              AppCardTile(
+                key: Key('dashboardCard_${m.id}'),
+                icon: m.icon,
+                title: m.title(l10n),
+                subtitle: m.subtitle(l10n),
+                onTap: () => context.push(m.location),
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (more.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              CollapsibleMenu(
+                title: l10n.dashboardMoreMenu,
+                children: [
+                  for (final m in more)
+                    ListTile(
+                      key: Key('moreMenu_${m.id}'),
+                      minTileHeight: 48,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(m.icon, color: t.primary),
+                      title: Text(m.title(l10n)),
+                      trailing: Icon(
+                        Icons.chevron_right,
+                        color: t.textSecondary,
+                      ),
+                      onTap: () => context.push(m.location),
+                    ),
+                ],
+              ),
+            ],
           ],
-          SectionHeader(l10n.dashboardMainMenu),
-          for (final m in registry.dashboardModules) ...[
-            AppCardTile(
-              key: Key('dashboardCard_${m.id}'),
-              icon: m.icon,
-              title: m.title(l10n),
-              subtitle: m.subtitle(l10n),
-              onTap: () => context.push(m.location),
-            ),
-            const SizedBox(height: 12),
-          ],
-          if (more.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            CollapsibleMenu(
-              title: l10n.dashboardMoreMenu,
-              children: [
-                for (final m in more)
-                  ListTile(
-                    key: Key('moreMenu_${m.id}'),
-                    minTileHeight: 48,
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(m.icon, color: t.primary),
-                    title: Text(m.title(l10n)),
-                    trailing: Icon(Icons.chevron_right, color: t.textSecondary),
-                    onTap: () => context.push(m.location),
-                  ),
-              ],
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }

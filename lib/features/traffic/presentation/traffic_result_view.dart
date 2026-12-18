@@ -10,6 +10,7 @@ import '../../../core/accessibility/thai_voice_help.dart';
 import '../../../core/accessibility/tts_service.dart';
 import '../../../core/ai/ai_mode.dart';
 import '../../../core/ai/offline/color_classifier.dart';
+import '../../../core/metrics/metrics_service.dart';
 import '../../../core/storage/settings_store.dart';
 import '../../../core/theme/color_tokens.dart';
 import '../../../core/widgets/app_button.dart';
@@ -109,7 +110,6 @@ class _TrafficResultViewState extends ConsumerState<TrafficResultView> {
   Offset _point = const Offset(0.5, 0.5);
   late TrafficSignalResult _signal;
   late CurbMarkingResult _curb;
-  int _durationMs = 0;
   bool _saveImage = false;
   bool _saving = false;
   bool _saved = false;
@@ -143,14 +143,22 @@ class _TrafficResultViewState extends ConsumerState<TrafficResultView> {
   }
 
   void _analyze() {
-    final sw = Stopwatch()..start();
-    _signal = ref
-        .read(trafficSignalClassifierProvider)
-        .classify(widget.image, cx: _point.dx, cy: _point.dy);
-    _curb = ref
-        .read(curbMarkingAnalyzerProvider)
-        .analyze(widget.image, cx: _point.dx, cy: _point.dy);
-    _durationMs = sw.elapsedMilliseconds;
+    final metrics = ref.read(metricsServiceProvider);
+    const mode = 'offline';
+    _signal = metrics.measure(
+      'traffic',
+      mode,
+      () => ref
+          .read(trafficSignalClassifierProvider)
+          .classify(widget.image, cx: _point.dx, cy: _point.dy),
+    );
+    _curb = metrics.measure(
+      'traffic_curb',
+      mode,
+      () => ref
+          .read(curbMarkingAnalyzerProvider)
+          .analyze(widget.image, cx: _point.dx, cy: _point.dy),
+    );
   }
 
   void _changed() {
@@ -201,7 +209,6 @@ class _TrafficResultViewState extends ConsumerState<TrafficResultView> {
             source: AiMode.offline.name,
             summaryTh: _summary(lookupAppLocalizations(const Locale('th'))),
             summaryEn: _summary(lookupAppLocalizations(const Locale('en'))),
-            durationMs: _durationMs,
             saveImage: _saveImage,
             imageBytes: widget.bytes,
           );

@@ -1169,4 +1169,126 @@ class AppLocalizationsEn extends AppLocalizations {
   String foodSpokenMeat(String food, String color) {
     return '$food. Measured color: $color. Please check the smell, texture, expiry date and storage yourself.';
   }
+
+  @override
+  String get metricsConsentTitle => 'Keep usage statistics on this device?';
+
+  @override
+  String get metricsConsentBody =>
+      'This helps measure how fast and accurate the app is. Only processing times, how often each feature is used, whether voice commands worked, and a rough device model are kept.\n\nNo photos, spoken words or personal details are kept. The data stays on this device unless you export a CSV yourself, and you can turn it off any time in Settings.';
+
+  @override
+  String get metricsConsentAllow => 'Allow';
+
+  @override
+  String get metricsConsentDeny => 'Don\'t allow';
+
+  @override
+  String get settingsUsageStats => 'Usage statistics';
+
+  @override
+  String get settingsUsageStatsHint => 'Analysis times, counts and CSV export';
+
+  @override
+  String get statsTitle => 'Usage statistics';
+
+  @override
+  String get statsOffNotice => 'Statistics are off. Nothing new is recorded.';
+
+  @override
+  String get statsOnNotice =>
+      'Statistics are kept on this device, with no photos, spoken words or personal details.';
+
+  @override
+  String get statsEmpty => 'No statistics yet';
+
+  @override
+  String get statsTimingTitle => 'Analysis time';
+
+  @override
+  String statsTimingRow(int count, String mean, String median, int max) {
+    return '$count times · mean $mean ms · median $median ms · max $max ms';
+  }
+
+  @override
+  String statsSuccessRow(int success, int count) {
+    return '$success of $count succeeded';
+  }
+
+  @override
+  String get statsFeatureTitle => 'Times each feature was opened';
+
+  @override
+  String statsTimes(int count) {
+    return '$count times';
+  }
+
+  @override
+  String get statsVoiceTitle => 'Voice commands';
+
+  @override
+  String statsVoiceRate(int success, int total, int percent) {
+    return '$success of $total succeeded ($percent%)';
+  }
+
+  @override
+  String get statsVoiceNone => 'No voice commands yet';
+
+  @override
+  String get statsOtherTitle => 'Other use';
+
+  @override
+  String statsAppOpens(int count) {
+    return 'App opened $count times';
+  }
+
+  @override
+  String statsOrbUses(int count) {
+    return 'CS Orb used $count times';
+  }
+
+  @override
+  String statsProfileChanges(int count) {
+    return 'Vision profile changed $count times';
+  }
+
+  @override
+  String get statsDeviceTitle => 'Device (rough details)';
+
+  @override
+  String statsDeviceRam(int ram) {
+    return 'About $ram GB RAM';
+  }
+
+  @override
+  String get statsDeviceUnknown => 'No device details yet';
+
+  @override
+  String get statsFeatureCurb => 'Curb marking';
+
+  @override
+  String get statsExport => 'Export CSV';
+
+  @override
+  String get statsExportHint =>
+      'You choose where it goes, using your phone\'s share menu.';
+
+  @override
+  String get statsExportSubject => 'ColorSense AI usage statistics';
+
+  @override
+  String get statsExportError => 'Export failed';
+
+  @override
+  String get statsClear => 'Clear statistics';
+
+  @override
+  String get statsClearTitle => 'Clear all statistics?';
+
+  @override
+  String get statsClearBody =>
+      'This deletes all analysis times and usage events. Your analysis history is kept. This can\'t be undone.';
+
+  @override
+  String get statsCleared => 'Statistics cleared';
 }

@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../ai/ai_mode.dart';
 import '../theme/vision_profile.dart';
+import '../metrics/metrics_service.dart';
 import 'app_settings.dart';
 
 /// อ่าน/เขียนการตั้งค่าลงเครื่องด้วย shared_preferences
@@ -25,7 +26,9 @@ class SettingsStore {
   static const _autoSpeak = 'settings.autoSpeak';
   static const _aiMode = 'settings.aiMode';
   static const _metricsEnabled = 'settings.metricsEnabled';
+  static const _metricsConsentAsked = 'settings.metricsConsentAsked';
   static const _onboardingDone = 'settings.onboardingDone';
+  static const _metricsDevice = 'metrics.device';
 
   static const supportedLanguages = ['th', 'en'];
 
@@ -62,9 +65,16 @@ class SettingsStore {
       autoSpeak: _prefs.getBool(_autoSpeak) ?? d.autoSpeak,
       aiMode: _enum(AiMode.values, _prefs.getString(_aiMode), d.aiMode),
       metricsEnabled: _prefs.getBool(_metricsEnabled) ?? d.metricsEnabled,
+      metricsConsentAsked:
+          _prefs.getBool(_metricsConsentAsked) ?? d.metricsConsentAsked,
       onboardingDone: _prefs.getBool(_onboardingDone) ?? d.onboardingDone,
     );
   }
+
+  /// ข้อมูลอุปกรณ์แบบหยาบสำหรับสถิติ (JSON) เก็บครั้งเดียว
+  String? get metricsDevice => _prefs.getString(_metricsDevice);
+  Future<void> setMetricsDevice(String json) =>
+      _prefs.setString(_metricsDevice, json);
 
   /// ลบค่าทั้งหมดของแอปใน key-value storage
   Future<void> clear() => _prefs.clear();
@@ -84,6 +94,7 @@ class SettingsStore {
     await _prefs.setBool(_autoSpeak, s.autoSpeak);
     await _prefs.setString(_aiMode, s.aiMode.name);
     await _prefs.setBool(_metricsEnabled, s.metricsEnabled);
+    await _prefs.setBool(_metricsConsentAsked, s.metricsConsentAsked);
     await _prefs.setBool(_onboardingDone, s.onboardingDone);
   }
 }
@@ -117,8 +128,16 @@ class SettingsNotifier extends Notifier<AppSettings> {
       update((s) => s.copyWith(language: code));
   Future<void> setThemeMode(AppThemeMode m) =>
       update((s) => s.copyWith(themeMode: m));
-  Future<void> setVisionProfile(VisionProfile p) =>
-      update((s) => s.copyWith(visionProfile: p));
+  Future<void> setVisionProfile(VisionProfile p) async {
+    final changed = p != state.visionProfile;
+    await update((s) => s.copyWith(visionProfile: p));
+    if (changed) {
+      await ref
+          .read(metricsServiceProvider)
+          .logEvent(MetricsEvent.profileChange);
+    }
+  }
+
   Future<void> setAccent(NormalAccent a) =>
       update((s) => s.copyWith(accent: a));
   Future<void> setFontScale(double v) =>
@@ -128,7 +147,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
   Future<void> setAutoSpeak(bool v) => update((s) => s.copyWith(autoSpeak: v));
   Future<void> setAiMode(AiMode m) => update((s) => s.copyWith(aiMode: m));
   Future<void> setMetricsEnabled(bool v) =>
-      update((s) => s.copyWith(metricsEnabled: v));
+      update((s) => s.copyWith(metricsEnabled: v, metricsConsentAsked: true));
   Future<void> setOnboardingDone(bool v) =>
       update((s) => s.copyWith(onboardingDone: v));
 }

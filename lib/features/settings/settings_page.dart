@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/accessibility/thai_voice_help.dart';
 import '../../core/accessibility/tts_service.dart';
 import '../../core/ai/ai_mode.dart';
+import '../../core/metrics/metrics_service.dart';
 import '../../core/storage/app_settings.dart';
 import '../../core/storage/data_wipe_service.dart';
 import '../../core/storage/settings_store.dart';
@@ -207,7 +208,19 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               title: Text(l10n.settingsMetrics),
               subtitle: Text(l10n.settingsMetricsHint),
               value: s.metricsEnabled,
-              onChanged: _settings.setMetricsEnabled,
+              onChanged: (v) async {
+                await _settings.setMetricsEnabled(v);
+                if (v) {
+                  await ref.read(metricsServiceProvider).recordDeviceOnce();
+                }
+              },
+            ),
+            _NavTile(
+              key: const Key('usageStatsTile'),
+              icon: Icons.query_stats,
+              title: l10n.settingsUsageStats,
+              subtitle: l10n.settingsUsageStatsHint,
+              onTap: () => context.push('/settings/stats'),
             ),
             _NavTile(
               key: const Key('privacyPolicyTile'),

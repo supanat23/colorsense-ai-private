@@ -19,6 +19,7 @@ class AppSettings {
     this.autoSpeak = true,
     this.aiMode = AiMode.offline,
     this.metricsEnabled = false,
+    this.metricsConsentAsked = false,
     this.onboardingDone = false,
   });
 
@@ -36,6 +37,9 @@ class AppSettings {
   final bool autoSpeak;
   final AiMode aiMode;
   final bool metricsEnabled;
+
+  /// ถามความยินยอมเก็บสถิติแล้วหรือยัง (ถามครั้งแรกครั้งเดียว)
+  final bool metricsConsentAsked;
   final bool onboardingDone;
 
   static const Object _keep = Object();
@@ -50,6 +54,7 @@ class AppSettings {
     bool? autoSpeak,
     AiMode? aiMode,
     bool? metricsEnabled,
+    bool? metricsConsentAsked,
     bool? onboardingDone,
   }) {
     return AppSettings(
@@ -64,6 +69,7 @@ class AppSettings {
       autoSpeak: autoSpeak ?? this.autoSpeak,
       aiMode: aiMode ?? this.aiMode,
       metricsEnabled: metricsEnabled ?? this.metricsEnabled,
+      metricsConsentAsked: metricsConsentAsked ?? this.metricsConsentAsked,
       onboardingDone: onboardingDone ?? this.onboardingDone,
     );
   }
@@ -80,6 +86,7 @@ class AppSettings {
       other.autoSpeak == autoSpeak &&
       other.aiMode == aiMode &&
       other.metricsEnabled == metricsEnabled &&
+      other.metricsConsentAsked == metricsConsentAsked &&
       other.onboardingDone == onboardingDone;
 
   @override
@@ -93,6 +100,7 @@ class AppSettings {
     autoSpeak,
     aiMode,
     metricsEnabled,
+    metricsConsentAsked,
     onboardingDone,
   );
 }

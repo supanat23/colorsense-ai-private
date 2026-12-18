@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../metrics/metrics_service.dart';
 import '../orb/cs_orb.dart';
 import '../storage/settings_store.dart';
 import 'feature_registry.dart';
@@ -64,6 +65,51 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ref.watch(featureRegistryProvider),
     isOnboardingDone: () => ref.read(settingsProvider).onboardingDone,
   );
-  ref.onDispose(router.dispose);
+  final registry = ref.read(featureRegistryProvider);
+  String? lastFeature;
+  void onRoute() {
+    final path = topRoutePath(router.routerDelegate.currentConfiguration);
+    final feature = featureIdForPath(registry, path);
+    if (feature == null || feature == lastFeature) return;
+    lastFeature = feature;
+    ref
+        .read(metricsServiceProvider)
+        .logEvent(MetricsEvent.featureOpen, feature: feature);
+  }
+
+  router.routerDelegate.addListener(onRoute);
+  ref.onDispose(() {
+    router.routerDelegate.removeListener(onRoute);
+    router.dispose();
+  });
   return router;
 });
+
+/// path ของหน้าบนสุด (รวมหน้าที่ push ซ้อนและหน้าใน ShellRoute)
+String topRoutePath(RouteMatchList config) {
+  if (config.matches.isEmpty) return config.uri.path;
+  RouteMatchBase last = config.matches.last;
+  while (last is ShellRouteMatch && last.matches.isNotEmpty) {
+    last = last.matches.last;
+  }
+  return last is ImperativeRouteMatch
+      ? last.matches.uri.path
+      : config.uri.path;
+}
+
+/// id ของฟีเจอร์ที่เป็นเจ้าของ [path] (ตำแหน่งยาวสุดที่ตรงก่อน) หรือ null
+String? featureIdForPath(FeatureRegistry registry, String path) {
+  String? best;
+  var bestLength = -1;
+  for (final m in registry.modules) {
+    final loc = m.location;
+    final hit = loc == '/'
+        ? path == '/'
+        : path == loc || path.startsWith('$loc/');
+    if (hit && loc.length > bestLength) {
+      best = m.id;
+      bestLength = loc.length;
+    }
+  }
+  return best;
+}

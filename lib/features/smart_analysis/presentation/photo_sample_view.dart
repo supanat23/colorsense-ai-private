@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/accessibility/thai_voice_help.dart';
 import '../../../core/accessibility/tts_service.dart';
+import '../../../core/ai/ai_mode.dart';
 import '../../../core/ai/analysis_pipeline.dart';
+import '../../../core/metrics/metrics_service.dart';
 import '../../../core/storage/settings_store.dart';
 import '../../history/data/analysis_history_repository.dart';
 import '../../../core/theme/color_tokens.dart';
@@ -93,8 +95,15 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
     }
   }
 
-  AnalysisResult _analyze(Offset p) =>
-      ref.read(analysisPipelineProvider).analyze(widget.image, p.dx, p.dy);
+  AnalysisResult _analyze(Offset p) => ref
+      .read(metricsServiceProvider)
+      .measure(
+        'smart_analysis',
+        AiMode.offline.name,
+        () => ref
+            .read(analysisPipelineProvider)
+            .analyze(widget.image, p.dx, p.dy),
+      );
 
   @override
   void initState() {

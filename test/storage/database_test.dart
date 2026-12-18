@@ -233,9 +233,8 @@ void main() {
           (0x33, 0x66, 0xCC),
         );
         expect(entry.color!.referenceKey, result.match.reference.id);
-        final logs = await db.select(db.aiProcessingLogs).get();
-        expect(logs.single.historyId, id);
-        expect(logs.single.mode, 'offline');
+        // เวลาประมวลผลบันทึกโดย MetricsService ตอนวิเคราะห์ (เมื่อเปิดสถิติ) ไม่ใช่ตอนบันทึก
+        expect(await db.select(db.aiProcessingLogs).get(), isEmpty);
         final dir = Directory((await images.save(pngBytes()))).parent;
         expect(
           dir.listSync(),

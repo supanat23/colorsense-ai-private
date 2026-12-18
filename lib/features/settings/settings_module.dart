@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/navigation/feature_module.dart';
 import '../../l10n/app_localizations.dart';
 import 'settings_page.dart';
+import 'usage_stats_page.dart';
 
 /// Screen 10 ตั้งค่า
 class SettingsModule extends FeatureModule {
@@ -30,6 +31,12 @@ class SettingsModule extends FeatureModule {
       path: location,
       name: id,
       builder: (context, state) => const SettingsPage(),
+      routes: [
+        GoRoute(
+          path: 'stats',
+          builder: (context, state) => const UsageStatsPage(),
+        ),
+      ],
     ),
   ];
 

@@ -150,6 +150,7 @@ Future<Harness> openCapture(
   FakeTts? tts,
   String path = '/analyze',
   Uint8List Function()? galleryImage,
+  bool metrics = false,
 }) async {
   tester.view.physicalSize = const Size(1080, 2220);
   tester.view.devicePixelRatio = 3;
@@ -158,6 +159,8 @@ Future<Harness> openCapture(
   final store = await makeSettingsStore(
     initial: {
       'settings.onboardingDone': true,
+      'settings.metricsConsentAsked': true,
+      'settings.metricsEnabled': metrics,
       'settings.language': language,
       'settings.autoSpeak': autoSpeak,
       'settings.fontScale': fontScale,
@@ -981,6 +984,46 @@ void main() {
         seen,
         containsAll(['Unripe', 'Ripening', 'Ripe', 'Overripe', 'Not sure']),
       );
+    });
+  });
+
+  group('สถิติการวิเคราะห์ (Phase 15)', () {
+    Future<List<AiProcessingLog>> logs(WidgetTester tester, Harness h) async =>
+        (await tester.runAsync(() async {
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+          return h.db.select(h.db.aiProcessingLogs).get();
+        }))!;
+
+    testWidgets(
+      'เปิดสถิติ: ทุกครั้งที่วิเคราะห์ได้ 1 แถว (ฟีเจอร์ โหมด เวลา สำเร็จ)',
+      (tester) async {
+        final h = await openCapture(tester, metrics: true);
+        await tester.tap(find.byKey(const Key('galleryButton')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('photoTapArea')));
+        await tester.pumpAndSettle();
+        final rows = await logs(tester, h);
+        expect(rows, hasLength(2));
+        for (final r in rows) {
+          expect(
+            (r.feature, r.mode, r.success),
+            ('smart_analysis', 'offline', 1),
+          );
+          expect(r.durationMs, greaterThanOrEqualTo(0));
+          expect(r.historyId, isNull);
+        }
+      },
+    );
+
+    testWidgets('ปิดสถิติ: วิเคราะห์แล้วไม่มีแถวใหม่', (tester) async {
+      final h = await openCapture(tester, path: '/traffic');
+      await tester.tap(find.byKey(const Key('galleryButton')));
+      await tester.pumpAndSettle();
+      expect(await logs(tester, h), isEmpty);
+      final events = await tester.runAsync(
+        () => h.db.select(h.db.usageEvents).get(),
+      );
+      expect(events, isEmpty);
     });
   });
 }

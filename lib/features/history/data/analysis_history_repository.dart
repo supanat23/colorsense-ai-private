@@ -118,18 +118,6 @@ class AnalysisHistoryRepository {
               ),
             );
         if (details != null) await details(id);
-        await _db
-            .into(_db.aiProcessingLogs)
-            .insert(
-              AiProcessingLogsCompanion.insert(
-                historyId: Value(id),
-                feature: result.feature,
-                mode: result.source,
-                durationMs: result.durationMs,
-                success: 1,
-                createdAt: now,
-              ),
-            );
         return id;
       });
     } catch (_) {
@@ -208,7 +196,6 @@ class AnalysisHistoryRepository {
     required String source,
     required String summaryTh,
     required String summaryEn,
-    required int durationMs,
     required bool saveImage,
     Uint8List? imageBytes,
     DateTime? at,
@@ -240,18 +227,6 @@ class AnalysisHistoryRepository {
                 signal: signal,
                 confidence: confidence,
                 source: source,
-              ),
-            );
-        await _db
-            .into(_db.aiProcessingLogs)
-            .insert(
-              AiProcessingLogsCompanion.insert(
-                historyId: Value(id),
-                feature: 'traffic',
-                mode: source,
-                durationMs: durationMs,
-                success: 1,
-                createdAt: now,
               ),
             );
         return id;

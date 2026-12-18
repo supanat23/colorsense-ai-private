@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
 import 'core/ai/offline/color_classifier.dart';
+import 'core/metrics/metrics_service.dart';
 import 'core/storage/app_database.dart';
 import 'core/storage/database_seeder.dart';
 import 'core/storage/settings_store.dart';
@@ -20,16 +21,23 @@ Future<void> main() async {
   final database = AppDatabase.open();
   await seedDatabase(database, themes: themes, classifier: classifier);
 
+  final container = ProviderContainer(
+    overrides: [
+      themeRepositoryProvider.overrideWithValue(themes),
+      settingsStoreProvider.overrideWithValue(settings),
+      colorClassifierProvider.overrideWithValue(classifier),
+      ripenessRulesProvider.overrideWithValue(ripeness),
+      appDatabaseProvider.overrideWithValue(database),
+    ],
+  );
   runApp(
-    ProviderScope(
-      overrides: [
-        themeRepositoryProvider.overrideWithValue(themes),
-        settingsStoreProvider.overrideWithValue(settings),
-        colorClassifierProvider.overrideWithValue(classifier),
-        ripenessRulesProvider.overrideWithValue(ripeness),
-        appDatabaseProvider.overrideWithValue(database),
-      ],
+    UncontrolledProviderScope(
+      container: container,
       child: const ColorSenseApp(),
     ),
   );
+  // ตัวชี้วัด (บันทึกเฉพาะเมื่อผู้ใช้อนุญาต)
+  final metrics = container.read(metricsServiceProvider);
+  await metrics.logEvent(MetricsEvent.appOpen);
+  await metrics.recordDeviceOnce();
 }
