@@ -347,6 +347,23 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 value: s.liveTrafficLockVoice,
                 onChanged: _settings.setLiveTrafficLockVoice,
               ),
+            OnOffSwitchTile(
+              switchKey: const Key('mangoRipenessModelSwitch'),
+              contentPadding: EdgeInsets.zero,
+              secondary: const Icon(Icons.smart_toy_outlined),
+              title: Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(l10n.settingsMangoModel),
+                  const ExperimentalBadge(key: Key('mangoRipenessModelBadge')),
+                ],
+              ),
+              subtitle: Text(l10n.settingsMangoModelHint),
+              value: s.mangoRipenessModel,
+              onChanged: _settings.setMangoRipenessModel,
+            ),
 
             // เกี่ยวกับ
             SectionHeader(l10n.settingsSectionAbout),

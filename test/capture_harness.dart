@@ -18,6 +18,8 @@ import 'package:colorsense_ai/core/theme/theme_providers.dart';
 import 'package:colorsense_ai/features/smart_analysis/application/image_decoder.dart';
 import 'package:colorsense_ai/features/smart_analysis/application/live_color_controller.dart';
 import 'package:colorsense_ai/features/traffic/application/traffic_frame_worker.dart';
+import 'package:colorsense_ai/core/ai/offline/tm_image_input.dart';
+import 'package:colorsense_ai/features/food/application/mango_ripeness_model.dart';
 import 'package:colorsense_ai/features/traffic/application/traffic_light_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -213,6 +215,7 @@ Future<Harness> openCapture(
   List extraOverrides = const [],
   bool online = true,
   TrafficLightModel? trafficModel,
+  TmClassifier? mangoModel,
 }) async {
   tester.view.physicalSize = const Size(1080, 2220);
   tester.view.devicePixelRatio = 3;
@@ -254,6 +257,8 @@ Future<Harness> openCapture(
       speechInputProvider.overrideWithValue(FakeSpeechInput([])),
       // ค่าเริ่มต้น: ไม่มีโมเดล (เหมือนเครื่องที่โหลดโมเดลไม่ได้)
       trafficLightModelProvider.overrideWith((ref) async => trafficModel),
+      // โมเดลมะม่วง: ค่าเริ่มต้นไม่มี (การ์ดบอกว่าใช้ไม่ได้)
+      mangoRipenessModelProvider.overrideWith((ref) async => mangoModel),
       // ล็อกสดในเทสต์หน้าจอ: วิเคราะห์บน isolate เดียวกัน (ผลพร้อมทันที ทดสอบได้ทีละเฟรม)
       trafficFrameAnalyzerFactoryProvider.overrideWithValue(
         () async => trafficModel == null
@@ -298,6 +303,26 @@ String rgbText(WidgetTester tester) =>
 /// โมเดลไฟจราจรปลอม คืนความน่าจะเป็นที่กำหนด (ตามลำดับ เขียว แดง เหลือง ไม่พบไฟ)
 class FakeTrafficModel implements TrafficLightModel {
   FakeTrafficModel(this.probabilities);
+
+  List<double> probabilities;
+  int calls = 0;
+  int? lastInputLength;
+
+  @override
+  List<double> predict(Float32List input) {
+    calls++;
+    lastInputLength = input.length;
+    return probabilities;
+  }
+
+  @override
+  void close() {}
+}
+
+/// โมเดลมะม่วงปลอม คืนความน่าจะเป็นที่กำหนด
+/// (ตามลำดับ ยังไม่สุก เกือบสุก สุกกำลังดี สุกเกินไป เน่าแล้ว ไม่พบมะม่วง)
+class FakeMangoModel implements TmClassifier {
+  FakeMangoModel(this.probabilities);
 
   List<double> probabilities;
   int calls = 0;

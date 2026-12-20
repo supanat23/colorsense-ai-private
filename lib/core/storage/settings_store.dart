@@ -28,6 +28,7 @@ class SettingsStore {
   static const _liveColor = 'settings.liveColor';
   static const _liveTrafficLock = 'settings.liveTrafficLock';
   static const _liveTrafficLockVoice = 'settings.liveTrafficLockVoice';
+  static const _mangoRipenessModel = 'settings.mangoRipenessModel';
   static const _aiMode = 'settings.aiMode';
   static const _metricsEnabled = 'settings.metricsEnabled';
   static const _metricsConsentAsked = 'settings.metricsConsentAsked';
@@ -73,6 +74,8 @@ class SettingsStore {
       liveTrafficLock: _prefs.getBool(_liveTrafficLock) ?? d.liveTrafficLock,
       liveTrafficLockVoice:
           _prefs.getBool(_liveTrafficLockVoice) ?? d.liveTrafficLockVoice,
+      mangoRipenessModel:
+          _prefs.getBool(_mangoRipenessModel) ?? d.mangoRipenessModel,
       aiMode: _enum(AiMode.values, _prefs.getString(_aiMode), d.aiMode),
       metricsEnabled: _prefs.getBool(_metricsEnabled) ?? d.metricsEnabled,
       metricsConsentAsked:
@@ -108,6 +111,7 @@ class SettingsStore {
     await _prefs.setBool(_liveColor, s.liveColor);
     await _prefs.setBool(_liveTrafficLock, s.liveTrafficLock);
     await _prefs.setBool(_liveTrafficLockVoice, s.liveTrafficLockVoice);
+    await _prefs.setBool(_mangoRipenessModel, s.mangoRipenessModel);
     await _prefs.setString(_aiMode, s.aiMode.name);
     await _prefs.setBool(_metricsEnabled, s.metricsEnabled);
     await _prefs.setBool(_metricsConsentAsked, s.metricsConsentAsked);
@@ -169,6 +173,8 @@ class SettingsNotifier extends Notifier<AppSettings> {
       update((s) => s.copyWith(liveTrafficLock: v));
   Future<void> setLiveTrafficLockVoice(bool v) =>
       update((s) => s.copyWith(liveTrafficLockVoice: v));
+  Future<void> setMangoRipenessModel(bool v) =>
+      update((s) => s.copyWith(mangoRipenessModel: v));
   Future<void> setAiMode(AiMode m) => update((s) => s.copyWith(aiMode: m));
 
   /// คำตอบของหน้าขอความยินยอมส่งภาพ: ปฏิเสธ = กลับไปใช้ออฟไลน์

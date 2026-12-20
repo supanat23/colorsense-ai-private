@@ -21,6 +21,7 @@ class AppSettings {
     this.liveColor = true,
     this.liveTrafficLock = false,
     this.liveTrafficLockVoice = true,
+    this.mangoRipenessModel = true,
     this.aiMode = AiMode.offline,
     this.metricsEnabled = false,
     this.metricsConsentAsked = false,
@@ -53,6 +54,10 @@ class AppSettings {
 
   /// ประกาศไฟที่ล็อกได้ด้วยเสียง (สวิตช์ย่อยของ [liveTrafficLock])
   final bool liveTrafficLockVoice;
+
+  /// ฟีเจอร์ทดลอง: การ์ดประเมินความสุกมะม่วงด้วยโมเดล AI ในหน้าผลมะม่วง
+  /// (ค่าเริ่มต้นเปิด)
+  final bool mangoRipenessModel;
   final AiMode aiMode;
   final bool metricsEnabled;
 
@@ -77,6 +82,7 @@ class AppSettings {
     bool? liveColor,
     bool? liveTrafficLock,
     bool? liveTrafficLockVoice,
+    bool? mangoRipenessModel,
     AiMode? aiMode,
     bool? metricsEnabled,
     bool? metricsConsentAsked,
@@ -97,6 +103,7 @@ class AppSettings {
       liveColor: liveColor ?? this.liveColor,
       liveTrafficLock: liveTrafficLock ?? this.liveTrafficLock,
       liveTrafficLockVoice: liveTrafficLockVoice ?? this.liveTrafficLockVoice,
+      mangoRipenessModel: mangoRipenessModel ?? this.mangoRipenessModel,
       aiMode: aiMode ?? this.aiMode,
       metricsEnabled: metricsEnabled ?? this.metricsEnabled,
       metricsConsentAsked: metricsConsentAsked ?? this.metricsConsentAsked,
@@ -119,6 +126,7 @@ class AppSettings {
       other.liveColor == liveColor &&
       other.liveTrafficLock == liveTrafficLock &&
       other.liveTrafficLockVoice == liveTrafficLockVoice &&
+      other.mangoRipenessModel == mangoRipenessModel &&
       other.aiMode == aiMode &&
       other.metricsEnabled == metricsEnabled &&
       other.metricsConsentAsked == metricsConsentAsked &&
@@ -138,6 +146,7 @@ class AppSettings {
     liveColor,
     liveTrafficLock,
     liveTrafficLockVoice,
+    mangoRipenessModel,
     aiMode,
     metricsEnabled,
     metricsConsentAsked,

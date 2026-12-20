@@ -104,6 +104,8 @@ flutter:
     - assets/data/ripeness_rules.json
     - assets/models/traffic_light.tflite
     - assets/models/traffic_light_metadata.json
+    - assets/models/mango_ripeness.tflite
+    - assets/models/mango_ripeness_metadata.json
     - assets/samples/red_paper.png
     - assets/colorsym/
     - assets/fonts/OFL-NotoSans.txt

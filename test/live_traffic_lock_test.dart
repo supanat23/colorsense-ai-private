@@ -134,7 +134,10 @@ void main() {
               .first,
         );
         await tester.pumpAndSettle();
-        expect(find.text('Experimental features'), findsOneWidget);
+        expect(
+          find.text('Experimental features', skipOffstage: false),
+          findsOneWidget,
+        );
         expect(find.text('Live traffic light lock'), findsOneWidget);
         expect(find.byKey(const Key('liveTrafficLockBadge')), findsOneWidget);
         expect(
@@ -156,6 +159,8 @@ void main() {
           findsNothing,
         );
 
+        await tester.ensureVisible(sw);
+        await tester.pumpAndSettle();
         await tester.tap(sw);
         await tester.pumpAndSettle();
         expect(c.read(settingsProvider).liveTrafficLock, isTrue);
@@ -197,9 +202,15 @@ void main() {
             .first,
       );
       await tester.pumpAndSettle();
-      expect(find.text('ฟีเจอร์ทดลอง'), findsOneWidget);
+      expect(find.text('ฟีเจอร์ทดลอง', skipOffstage: false), findsOneWidget);
       expect(find.text('ล็อกไฟจราจรแบบสด'), findsOneWidget);
-      expect(find.text('ทดลอง'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('liveTrafficLockBadge')),
+          matching: find.text('ทดลอง'),
+        ),
+        findsOneWidget,
+      );
       expect(
         find.textContaining('ห้ามใช้แทนการมองสัญญาณไฟจริง'),
         findsOneWidget,

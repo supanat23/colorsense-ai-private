@@ -15,6 +15,7 @@ import '../../../core/metrics/metrics_service.dart';
 import '../../../core/ai/offline/color_classifier.dart';
 import '../../../core/storage/settings_store.dart';
 import '../../../core/theme/color_tokens.dart';
+import '../../../core/theme/style_tokens.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_progress_bar.dart';
 import '../../../core/widgets/disclaimer_banner.dart';
@@ -22,6 +23,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../history/data/analysis_history_repository.dart';
 import '../../smart_analysis/application/last_result.dart';
 import '../../../core/widgets/zoomable_photo.dart';
+import '../../../core/ai/offline/tm_image_input.dart';
+import '../application/mango_ripeness_model.dart';
 import '../application/ripeness_analyzer.dart';
 import '../application/ripeness_rules.dart';
 import 'food_labels.dart';
@@ -98,15 +101,63 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
   bool _saving = false;
   bool _saved = false;
   SpeakOutcome? _voiceProblem;
-  late final TtsService _tts = ref.read(ttsServiceProvider);
+  late final TtsService _tts;
+  MangoRipenessResult? _modelResult;
+  Offset? _modelPoint;
 
   bool get _isMeat => widget.food.kind == FoodKind.meat;
+
+  /// การ์ดโมเดลมะม่วง (ทดลอง) แสดงเฉพาะหน้าผลมะม่วงเมื่อเปิดในตั้งค่า
+  late final bool _mangoModelOn =
+      widget.food.id == 'mango' &&
+      ref.read(settingsProvider).mangoRipenessModel;
 
   @override
   void initState() {
     super.initState();
+    // อ่านไว้ตั้งแต่ต้น: dispose ใช้ ref ไม่ได้ (เดิมพังตอนปิดหน้าเมื่อปิดอ่านออกเสียงอัตโนมัติ)
+    _tts = ref.read(ttsServiceProvider);
     _analyze();
     WidgetsBinding.instance.addPostFrameCallback((_) => _publish());
+    if (_mangoModelOn) {
+      // โหลดโมเดลแล้วรันหลังเฟรมแรก ไม่ให้หน้าผลค้างตอนเปิด
+      ref.listenManual(
+        mangoRipenessModelProvider,
+        (_, _) => _scheduleModel(),
+        fireImmediately: true,
+      );
+    }
+  }
+
+  void _scheduleModel() {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _runModel());
+  }
+
+  void _runModel() {
+    if (!mounted) return;
+    final model = ref.read(mangoRipenessModelProvider).value;
+    if (model == null || _modelPoint == _point && _modelResult != null) return;
+    final point = _point;
+    try {
+      final result = ref
+          .read(metricsServiceProvider)
+          .measure(
+            'food_model',
+            'offline',
+            () => MangoRipenessRunner.run(
+              model,
+              widget.image,
+              cx: point.dx,
+              cy: point.dy,
+            ),
+          );
+      setState(() {
+        _modelResult = result;
+        _modelPoint = point;
+      });
+    } catch (e) {
+      debugPrint('mango model failed: $e');
+    }
   }
 
   @override
@@ -157,6 +208,7 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
       _saved = false;
     });
     _publish();
+    if (_mangoModelOn) _scheduleModel();
   }
 
   void _publish() {
@@ -199,6 +251,12 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
         },
         'coverage': double.parse(r.coverage.toStringAsFixed(3)),
         if (r.rule != null) 'rule': {'min': r.rule!.min, 'max': r.rule!.max},
+        if (_modelResult case final m?)
+          'mango_model': {
+            'verdict': m.verdict.name,
+            'top': m.top.name,
+            'confidence': double.parse(m.confidence.toStringAsFixed(3)),
+          },
       } else
         'checks': ['smell', 'texture', 'expiry', 'storage', 'color'],
       'disclaimer': l10n.disclaimerFood,
@@ -330,6 +388,14 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
                           ? _MeatResult(color: _color)
                           : _RipenessResultView(result: _ripeness!),
                     ),
+                    if (_mangoModelOn) ...[
+                      const SizedBox(height: 12),
+                      MangoModelOpinion(
+                        status: ref.watch(mangoRipenessModelProvider),
+                        result: _modelResult,
+                        colorStage: _ripeness!.stage,
+                      ),
+                    ],
                     if (_voiceProblem case final problem?) ...[
                       const SizedBox(height: 12),
                       VoiceHelp(
@@ -391,6 +457,195 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// การ์ด "ประเมินความสุกมะม่วง (ทดลอง)" จากโมเดล AI ในเครื่อง
+///
+/// บอกคลาสด้วยไอคอน + ข้อความ (ไม่ใช้สีอย่างเดียว) ความมั่นใจ คำอธิบาย
+/// ตรงหรือไม่ตรงกับผลวิเคราะห์สี และคำเตือนว่าเป็นการประเมินเบื้องต้น
+class MangoModelOpinion extends StatelessWidget {
+  const MangoModelOpinion({
+    super.key,
+    required this.status,
+    required this.result,
+    required this.colorStage,
+  });
+
+  final AsyncValue<TmClassifier?> status;
+  final MangoRipenessResult? result;
+  final RipenessStage colorStage;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final r = result;
+    final unavailable = status.hasValue && status.value == null;
+
+    final (IconData icon, String message, String? help) = switch (r?.verdict) {
+      _ when unavailable => (Icons.block, l10n.mangoModelUnavailable, null),
+      null => (Icons.hourglass_empty, l10n.mangoModelLoading, null),
+      MangoVerdict.unripe => (
+        stageIcon(RipenessStage.unripe),
+        l10n.mangoModelUnripe,
+        l10n.mangoModelUnripeHelp,
+      ),
+      MangoVerdict.nearlyRipe => (
+        stageIcon(RipenessStage.ripening),
+        l10n.mangoModelNearlyRipe,
+        l10n.mangoModelNearlyRipeHelp,
+      ),
+      MangoVerdict.ripe => (
+        stageIcon(RipenessStage.ripe),
+        l10n.mangoModelRipe,
+        l10n.mangoModelRipeHelp,
+      ),
+      MangoVerdict.overripe => (
+        stageIcon(RipenessStage.overripe),
+        l10n.mangoModelOverripe,
+        l10n.mangoModelOverripeHelp,
+      ),
+      MangoVerdict.rotten => (
+        Icons.report_outlined,
+        l10n.mangoModelRotten,
+        l10n.mangoModelRottenHelp,
+      ),
+      MangoVerdict.noMango => (
+        Icons.visibility_off_outlined,
+        l10n.mangoModelNoMango,
+        l10n.mangoModelNoMangoHelp,
+      ),
+      MangoVerdict.unsure => (
+        Icons.question_mark,
+        l10n.mangoModelUnsure(
+          (r!.confidence * 100).round(),
+          (MangoRipenessRunner.minConfidence * 100).round(),
+        ),
+        l10n.mangoModelUnsureHelp,
+      ),
+    };
+
+    final modelDecided =
+        r != null && r.verdict != MangoVerdict.unsure && !unavailable;
+    final modelStage = modelDecided ? r.stage : null;
+    // เทียบกับผลวิเคราะห์สีเมื่อทั้งสองฝั่งบอกระดับความสุกได้
+    final bool? agree =
+        modelStage != null && colorStage != RipenessStage.unknown
+        ? modelStage == colorStage
+        : null;
+    final percent = modelDecided ? (r.confidence * 100).round() : null;
+
+    final lines = [
+      l10n.mangoModelTitle,
+      message,
+      if (percent != null) l10n.foodConfidence(percent),
+      ?help,
+      if (agree == true) l10n.mangoModelAgree,
+      if (agree == false) l10n.mangoModelDisagree,
+      l10n.mangoModelNote,
+    ];
+
+    return Semantics(
+      key: const Key('mangoModelOpinion'),
+      container: true,
+      liveRegion: true,
+      label: lines.join(' '),
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(context.appStyle.panelRadius),
+          border: Border.all(color: t.border, width: 2),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.smart_toy_outlined, color: t.textSecondary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(l10n.mangoModelTitle, style: text.titleSmall),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Icon(icon, size: 28, color: t.textPrimary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    message,
+                    key: Key('mangoModel_${r?.verdict.name ?? 'none'}'),
+                    style: text.titleMedium,
+                  ),
+                ),
+              ],
+            ),
+            if (percent != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                l10n.foodConfidence(percent),
+                key: const Key('mangoModelConfidence'),
+                style: text.bodyMedium?.copyWith(color: t.textSecondary),
+              ),
+            ],
+            if (help != null && !unavailable) ...[
+              const SizedBox(height: 6),
+              Text(
+                help,
+                key: const Key('mangoModelHelp'),
+                style: text.bodyLarge,
+              ),
+            ],
+            if (agree != null) ...[
+              const SizedBox(height: 8),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    agree ? Icons.check_circle_outline : Icons.error_outline,
+                    color: t.textPrimary,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      agree ? l10n.mangoModelAgree : l10n.mangoModelDisagree,
+                      key: Key(
+                        agree ? 'mangoModelAgree' : 'mangoModelDisagree',
+                      ),
+                      style: text.bodyLarge,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            const SizedBox(height: 8),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.warning_amber_rounded,
+                  size: 18,
+                  color: t.textSecondary,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    l10n.mangoModelNote,
+                    key: const Key('mangoModelNote'),
+                    style: text.bodySmall?.copyWith(color: t.textSecondary),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

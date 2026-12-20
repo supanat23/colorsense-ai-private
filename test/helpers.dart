@@ -26,6 +26,8 @@ import 'dart:async';
 
 import 'package:colorsense_ai/features/food/application/ripeness_rules.dart';
 import 'package:colorsense_ai/features/traffic/application/traffic_frame_worker.dart';
+import 'package:colorsense_ai/core/ai/offline/tm_image_input.dart';
+import 'package:colorsense_ai/features/food/application/mango_ripeness_model.dart';
 import 'package:colorsense_ai/features/traffic/application/traffic_light_model.dart';
 
 /// โหลดชุดสีจากไฟล์ asset โดยตรง (ใช้ใน test ที่ไม่มี asset bundle)
@@ -68,6 +70,7 @@ Future<ProviderContainer> makeContainer({
   SpeechInput? speech,
   NetworkStatus? network,
   TrafficLightModel? trafficModel,
+  TmClassifier? mangoModel,
 }) async {
   final store = await makeSettingsStore(
     initial: {
@@ -94,6 +97,7 @@ Future<ProviderContainer> makeContainer({
       speechInputProvider.overrideWithValue(speech ?? FakeSpeechInput([])),
       networkStatusProvider.overrideWithValue(network ?? FakeNetworkStatus()),
       trafficLightModelProvider.overrideWith((ref) async => trafficModel),
+      mangoRipenessModelProvider.overrideWith((ref) async => mangoModel),
       trafficFrameAnalyzerFactoryProvider.overrideWithValue(
         () async => trafficModel == null
             ? null

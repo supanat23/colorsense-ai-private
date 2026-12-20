@@ -1,12 +1,10 @@
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_litert/flutter_litert.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image/image.dart' as img;
 
-import '../../../core/ai/offline/hsv.dart';
+import '../../../core/ai/offline/tm_image_input.dart';
 import 'traffic_signal_classifier.dart';
 
 /// คลาสของโมเดล Teachable Machine ตามลำดับ `labels` ใน
@@ -94,51 +92,12 @@ class TrafficLightModelRunner {
     );
   }
 
-  /// เตรียมอินพุตแบบเดียวกับ Teachable Machine
-  ///
-  /// ตัดสี่เหลี่ยมจัตุรัสเต็มด้านสั้นของภาพ ให้จุดที่เลือก ([cx], [cy]) อยู่กลาง
-  /// (เลื่อนให้อยู่ในภาพ ถ้าเลือกกลางภาพจะเท่ากับการตัดกลางภาพของ TM)
-  /// ย่อเป็น 224x224 โดยเฉลี่ยพิกเซลย่อย แล้ว normalize เป็น (x - 127.5) / 127.5
-  /// อ่านภาพอย่างเดียว ไม่แก้ไขพิกเซลของภาพต้นฉบับ
+  /// เตรียมอินพุตแบบเดียวกับ Teachable Machine (ดู [tmPreprocess])
   static Float32List preprocess(
     img.Image image, {
     double cx = 0.5,
     double cy = 0.5,
-  }) {
-    final region = AimRegion.of(image, cx, cy, 1);
-    final out = Float32List(inputSize * inputSize * 3);
-    final scale = region.size / inputSize;
-    final n = scale.ceil().clamp(1, 4);
-    final maxX = region.left + region.size - 1;
-    final maxY = region.top + region.size - 1;
-    var i = 0;
-    for (var oy = 0; oy < inputSize; oy++) {
-      for (var ox = 0; ox < inputSize; ox++) {
-        var r = 0.0, g = 0.0, b = 0.0;
-        for (var sy = 0; sy < n; sy++) {
-          final y = math.min(
-            maxY,
-            region.top + ((oy + (sy + 0.5) / n) * scale).floor(),
-          );
-          for (var sx = 0; sx < n; sx++) {
-            final x = math.min(
-              maxX,
-              region.left + ((ox + (sx + 0.5) / n) * scale).floor(),
-            );
-            final p = image.getPixel(x, y);
-            r += p.r;
-            g += p.g;
-            b += p.b;
-          }
-        }
-        final count = n * n;
-        out[i++] = (r / count - 127.5) / 127.5;
-        out[i++] = (g / count - 127.5) / 127.5;
-        out[i++] = (b / count - 127.5) / 127.5;
-      }
-    }
-    return out;
-  }
+  }) => tmPreprocess(image, cx: cx, cy: cy);
 
   /// normalize ภาพ RGB ขนาด [inputSize] x [inputSize] ที่ย่อแล้ว ([rgb] ทีละแถว)
   /// ลง [out] แบบเดียวกับ [preprocess] (x - 127.5) / 127.5 โดยไม่จองหน่วยความจำใหม่

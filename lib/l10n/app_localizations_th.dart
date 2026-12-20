@@ -1574,4 +1574,83 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get trafficLockZoomed => 'ซูมเข้าหาดวงไฟแล้ว';
+
+  @override
+  String get mangoModelTitle => 'ประเมินความสุกมะม่วง (ทดลอง)';
+
+  @override
+  String get mangoModelLoading => 'กำลังโหลดโมเดล…';
+
+  @override
+  String get mangoModelUnavailable =>
+      'ใช้โมเดล AI ในเครื่องนี้ไม่ได้ ผลด้านบนมาจากการวิเคราะห์สีตามปกติ';
+
+  @override
+  String get mangoModelUnripe => 'โมเดลเห็นว่ายังไม่สุก';
+
+  @override
+  String get mangoModelNearlyRipe => 'โมเดลเห็นว่าเกือบสุก';
+
+  @override
+  String get mangoModelRipe => 'โมเดลเห็นว่าสุกกำลังดี';
+
+  @override
+  String get mangoModelOverripe => 'โมเดลเห็นว่าสุกเกินไป';
+
+  @override
+  String get mangoModelRotten => 'โมเดลเห็นว่าอาจเน่าแล้ว';
+
+  @override
+  String get mangoModelNoMango => 'โมเดลไม่พบมะม่วงในภาพ';
+
+  @override
+  String mangoModelUnsure(int percent, int threshold) {
+    return 'โมเดลไม่แน่ใจ จึงไม่ฟันธง (ความมั่นใจสูงสุด $percent% ต่ำกว่าเกณฑ์ $threshold%)';
+  }
+
+  @override
+  String get mangoModelUnripeHelp =>
+      'ผิวส่วนใหญ่ยังดูดิบ เนื้อมักแข็งและเปรี้ยว';
+
+  @override
+  String get mangoModelNearlyRipeHelp =>
+      'เริ่มสุกแล้ว ลองกดเบา ๆ ถ้ายังแข็งอยู่อาจรออีกสักหน่อย';
+
+  @override
+  String get mangoModelRipeHelp =>
+      'อยู่ในช่วงที่น่ากิน เมื่อกดเบา ๆ ควรนิ่มเล็กน้อย และมีกลิ่นหอมที่ขั้ว';
+
+  @override
+  String get mangoModelOverripeHelp =>
+      'สุกมากแล้ว เนื้ออาจนิ่มเละ ควรรีบกินหรือตรวจดูเนื้อด้านในก่อน';
+
+  @override
+  String get mangoModelRottenHelp =>
+      'อาจมีส่วนที่เน่า ให้ตรวจกลิ่น รอยช้ำ เชื้อรา และเนื้อด้านในด้วยตัวเอง';
+
+  @override
+  String get mangoModelNoMangoHelp =>
+      'ถ่ายให้เห็นผลมะม่วงชัด ๆ เกือบเต็มภาพ หรือแตะที่ตัวมะม่วงในภาพ';
+
+  @override
+  String get mangoModelUnsureHelp =>
+      'ลองถ่ายใหม่ในที่แสงสว่างพอ ให้เห็นผิวมะม่วงชัด ๆ';
+
+  @override
+  String get mangoModelAgree => 'ตรงกับผลวิเคราะห์สีด้านบน';
+
+  @override
+  String get mangoModelDisagree =>
+      'ไม่ตรงกับผลวิเคราะห์สีด้านบน ให้ตรวจด้วยการกด ดมกลิ่น และดูเนื้อประกอบ';
+
+  @override
+  String get mangoModelNote =>
+      'เป็นการประเมินเบื้องต้นจากโมเดลที่เทรนจากภาพจำนวนจำกัด ใช้ประกอบการตัดสินใจเท่านั้น ผลเรื่องเน่าไม่ควรใช้ตัดสินความปลอดภัยของอาหารเพียงอย่างเดียว';
+
+  @override
+  String get settingsMangoModel => 'ประเมินความสุกมะม่วงด้วย AI';
+
+  @override
+  String get settingsMangoModelHint =>
+      'แสดงความเห็นเสริมจากโมเดล AI ในเครื่องบนหน้าผลมะม่วง ไม่ส่งภาพออกนอกเครื่อง';
 }

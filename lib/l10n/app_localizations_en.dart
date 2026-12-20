@@ -1587,4 +1587,83 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trafficLockZoomed => 'Zoomed in on the light';
+
+  @override
+  String get mangoModelTitle => 'Mango ripeness estimate (experimental)';
+
+  @override
+  String get mangoModelLoading => 'Loading model…';
+
+  @override
+  String get mangoModelUnavailable =>
+      'The AI model can\'t run on this device. The result above comes from the usual color analysis.';
+
+  @override
+  String get mangoModelUnripe => 'The model thinks it is unripe';
+
+  @override
+  String get mangoModelNearlyRipe => 'The model thinks it is nearly ripe';
+
+  @override
+  String get mangoModelRipe => 'The model thinks it is ripe';
+
+  @override
+  String get mangoModelOverripe => 'The model thinks it is overripe';
+
+  @override
+  String get mangoModelRotten => 'The model thinks it may be rotten';
+
+  @override
+  String get mangoModelNoMango => 'The model found no mango in the photo';
+
+  @override
+  String mangoModelUnsure(int percent, int threshold) {
+    return 'The model is unsure, so it gives no answer (top confidence $percent%, below the $threshold% threshold)';
+  }
+
+  @override
+  String get mangoModelUnripeHelp =>
+      'Most of the skin still looks unripe. The flesh is usually firm and sour.';
+
+  @override
+  String get mangoModelNearlyRipeHelp =>
+      'It is starting to ripen. Press gently; if it is still firm, wait a little longer.';
+
+  @override
+  String get mangoModelRipeHelp =>
+      'Ready to eat. It should give slightly when pressed and smell sweet near the stem.';
+
+  @override
+  String get mangoModelOverripeHelp =>
+      'Very ripe. The flesh may be mushy, so eat it soon or check the inside first.';
+
+  @override
+  String get mangoModelRottenHelp =>
+      'Parts may be rotten. Check the smell, bruises, mold and the flesh inside yourself.';
+
+  @override
+  String get mangoModelNoMangoHelp =>
+      'Take a photo where the mango fills most of the frame, or tap on the mango in the photo.';
+
+  @override
+  String get mangoModelUnsureHelp =>
+      'Try again in good light with the mango skin clearly visible.';
+
+  @override
+  String get mangoModelAgree => 'Matches the color analysis above';
+
+  @override
+  String get mangoModelDisagree =>
+      'Does not match the color analysis above. Press it, smell it and check the flesh as well.';
+
+  @override
+  String get mangoModelNote =>
+      'This is a rough estimate from a model trained on a limited set of photos. Use it only as a hint. Never rely on the rotten result alone to decide whether food is safe.';
+
+  @override
+  String get settingsMangoModel => 'AI mango ripeness estimate';
+
+  @override
+  String get settingsMangoModelHint =>
+      'Show a second opinion from an on-device AI model on the mango result page. Photos never leave the device.';
 }

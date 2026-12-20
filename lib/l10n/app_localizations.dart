@@ -2800,6 +2800,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Zoomed in on the light'**
   String get trafficLockZoomed;
+
+  /// No description provided for @mangoModelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mango ripeness estimate (experimental)'**
+  String get mangoModelTitle;
+
+  /// No description provided for @mangoModelLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading model…'**
+  String get mangoModelLoading;
+
+  /// No description provided for @mangoModelUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI model can\'t run on this device. The result above comes from the usual color analysis.'**
+  String get mangoModelUnavailable;
+
+  /// No description provided for @mangoModelUnripe.
+  ///
+  /// In en, this message translates to:
+  /// **'The model thinks it is unripe'**
+  String get mangoModelUnripe;
+
+  /// No description provided for @mangoModelNearlyRipe.
+  ///
+  /// In en, this message translates to:
+  /// **'The model thinks it is nearly ripe'**
+  String get mangoModelNearlyRipe;
+
+  /// No description provided for @mangoModelRipe.
+  ///
+  /// In en, this message translates to:
+  /// **'The model thinks it is ripe'**
+  String get mangoModelRipe;
+
+  /// No description provided for @mangoModelOverripe.
+  ///
+  /// In en, this message translates to:
+  /// **'The model thinks it is overripe'**
+  String get mangoModelOverripe;
+
+  /// No description provided for @mangoModelRotten.
+  ///
+  /// In en, this message translates to:
+  /// **'The model thinks it may be rotten'**
+  String get mangoModelRotten;
+
+  /// No description provided for @mangoModelNoMango.
+  ///
+  /// In en, this message translates to:
+  /// **'The model found no mango in the photo'**
+  String get mangoModelNoMango;
+
+  /// No description provided for @mangoModelUnsure.
+  ///
+  /// In en, this message translates to:
+  /// **'The model is unsure, so it gives no answer (top confidence {percent}%, below the {threshold}% threshold)'**
+  String mangoModelUnsure(int percent, int threshold);
+
+  /// No description provided for @mangoModelUnripeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Most of the skin still looks unripe. The flesh is usually firm and sour.'**
+  String get mangoModelUnripeHelp;
+
+  /// No description provided for @mangoModelNearlyRipeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'It is starting to ripen. Press gently; if it is still firm, wait a little longer.'**
+  String get mangoModelNearlyRipeHelp;
+
+  /// No description provided for @mangoModelRipeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to eat. It should give slightly when pressed and smell sweet near the stem.'**
+  String get mangoModelRipeHelp;
+
+  /// No description provided for @mangoModelOverripeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Very ripe. The flesh may be mushy, so eat it soon or check the inside first.'**
+  String get mangoModelOverripeHelp;
+
+  /// No description provided for @mangoModelRottenHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts may be rotten. Check the smell, bruises, mold and the flesh inside yourself.'**
+  String get mangoModelRottenHelp;
+
+  /// No description provided for @mangoModelNoMangoHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo where the mango fills most of the frame, or tap on the mango in the photo.'**
+  String get mangoModelNoMangoHelp;
+
+  /// No description provided for @mangoModelUnsureHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again in good light with the mango skin clearly visible.'**
+  String get mangoModelUnsureHelp;
+
+  /// No description provided for @mangoModelAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches the color analysis above'**
+  String get mangoModelAgree;
+
+  /// No description provided for @mangoModelDisagree.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not match the color analysis above. Press it, smell it and check the flesh as well.'**
+  String get mangoModelDisagree;
+
+  /// No description provided for @mangoModelNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a rough estimate from a model trained on a limited set of photos. Use it only as a hint. Never rely on the rotten result alone to decide whether food is safe.'**
+  String get mangoModelNote;
+
+  /// No description provided for @settingsMangoModel.
+  ///
+  /// In en, this message translates to:
+  /// **'AI mango ripeness estimate'**
+  String get settingsMangoModel;
+
+  /// No description provided for @settingsMangoModelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a second opinion from an on-device AI model on the mango result page. Photos never leave the device.'**
+  String get settingsMangoModelHint;
 }
 
 class _AppLocalizationsDelegate
