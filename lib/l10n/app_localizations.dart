@@ -2675,6 +2675,132 @@ abstract class AppLocalizations {
   /// **'Live color isn\'t available on this device. You can still take a photo.'**
   String get liveColorUnavailable;
 
+  /// Short text label drawn next to the movable live color sample box
+  ///
+  /// In en, this message translates to:
+  /// **'Sample'**
+  String get liveTargetLabel;
+
+  /// No description provided for @liveTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the picture to put the sample box on a far or small object. Take a photo for full details.'**
+  String get liveTapHint;
+
+  /// No description provided for @liveTargetSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Color sample box, {position}. Tap the camera picture to move it.'**
+  String liveTargetSemantics(String position);
+
+  /// No description provided for @liveTargetMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample box moved: {position}'**
+  String liveTargetMoved(String position);
+
+  /// No description provided for @liveTargetReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Center'**
+  String get liveTargetReset;
+
+  /// No description provided for @liveTargetResetSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the sample box back to the center'**
+  String get liveTargetResetSemantics;
+
+  /// No description provided for @liveSampleSizeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Box size'**
+  String get liveSampleSizeLabel;
+
+  /// No description provided for @liveSampleSizeSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get liveSampleSizeSmall;
+
+  /// No description provided for @liveSampleSizeMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get liveSampleSizeMedium;
+
+  /// No description provided for @liveSampleSizeLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get liveSampleSizeLarge;
+
+  /// No description provided for @liveSampleSizeSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample box size: {size}'**
+  String liveSampleSizeSemantics(String size);
+
+  /// No description provided for @liveMixedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixed colors in the box. Zoom in, or tap right on the object.'**
+  String get liveMixedHint;
+
+  /// No description provided for @livePosTopLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'top left'**
+  String get livePosTopLeft;
+
+  /// No description provided for @livePosTop.
+  ///
+  /// In en, this message translates to:
+  /// **'top'**
+  String get livePosTop;
+
+  /// No description provided for @livePosTopRight.
+  ///
+  /// In en, this message translates to:
+  /// **'top right'**
+  String get livePosTopRight;
+
+  /// No description provided for @livePosLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'left'**
+  String get livePosLeft;
+
+  /// No description provided for @livePosCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'center'**
+  String get livePosCenter;
+
+  /// No description provided for @livePosRight.
+  ///
+  /// In en, this message translates to:
+  /// **'right'**
+  String get livePosRight;
+
+  /// No description provided for @livePosBottomLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'bottom left'**
+  String get livePosBottomLeft;
+
+  /// No description provided for @livePosBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'bottom'**
+  String get livePosBottom;
+
+  /// No description provided for @livePosBottomRight.
+  ///
+  /// In en, this message translates to:
+  /// **'bottom right'**
+  String get livePosBottomRight;
+
   /// No description provided for @trafficModelTitle.
   ///
   /// In en, this message translates to:

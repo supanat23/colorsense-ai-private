@@ -1510,6 +1510,78 @@ class AppLocalizationsEn extends AppLocalizations {
       'Live color isn\'t available on this device. You can still take a photo.';
 
   @override
+  String get liveTargetLabel => 'Sample';
+
+  @override
+  String get liveTapHint =>
+      'Tap the picture to put the sample box on a far or small object. Take a photo for full details.';
+
+  @override
+  String liveTargetSemantics(String position) {
+    return 'Color sample box, $position. Tap the camera picture to move it.';
+  }
+
+  @override
+  String liveTargetMoved(String position) {
+    return 'Sample box moved: $position';
+  }
+
+  @override
+  String get liveTargetReset => 'Center';
+
+  @override
+  String get liveTargetResetSemantics =>
+      'Move the sample box back to the center';
+
+  @override
+  String get liveSampleSizeLabel => 'Box size';
+
+  @override
+  String get liveSampleSizeSmall => 'Small';
+
+  @override
+  String get liveSampleSizeMedium => 'Medium';
+
+  @override
+  String get liveSampleSizeLarge => 'Large';
+
+  @override
+  String liveSampleSizeSemantics(String size) {
+    return 'Sample box size: $size';
+  }
+
+  @override
+  String get liveMixedHint =>
+      'Mixed colors in the box. Zoom in, or tap right on the object.';
+
+  @override
+  String get livePosTopLeft => 'top left';
+
+  @override
+  String get livePosTop => 'top';
+
+  @override
+  String get livePosTopRight => 'top right';
+
+  @override
+  String get livePosLeft => 'left';
+
+  @override
+  String get livePosCenter => 'center';
+
+  @override
+  String get livePosRight => 'right';
+
+  @override
+  String get livePosBottomLeft => 'bottom left';
+
+  @override
+  String get livePosBottom => 'bottom';
+
+  @override
+  String get livePosBottomRight => 'bottom right';
+
+  @override
   String get trafficModelTitle =>
       'Second opinion from the AI model (experimental)';
 

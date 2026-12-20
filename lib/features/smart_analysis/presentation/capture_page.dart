@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:math' as math;
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/accessibility/color_name_label.dart';
 import '../../../core/accessibility/tts_service.dart';
 import '../../../core/ai/offline/color_classifier.dart';
+import '../../../core/ai/offline/live_target.dart';
 import '../../../core/device/camera_service.dart';
 import '../../../core/device/live_frame_feature.dart';
 import '../../../core/device/permission_service.dart';
@@ -118,7 +121,7 @@ class _CapturePageState extends ConsumerState<CapturePage>
       _live = LiveColorController(
         classifier: ref.read(colorClassifierProvider),
         config: ref.read(liveColorConfigProvider),
-      );
+      )..sampleSize = ref.read(settingsProvider).liveSampleSize;
     }
     _startCamera();
   }
@@ -179,6 +182,12 @@ class _CapturePageState extends ConsumerState<CapturePage>
     await _syncLive();
   }
 
+  Future<void> _setSampleSize(LiveSampleSize size) async {
+    _live?.sampleSize = size;
+    setState(() {});
+    await ref.read(settingsProvider.notifier).setLiveSampleSize(size);
+  }
+
   /// อ่านชื่อสีสดออกเสียงเมื่อผู้ใช้แตะเท่านั้น (ไม่อ่านเองต่อเนื่อง)
   Future<void> _speakLive() async {
     final match = _live?.value.match;
@@ -217,6 +226,7 @@ class _CapturePageState extends ConsumerState<CapturePage>
     _autoZoom.stop();
     _zoomTarget = null;
     _pendingZoom = null;
+    _live?.zoom = 1;
     // หยุดสตรีมเฟรมก่อนปิดกล้องเสมอ
     await _stopStreams();
     await c?.dispose();
@@ -356,6 +366,8 @@ class _CapturePageState extends ConsumerState<CapturePage>
     if (camera == null || !camera.isReady) return;
     final target = level.clamp(camera.minZoom, camera.maxZoom);
     setState(() => _zoomTarget = target);
+    // กรอบวัดสีสดย่อตามซูม (มีผลกับเฟรมถัดไป)
+    _live?.zoom = target;
     _pendingZoom = target;
     if (_zoomRunning) return;
     _zoomRunning = true;
@@ -470,11 +482,16 @@ class _CapturePageState extends ConsumerState<CapturePage>
       case _CameraStage.checking:
         return const Center(child: CircularProgressIndicator());
       case _CameraStage.ready:
+        final liveOn =
+            _live != null &&
+            ref.watch(settingsProvider.select((s) => s.liveColor));
         return _CameraView(
           camera: _camera!,
           busy: _busy,
           onShutter: _takePicture,
-          hint: widget.hint?.call(l10n) ?? l10n.captureHint,
+          hint:
+              widget.hint?.call(l10n) ??
+              (liveOn ? l10n.liveTapHint : l10n.captureHint),
           aim: widget.aim,
           onGallery: _pickFromGallery,
           onTorch: _toggleTorch,
@@ -484,11 +501,10 @@ class _CapturePageState extends ConsumerState<CapturePage>
               ? null
               : _LiveProps(
                   controller: _live!,
-                  enabled: ref.watch(
-                    settingsProvider.select((s) => s.liveColor),
-                  ),
+                  enabled: liveOn,
                   onToggle: _setLiveEnabled,
                   onSpeak: _speakLive,
+                  onSampleSize: _setSampleSize,
                 ),
         );
       case _CameraStage.needPermission:
@@ -619,16 +635,211 @@ class _CameraViewState extends State<_CameraView> {
 
   bool get _canZoom => widget.camera.maxZoom > widget.camera.minZoom;
 
+  /// คำแนะนำ "สีปนกัน" ประกาศให้โปรแกรมอ่านหน้าจอห่างกันอย่างน้อยเท่านี้
+  static const _mixedAnnounceGap = Duration(seconds: 12);
+  bool _wasMixed = false;
+  final Stopwatch _sinceMixedAnnounce = Stopwatch();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.live?.controller.addListener(_onLiveChanged);
+  }
+
   @override
   void didUpdateWidget(_CameraView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.zoom != widget.zoom) _revealZoom();
+    final before = oldWidget.live?.controller;
+    final after = widget.live?.controller;
+    if (!identical(before, after)) {
+      before?.removeListener(_onLiveChanged);
+      after?.addListener(_onLiveChanged);
+    }
   }
 
   @override
   void dispose() {
+    widget.live?.controller.removeListener(_onLiveChanged);
     _zoomIndicatorTimer?.cancel();
     super.dispose();
+  }
+
+  void _announce(String message) {
+    if (!mounted) return;
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      message,
+      Directionality.of(context),
+    );
+  }
+
+  /// กรอบเริ่มปนหลายสี: ประกาศคำแนะนำครั้งเดียว แล้วเว้นระยะ ไม่พูดซ้ำถี่ ๆ
+  void _onLiveChanged() {
+    final live = widget.live;
+    if (live == null) return;
+    final mixed = live.controller.value.mixed;
+    if (mixed && !_wasMixed && live.enabled) {
+      final quiet =
+          !_sinceMixedAnnounce.isRunning ||
+          _sinceMixedAnnounce.elapsed >= _mixedAnnounceGap;
+      if (quiet) {
+        _sinceMixedAnnounce
+          ..reset()
+          ..start();
+        _announce(AppLocalizations.of(context).liveMixedHint);
+      }
+    }
+    _wasMixed = mixed;
+  }
+
+  /// ตำแหน่งของจุดวัดบนจอ (ตาราง 3x3) เป็นคำ
+  String _positionName(AppLocalizations l10n, Offset point, Size viewport) {
+    final region = regionOf(
+      point.dx / viewport.width,
+      point.dy / viewport.height,
+    );
+    return switch (region) {
+      LivePointRegion.topLeft => l10n.livePosTopLeft,
+      LivePointRegion.top => l10n.livePosTop,
+      LivePointRegion.topRight => l10n.livePosTopRight,
+      LivePointRegion.left => l10n.livePosLeft,
+      LivePointRegion.center => l10n.livePosCenter,
+      LivePointRegion.right => l10n.livePosRight,
+      LivePointRegion.bottomLeft => l10n.livePosBottomLeft,
+      LivePointRegion.bottom => l10n.livePosBottom,
+      LivePointRegion.bottomRight => l10n.livePosBottomRight,
+    };
+  }
+
+  bool get _liveTargeting {
+    final live = widget.live;
+    return live != null && live.enabled && widget.aim == null;
+  }
+
+  /// แตะภาพสด: ย้ายกรอบวัดสีไปที่จุดนั้น (แปลงจุดบนจอเป็นจุดบนเฟรม คิดส่วนที่ภาพถูกตัด)
+  void _onPreviewTap(Offset local, Size viewport) {
+    final live = widget.live;
+    if (live == null || !_liveTargeting || widget.busy) return;
+    final aspect = widget.camera.previewAspectRatio;
+    final (fx, fy) = previewToUpright(local, viewport, aspect);
+    // ให้กรอบอยู่ในส่วนที่มองเห็นบนจอเสมอ
+    final visible = visibleUprightRect(viewport, aspect);
+    final mx = math.min(0.02, visible.width / 2);
+    final my = math.min(0.02, visible.height / 2);
+    live.controller.moveTo(
+      fx.clamp(visible.left + mx, visible.right - mx),
+      fy.clamp(visible.top + my, visible.bottom - my),
+    );
+    HapticFeedback.selectionClick();
+    setState(() {});
+    _announceMoved(viewport);
+  }
+
+  void _resetPoint(Size viewport) {
+    widget.live?.controller.resetPoint();
+    setState(() {});
+    _announceMoved(viewport);
+  }
+
+  void _announceMoved(Size viewport) {
+    final c = widget.live?.controller;
+    if (c == null) return;
+    final l10n = AppLocalizations.of(context);
+    final at = uprightToPreview(
+      c.pointX,
+      c.pointY,
+      viewport,
+      widget.camera.previewAspectRatio,
+    );
+    _announce(l10n.liveTargetMoved(_positionName(l10n, at, viewport)));
+  }
+
+  /// กรอบวัดสี + เป้าเล็ง ณ จุดที่ผู้ใช้เลือก (ขนาดกรอบตรงกับพื้นที่ที่วัดจริง)
+  Widget _liveMarker(BuildContext context, Size viewport) {
+    final l10n = AppLocalizations.of(context);
+    final t = context.tokens;
+    final c = widget.live!.controller;
+    final aspect = widget.camera.previewAspectRatio;
+    final at = uprightToPreview(c.pointX, c.pointY, viewport, aspect);
+    final box = math.max(
+      8.0,
+      sampleBoxOnScreen(c.sampleFraction, viewport, aspect),
+    );
+    final ring = math.max(88.0, box + 44);
+    const labelWidth = 200.0;
+    final marker = Semantics(
+      key: const Key('liveTarget'),
+      container: true,
+      label: l10n.liveTargetSemantics(_positionName(l10n, at, viewport)),
+      child: ExcludeSemantics(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CustomPaint(
+              key: const Key('crosshair'),
+              size: Size.square(ring),
+              painter: CrosshairPainter(
+                light: t.surface,
+                dark: t.textPrimary,
+                sampleMarker: true,
+                sampleSide: box,
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: t.surface.withValues(alpha: 0.92),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: t.border),
+              ),
+              child: Text(
+                l10n.liveTargetLabel,
+                key: const Key('liveTargetLabel'),
+                maxLines: 1,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: t.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    final left = at.dx - labelWidth / 2;
+    final top = at.dy - ring / 2;
+    final child = IgnorePointer(
+      child: SizedBox(
+        width: labelWidth,
+        child: OverflowBox(
+          alignment: Alignment.topCenter,
+          maxHeight: double.infinity,
+          child: marker,
+        ),
+      ),
+    );
+    // ลดการเคลื่อนไหว: ย้ายทันที ไม่เลื่อน
+    if (Motion.reduced(context)) {
+      return Positioned(
+        key: const Key('liveTargetPosition'),
+        left: left,
+        top: top,
+        width: labelWidth,
+        height: ring,
+        child: child,
+      );
+    }
+    return AnimatedPositioned(
+      key: const Key('liveTargetPosition'),
+      duration: Motion.fast,
+      curve: Motion.enter,
+      left: left,
+      top: top,
+      width: labelWidth,
+      height: ring,
+      child: child,
+    );
   }
 
   void _revealZoom() {
@@ -655,12 +866,44 @@ class _CameraViewState extends State<_CameraView> {
     final busy = widget.busy;
     final zoom = widget.zoom.clamp(camera.minZoom, camera.maxZoom);
 
+    return LayoutBuilder(
+      builder: (context, constraints) => _buildView(
+        context,
+        l10n,
+        t,
+        text,
+        camera,
+        aim,
+        busy,
+        zoom,
+        constraints.biggest,
+      ),
+    );
+  }
+
+  Widget _buildView(
+    BuildContext context,
+    AppLocalizations l10n,
+    ColorTokens t,
+    TextTheme text,
+    CameraService camera,
+    WidgetBuilder? aim,
+    bool busy,
+    double zoom,
+    Size viewport,
+  ) {
     return Stack(
       fit: StackFit.expand,
       children: [
         GestureDetector(
           key: const Key('cameraPreviewGesture'),
           behavior: HitTestBehavior.opaque,
+          // แตะตำแหน่งบนภาพไม่มีความหมายสำหรับโปรแกรมอ่านหน้าจอ
+          // (ใช้ปุ่มกลับกลางจอ/ขนาดกรอบ และประกาศตำแหน่งของกรอบแทน)
+          excludeFromSemantics: true,
+          onTapUp: _liveTargeting && !busy
+              ? (d) => _onPreviewTap(d.localPosition, viewport)
+              : null,
           onScaleStart: _canZoom && !busy
               ? (_) => _pinchBaseZoom = widget.zoom
               : null,
@@ -683,6 +926,8 @@ class _CameraViewState extends State<_CameraView> {
         ),
         if (aim != null)
           IgnorePointer(child: Center(child: aim(context)))
+        else if (_liveTargeting)
+          _liveMarker(context, viewport)
         else
           IgnorePointer(
             child: Center(
@@ -694,7 +939,6 @@ class _CameraViewState extends State<_CameraView> {
                   painter: CrosshairPainter(
                     light: t.surface,
                     dark: t.textPrimary,
-                    sampleMarker: widget.live?.enabled ?? false,
                   ),
                 ),
               ),
@@ -736,6 +980,11 @@ class _CameraViewState extends State<_CameraView> {
                 if (widget.live case final live?) ...[
                   const SizedBox(height: 8),
                   _LiveColorStatusRow(live: live, busy: busy),
+                  if (_liveTargeting && !busy)
+                    _LiveTargetControls(
+                      live: live,
+                      onReset: () => _resetPoint(viewport),
+                    ),
                 ],
               ],
             ),
@@ -936,14 +1185,19 @@ class CrosshairPainter extends CustomPainter {
     required this.light,
     required this.dark,
     this.sampleMarker = false,
+    this.sampleSide = 12,
   });
 
   /// สีชั้นนอก (มักเป็น surface) และชั้นใน (มักเป็น textPrimary) จากธีม
   final Color light;
   final Color dark;
 
-  /// กรอบสี่เหลี่ยมเล็กกลางวง: พื้นที่ที่โหมดสีสดวัดสี
+  /// กรอบสี่เหลี่ยมกลางวง: พื้นที่ที่โหมดสีสดวัดสี (ขนาดตามที่วัดจริง)
+  /// มีเส้นกากบาทจากขอบวงเข้าหากรอบ ช่วยหากรอบเล็ก ๆ ได้ง่าย
   final bool sampleMarker;
+
+  /// ด้านของกรอบวัด (logical px)
+  final double sampleSide;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -992,8 +1246,41 @@ class CrosshairPainter extends CustomPainter {
         );
     }
     if (sampleMarker) {
-      // กรอบกลวง ไม่บังสีตรงกลาง (~2.5% ของความกว้างภาพสด)
-      final box = Rect.fromCenter(center: c, width: 12, height: 12);
+      // กากบาทจากขอบวงถึงใกล้กรอบ (เว้นช่องไว้ ไม่บังสีในกรอบ)
+      final gap = sampleSide / 2 + 4;
+      final outer = r - 10;
+      if (outer > gap + 4) {
+        for (final d in [
+          const Offset(1, 0),
+          const Offset(-1, 0),
+          const Offset(0, 1),
+          const Offset(0, -1),
+        ]) {
+          final a = c + d * gap;
+          final b = c + d * outer;
+          canvas
+            ..drawLine(
+              a,
+              b,
+              Paint()
+                ..strokeWidth = 4
+                ..color = light,
+            )
+            ..drawLine(
+              a,
+              b,
+              Paint()
+                ..strokeWidth = 1.5
+                ..color = dark,
+            );
+        }
+      }
+      // กรอบกลวง 2 ชั้น (สว่าง + มืด) เห็นได้บนภาพทุกสี ไม่บังสีตรงกลาง
+      final box = Rect.fromCenter(
+        center: c,
+        width: sampleSide,
+        height: sampleSide,
+      );
       canvas
         ..drawRect(
           box,
@@ -1016,7 +1303,8 @@ class CrosshairPainter extends CustomPainter {
   bool shouldRepaint(CrosshairPainter oldDelegate) =>
       oldDelegate.light != light ||
       oldDelegate.dark != dark ||
-      oldDelegate.sampleMarker != sampleMarker;
+      oldDelegate.sampleMarker != sampleMarker ||
+      oldDelegate.sampleSide != sampleSide;
 }
 
 /// ข้อมูลโหมดสีสดที่หน้ากล้องส่งให้ภาพสด
@@ -1026,12 +1314,14 @@ class _LiveProps {
     required this.enabled,
     required this.onToggle,
     required this.onSpeak,
+    required this.onSampleSize,
   });
 
   final LiveColorController controller;
   final bool enabled;
   final ValueChanged<bool> onToggle;
   final VoidCallback onSpeak;
+  final ValueChanged<LiveSampleSize> onSampleSize;
 }
 
 /// แถวด้านบน: สวิตช์เปิด/ปิดโหมดสีสด หรือข้อความเมื่อเครื่องใช้สีสดไม่ได้
@@ -1079,7 +1369,16 @@ class _LiveColorBannerSlot extends StatelessWidget {
         }
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-          child: _LiveColorBanner(match: state.match, onSpeak: live.onSpeak),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (state.mixed) ...[
+                const _LiveMixedHint(),
+                const SizedBox(height: 8),
+              ],
+              _LiveColorBanner(match: state.match, onSpeak: live.onSpeak),
+            ],
+          ),
         );
       },
     );
@@ -1257,6 +1556,225 @@ class _LiveToggle extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// คำแนะนำเมื่อกรอบวัดปนหลายสี (ไอคอน + ข้อความ ไม่สื่อด้วยสีอย่างเดียว)
+/// โปรแกรมอ่านหน้าจอได้ยินผ่านการประกาศที่เว้นระยะแล้ว จึงไม่ใช้ liveRegion ซ้ำ
+class _LiveMixedHint extends StatelessWidget {
+  const _LiveMixedHint();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = context.tokens;
+    return Container(
+      key: const Key('liveMixedHint'),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: t.surface.withValues(alpha: 0.94),
+        borderRadius: BorderRadius.circular(context.appStyle.panelRadius),
+        border: Border.all(color: t.border, width: 1.5),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.center_focus_weak, color: t.textPrimary),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              l10n.liveMixedHint,
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: t.textPrimary),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// ปุ่มกลับกลางจอ (เมื่อย้ายจุดแล้ว) + ตัวเลือกขนาดกรอบ เล็ก/กลาง/ใหญ่
+class _LiveTargetControls extends StatelessWidget {
+  const _LiveTargetControls({required this.live, required this.onReset});
+
+  final _LiveProps live;
+  final VoidCallback onReset;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final c = live.controller;
+    return ValueListenableBuilder<LiveColorState>(
+      valueListenable: c,
+      builder: (context, state, _) {
+        if (state.status == LiveColorStatus.unavailable) {
+          return const SizedBox.shrink();
+        }
+        return Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Wrap(
+            alignment: WrapAlignment.end,
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (!c.isCentered)
+                _PillButton(
+                  key: const Key('liveTargetReset'),
+                  icon: Icons.filter_center_focus,
+                  label: l10n.liveTargetReset,
+                  semanticsLabel: l10n.liveTargetResetSemantics,
+                  onTap: onReset,
+                ),
+              _SampleSizeSelector(
+                value: c.sampleSize,
+                onChanged: live.onSampleSize,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// เลือกขนาดกรอบ: ปุ่มข้อความ 3 ปุ่ม ปุ่มที่เลือกมีไอคอนเครื่องหมายถูก + ขอบหนา
+/// (ไม่สื่อด้วยสีอย่างเดียว) และ semantics บอกว่าเลือกอยู่
+class _SampleSizeSelector extends StatelessWidget {
+  const _SampleSizeSelector({required this.value, required this.onChanged});
+
+  final LiveSampleSize value;
+  final ValueChanged<LiveSampleSize> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = context.tokens;
+    String name(LiveSampleSize s) => switch (s) {
+      LiveSampleSize.small => l10n.liveSampleSizeSmall,
+      LiveSampleSize.medium => l10n.liveSampleSizeMedium,
+      LiveSampleSize.large => l10n.liveSampleSizeLarge,
+    };
+    return Wrap(
+      key: const Key('liveSampleSize'),
+      spacing: 6,
+      runSpacing: 6,
+      alignment: WrapAlignment.end,
+      children: [
+        for (final size in LiveSampleSize.values)
+          Semantics(
+            button: true,
+            selected: size == value,
+            inMutuallyExclusiveGroup: true,
+            label: l10n.liveSampleSizeSemantics(name(size)),
+            onTap: size == value ? null : () => onChanged(size),
+            excludeSemantics: true,
+            child: Material(
+              color: t.surface.withValues(alpha: 0.94),
+              shape: StadiumBorder(
+                side: size == value
+                    ? BorderSide(color: t.focus, width: 3)
+                    : BorderSide(color: t.border, width: 1.5),
+              ),
+              child: InkWell(
+                key: Key('liveSampleSize_${size.name}'),
+                customBorder: const StadiumBorder(),
+                onTap: size == value
+                    ? null
+                    : () {
+                        HapticFeedback.selectionClick();
+                        onChanged(size);
+                      },
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: 48,
+                    minWidth: 48,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          size == value ? Icons.check : Icons.crop_free,
+                          color: t.textPrimary,
+                          size: 18,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          name(size),
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(
+                                color: t.textPrimary,
+                                fontWeight: size == value
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// ปุ่มทรงแคปซูลบนภาพสด (ไอคอน + ข้อความ สูงอย่างน้อย 48)
+class _PillButton extends StatelessWidget {
+  const _PillButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.semanticsLabel,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final String semanticsLabel;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Semantics(
+      button: true,
+      label: semanticsLabel,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Material(
+        color: t.surface.withValues(alpha: 0.94),
+        shape: StadiumBorder(side: BorderSide(color: t.border, width: 1.5)),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, color: t.textPrimary),
+                  const SizedBox(width: 6),
+                  Text(
+                    label,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: t.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

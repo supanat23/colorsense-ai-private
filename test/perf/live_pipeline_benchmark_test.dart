@@ -8,6 +8,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:colorsense_ai/core/ai/offline/live_frame.dart';
+import 'package:colorsense_ai/core/ai/offline/live_target.dart';
 import 'package:colorsense_ai/features/traffic/application/traffic_frame_worker.dart';
 import 'package:colorsense_ai/features/traffic/application/traffic_light_model.dart';
 import 'package:colorsense_ai/features/traffic/application/traffic_signal_classifier.dart';
@@ -189,6 +190,25 @@ void main() {
       );
       // ไม่ใช่คอขวด (หลักสิบไมโครวินาที): ตรวจแค่ว่าไม่ช้าลงผิดปกติ
       expect(after, lessThan(before * 3 + 50), reason: name);
+
+      // กรอบที่ย้ายได้ + สีเด่น (ใช้บัฟเฟอร์ซ้ำ) เทียบกับค่าเฉลี่ยตัดขอบเดิม
+      final box = LiveBoxSampler();
+      for (final size in LiveSampleSize.values) {
+        final t = _median(
+          run(
+            () => box.sample(
+              frame,
+              fx: 0.3,
+              fy: 0.6,
+              fraction: size.baseFraction,
+            ),
+          ),
+        );
+        report.writeln(
+          '[$name] LiveBoxSampler ${size.name} ${t.toStringAsFixed(0)} µs',
+        );
+        expect(t, lessThan(after * 6 + 400), reason: '$name ${size.name}');
+      }
     }
     print(report);
   });

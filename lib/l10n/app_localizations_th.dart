@@ -1500,6 +1500,77 @@ class AppLocalizationsTh extends AppLocalizations {
       'เครื่องนี้ใช้สีสดไม่ได้ ยังถ่ายภาพเพื่อวิเคราะห์ได้ตามปกติ';
 
   @override
+  String get liveTargetLabel => 'จุดวัด';
+
+  @override
+  String get liveTapHint =>
+      'แตะบนภาพเพื่อวางกรอบวัดสีที่วัตถุไกลหรือเล็ก ถ่ายภาพเพื่อดูรายละเอียดเต็ม';
+
+  @override
+  String liveTargetSemantics(String position) {
+    return 'กรอบวัดสี อยู่$position แตะบนภาพกล้องเพื่อย้าย';
+  }
+
+  @override
+  String liveTargetMoved(String position) {
+    return 'ย้ายกรอบวัดสีไป$position';
+  }
+
+  @override
+  String get liveTargetReset => 'กลับกลางจอ';
+
+  @override
+  String get liveTargetResetSemantics => 'ย้ายกรอบวัดสีกลับไปกลางจอ';
+
+  @override
+  String get liveSampleSizeLabel => 'ขนาดกรอบ';
+
+  @override
+  String get liveSampleSizeSmall => 'เล็ก';
+
+  @override
+  String get liveSampleSizeMedium => 'กลาง';
+
+  @override
+  String get liveSampleSizeLarge => 'ใหญ่';
+
+  @override
+  String liveSampleSizeSemantics(String size) {
+    return 'ขนาดกรอบวัดสี: $size';
+  }
+
+  @override
+  String get liveMixedHint =>
+      'ในกรอบมีหลายสีปนกัน ลองซูมเข้า หรือแตะให้ตรงวัตถุ';
+
+  @override
+  String get livePosTopLeft => 'ซ้ายบน';
+
+  @override
+  String get livePosTop => 'ด้านบน';
+
+  @override
+  String get livePosTopRight => 'ขวาบน';
+
+  @override
+  String get livePosLeft => 'ด้านซ้าย';
+
+  @override
+  String get livePosCenter => 'กลางจอ';
+
+  @override
+  String get livePosRight => 'ด้านขวา';
+
+  @override
+  String get livePosBottomLeft => 'ซ้ายล่าง';
+
+  @override
+  String get livePosBottom => 'ด้านล่าง';
+
+  @override
+  String get livePosBottomRight => 'ขวาล่าง';
+
+  @override
   String get trafficModelTitle => 'ความเห็นเสริมจากโมเดล AI (ทดลอง)';
 
   @override

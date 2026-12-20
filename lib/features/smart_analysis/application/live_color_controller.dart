@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/ai/offline/color_classifier.dart';
 import '../../../core/ai/offline/live_color_stabilizer.dart';
 import '../../../core/ai/offline/live_frame.dart';
+import '../../../core/ai/offline/live_target.dart';
 import '../../../core/device/camera_service.dart';
 
 /// สถานะของโหมดสีสด
@@ -23,7 +24,7 @@ enum LiveColorStatus {
 
 @immutable
 class LiveColorState {
-  const LiveColorState(this.status, [this.match]);
+  const LiveColorState(this.status, [this.match, this.mixed = false]);
 
   static const idle = LiveColorState(LiveColorStatus.idle);
 
@@ -31,6 +32,9 @@ class LiveColorState {
 
   /// ผลสีที่นิ่งแล้ว (null = ยังไม่มีผล)
   final ColorMatch? match;
+
+  /// กรอบวัดปนหลายสีต่อเนื่อง (ควรแนะนำให้ซูมเข้า หรือแตะให้ตรงวัตถุ)
+  final bool mixed;
 }
 
 /// ค่าปรับแต่งโหมดสีสด (เทสต์ override ให้ไม่จำกัดอัตราเฟรมได้)
@@ -40,14 +44,12 @@ class LiveColorConfig {
     this.minFrameInterval = liveMinFrameInterval,
     this.emaAlpha = liveEmaAlpha,
     this.stableSamples = liveStableSamples,
-    this.sampleFraction = liveSampleFraction,
     this.snapDistance = liveSnapDistance,
   });
 
   final Duration minFrameInterval;
   final double emaAlpha;
   final int stableSamples;
-  final double sampleFraction;
   final double snapDistance;
 }
 
@@ -55,8 +57,11 @@ final liveColorConfigProvider = Provider<LiveColorConfig>(
   (ref) => const LiveColorConfig(),
 );
 
-/// รับเฟรมภาพสดจากกล้อง → วัดสีรอบจุดเล็ง → ทำให้นิ่ง → แจ้ง UI
+/// รับเฟรมภาพสดจากกล้อง → วัดสีเด่นในกรอบที่จุดเล็ง → ทำให้นิ่ง → แจ้ง UI
 /// เฉพาะเมื่อชื่อสีที่แสดงเปลี่ยน (ไม่ rebuild ทุกเฟรม)
+///
+/// ผู้ใช้ย้ายจุดเล็งได้ ([moveTo]) เลือกขนาดกรอบได้ ([sampleSize])
+/// และกรอบย่อตามระดับซูม ([zoom]) ค่าทั้งหมดใช้กับเฟรมถัดไปทันที ไม่ต้องเริ่มสตรีมใหม่
 ///
 /// อ่านค่าสีจากเฟรมเท่านั้น ไม่แก้พิกเซลใด ๆ และไม่ส่งภาพออกนอกเครื่อง
 class LiveColorController extends ValueNotifier<LiveColorState> {
@@ -64,8 +69,7 @@ class LiveColorController extends ValueNotifier<LiveColorState> {
     required ColorClassifier classifier,
     LiveColorConfig config = const LiveColorConfig(),
     Duration Function()? now,
-  }) : _config = config,
-       _throttle = FrameThrottle(
+  }) : _throttle = FrameThrottle(
          minInterval: config.minFrameInterval,
          now: now,
        ),
@@ -77,9 +81,40 @@ class LiveColorController extends ValueNotifier<LiveColorState> {
        ),
        super(LiveColorState.idle);
 
-  final LiveColorConfig _config;
   final FrameThrottle _throttle;
   final LiveColorStabilizer _stabilizer;
+  final LiveBoxSampler _sampler = LiveBoxSampler();
+  final LiveConsistencyMonitor _consistency = LiveConsistencyMonitor();
+
+  /// จุดเล็งบนภาพตั้งตรง (สัดส่วน 0..1) ค่าเริ่มต้นกลางภาพ
+  double _fx = 0.5, _fy = 0.5;
+  double get pointX => _fx;
+  double get pointY => _fy;
+  bool get isCentered => _fx == 0.5 && _fy == 0.5;
+
+  /// ขนาดกรอบที่ผู้ใช้เลือก
+  LiveSampleSize sampleSize = LiveSampleSize.medium;
+
+  /// ระดับซูมปัจจุบันของกล้อง (กรอบย่อตามซูม)
+  double zoom = 1;
+
+  /// ด้านของกรอบที่ใช้วัดจริง (สัดส่วนของด้านสั้นของเฟรม)
+  double get sampleFraction => effectiveSampleFraction(sampleSize, zoom);
+
+  /// ย้ายจุดเล็งไปที่ ([fx], [fy]) บนภาพตั้งตรง: ล้างค่าเฉลี่ยเดิม
+  /// เพื่อให้สีของจุดใหม่ขึ้นทันทีในเฟรมถัดไป (ชื่อสีเดิมยังแสดงจนกว่าจะได้ผลใหม่)
+  void moveTo(double fx, double fy) {
+    final x = fx.clamp(0.0, 1.0), y = fy.clamp(0.0, 1.0);
+    if (x == _fx && y == _fy) return;
+    _fx = x;
+    _fy = y;
+    _stabilizer.reset();
+    _consistency.reset();
+    if (value.mixed) _set(LiveColorState(value.status, value.match));
+  }
+
+  /// กลับไปจุดกลางภาพ
+  void resetPoint() => moveTo(0.5, 0.5);
 
   CameraService? _camera;
 
@@ -110,6 +145,7 @@ class LiveColorController extends ValueNotifier<LiveColorState> {
     final generation = ++_generation;
     _camera = camera;
     _stabilizer.reset();
+    _consistency.reset();
     _throttle.reset();
     _set(const LiveColorState(LiveColorStatus.starting));
     try {
@@ -134,6 +170,7 @@ class LiveColorController extends ValueNotifier<LiveColorState> {
     final camera = _camera;
     _camera = null;
     _stabilizer.reset();
+    _consistency.reset();
     _throttle.reset();
     if (value.status != LiveColorStatus.unavailable) {
       _set(LiveColorState.idle);
@@ -150,15 +187,27 @@ class LiveColorController extends ValueNotifier<LiveColorState> {
     if (_disposed || generation != _generation) return;
     if (!_throttle.tryBegin()) return;
     try {
-      // อ่านเฉพาะพื้นที่เล็ก ๆ (~2.5% ของด้านสั้น) ด้วย typed array จึงทำในเธรดหลักได้ทันที
-      // (วัดได้ราว 0.1 ms ต่อเฟรม ถูกกว่าการคัดลอกเฟรมไป isolate อื่น)
-      final sample = sampleLiveFrame(frame, fraction: _config.sampleFraction);
-      if (sample == null) return;
+      // อ่านเฉพาะกรอบเล็ก ๆ (ไม่เกิน ~4,000 จุด) ด้วยบัฟเฟอร์เดิม จึงทำในเธรดหลักได้ทันที
+      // (ถูกกว่าการคัดลอกเฟรมไป isolate อื่น)
+      final box = _sampler.sample(
+        frame,
+        fx: _fx,
+        fy: _fy,
+        fraction: sampleFraction,
+      );
+      if (box == null) return;
       processedFrames++;
-      if (_stabilizer.add(sample)) {
-        _set(LiveColorState(LiveColorStatus.running, _stabilizer.stable));
-      } else if (value.status == LiveColorStatus.starting) {
-        _set(LiveColorState(LiveColorStatus.running, _stabilizer.stable));
+      final mixedChanged = _consistency.add(box.consistency);
+      if (_stabilizer.add(box.rgb) ||
+          mixedChanged ||
+          value.status == LiveColorStatus.starting) {
+        _set(
+          LiveColorState(
+            LiveColorStatus.running,
+            _stabilizer.stable,
+            _consistency.mixed,
+          ),
+        );
       }
     } on Object {
       // เฟรมเสีย: ข้ามไป

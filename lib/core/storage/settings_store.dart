@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../ai/ai_mode.dart';
+import '../ai/offline/live_target.dart';
 import '../theme/vision_profile.dart';
 import '../metrics/metrics_service.dart';
 import 'app_settings.dart';
@@ -26,6 +27,7 @@ class SettingsStore {
   static const _speechRate = 'settings.speechRate';
   static const _autoSpeak = 'settings.autoSpeak';
   static const _liveColor = 'settings.liveColor';
+  static const _liveSampleSize = 'settings.liveSampleSize';
   static const _liveTrafficLock = 'settings.liveTrafficLock';
   static const _liveTrafficLockVoice = 'settings.liveTrafficLockVoice';
   static const _mangoRipenessModel = 'settings.mangoRipenessModel';
@@ -71,6 +73,11 @@ class SettingsStore {
       ),
       autoSpeak: _prefs.getBool(_autoSpeak) ?? d.autoSpeak,
       liveColor: _prefs.getBool(_liveColor) ?? d.liveColor,
+      liveSampleSize: _enum(
+        LiveSampleSize.values,
+        _prefs.getString(_liveSampleSize),
+        d.liveSampleSize,
+      ),
       liveTrafficLock: _prefs.getBool(_liveTrafficLock) ?? d.liveTrafficLock,
       liveTrafficLockVoice:
           _prefs.getBool(_liveTrafficLockVoice) ?? d.liveTrafficLockVoice,
@@ -109,6 +116,7 @@ class SettingsStore {
     await _prefs.setDouble(_speechRate, s.speechRate);
     await _prefs.setBool(_autoSpeak, s.autoSpeak);
     await _prefs.setBool(_liveColor, s.liveColor);
+    await _prefs.setString(_liveSampleSize, s.liveSampleSize.name);
     await _prefs.setBool(_liveTrafficLock, s.liveTrafficLock);
     await _prefs.setBool(_liveTrafficLockVoice, s.liveTrafficLockVoice);
     await _prefs.setBool(_mangoRipenessModel, s.mangoRipenessModel);
@@ -169,6 +177,8 @@ class SettingsNotifier extends Notifier<AppSettings> {
       update((s) => s.copyWith(speechRate: v));
   Future<void> setAutoSpeak(bool v) => update((s) => s.copyWith(autoSpeak: v));
   Future<void> setLiveColor(bool v) => update((s) => s.copyWith(liveColor: v));
+  Future<void> setLiveSampleSize(LiveSampleSize v) =>
+      update((s) => s.copyWith(liveSampleSize: v));
   Future<void> setLiveTrafficLock(bool v) =>
       update((s) => s.copyWith(liveTrafficLock: v));
   Future<void> setLiveTrafficLockVoice(bool v) =>
