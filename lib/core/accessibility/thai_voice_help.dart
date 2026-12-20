@@ -2,12 +2,32 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../theme/color_tokens.dart';
+import 'tts_service.dart';
 
-/// คำแนะนำวิธีติดตั้งเสียงอ่านภาษาไทย เมื่อเครื่องยังไม่มี
-class ThaiVoiceHelp extends StatelessWidget {
-  const ThaiVoiceHelp({super.key, required this.onDismiss});
+/// คำแนะนำเมื่ออ่านออกเสียงไม่ได้: บอกสาเหตุ ([problem]) และวิธีแก้
+/// ตามภาษาของแอปและแพลตฟอร์ม
+class VoiceHelp extends StatelessWidget {
+  const VoiceHelp({super.key, required this.problem, required this.onDismiss});
 
+  /// ผลการสั่งพูดที่ไม่สำเร็จ (ไม่ใช่ [SpeakOutcome.spoken])
+  final SpeakOutcome problem;
   final VoidCallback onDismiss;
+
+  (String, String) _message(AppLocalizations l10n, bool isIos) {
+    final thai = l10n.localeName == 'th';
+    return switch (problem) {
+      SpeakOutcome.noEngine => (l10n.ttsNoEngineTitle, l10n.ttsNoEngineAndroid),
+      SpeakOutcome.failed => (l10n.ttsFailedTitle, l10n.ttsFailedBody),
+      _ when thai => (
+        l10n.ttsThaiMissingTitle,
+        isIos ? l10n.ttsThaiMissingIos : l10n.ttsThaiMissingAndroid,
+      ),
+      _ => (
+        l10n.ttsEnglishMissingTitle,
+        isIos ? l10n.ttsEnglishMissingIos : l10n.ttsEnglishMissingAndroid,
+      ),
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -15,6 +35,7 @@ class ThaiVoiceHelp extends StatelessWidget {
     final t = context.tokens;
     final text = Theme.of(context).textTheme;
     final isIos = Theme.of(context).platform == TargetPlatform.iOS;
+    final (title, steps) = _message(l10n, isIos);
     return Semantics(
       liveRegion: true,
       container: true,
@@ -31,11 +52,17 @@ class ThaiVoiceHelp extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.record_voice_over_outlined, color: t.textPrimary),
+                Icon(
+                  problem == SpeakOutcome.failed
+                      ? Icons.volume_off_outlined
+                      : Icons.record_voice_over_outlined,
+                  color: t.textPrimary,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    l10n.ttsThaiMissingTitle,
+                    title,
+                    key: const Key('voiceHelpTitle'),
                     style: text.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -45,7 +72,7 @@ class ThaiVoiceHelp extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              isIos ? l10n.ttsThaiMissingIos : l10n.ttsThaiMissingAndroid,
+              steps,
               key: const Key('thaiVoiceSteps'),
               style: text.bodyMedium,
             ),

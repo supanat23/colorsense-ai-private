@@ -67,6 +67,23 @@ class FakeCamera implements CameraService {
   bool _ready = false;
   bool _torch = false;
   bool disposed = false;
+  double _zoom = 1;
+  final List<double> zoomCalls = [];
+
+  @override
+  double get minZoom => 1;
+
+  @override
+  double get maxZoom => 4;
+
+  @override
+  double get zoom => _zoom;
+
+  @override
+  Future<double> setZoom(double level) async {
+    zoomCalls.add(level);
+    return _zoom = level.clamp(minZoom, maxZoom);
+  }
 
   @override
   Future<bool> initialize() async => _ready = available;

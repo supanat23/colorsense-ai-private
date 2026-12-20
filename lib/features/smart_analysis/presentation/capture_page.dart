@@ -63,6 +63,11 @@ class _CapturePageState extends ConsumerState<CapturePage>
   Uint8List? _photoBytes;
   img.Image? _photo;
 
+  /// ระดับซูมที่ผู้ใช้เลือกล่าสุด (แสดงทันทีขณะกล้องกำลังปรับ)
+  double? _zoomTarget;
+  double? _pendingZoom;
+  bool _zoomRunning = false;
+
   @override
   void initState() {
     super.initState();
@@ -91,6 +96,8 @@ class _CapturePageState extends ConsumerState<CapturePage>
   Future<void> _releaseCamera() async {
     final c = _camera;
     _camera = null;
+    _zoomTarget = null;
+    _pendingZoom = null;
     await c?.dispose();
     if (mounted && _stage == _CameraStage.ready) {
       setState(() => _stage = _CameraStage.checking);
@@ -179,6 +186,30 @@ class _CapturePageState extends ConsumerState<CapturePage>
       // บางเครื่องไม่มีไฟฉาย
     }
     if (mounted) setState(() {});
+  }
+
+  /// ตั้งซูมตามการบีบนิ้ว/สไลเดอร์ รวมคำสั่งที่มาถี่ ๆ ให้เหลือค่าล่าสุด
+  Future<void> _setZoom(double level) async {
+    final camera = _camera;
+    if (camera == null || !camera.isReady) return;
+    final target = level.clamp(camera.minZoom, camera.maxZoom);
+    setState(() => _zoomTarget = target);
+    _pendingZoom = target;
+    if (_zoomRunning) return;
+    _zoomRunning = true;
+    try {
+      while (_pendingZoom != null && identical(camera, _camera)) {
+        final next = _pendingZoom!;
+        _pendingZoom = null;
+        await camera.setZoom(next);
+      }
+    } on Object {
+      // กล้องปิดไประหว่างซูม หรือเครื่องไม่รองรับ
+      _pendingZoom = null;
+      if (mounted) setState(() => _zoomTarget = null);
+    } finally {
+      _zoomRunning = false;
+    }
   }
 
   void _backToCamera() {
@@ -271,6 +302,8 @@ class _CapturePageState extends ConsumerState<CapturePage>
           aim: widget.aim,
           onGallery: _pickFromGallery,
           onTorch: _toggleTorch,
+          zoom: _zoomTarget ?? _camera!.zoom,
+          onZoom: _setZoom,
         );
       case _CameraStage.needPermission:
         return _MessageView(
@@ -332,8 +365,8 @@ class _CapturePageState extends ConsumerState<CapturePage>
   }
 }
 
-/// ภาพสดจากกล้องเต็มจอ + เป้าเล็งกลางจอ + แถบปุ่มด้านล่าง
-class _CameraView extends StatelessWidget {
+/// ภาพสดจากกล้องเต็มจอ + เป้าเล็งกลางจอ + แถบซูม + แถบปุ่มด้านล่าง
+class _CameraView extends StatefulWidget {
   const _CameraView({
     required this.camera,
     required this.busy,
@@ -341,6 +374,8 @@ class _CameraView extends StatelessWidget {
     required this.onGallery,
     required this.onTorch,
     required this.hint,
+    required this.zoom,
+    required this.onZoom,
     this.aim,
   });
 
@@ -352,37 +387,69 @@ class _CameraView extends StatelessWidget {
   final VoidCallback onGallery;
   final VoidCallback onTorch;
 
+  /// ระดับซูมที่แสดงอยู่
+  final double zoom;
+  final ValueChanged<double> onZoom;
+
+  @override
+  State<_CameraView> createState() => _CameraViewState();
+}
+
+class _CameraViewState extends State<_CameraView> {
+  double _pinchBaseZoom = 1;
+
+  bool get _canZoom => widget.camera.maxZoom > widget.camera.minZoom;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = context.tokens;
     final text = Theme.of(context).textTheme;
+    final camera = widget.camera;
+    final aim = widget.aim;
+    final busy = widget.busy;
+    final zoom = widget.zoom.clamp(camera.minZoom, camera.maxZoom);
 
     return Stack(
       fit: StackFit.expand,
       children: [
-        ClipRect(
-          child: FittedBox(
-            fit: BoxFit.cover,
-            child: SizedBox(
-              width: 1000,
-              height: 1000 / camera.previewAspectRatio,
-              child: camera.buildPreview(),
+        GestureDetector(
+          key: const Key('cameraPreviewGesture'),
+          behavior: HitTestBehavior.opaque,
+          onScaleStart: _canZoom && !busy
+              ? (_) => _pinchBaseZoom = widget.zoom
+              : null,
+          onScaleUpdate: _canZoom && !busy
+              ? (d) {
+                  if (d.pointerCount < 2) return;
+                  widget.onZoom(_pinchBaseZoom * d.scale);
+                }
+              : null,
+          child: ClipRect(
+            child: FittedBox(
+              fit: BoxFit.cover,
+              child: SizedBox(
+                width: 1000,
+                height: 1000 / camera.previewAspectRatio,
+                child: camera.buildPreview(),
+              ),
             ),
           ),
         ),
         if (aim != null)
-          Center(child: aim!(context))
+          IgnorePointer(child: Center(child: aim(context)))
         else
-          Center(
-            child: Semantics(
-              label: l10n.captureCrosshair,
-              child: CustomPaint(
-                key: const Key('crosshair'),
-                size: const Size.square(88),
-                painter: CrosshairPainter(
-                  light: t.surface,
-                  dark: t.textPrimary,
+          IgnorePointer(
+            child: Center(
+              child: Semantics(
+                label: l10n.captureCrosshair,
+                child: CustomPaint(
+                  key: const Key('crosshair'),
+                  size: const Size.square(88),
+                  painter: CrosshairPainter(
+                    light: t.surface,
+                    dark: t.textPrimary,
+                  ),
                 ),
               ),
             ),
@@ -409,7 +476,7 @@ class _CameraView extends StatelessWidget {
                       color: t.surface.withValues(alpha: 0.9),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Text(hint, style: text.bodyMedium),
+                    child: Text(widget.hint, style: text.bodyMedium),
                   ),
                 ),
               ],
@@ -418,70 +485,124 @@ class _CameraView extends StatelessWidget {
         ),
         Align(
           alignment: Alignment.bottomCenter,
-          child: Container(
-            color: t.surface.withValues(alpha: 0.92),
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 12,
-                  horizontal: 8,
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: _LabeledIconButton(
-                        key: const Key('galleryButton'),
-                        icon: Icons.photo_library_outlined,
-                        label: l10n.captureGallery,
-                        onPressed: busy ? null : onGallery,
-                      ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_canZoom) _zoomBar(context, l10n, zoom),
+              Container(
+                color: t.surface.withValues(alpha: 0.92),
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 12,
+                      horizontal: 8,
                     ),
-                    Semantics(
-                      button: true,
-                      label: l10n.captureTakePhoto,
-                      excludeSemantics: true,
-                      child: Material(
-                        key: const Key('shutterButton'),
-                        color: t.button,
-                        shape: CircleBorder(
-                          side: BorderSide(color: t.border, width: 3),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: _LabeledIconButton(
+                            key: const Key('galleryButton'),
+                            icon: Icons.photo_library_outlined,
+                            label: l10n.captureGallery,
+                            onPressed: busy ? null : widget.onGallery,
+                          ),
                         ),
-                        child: InkWell(
-                          customBorder: const CircleBorder(),
-                          onTap: busy ? null : onShutter,
-                          child: SizedBox.square(
-                            dimension: 76,
-                            child: Icon(
-                              Icons.camera_alt,
-                              size: 36,
-                              color: t.buttonText,
+                        Semantics(
+                          button: true,
+                          label: l10n.captureTakePhoto,
+                          excludeSemantics: true,
+                          child: Material(
+                            key: const Key('shutterButton'),
+                            color: t.button,
+                            shape: CircleBorder(
+                              side: BorderSide(color: t.border, width: 3),
+                            ),
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: busy ? null : widget.onShutter,
+                              child: SizedBox.square(
+                                dimension: 76,
+                                child: Icon(
+                                  Icons.camera_alt,
+                                  size: 36,
+                                  color: t.buttonText,
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                      ),
+                        Expanded(
+                          child: _LabeledIconButton(
+                            key: const Key('torchButton'),
+                            icon: camera.torchOn
+                                ? Icons.flashlight_on
+                                : Icons.flashlight_off,
+                            label: camera.torchOn
+                                ? l10n.captureTorchOn
+                                : l10n.captureTorchOff,
+                            selected: camera.torchOn,
+                            onPressed: busy ? null : widget.onTorch,
+                          ),
+                        ),
+                      ],
                     ),
-                    Expanded(
-                      child: _LabeledIconButton(
-                        key: const Key('torchButton'),
-                        icon: camera.torchOn
-                            ? Icons.flashlight_on
-                            : Icons.flashlight_off,
-                        label: camera.torchOn
-                            ? l10n.captureTorchOn
-                            : l10n.captureTorchOff,
-                        selected: camera.torchOn,
-                        onPressed: busy ? null : onTorch,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
         ),
       ],
+    );
+  }
+
+  /// สไลเดอร์ซูม (ใช้แทนการบีบนิ้วได้ และอ่านได้ด้วยโปรแกรมอ่านหน้าจอ)
+  Widget _zoomBar(BuildContext context, AppLocalizations l10n, double zoom) {
+    final t = context.tokens;
+    final camera = widget.camera;
+    String format(double v) => l10n.captureZoomValue(v.toStringAsFixed(1));
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: Container(
+        key: const Key('zoomBar'),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: t.surface.withValues(alpha: 0.9),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            ExcludeSemantics(child: Icon(Icons.zoom_out, color: t.textPrimary)),
+            Expanded(
+              child: Semantics(
+                label: l10n.captureZoom,
+                child: Slider(
+                  key: const Key('zoomSlider'),
+                  value: zoom,
+                  min: camera.minZoom,
+                  max: camera.maxZoom,
+                  semanticFormatterCallback: format,
+                  onChanged: widget.busy ? null : widget.onZoom,
+                ),
+              ),
+            ),
+            ExcludeSemantics(child: Icon(Icons.zoom_in, color: t.textPrimary)),
+            const SizedBox(width: 8),
+            ExcludeSemantics(
+              child: Text(
+                format(zoom),
+                key: const Key('zoomValueText'),
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: t.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

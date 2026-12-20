@@ -69,18 +69,21 @@ class DeviceSpeechInput implements SpeechInput {
     final pending = _pending = Completer<SpeechCapture>();
     bool ready;
     try {
-      ready = await _stt.initialize(
-        onError: (_) =>
-            _finish(const SpeechCapture(SpeechCaptureStatus.noSpeech)),
-        onStatus: (status) {
-          if (status == SpeechToText.doneStatus) {
-            // ถ้าจบโดยไม่มีผลสุดท้าย ถือว่าไม่ได้ยิน
-            Future<void>.delayed(const Duration(milliseconds: 300), () {
-              _finish(const SpeechCapture(SpeechCaptureStatus.noSpeech));
-            });
-          }
-        },
-      );
+      ready = await _stt
+          .initialize(
+            onError: (_) =>
+                _finish(const SpeechCapture(SpeechCaptureStatus.noSpeech)),
+            onStatus: (status) {
+              if (status == SpeechToText.doneStatus) {
+                // ถ้าจบโดยไม่มีผลสุดท้าย ถือว่าไม่ได้ยิน
+                Future<void>.delayed(const Duration(milliseconds: 300), () {
+                  _finish(const SpeechCapture(SpeechCaptureStatus.noSpeech));
+                });
+              }
+            },
+          )
+          // บางเครื่อง (เช่น โปรแกรมจำลอง) ไม่มีบริการรู้จำเสียง แล้วไม่ตอบกลับเลย
+          .timeout(const Duration(seconds: 8));
     } catch (_) {
       ready = false;
     }

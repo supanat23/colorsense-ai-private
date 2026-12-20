@@ -169,7 +169,7 @@ colorsense_ai/
 ├─ assets/
 │  ├─ tokens/theme_tokens.json   # สำเนาที่แอปโหลด
 │  ├─ data/color_references.json # ชื่อสีไทย/อังกฤษ + HEX + ColorSym
-│  └─ coloradd/                  # สัญลักษณ์ ColorSym (จากคู่มือทางการ)
+│  └─ colorsym/                  # สัญลักษณ์ ColorSym (SVG ต้นฉบับ 11 ตัว)
 ├─ lib/
 │  ├─ main.dart, app.dart
 │  ├─ l10n/ (app_th.arb, app_en.arb)
@@ -1045,7 +1045,7 @@ flowchart TD
 
 **เป้าหมาย:** ทุกที่ที่แสดงชื่อสีมีสัญลักษณ์ ColorSym คู่กัน
 
-**ทำเองก่อน:** ColorSym เป็นระบบที่มีเจ้าของสิทธิ์ ให้อ่านเงื่อนไขการใช้งานที่เว็บไซต์ทางการของ ColorSym (colorsym.com) สำหรับงานการศึกษา และเตรียมภาพหรือคู่มือสัญลักษณ์ทางการไว้ในโฟลเดอร์ `assets/colorsym/` ระบุแหล่งที่มาในหน้า "เกี่ยวกับแอป" ไม่ควรให้ AI เดารูปสัญลักษณ์เอง
+**ทำเองก่อน:** ColorSym เป็นระบบเปิด (CC BY-SA 4.0) ใช้ได้ฟรีเมื่อให้เครดิต ดาวน์โหลดไฟล์ SVG ต้นฉบับจาก https://github.com/luisfrancisco/colorsym มาไว้ใน `assets/colorsym/` (ทำแล้ว 11 ตัว) ระบุแหล่งที่มาในหน้า "เกี่ยวกับแอป" ไม่ควรให้ AI เดารูปสัญลักษณ์เอง
 
 **Prompt:**
 ```text

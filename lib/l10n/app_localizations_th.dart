@@ -271,6 +271,14 @@ class AppLocalizationsTh extends AppLocalizations {
   String get captureTorchOff => 'ไฟฉาย: ปิด';
 
   @override
+  String get captureZoom => 'ซูม';
+
+  @override
+  String captureZoomValue(String value) {
+    return '${value}x';
+  }
+
+  @override
   String get cameraPermissionTitle => 'สิทธิ์ใช้กล้อง';
 
   @override
@@ -430,6 +438,31 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get ttsHelpDismiss => 'ปิด';
+
+  @override
+  String get ttsEnglishMissingTitle => 'เครื่องนี้ยังไม่มีเสียงอ่านภาษาอังกฤษ';
+
+  @override
+  String get ttsEnglishMissingAndroid =>
+      'วิธีติดตั้ง: เปิด การตั้งค่า > ระบบ > ภาษาและการป้อนข้อมูล > เอาต์พุตการอ่านออกเสียง เลือก Speech Services by Google แล้วเข้าการตั้งค่าของบริการ > ติดตั้งข้อมูลเสียง แล้วดาวน์โหลดภาษาอังกฤษ (สหรัฐอเมริกา) (ชื่อเมนูอาจต่างกันในแต่ละยี่ห้อ)';
+
+  @override
+  String get ttsEnglishMissingIos =>
+      'วิธีติดตั้ง: เปิด การตั้งค่า > การช่วยการเข้าถึง > เนื้อหาที่พูด > เสียง เลือกภาษาอังกฤษ แล้วดาวน์โหลดเสียง';
+
+  @override
+  String get ttsNoEngineTitle => 'เครื่องนี้ไม่มีโปรแกรมอ่านออกเสียง';
+
+  @override
+  String get ttsNoEngineAndroid =>
+      'ติดตั้งแอป Speech Services by Google จาก Play Store แล้วเปิด การตั้งค่า > ระบบ > ภาษาและการป้อนข้อมูล > เอาต์พุตการอ่านออกเสียง แล้วเลือกเป็นโปรแกรมหลัก (โปรแกรมจำลองอย่าง BlueStacks มักไม่มีมาให้ ต้องติดตั้งเอง)';
+
+  @override
+  String get ttsFailedTitle => 'สั่งอ่านแล้วแต่ไม่มีเสียงออก';
+
+  @override
+  String get ttsFailedBody =>
+      'ตรวจว่าเปิดเสียงสื่อ (Media) ของเครื่องแล้วและไม่ได้ปิดเสียงไว้ แล้วลองกด ทดลองฟัง ในการตั้งค่าอีกครั้ง ถ้าใช้โปรแกรมจำลองอย่าง BlueStacks ให้ตรวจด้วยว่าไม่ได้ปิดเสียงของโปรแกรม และเลือกลำโพงของคอมพิวเตอร์ถูกตัว';
 
   @override
   String get voiceCommandButton => 'สั่งด้วยเสียง';

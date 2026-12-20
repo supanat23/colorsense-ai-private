@@ -102,10 +102,13 @@ Widget buildApp(ProviderContainer container) => UncontrolledProviderScope(
 
 /// เสียงอ่านปลอม บันทึกข้อความที่สั่งอ่าน
 class FakeTts implements TtsService {
-  FakeTts({this.missingLanguages = const {}});
+  FakeTts({this.missingLanguages = const {}, this.failure});
 
   /// ภาษาที่จำลองว่าเครื่องไม่มีเสียง
   final Set<String> missingLanguages;
+
+  /// จำลองว่าพูดไม่ได้ทุกภาษาด้วยสาเหตุนี้ (เช่น ไม่มี TTS engine)
+  final SpeakOutcome? failure;
   final List<({String text, String lang, double rate})> spoken = [];
   int stops = 0;
 
@@ -115,6 +118,7 @@ class FakeTts implements TtsService {
     required String languageCode,
     required double rate,
   }) async {
+    if (failure case final failure?) return failure;
     if (missingLanguages.contains(languageCode)) {
       return SpeakOutcome.missingVoice;
     }

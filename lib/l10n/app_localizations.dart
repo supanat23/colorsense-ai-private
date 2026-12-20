@@ -593,6 +593,18 @@ abstract class AppLocalizations {
   /// **'Light: off'**
   String get captureTorchOff;
 
+  /// No description provided for @captureZoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom'**
+  String get captureZoom;
+
+  /// No description provided for @captureZoomValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}x'**
+  String captureZoomValue(String value);
+
   /// No description provided for @cameraPermissionTitle.
   ///
   /// In en, this message translates to:
@@ -856,6 +868,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dismiss'**
   String get ttsHelpDismiss;
+
+  /// No description provided for @ttsEnglishMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no English voice yet'**
+  String get ttsEnglishMissingTitle;
+
+  /// No description provided for @ttsEnglishMissingAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'To install it: open Settings > System > Languages & input > Text-to-speech output, choose Speech Services by Google, open its settings > Install voice data, then download English (United States). Menu names can differ by phone brand.'**
+  String get ttsEnglishMissingAndroid;
+
+  /// No description provided for @ttsEnglishMissingIos.
+  ///
+  /// In en, this message translates to:
+  /// **'To install it: open Settings > Accessibility > Spoken Content > Voices, choose English, then download a voice.'**
+  String get ttsEnglishMissingIos;
+
+  /// No description provided for @ttsNoEngineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no text-to-speech app'**
+  String get ttsNoEngineTitle;
+
+  /// No description provided for @ttsNoEngineAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Install Speech Services by Google from the Play Store, then open Settings > System > Languages & input > Text-to-speech output and pick it as the preferred engine. Emulators such as BlueStacks usually do not include one.'**
+  String get ttsNoEngineAndroid;
+
+  /// No description provided for @ttsFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was heard'**
+  String get ttsFailedTitle;
+
+  /// No description provided for @ttsFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check that media volume is turned up and the device is not muted, then try Test voice in Settings again. On an emulator such as BlueStacks, also check that the emulator itself is not muted and uses the right speaker on your computer.'**
+  String get ttsFailedBody;
 
   /// No description provided for @voiceCommandButton.
   ///

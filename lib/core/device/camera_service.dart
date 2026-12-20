@@ -25,6 +25,18 @@ abstract class CameraService {
   /// เปิด/ปิดไฟฉาย คืนสถานะใหม่
   Future<bool> setTorch(bool on);
 
+  /// ระดับซูมต่ำสุด/สูงสุดที่กล้องรองรับ (เท่ากันแปลว่าซูมไม่ได้)
+  double get minZoom;
+  double get maxZoom;
+
+  /// ระดับซูมปัจจุบัน
+  double get zoom;
+
+  /// ตั้งระดับซูม (ถูกจำกัดให้อยู่ใน [minZoom]..[maxZoom]) คืนค่าที่ใช้จริง
+  ///
+  /// เป็นการซูมของกล้องเอง ไม่ได้แก้พิกเซลของภาพหลังถ่าย
+  Future<double> setZoom(double level);
+
   /// ถ่ายภาพ คืนไบต์ของไฟล์ภาพ (JPEG)
   Future<Uint8List> takePicture();
 
@@ -34,6 +46,9 @@ abstract class CameraService {
 class DeviceCameraService implements CameraService {
   CameraController? _controller;
   bool _torch = false;
+  double _minZoom = 1;
+  double _maxZoom = 1;
+  double _zoom = 1;
 
   @override
   Future<bool> initialize() async {
@@ -50,6 +65,16 @@ class DeviceCameraService implements CameraService {
     );
     await controller.initialize();
     await controller.setFlashMode(FlashMode.off);
+    try {
+      _minZoom = await controller.getMinZoomLevel();
+      _maxZoom = await controller.getMaxZoomLevel();
+    } on Object {
+      // บางเครื่องไม่รองรับการซูม
+      _minZoom = 1;
+      _maxZoom = 1;
+    }
+    if (_maxZoom < _minZoom) _maxZoom = _minZoom;
+    _zoom = 1.0.clamp(_minZoom, _maxZoom);
     _controller = controller;
     _torch = false;
     return true;
@@ -81,6 +106,26 @@ class DeviceCameraService implements CameraService {
   }
 
   @override
+  double get minZoom => _minZoom;
+
+  @override
+  double get maxZoom => _maxZoom;
+
+  @override
+  double get zoom => _zoom;
+
+  @override
+  Future<double> setZoom(double level) async {
+    final c = _controller;
+    if (c == null) return _zoom;
+    final target = level.clamp(_minZoom, _maxZoom);
+    if (target == _zoom) return _zoom;
+    await c.setZoomLevel(target);
+    _zoom = target;
+    return _zoom;
+  }
+
+  @override
   Future<Uint8List> takePicture() async {
     final file = await _controller!.takePicture();
     return file.readAsBytes();
@@ -91,6 +136,9 @@ class DeviceCameraService implements CameraService {
     final c = _controller;
     _controller = null;
     _torch = false;
+    _zoom = 1;
+    _minZoom = 1;
+    _maxZoom = 1;
     await c?.dispose();
   }
 }
@@ -116,8 +164,10 @@ class DeviceGalleryPicker implements GalleryPicker {
 }
 
 /// สร้างใหม่ทุกครั้งที่เปิดหน้ากล้อง หน้าจอเป็นผู้ dispose
-final cameraServiceFactoryProvider =
-    Provider<CameraService Function()>((ref) => DeviceCameraService.new);
+final cameraServiceFactoryProvider = Provider<CameraService Function()>(
+  (ref) => DeviceCameraService.new,
+);
 
-final galleryPickerProvider =
-    Provider<GalleryPicker>((ref) => const DeviceGalleryPicker());
+final galleryPickerProvider = Provider<GalleryPicker>(
+  (ref) => const DeviceGalleryPicker(),
+);

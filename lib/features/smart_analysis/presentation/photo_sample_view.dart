@@ -64,7 +64,7 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
   Offset _point = const Offset(0.5, 0.5);
   late AnalysisResult _result = _analyze(_point);
   late final TtsService _tts = ref.read(ttsServiceProvider);
-  bool _showThaiVoiceHelp = false;
+  SpeakOutcome? _voiceProblem;
 
   /// บันทึกภาพด้วยหรือไม่ (ค่าเริ่มต้นปิด เพื่อความเป็นส่วนตัว)
   bool _saveImage = false;
@@ -133,9 +133,11 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
       languageCode: lang,
       rate: ref.read(settingsProvider).speechRate,
     );
-    if (mounted && outcome == SpeakOutcome.missingVoice && lang == 'th') {
-      setState(() => _showThaiVoiceHelp = true);
-    }
+    if (!mounted) return;
+    // ไม่มีเสียงออก: แสดงสาเหตุและวิธีแก้ พูดได้แล้วก็ซ่อนคำแนะนำ
+    setState(
+      () => _voiceProblem = outcome == SpeakOutcome.spoken ? null : outcome,
+    );
   }
 
   @override
@@ -269,12 +271,12 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
                       ),
                       const SizedBox(height: 12),
                       AnalysisResultPanel(result: _result),
-                      if (_showThaiVoiceHelp) ...[
+                      if (_voiceProblem case final problem?) ...[
                         const SizedBox(height: 12),
-                        ThaiVoiceHelp(
+                        VoiceHelp(
+                          problem: problem,
                           key: const Key('thaiVoiceHelp'),
-                          onDismiss: () =>
-                              setState(() => _showThaiVoiceHelp = false),
+                          onDismiss: () => setState(() => _voiceProblem = null),
                         ),
                       ],
                       const SizedBox(height: 12),

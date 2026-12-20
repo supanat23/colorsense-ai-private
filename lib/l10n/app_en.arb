@@ -93,6 +93,15 @@
   "captureGallery": "Choose from gallery",
   "captureTorchOn": "Light: on",
   "captureTorchOff": "Light: off",
+  "captureZoom": "Zoom",
+  "captureZoomValue": "{value}x",
+  "@captureZoomValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "cameraPermissionTitle": "Camera access",
   "cameraPermissionBody": "ColorSense AI uses the camera to analyze and name the colors you point it at. Photos stay on your device unless you choose to share them. You can also pick a photo from your gallery instead.",
   "cameraPermissionAllow": "Allow camera",
@@ -212,6 +221,13 @@
   "ttsThaiMissingAndroid": "To install it: open Settings > System > Languages & input > Text-to-speech output, choose Speech Services by Google, open its settings > Install voice data, then download Thai. Menu names can differ by phone brand.",
   "ttsThaiMissingIos": "To install it: open Settings > Accessibility > Spoken Content > Voices, choose Thai, then download a voice.",
   "ttsHelpDismiss": "Dismiss",
+  "ttsEnglishMissingTitle": "This device has no English voice yet",
+  "ttsEnglishMissingAndroid": "To install it: open Settings > System > Languages & input > Text-to-speech output, choose Speech Services by Google, open its settings > Install voice data, then download English (United States). Menu names can differ by phone brand.",
+  "ttsEnglishMissingIos": "To install it: open Settings > Accessibility > Spoken Content > Voices, choose English, then download a voice.",
+  "ttsNoEngineTitle": "This device has no text-to-speech app",
+  "ttsNoEngineAndroid": "Install Speech Services by Google from the Play Store, then open Settings > System > Languages & input > Text-to-speech output and pick it as the preferred engine. Emulators such as BlueStacks usually do not include one.",
+  "ttsFailedTitle": "Nothing was heard",
+  "ttsFailedBody": "Check that media volume is turned up and the device is not muted, then try Test voice in Settings again. On an emulator such as BlueStacks, also check that the emulator itself is not muted and uses the right speaker on your computer.",
   "voiceCommandButton": "Voice command",
   "voiceListening": "Listening… say a command",
   "voiceHeard": "Heard: “{text}”",

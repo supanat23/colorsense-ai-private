@@ -114,7 +114,7 @@ class _TrafficResultViewState extends ConsumerState<TrafficResultView> {
   bool _saveImage = false;
   bool _saving = false;
   bool _saved = false;
-  bool _showThaiVoiceHelp = false;
+  SpeakOutcome? _voiceProblem;
   late final TtsService _tts = ref.read(ttsServiceProvider);
 
   double get _aim => _mode == TrafficMode.signal
@@ -184,9 +184,11 @@ class _TrafficResultViewState extends ConsumerState<TrafficResultView> {
       languageCode: lang,
       rate: ref.read(settingsProvider).speechRate,
     );
-    if (mounted && outcome == SpeakOutcome.missingVoice && lang == 'th') {
-      setState(() => _showThaiVoiceHelp = true);
-    }
+    if (!mounted) return;
+    // ไม่มีเสียงออก: แสดงสาเหตุและวิธีแก้ พูดได้แล้วก็ซ่อนคำแนะนำ
+    setState(
+      () => _voiceProblem = outcome == SpeakOutcome.spoken ? null : outcome,
+    );
   }
 
   String _summary(AppLocalizations l10n) => _mode == TrafficMode.signal
@@ -358,12 +360,12 @@ class _TrafficResultViewState extends ConsumerState<TrafficResultView> {
                       _SignalResult(result: _signal)
                     else
                       _CurbResult(result: _curb),
-                    if (_showThaiVoiceHelp) ...[
+                    if (_voiceProblem case final problem?) ...[
                       const SizedBox(height: 12),
-                      ThaiVoiceHelp(
+                      VoiceHelp(
+                        problem: problem,
                         key: const Key('thaiVoiceHelp'),
-                        onDismiss: () =>
-                            setState(() => _showThaiVoiceHelp = false),
+                        onDismiss: () => setState(() => _voiceProblem = null),
                       ),
                     ],
                     const SizedBox(height: 12),

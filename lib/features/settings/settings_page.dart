@@ -25,7 +25,7 @@ class SettingsPage extends ConsumerStatefulWidget {
 }
 
 class _SettingsPageState extends ConsumerState<SettingsPage> {
-  bool _showThaiVoiceHelp = false;
+  SpeakOutcome? _voiceProblem;
   bool _busy = false;
 
   SettingsNotifier get _settings => ref.read(settingsProvider.notifier);
@@ -161,10 +161,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 onPressed: () => _testSpeech(l10n),
               ),
             ),
-            if (_showThaiVoiceHelp) ...[
+            if (_voiceProblem case final problem?) ...[
               const SizedBox(height: 12),
-              ThaiVoiceHelp(
-                onDismiss: () => setState(() => _showThaiVoiceHelp = false),
+              VoiceHelp(
+                problem: problem,
+                onDismiss: () => setState(() => _voiceProblem = null),
               ),
             ],
 
@@ -264,9 +265,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       l10n.settingsTestSpeechSample,
       languageCode: lang,
     );
-    if (mounted && outcome == SpeakOutcome.missingVoice && lang == 'th') {
-      setState(() => _showThaiVoiceHelp = true);
-    }
+    if (!mounted) return;
+    // ไม่มีเสียงออก: แสดงสาเหตุและวิธีแก้ พูดได้แล้วก็ซ่อนคำแนะนำ
+    setState(
+      () => _voiceProblem = outcome == SpeakOutcome.spoken ? null : outcome,
+    );
   }
 
   /// เลือกโหมดเปลี่ยนได้ทันที ความยินยอมส่งภาพถามตอนจะส่งภาพครั้งแรก

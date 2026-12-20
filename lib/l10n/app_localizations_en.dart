@@ -274,6 +274,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get captureTorchOff => 'Light: off';
 
   @override
+  String get captureZoom => 'Zoom';
+
+  @override
+  String captureZoomValue(String value) {
+    return '${value}x';
+  }
+
+  @override
   String get cameraPermissionTitle => 'Camera access';
 
   @override
@@ -434,6 +442,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ttsHelpDismiss => 'Dismiss';
+
+  @override
+  String get ttsEnglishMissingTitle => 'This device has no English voice yet';
+
+  @override
+  String get ttsEnglishMissingAndroid =>
+      'To install it: open Settings > System > Languages & input > Text-to-speech output, choose Speech Services by Google, open its settings > Install voice data, then download English (United States). Menu names can differ by phone brand.';
+
+  @override
+  String get ttsEnglishMissingIos =>
+      'To install it: open Settings > Accessibility > Spoken Content > Voices, choose English, then download a voice.';
+
+  @override
+  String get ttsNoEngineTitle => 'This device has no text-to-speech app';
+
+  @override
+  String get ttsNoEngineAndroid =>
+      'Install Speech Services by Google from the Play Store, then open Settings > System > Languages & input > Text-to-speech output and pick it as the preferred engine. Emulators such as BlueStacks usually do not include one.';
+
+  @override
+  String get ttsFailedTitle => 'Nothing was heard';
+
+  @override
+  String get ttsFailedBody =>
+      'Check that media volume is turned up and the device is not muted, then try Test voice in Settings again. On an emulator such as BlueStacks, also check that the emulator itself is not muted and uses the right speaker on your computer.';
 
   @override
   String get voiceCommandButton => 'Voice command';

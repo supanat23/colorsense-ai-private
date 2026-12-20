@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:colorsense_ai/core/accessibility/tts_service.dart';
 import 'package:colorsense_ai/core/ai/ai_mode.dart';
 import 'package:colorsense_ai/core/ai/analysis_pipeline.dart';
 import 'package:colorsense_ai/core/navigation/app_router.dart';
@@ -47,6 +48,7 @@ Future<SettingsHarness> openSettings(
   WidgetTester tester, {
   Map<String, Object> prefs = const {},
   bool resetPrefs = true,
+  FakeTts? tts,
 }) async {
   usePhoneView(tester);
   late AppDatabase db;
@@ -56,7 +58,7 @@ Future<SettingsHarness> openSettings(
     images = makeTestImageStore();
   });
   final secure = FakeSecureStore();
-  final tts = FakeTts();
+  tts ??= FakeTts();
   final c = await makeContainer(
     prefs: {'settings.language': 'th', ...prefs},
     resetPrefs: resetPrefs,
@@ -200,6 +202,24 @@ void main() {
     expect(h.tts.spoken.single.lang, 'th');
     expect(h.tts.spoken.single.rate, rate);
   });
+
+  for (final (failure, title) in [
+    (SpeakOutcome.noEngine, 'เครื่องนี้ไม่มีโปรแกรมอ่านออกเสียง'),
+    (SpeakOutcome.failed, 'สั่งอ่านแล้วแต่ไม่มีเสียงออก'),
+    (SpeakOutcome.missingVoice, 'เครื่องนี้ยังไม่มีเสียงอ่านภาษาไทย'),
+  ]) {
+    testWidgets(
+      'ทดลองฟังแล้วไม่มีเสียง (${failure.name}): บอกสาเหตุและวิธีแก้',
+      (tester) async {
+        await openSettings(tester, tts: FakeTts(failure: failure));
+        await tapKey(tester, 'testSpeechButton');
+        expect(find.text(title), findsOneWidget);
+        expect(find.byKey(const Key('thaiVoiceSteps')), findsOneWidget);
+        await tapKey(tester, 'thaiVoiceDismiss');
+        expect(find.byKey(const Key('voiceHelpTitle')), findsNothing);
+      },
+    );
+  }
 
   testWidgets('เลือกโหมด AI ได้ทันที ความยินยอมส่งภาพถามตอนส่งภาพครั้งแรก', (
     tester,

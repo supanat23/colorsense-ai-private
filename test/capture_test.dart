@@ -59,6 +59,51 @@ void main() {
     expect(h.cameras.single.torchOn, isTrue);
   });
 
+  testWidgets('ซูม: สไลเดอร์และการบีบนิ้วปรับซูมในช่วงที่กล้องรองรับ', (
+    tester,
+  ) async {
+    final h = await openCapture(tester);
+    final cam = h.cameras.single;
+    expect(find.byKey(const Key('zoomSlider')), findsOneWidget);
+    expect(textOf(tester, 'zoomValueText'), '1.0x');
+
+    // ลากสไลเดอร์ไปขวาสุด = ซูมสูงสุดของกล้อง
+    await tester.drag(
+      find.byKey(const Key('zoomSlider')),
+      const Offset(2000, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(cam.zoom, 4);
+    expect(textOf(tester, 'zoomValueText'), '4.0x');
+
+    Future<void> pinch(double from, double to) async {
+      final c = tester.getCenter(find.byKey(const Key('cameraPreviewGesture')));
+      final a = await tester.startGesture(c - Offset(from, 0));
+      final b = await tester.startGesture(c + Offset(from, 0));
+      await tester.pump();
+      const steps = 10;
+      final step = (to - from) / steps;
+      for (var i = 0; i < steps; i++) {
+        await a.moveBy(Offset(-step, 0));
+        await b.moveBy(Offset(step, 0));
+        await tester.pump();
+      }
+      await a.up();
+      await b.up();
+      await tester.pumpAndSettle();
+    }
+
+    // บีบนิ้วเข้า = ซูมออก
+    await pinch(150, 40);
+    expect(cam.zoom, lessThan(4));
+    expect(cam.zoom, greaterThanOrEqualTo(1));
+
+    // กางนิ้วมาก ๆ ก็ไม่เกินค่าสูงสุดของกล้อง
+    await pinch(20, 170);
+    expect(cam.zoom, 4);
+    expect(cam.zoomCalls.every((z) => z >= 1 && z <= 4), isTrue);
+  });
+
   testWidgets(
     'ถ่ายภาพแล้วแสดงภาพนิ่ง วัดจุดกลางเป็นค่าเริ่มต้น แตะแล้วค่าเปลี่ยน',
     (tester) async {
