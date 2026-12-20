@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../theme/color_tokens.dart';
+import '../theme/style_tokens.dart';
 import 'motion.dart';
 
 /// SwitchListTile ที่มีป้าย เปิด/ปิด เป็นข้อความเสมอ (ไม่สื่อสถานะด้วยสีอย่างเดียว)
@@ -108,7 +109,10 @@ class _OnOffLabelState extends State<OnOffLabel>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = context.tokens;
+    final style = context.appStyle;
     final on = widget.value;
+    // ธีมทดลอง: ป้าย "เปิด" พื้นไล่สีโทนเข้ม ตัวอักษร onGradient (≥ 4.5:1)
+    final gradient = on ? style.buttonGradient : null;
     // SwitchListTile บอกสถานะให้โปรแกรมอ่านหน้าจออยู่แล้ว ป้ายนี้สำหรับตา
     return ExcludeSemantics(
       child: ScaleTransition(
@@ -118,13 +122,23 @@ class _OnOffLabelState extends State<OnOffLabel>
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: BoxDecoration(
             color: on ? t.surfaceVariant : t.surface,
+            gradient: gradient,
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: on ? t.primary : t.border, width: 1.5),
+            border: Border.all(
+              color: gradient != null
+                  ? t.accent
+                  : on
+                      ? t.primary
+                      : t.border,
+              width: 1.5,
+            ),
           ),
           child: Text(
             on ? l10n.switchOn : l10n.switchOff,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: t.textPrimary,
+              color: gradient != null
+                  ? (style.onGradient ?? t.buttonText)
+                  : t.textPrimary,
               fontWeight: on ? FontWeight.w700 : FontWeight.w400,
             ),
           ),

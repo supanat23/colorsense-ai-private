@@ -14,6 +14,7 @@ class AppSettings {
     this.themeMode = AppThemeMode.system,
     this.visionProfile = VisionProfile.normal,
     this.accent = NormalAccent.purple,
+    this.gradientTheme = false,
     this.fontScale = 1.0,
     this.speechRate = 0.5,
     this.autoSpeak = true,
@@ -29,6 +30,9 @@ class AppSettings {
   final AppThemeMode themeMode;
   final VisionProfile visionProfile;
   final NormalAccent accent;
+
+  /// ธีมทดลองไล่สีเข้ม (ใช้โหมดมืดเสมอเมื่อเปิด)
+  final bool gradientTheme;
   final double fontScale;
 
   /// ความเร็วเสียงอ่าน 0.0 ถึง 1.0
@@ -53,6 +57,7 @@ class AppSettings {
     AppThemeMode? themeMode,
     VisionProfile? visionProfile,
     NormalAccent? accent,
+    bool? gradientTheme,
     double? fontScale,
     double? speechRate,
     bool? autoSpeak,
@@ -69,6 +74,7 @@ class AppSettings {
       themeMode: themeMode ?? this.themeMode,
       visionProfile: visionProfile ?? this.visionProfile,
       accent: accent ?? this.accent,
+      gradientTheme: gradientTheme ?? this.gradientTheme,
       fontScale: fontScale ?? this.fontScale,
       speechRate: speechRate ?? this.speechRate,
       autoSpeak: autoSpeak ?? this.autoSpeak,
@@ -87,6 +93,7 @@ class AppSettings {
       other.themeMode == themeMode &&
       other.visionProfile == visionProfile &&
       other.accent == accent &&
+      other.gradientTheme == gradientTheme &&
       other.fontScale == fontScale &&
       other.speechRate == speechRate &&
       other.autoSpeak == autoSpeak &&
@@ -102,6 +109,7 @@ class AppSettings {
     themeMode,
     visionProfile,
     accent,
+    gradientTheme,
     fontScale,
     speechRate,
     autoSpeak,

@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/device/camera_service.dart';
 import '../../../core/device/permission_service.dart';
 import '../../../core/theme/color_tokens.dart';
+import '../../../core/theme/style_tokens.dart';
 import '../../../core/ui/motion.dart';
 import '../../../core/ui/press_scale.dart';
 import '../../../core/ui/shutter_flash.dart';
@@ -512,7 +513,7 @@ class _CameraViewState extends State<_CameraView> {
                     ),
                     decoration: BoxDecoration(
                       color: t.surface.withValues(alpha: 0.9),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(context.appStyle.panelRadius),
                     ),
                     child: Text(widget.hint, style: text.bodyMedium),
                   ),
@@ -671,7 +672,7 @@ class _CameraViewState extends State<_CameraView> {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
           color: t.surface.withValues(alpha: 0.9),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(context.appStyle.panelRadius),
         ),
         child: Row(
           children: [
@@ -817,7 +818,7 @@ class _LabeledIconButton extends StatelessWidget {
       button: true,
       selected: selected,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(context.appStyle.panelRadius),
         onTap: onPressed,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48, minWidth: 48),

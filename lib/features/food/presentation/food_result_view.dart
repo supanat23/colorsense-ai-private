@@ -16,6 +16,7 @@ import '../../../core/ai/offline/color_classifier.dart';
 import '../../../core/storage/settings_store.dart';
 import '../../../core/theme/color_tokens.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_progress_bar.dart';
 import '../../../core/widgets/disclaimer_banner.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../history/data/analysis_history_repository.dart';
@@ -499,11 +500,10 @@ class _RipenessResultView extends ConsumerWidget {
                 ),
                 SizedBox(
                   width: 80,
-                  child: LinearProgressIndicator(
+                  child: AppProgressBar(
                     value: e.value,
                     minHeight: 8,
                     color: t.textPrimary,
-                    backgroundColor: t.surfaceVariant,
                   ),
                 ),
                 const SizedBox(width: 8),

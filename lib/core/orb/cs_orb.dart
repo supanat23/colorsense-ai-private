@@ -12,6 +12,8 @@ import '../metrics/metrics_service.dart';
 import '../navigation/feature_module.dart';
 import '../navigation/feature_registry.dart';
 import '../theme/color_tokens.dart';
+import '../theme/gradient_shapes.dart';
+import '../theme/style_tokens.dart';
 import '../ui/motion.dart';
 import 'orb_state.dart';
 import 'voice_command_router.dart';
@@ -344,6 +346,8 @@ class _OrbBody extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: t.accent,
+                  // ธีมทดลอง: Orb ไล่สี (ไอคอนสีพื้นหลังยังผ่าน 3:1 ทุกจุด)
+                  gradient: context.appStyle.accentGradient,
                   border: Border.all(
                     color: focused ? t.focus : t.border,
                     width: focused ? 4 : 2,
@@ -396,7 +400,7 @@ class _OrbBubble extends StatelessWidget {
           color: t.surface,
           elevation: 2,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(context.appStyle.panelRadius),
             side: BorderSide(color: t.border),
           ),
           child: Padding(
@@ -548,13 +552,28 @@ class _ShortcutButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = context.tokens;
+    final style = context.appStyle;
+    final radius = style.largePanelRadius;
+    final outline = style.accentGradient;
     return OutlinedButton(
       key: Key('orbShortcut_${shortcut.id}'),
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(0, 96),
         padding: const EdgeInsets.all(12),
-        side: BorderSide(color: t.border, width: 2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        side: outline == null
+            ? BorderSide(color: t.border, width: 2)
+            : BorderSide.none,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
+        // ธีมทดลอง: ขอบไล่สีตามมุมของปุ่มนี้
+        backgroundBuilder: outline == null
+            ? null
+            : (context, states, child) => CustomPaint(
+                  painter: GradientOutlinePainter(
+                    gradient: outline,
+                    radius: radius,
+                  ),
+                  child: child,
+                ),
       ),
       onPressed: () => Navigator.of(context).pop(shortcut),
       child: Column(

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/color_tokens.dart';
+import '../theme/style_tokens.dart';
 
 /// แบนเนอร์ข้อความเตือน/ข้อจำกัด เช่น "ไม่ใช่การวินิจฉัยทางการแพทย์"
 class DisclaimerBanner extends StatelessWidget {
@@ -19,7 +20,7 @@ class DisclaimerBanner extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: t.surfaceVariant,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(context.appStyle.panelRadius),
           border: Border(left: BorderSide(color: t.warning, width: 4)),
         ),
         child: Row(

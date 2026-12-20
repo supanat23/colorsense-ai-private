@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/color_tokens.dart';
+import '../theme/style_tokens.dart';
 
 /// เมนูพับเก็บ: แตะหัวข้อเพื่อเปิด/ปิดรายการด้านใน
 class CollapsibleMenu extends StatefulWidget {
@@ -33,7 +34,7 @@ class _CollapsibleMenuState extends State<CollapsibleMenu> {
           expanded: _expanded,
           child: InkWell(
             key: const Key('collapsibleMenuHeader'),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(context.appStyle.panelRadius),
             focusColor: t.focus.withValues(alpha: 0.12),
             onTap: () => setState(() => _expanded = !_expanded),
             child: ConstrainedBox(

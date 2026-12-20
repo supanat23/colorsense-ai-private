@@ -14,6 +14,7 @@ import '../../../core/ai/offline/color_classifier.dart';
 import '../../../core/metrics/metrics_service.dart';
 import '../../../core/storage/settings_store.dart';
 import '../../../core/theme/color_tokens.dart';
+import '../../../core/theme/style_tokens.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../history/data/analysis_history_repository.dart';
@@ -585,7 +586,7 @@ class _LampPosition extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(context.appStyle.panelRadius),
             border: Border.all(color: t.border, width: 2),
           ),
           child: Column(

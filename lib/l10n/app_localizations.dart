@@ -1331,6 +1331,24 @@ abstract class AppLocalizations {
   /// **'See descriptions and color samples'**
   String get settingsProfileDetails;
 
+  /// No description provided for @settingsGradientTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Experimental theme: Dark gradient'**
+  String get settingsGradientTheme;
+
+  /// No description provided for @settingsGradientThemeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark background, rounded cards, blue-purple-pink gradient buttons and tabs. All text stays readable (contrast at least 4.5:1)'**
+  String get settingsGradientThemeHint;
+
+  /// No description provided for @settingsGradientThemeActiveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'While the experimental theme is on, the app always uses dark mode and this theme\'s accent instead of your chosen accent. Status colors still follow your vision profile'**
+  String get settingsGradientThemeActiveNote;
+
   /// No description provided for @settingsAccentNormalOnly.
   ///
   /// In en, this message translates to:

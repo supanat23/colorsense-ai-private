@@ -15,14 +15,20 @@ class ColorSenseApp extends ConsumerWidget {
     final light = ref.watch(colorTokensProvider(Brightness.light));
     final dark = ref.watch(colorTokensProvider(Brightness.dark));
     final fontScale = ref.watch(fontScaleProvider);
+    final style = ref.watch(styleTokensProvider);
+    // ลดการเคลื่อนไหวของระบบ: สลับธีมทันที ไม่ค่อย ๆ เปลี่ยนสี
+    final reduceMotion = WidgetsBinding
+        .instance.platformDispatcher.accessibilityFeatures.disableAnimations;
     final language = ref.watch(settingsProvider.select((s) => s.language));
 
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(light, fontScale: fontScale),
-      darkTheme: buildAppTheme(dark, fontScale: fontScale),
-      themeMode: toFlutterThemeMode(ref.watch(themeModeProvider)),
+      theme: buildAppTheme(light, fontScale: fontScale, style: style),
+      darkTheme: buildAppTheme(dark, fontScale: fontScale, style: style),
+      themeMode: ref.watch(effectiveThemeModeProvider),
+      themeAnimationDuration:
+          reduceMotion ? Duration.zero : kThemeAnimationDuration,
       locale: language == null ? null : Locale(language),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

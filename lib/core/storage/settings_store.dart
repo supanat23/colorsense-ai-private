@@ -21,6 +21,7 @@ class SettingsStore {
   static const _themeMode = 'settings.themeMode';
   static const _visionProfile = 'settings.visionProfile';
   static const _accent = 'settings.accent';
+  static const _gradientTheme = 'settings.gradientTheme';
   static const _fontScale = 'settings.fontScale';
   static const _speechRate = 'settings.speechRate';
   static const _autoSpeak = 'settings.autoSpeak';
@@ -58,6 +59,7 @@ class SettingsStore {
         d.visionProfile,
       ),
       accent: _enum(NormalAccent.values, _prefs.getString(_accent), d.accent),
+      gradientTheme: _prefs.getBool(_gradientTheme) ?? d.gradientTheme,
       fontScale: fontScaleOptions.contains(scale) ? scale! : d.fontScale,
       speechRate: (_prefs.getDouble(_speechRate) ?? d.speechRate).clamp(
         0.0,
@@ -92,6 +94,7 @@ class SettingsStore {
     await _prefs.setString(_themeMode, s.themeMode.name);
     await _prefs.setString(_visionProfile, s.visionProfile.name);
     await _prefs.setString(_accent, s.accent.name);
+    await _prefs.setBool(_gradientTheme, s.gradientTheme);
     await _prefs.setDouble(_fontScale, s.fontScale);
     await _prefs.setDouble(_speechRate, s.speechRate);
     await _prefs.setBool(_autoSpeak, s.autoSpeak);
@@ -144,6 +147,8 @@ class SettingsNotifier extends Notifier<AppSettings> {
 
   Future<void> setAccent(NormalAccent a) =>
       update((s) => s.copyWith(accent: a));
+  Future<void> setGradientTheme(bool v) =>
+      update((s) => s.copyWith(gradientTheme: v));
   Future<void> setFontScale(double v) =>
       update((s) => s.copyWith(fontScale: v));
   Future<void> setSpeechRate(double v) =>

@@ -259,3 +259,84 @@ monochromacy_dark,warning / surface,#C2C2C2,#1C1C1C,9.57,4.5:1,ข้อคว�
 monochromacy_dark,error / background,#FFFFFF,#121212,18.73,4.5:1,ข้อความสถานะ,Pass
 monochromacy_dark,error / surface,#FFFFFF,#1C1C1C,17.04,4.5:1,ข้อความสถานะ,Pass
 monochromacy_dark,disabled / surface,#6E6E6E,#1C1C1C,3.34,3.0:1,"Disabled (WCAG ยกเว้น, ตั้งเป้าเอง)",Pass
+gradient_dark,textPrimary / background,#F4F2FA,#15151B,16.39,4.5:1,ข้อความ,Pass
+gradient_dark,textPrimary / surface,#F4F2FA,#22222B,14.21,4.5:1,ข้อความ,Pass
+gradient_dark,textPrimary / surfaceVariant,#F4F2FA,#2C2C37,12.43,4.5:1,ข้อความ,Pass
+gradient_dark,textSecondary / background,#C9C9D6,#15151B,11.09,4.5:1,ข้อความ,Pass
+gradient_dark,textSecondary / surface,#C9C9D6,#22222B,9.62,4.5:1,ข้อความ,Pass
+gradient_dark,textSecondary / surfaceVariant,#C9C9D6,#2C2C37,8.41,4.5:1,ข้อความ,Pass
+gradient_dark,primary / background,#A5B4FF,#15151B,9.15,4.5:1,ข้อความ/ลิงก์,Pass
+gradient_dark,primary / surface,#A5B4FF,#22222B,7.94,4.5:1,ข้อความ/ลิงก์,Pass
+gradient_dark,secondary / background,#E9A8F7,#15151B,9.88,4.5:1,ข้อความ,Pass
+gradient_dark,secondary / surface,#E9A8F7,#22222B,8.57,4.5:1,ข้อความ,Pass
+gradient_dark,buttonText / button,#FFFFFF,#7B4CF0,5.08,4.5:1,ข้อความบนปุ่ม,Pass
+gradient_dark,button / background,#7B4CF0,#15151B,3.58,3.0:1,UI: ปุ่มกับพื้นหลัง,Pass
+gradient_dark,button / surface,#7B4CF0,#22222B,3.10,3.0:1,UI: ปุ่มกับการ์ด,Pass
+gradient_dark,accent / background,#8B5CF6,#15151B,4.29,3.0:1,UI: CS Orb/ไฮไลต์,Pass
+gradient_dark,accent / surface,#8B5CF6,#22222B,3.72,3.0:1,UI: CS Orb/ไฮไลต์,Pass
+gradient_dark,border / background,#80809A,#15151B,4.74,3.0:1,UI: เส้นขอบ,Pass
+gradient_dark,border / surface,#80809A,#22222B,4.11,3.0:1,UI: เส้นขอบ,Pass
+gradient_dark,focus / background,#F0ABFC,#15151B,10.33,3.0:1,UI: Focus ring,Pass
+gradient_dark,focus / surface,#F0ABFC,#22222B,8.96,3.0:1,UI: Focus ring,Pass
+gradient_dark,success / background,#7FD49A,#15151B,10.20,4.5:1,ข้อความสถานะ,Pass
+gradient_dark,success / surface,#7FD49A,#22222B,8.85,4.5:1,ข้อความสถานะ,Pass
+gradient_dark,warning / background,#F2C14E,#15151B,10.83,4.5:1,ข้อความสถานะ,Pass
+gradient_dark,warning / surface,#F2C14E,#22222B,9.40,4.5:1,ข้อความสถานะ,Pass
+gradient_dark,error / background,#FF8A80,#15151B,7.96,4.5:1,ข้อความสถานะ,Pass
+gradient_dark,error / surface,#FF8A80,#22222B,6.91,4.5:1,ข้อความสถานะ,Pass
+gradient_dark,disabled / surface,#73738A,#22222B,3.42,3.0:1,"Disabled (WCAG ยกเว้น, ตั้งเป้าเอง)",Pass
+gradient_dark,onGradient / buttonGradient (จุดแย่สุด),#FFFFFF,#B23ACB,4.82,4.5:1,ข้อความบนปุ่มไล่สี,Pass
+gradient_dark,onGradient / buttonGradientStart,#FFFFFF,#3D5AFE,5.13,4.5:1,ข้อความบนปุ่มไล่สี,Pass
+gradient_dark,onGradient / buttonGradientMiddle,#FFFFFF,#7B4CF0,5.08,4.5:1,ข้อความบนปุ่มไล่สี,Pass
+gradient_dark,onGradient / buttonGradientEnd,#FFFFFF,#B23ACB,4.82,4.5:1,ข้อความบนปุ่มไล่สี,Pass
+gradient_dark,buttonGradient (จุดแย่สุด) / background,#4C56FA,#15151B,3.48,3.0:1,UI: ปุ่มไล่สีกับพื้น,Pass
+gradient_dark,gradient (จุดแย่สุด) / background,#3D5AFE,#15151B,3.54,3.0:1,UI: กราฟิกไล่สี/ขอบ,Pass
+gradient_dark,buttonGradient (จุดแย่สุด) / surface,#4C56FA,#22222B,3.02,3.0:1,UI: ปุ่มไล่สีกับพื้น,Pass
+gradient_dark,gradient (จุดแย่สุด) / surface,#3D5AFE,#22222B,3.07,3.0:1,UI: กราฟิกไล่สี/ขอบ,Pass
+gradient_dark,background / gradient (จุดแย่สุด),#15151B,#3D5AFE,3.54,3.0:1,UI: ไอคอนบน CS Orb,Pass
+gradient_dark,onGradient / accent,#FFFFFF,#8B5CF6,4.23,3.0:1,UI: ปุ่มสวิตช์บนแถบที่เปิด,Pass
+gradient_dark[normal],success / background,#7FD49A,#15151B,10.20,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[normal],success / surface,#7FD49A,#22222B,8.85,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[normal],success / surfaceVariant,#7FD49A,#2C2C37,7.74,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[normal],warning / background,#F2C14E,#15151B,10.83,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[normal],warning / surface,#F2C14E,#22222B,9.40,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[normal],warning / surfaceVariant,#F2C14E,#2C2C37,8.22,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[normal],error / background,#FF8A80,#15151B,7.96,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[normal],error / surface,#FF8A80,#22222B,6.91,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[normal],error / surfaceVariant,#FF8A80,#2C2C37,6.04,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[protanopia],success / background,#7DB7F5,#15151B,8.63,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[protanopia],success / surface,#7DB7F5,#22222B,7.48,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[protanopia],success / surfaceVariant,#7DB7F5,#2C2C37,6.54,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[protanopia],warning / background,#E8CF6A,#15151B,11.74,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[protanopia],warning / surface,#E8CF6A,#22222B,10.19,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[protanopia],warning / surfaceVariant,#E8CF6A,#2C2C37,8.91,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[protanopia],error / background,#FF7A85,#15151B,7.25,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[protanopia],error / surface,#FF7A85,#22222B,6.29,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[protanopia],error / surfaceVariant,#FF7A85,#2C2C37,5.50,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[deuteranopia],success / background,#86BCF7,#15151B,9.13,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[deuteranopia],success / surface,#86BCF7,#22222B,7.92,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[deuteranopia],success / surfaceVariant,#86BCF7,#2C2C37,6.93,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[deuteranopia],warning / background,#E8CF6A,#15151B,11.74,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[deuteranopia],warning / surface,#E8CF6A,#22222B,10.19,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[deuteranopia],warning / surfaceVariant,#E8CF6A,#2C2C37,8.91,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[deuteranopia],error / background,#FF7A85,#15151B,7.25,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[deuteranopia],error / surface,#FF7A85,#22222B,6.29,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[deuteranopia],error / surfaceVariant,#FF7A85,#2C2C37,5.50,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[tritanopia],success / background,#5CD0D6,#15151B,9.91,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[tritanopia],success / surface,#5CD0D6,#22222B,8.60,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[tritanopia],success / surfaceVariant,#5CD0D6,#2C2C37,7.52,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[tritanopia],warning / background,#D9D9D9,#15151B,12.88,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[tritanopia],warning / surface,#D9D9D9,#22222B,11.17,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[tritanopia],warning / surfaceVariant,#D9D9D9,#2C2C37,9.77,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[tritanopia],error / background,#FF8FB3,#15151B,8.51,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[tritanopia],error / surface,#FF8FB3,#22222B,7.38,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[tritanopia],error / surfaceVariant,#FF8FB3,#2C2C37,6.46,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[monochromacy],success / background,#E0E0E0,#15151B,13.77,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[monochromacy],success / surface,#E0E0E0,#22222B,11.95,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[monochromacy],success / surfaceVariant,#E0E0E0,#2C2C37,10.45,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[monochromacy],warning / background,#C2C2C2,#15151B,10.21,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[monochromacy],warning / surface,#C2C2C2,#22222B,8.85,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[monochromacy],warning / surfaceVariant,#C2C2C2,#2C2C37,7.74,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[monochromacy],error / background,#FFFFFF,#15151B,18.18,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[monochromacy],error / surface,#FFFFFF,#22222B,15.77,4.5:1,ข้อความสถานะ,Pass
+gradient_dark[monochromacy],error / surfaceVariant,#FFFFFF,#2C2C37,13.79,4.5:1,ข้อความสถานะ,Pass

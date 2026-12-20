@@ -9,6 +9,7 @@ import '../navigation/feature_module.dart';
 import '../navigation/feature_registry.dart';
 import '../storage/settings_store.dart';
 import '../theme/color_tokens.dart';
+import '../theme/style_tokens.dart';
 import 'online_consent_page.dart';
 import 'status_badge.dart';
 import '../ui/skeleton.dart';
@@ -250,7 +251,7 @@ class _OnlineCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: t.surfaceVariant,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(context.appStyle.largePanelRadius),
         border: Border.all(color: t.border),
       ),
       child: Column(

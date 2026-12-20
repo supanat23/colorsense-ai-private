@@ -11,6 +11,7 @@ import '../../core/storage/app_settings.dart';
 import '../../core/storage/data_wipe_service.dart';
 import '../../core/storage/settings_store.dart';
 import '../../core/theme/color_tokens.dart';
+import '../../core/theme/theme_providers.dart';
 import '../../core/theme/vision_profile.dart';
 import '../../core/theme/vision_profile_l10n.dart';
 import '../../core/widgets/section_header.dart';
@@ -38,6 +39,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final s = ref.watch(settingsProvider);
     final text = Theme.of(context).textTheme;
     final t = context.tokens;
+    final gradientOn = ref.watch(gradientThemeProvider);
+    final gradientAvailable =
+        ref.watch(themeRepositoryProvider).hasGradientTheme;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.screenSettings)),
@@ -74,6 +78,38 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               selected: s.themeMode,
               onSelected: _settings.setThemeMode,
             ),
+            if (gradientAvailable) ...[
+              const SizedBox(height: 8),
+              OnOffSwitchTile(
+                switchKey: const Key('gradientThemeSwitch'),
+                contentPadding: EdgeInsets.zero,
+                secondary: const Icon(Icons.gradient),
+                title: Text(l10n.settingsGradientTheme),
+                subtitle: Text(l10n.settingsGradientThemeHint),
+                value: gradientOn,
+                onChanged: (v) =>
+                    ref.read(gradientThemeProvider.notifier).set(v),
+              ),
+              if (gradientOn)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Row(
+                    key: const Key('gradientThemeNote'),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.info_outline, size: 20, color: t.textSecondary),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          l10n.settingsGradientThemeActiveNote,
+                          style:
+                              text.bodyMedium?.copyWith(color: t.textSecondary),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
             _Label(l10n.visionProfileLabel),
             _Choices<VisionProfile>(
               keyPrefix: 'profile',

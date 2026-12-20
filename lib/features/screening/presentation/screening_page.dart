@@ -6,6 +6,7 @@ import '../../../core/storage/settings_store.dart';
 import '../../../core/theme/color_tokens.dart';
 import '../../../core/theme/vision_profile_l10n.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_progress_bar.dart';
 import '../../../core/widgets/disclaimer_banner.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/plate_generator.dart';
@@ -163,10 +164,10 @@ class _ScreeningPageState extends ConsumerState<ScreeningPage> {
           style: text.titleMedium,
         ),
         const SizedBox(height: 8),
-        LinearProgressIndicator(
+        AppProgressBar(
           value: index / widget.plates.length,
+          minHeight: 4,
           color: context.tokens.primary,
-          backgroundColor: context.tokens.surfaceVariant,
         ),
         const SizedBox(height: 16),
         Center(

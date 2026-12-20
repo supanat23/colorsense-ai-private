@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/color_tokens.dart';
+import '../theme/gradient_shapes.dart';
+import '../theme/style_tokens.dart';
 
 enum AppButtonVariant { primary, secondary }
 
@@ -48,9 +50,15 @@ class _AppButtonState extends State<AppButton> {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final style = context.appStyle;
     final text = Theme.of(context).textTheme;
     final enabled = widget.onPressed != null;
     final primary = widget.variant == AppButtonVariant.primary;
+    // ธีมทดลอง: ปุ่มหลักพื้นไล่สีโทนเข้ม ปุ่มรองขอบไล่สีบนพื้นการ์ด
+    final fillGradient =
+        enabled && primary ? style.buttonGradient : null;
+    final outlineGradient =
+        enabled && !primary && !widget.selected ? style.accentGradient : null;
 
     final Color background;
     final Color foreground;
@@ -61,17 +69,21 @@ class _AppButtonState extends State<AppButton> {
       side = BorderSide(color: t.disabled, width: 1.5);
     } else if (primary) {
       background = t.button;
-      foreground = t.buttonText;
+      foreground = fillGradient == null
+          ? t.buttonText
+          : (style.onGradient ?? t.buttonText);
       side = widget.selected
           ? BorderSide(color: t.textPrimary, width: 3)
           : BorderSide.none;
     } else {
       background = widget.selected ? t.surfaceVariant : t.surface;
       foreground = t.primary;
-      side = BorderSide(
-        color: widget.selected ? t.primary : t.border,
-        width: widget.selected ? 3 : 1.5,
-      );
+      side = outlineGradient != null
+          ? BorderSide.none
+          : BorderSide(
+              color: widget.selected ? t.primary : t.border,
+              width: widget.selected ? 3 : 1.5,
+            );
     }
 
     final IconData? leading = !enabled
@@ -80,7 +92,9 @@ class _AppButtonState extends State<AppButton> {
             ? Icons.check
             : widget.icon;
 
-    final radius = BorderRadius.circular(widget.large ? 16 : 12);
+    final radiusValue =
+        widget.large ? style.largeButtonRadius : style.buttonRadius;
+    final radius = BorderRadius.circular(radiusValue);
     final label = Text(
       widget.label,
       textAlign: TextAlign.center,
@@ -106,22 +120,38 @@ class _AppButtonState extends State<AppButton> {
       ),
     );
 
+    final sized = ConstrainedBox(
+      constraints: BoxConstraints(
+        minWidth: AppButton.minTouchSize,
+        minHeight: widget.large ? 72 : AppButton.minTouchSize,
+      ),
+      child: outlineGradient == null
+          ? content
+          : CustomPaint(
+              painter: GradientOutlinePainter(
+                gradient: outlineGradient,
+                radius: radiusValue,
+              ),
+              child: content,
+            ),
+    );
+    final ink = InkWell(
+      onTap: widget.onPressed,
+      onFocusChange: (f) => setState(() => _focused = f),
+      focusColor: t.focus.withValues(alpha: 0.12),
+      child: sized,
+    );
     final button = Material(
-      color: background,
+      color: fillGradient == null ? background : background.withAlpha(0),
       shape: RoundedRectangleBorder(borderRadius: radius, side: side),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: widget.onPressed,
-        onFocusChange: (f) => setState(() => _focused = f),
-        focusColor: t.focus.withValues(alpha: 0.12),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: AppButton.minTouchSize,
-            minHeight: widget.large ? 72 : AppButton.minTouchSize,
-          ),
-          child: content,
-        ),
-      ),
+      child: fillGradient == null
+          ? ink
+          : Ink(
+              key: const Key('appButtonGradient'),
+              decoration: BoxDecoration(gradient: fillGradient),
+              child: ink,
+            ),
     );
 
     return Semantics(
@@ -133,7 +163,7 @@ class _AppButtonState extends State<AppButton> {
       child: Container(
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
-          borderRadius: radius + BorderRadius.circular(3),
+          borderRadius: BorderRadius.circular(radiusValue + 3),
           border: Border.all(
             color: _focused ? t.focus : t.focus.withValues(alpha: 0),
             width: 3,
