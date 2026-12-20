@@ -1515,4 +1515,63 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get trafficModelNote =>
       'The model looks at the whole area around the chosen point and was trained on a limited set of photos. Use it only as extra information; the main result still comes from the color analysis in the aim box.';
+
+  @override
+  String get settingsSectionExperimental => 'Experimental features';
+
+  @override
+  String get experimentalBadge => 'Experimental';
+
+  @override
+  String get settingsLiveTrafficLock => 'Live traffic light lock';
+
+  @override
+  String get settingsLiveTrafficLockHint =>
+      'On the traffic assistant camera, lock onto a lit traffic light and say which light it is without taking a photo.';
+
+  @override
+  String get settingsLiveTrafficLockWarning =>
+      'Experimental and may be wrong. Never rely on it instead of looking at the real signal. Always watch your surroundings.';
+
+  @override
+  String get settingsLiveTrafficLockVoice =>
+      'Announce the locked light by voice';
+
+  @override
+  String get trafficLockTitle => 'Live lock (experimental)';
+
+  @override
+  String get trafficLockSearching =>
+      'Looking for a lit traffic light. Aim the box at the lamp.';
+
+  @override
+  String trafficLockLocked(String light) {
+    return 'Locked: $light';
+  }
+
+  @override
+  String get trafficLockUnsure =>
+      'Not sure: the color check doesn\'t agree. Look at the real signal.';
+
+  @override
+  String get trafficLockUnavailable =>
+      'Live lock isn\'t available on this device. You can still take a photo.';
+
+  @override
+  String get trafficLockFrame => 'Lock frame around the aiming box';
+
+  @override
+  String trafficLockSemantics(String light, String action) {
+    return 'Live lock: $light. $action. Always check the real signal too.';
+  }
+
+  @override
+  String trafficLockUnsureSemantics(String light) {
+    return 'Live lock not sure, possibly $light. Look at the real signal.';
+  }
+
+  @override
+  String trafficLockMaybe(String light) {
+    return 'Maybe: $light';
+  }
 }

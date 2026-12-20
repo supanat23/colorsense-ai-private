@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart' show immutable;
 
 import 'pixel_sampler.dart';
@@ -164,6 +165,44 @@ RgbSample? sampleLiveFrame(
     (sb / n).round(),
     pixelCount: n,
   );
+}
+
+/// ตัดสี่เหลี่ยมจัตุรัสกลางภาพ (เต็มด้านสั้น) ของเฟรมภาพสดแบบตั้งตรงแล้ว
+/// ย่อเป็นภาพ RGB ขนาด [size] x [size] ด้วยการเลือกพิกเซล (nearest)
+///
+/// ใช้ส่งให้โมเดลจำแนกภาพ (เช่น โมเดลไฟจราจร) ซึ่งตัดกลางภาพแบบเดียวกัน
+/// อ่านเฟรมอย่างเดียว ไม่แก้ไขพิกเซลของเฟรม คืน null ถ้าเฟรมไม่ครบหรืออ่านไม่ได้
+img.Image? liveFrameToImage(LiveFrame frame, {int size = 224}) {
+  final w = frame.width;
+  final h = frame.height;
+  if (w <= 0 || h <= 0 || size <= 0 || frame.planes.isEmpty) return null;
+  final read = _reader(frame);
+  if (read == null) return null;
+  // ด้านสั้นเท่ากันทั้งภาพดิบและภาพที่หมุนแล้ว
+  final side = math.min(w, h);
+  final rotated = frame.rotation % 180 != 0;
+  final uprightW = rotated ? h : w;
+  final uprightH = rotated ? w : h;
+  final out = img.Image(width: size, height: size);
+  try {
+    for (var oy = 0; oy < size; oy++) {
+      for (var ox = 0; ox < size; ox++) {
+        // จุดบนภาพตั้งตรง (สัดส่วน) ภายในสี่เหลี่ยมจัตุรัสกลางภาพ
+        final ux = (ox + 0.5) / size;
+        final uy = (oy + 0.5) / size;
+        final fx = (uprightW - side) / 2 / uprightW + ux * side / uprightW;
+        final fy = (uprightH - side) / 2 / uprightH + uy * side / uprightH;
+        final (sx, sy) = uprightToSensor(fx, fy, frame.rotation);
+        final x = (sx * w).floor().clamp(0, w - 1);
+        final y = (sy * h).floor().clamp(0, h - 1);
+        final (r, g, b) = read(x, y);
+        out.setPixelRgb(ox, oy, r, g, b);
+      }
+    }
+  } on RangeError {
+    return null; // buffer สั้นกว่าที่ stride บอก
+  }
+  return out;
 }
 
 typedef _PixelReader = (int, int, int) Function(int x, int y);

@@ -509,5 +509,20 @@
   "@trafficModelUnsure": {"placeholders": {"percent": {"type": "int"}, "threshold": {"type": "int"}}},
   "trafficModelAgree": "ตรงกับผลวิเคราะห์สีด้านบน",
   "trafficModelDisagree": "ไม่ตรงกับผลวิเคราะห์สีด้านบน ให้ดูสัญญาณจริงด้วยตาตัวเองและรอจนแน่ใจ",
-  "trafficModelNote": "โมเดลดูภาพทั้งช่วงรอบจุดที่เลือก และเทรนจากภาพจำนวนจำกัด ใช้เป็นข้อมูลเสริมเท่านั้น ผลหลักยังมาจากการวิเคราะห์สีในกรอบเล็ง"
+  "trafficModelNote": "โมเดลดูภาพทั้งช่วงรอบจุดที่เลือก และเทรนจากภาพจำนวนจำกัด ใช้เป็นข้อมูลเสริมเท่านั้น ผลหลักยังมาจากการวิเคราะห์สีในกรอบเล็ง",
+  "settingsSectionExperimental": "ฟีเจอร์ทดลอง",
+  "experimentalBadge": "ทดลอง",
+  "settingsLiveTrafficLock": "ล็อกไฟจราจรแบบสด",
+  "settingsLiveTrafficLockHint": "บนหน้ากล้องผู้ช่วยจราจร ล็อกไฟจราจรที่กำลังติดอยู่และบอกว่าเป็นไฟอะไรโดยไม่ต้องกดถ่าย",
+  "settingsLiveTrafficLockWarning": "เป็นฟีเจอร์ทดลองและอาจผิดพลาด ห้ามใช้แทนการมองสัญญาณไฟจริง ต้องสังเกตสภาพแวดล้อมจริงทุกครั้ง",
+  "settingsLiveTrafficLockVoice": "ประกาศไฟที่ล็อกได้ด้วยเสียง",
+  "trafficLockTitle": "ล็อกสด (ทดลอง)",
+  "trafficLockSearching": "กำลังมองหาไฟจราจรที่ติดอยู่ เล็งกรอบไปที่ดวงไฟ",
+  "trafficLockLocked": "ล็อกแล้ว: {light}",
+  "trafficLockUnsure": "ไม่แน่ใจ: ผลตรวจสีไม่ตรงกัน ให้ดูสัญญาณไฟจริง",
+  "trafficLockUnavailable": "เครื่องนี้ใช้ล็อกสดไม่ได้ ยังถ่ายภาพได้ตามปกติ",
+  "trafficLockFrame": "กรอบล็อกรอบกรอบเล็ง",
+  "trafficLockSemantics": "ล็อกสด: {light} {action} ต้องดูสัญญาณจริงด้วยทุกครั้ง",
+  "trafficLockUnsureSemantics": "ล็อกสดไม่แน่ใจ อาจเป็น{light} ให้ดูสัญญาณไฟจริง",
+  "trafficLockMaybe": "อาจเป็น: {light}"
 }

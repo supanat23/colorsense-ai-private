@@ -19,6 +19,8 @@ class AppSettings {
     this.speechRate = 0.5,
     this.autoSpeak = true,
     this.liveColor = true,
+    this.liveTrafficLock = false,
+    this.liveTrafficLockVoice = true,
     this.aiMode = AiMode.offline,
     this.metricsEnabled = false,
     this.metricsConsentAsked = false,
@@ -44,6 +46,13 @@ class AppSettings {
 
   /// โหมดสีสด: บอกชื่อสีและ ColorSym ของจุดเล็งบนหน้ากล้องโดยไม่ต้องถ่าย
   final bool liveColor;
+
+  /// ฟีเจอร์ทดลอง: ล็อกไฟจราจรที่กำลังติดบนภาพสดของหน้าจราจรโดยไม่ต้องถ่าย
+  /// (ค่าเริ่มต้นปิด)
+  final bool liveTrafficLock;
+
+  /// ประกาศไฟที่ล็อกได้ด้วยเสียง (สวิตช์ย่อยของ [liveTrafficLock])
+  final bool liveTrafficLockVoice;
   final AiMode aiMode;
   final bool metricsEnabled;
 
@@ -66,6 +75,8 @@ class AppSettings {
     double? speechRate,
     bool? autoSpeak,
     bool? liveColor,
+    bool? liveTrafficLock,
+    bool? liveTrafficLockVoice,
     AiMode? aiMode,
     bool? metricsEnabled,
     bool? metricsConsentAsked,
@@ -84,6 +95,8 @@ class AppSettings {
       speechRate: speechRate ?? this.speechRate,
       autoSpeak: autoSpeak ?? this.autoSpeak,
       liveColor: liveColor ?? this.liveColor,
+      liveTrafficLock: liveTrafficLock ?? this.liveTrafficLock,
+      liveTrafficLockVoice: liveTrafficLockVoice ?? this.liveTrafficLockVoice,
       aiMode: aiMode ?? this.aiMode,
       metricsEnabled: metricsEnabled ?? this.metricsEnabled,
       metricsConsentAsked: metricsConsentAsked ?? this.metricsConsentAsked,
@@ -104,6 +117,8 @@ class AppSettings {
       other.speechRate == speechRate &&
       other.autoSpeak == autoSpeak &&
       other.liveColor == liveColor &&
+      other.liveTrafficLock == liveTrafficLock &&
+      other.liveTrafficLockVoice == liveTrafficLockVoice &&
       other.aiMode == aiMode &&
       other.metricsEnabled == metricsEnabled &&
       other.metricsConsentAsked == metricsConsentAsked &&
@@ -121,6 +136,8 @@ class AppSettings {
     speechRate,
     autoSpeak,
     liveColor,
+    liveTrafficLock,
+    liveTrafficLockVoice,
     aiMode,
     metricsEnabled,
     metricsConsentAsked,

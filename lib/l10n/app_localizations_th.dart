@@ -1503,4 +1503,62 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get trafficModelNote =>
       'โมเดลดูภาพทั้งช่วงรอบจุดที่เลือก และเทรนจากภาพจำนวนจำกัด ใช้เป็นข้อมูลเสริมเท่านั้น ผลหลักยังมาจากการวิเคราะห์สีในกรอบเล็ง';
+
+  @override
+  String get settingsSectionExperimental => 'ฟีเจอร์ทดลอง';
+
+  @override
+  String get experimentalBadge => 'ทดลอง';
+
+  @override
+  String get settingsLiveTrafficLock => 'ล็อกไฟจราจรแบบสด';
+
+  @override
+  String get settingsLiveTrafficLockHint =>
+      'บนหน้ากล้องผู้ช่วยจราจร ล็อกไฟจราจรที่กำลังติดอยู่และบอกว่าเป็นไฟอะไรโดยไม่ต้องกดถ่าย';
+
+  @override
+  String get settingsLiveTrafficLockWarning =>
+      'เป็นฟีเจอร์ทดลองและอาจผิดพลาด ห้ามใช้แทนการมองสัญญาณไฟจริง ต้องสังเกตสภาพแวดล้อมจริงทุกครั้ง';
+
+  @override
+  String get settingsLiveTrafficLockVoice => 'ประกาศไฟที่ล็อกได้ด้วยเสียง';
+
+  @override
+  String get trafficLockTitle => 'ล็อกสด (ทดลอง)';
+
+  @override
+  String get trafficLockSearching =>
+      'กำลังมองหาไฟจราจรที่ติดอยู่ เล็งกรอบไปที่ดวงไฟ';
+
+  @override
+  String trafficLockLocked(String light) {
+    return 'ล็อกแล้ว: $light';
+  }
+
+  @override
+  String get trafficLockUnsure =>
+      'ไม่แน่ใจ: ผลตรวจสีไม่ตรงกัน ให้ดูสัญญาณไฟจริง';
+
+  @override
+  String get trafficLockUnavailable =>
+      'เครื่องนี้ใช้ล็อกสดไม่ได้ ยังถ่ายภาพได้ตามปกติ';
+
+  @override
+  String get trafficLockFrame => 'กรอบล็อกรอบกรอบเล็ง';
+
+  @override
+  String trafficLockSemantics(String light, String action) {
+    return 'ล็อกสด: $light $action ต้องดูสัญญาณจริงด้วยทุกครั้ง';
+  }
+
+  @override
+  String trafficLockUnsureSemantics(String light) {
+    return 'ล็อกสดไม่แน่ใจ อาจเป็น$light ให้ดูสัญญาณไฟจริง';
+  }
+
+  @override
+  String trafficLockMaybe(String light) {
+    return 'อาจเป็น: $light';
+  }
 }

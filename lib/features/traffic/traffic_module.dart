@@ -1,13 +1,30 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/device/live_frame_feature.dart';
 import '../../core/navigation/feature_module.dart';
+import '../../core/storage/settings_store.dart';
 import '../../core/widgets/aim_box.dart';
 import '../../l10n/app_localizations.dart';
 import '../smart_analysis/presentation/capture_page.dart';
+import 'application/live_traffic_lock_controller.dart';
+import 'application/traffic_light_model.dart';
 import 'application/traffic_signal_classifier.dart';
+import 'presentation/live_traffic_lock_overlay.dart';
 import 'presentation/traffic_banner.dart';
 import 'presentation/traffic_result_view.dart';
+
+/// ฟีเจอร์ทดลอง: ล็อกไฟจราจรที่กำลังติดบนภาพสด (เปิดในตั้งค่า ค่าเริ่มต้นปิด)
+final liveTrafficLockSpec = LiveFeatureSpec(
+  enabled: settingsProvider.select((s) => s.liveTrafficLock),
+  create: (ref) => LiveTrafficLockController(
+    loadModel: () => ref.read(trafficLightModelProvider.future),
+    config: ref.read(trafficLockConfigProvider),
+  ),
+  overlay: (context, feature) =>
+      LiveTrafficLockOverlay(controller: feature as LiveTrafficLockController),
+);
 
 /// Screen 08 ผู้ช่วยสัญญาณไฟจราจร (รุ่นแรกออฟไลน์ ผู้ใช้เล็งเป้าเอง)
 class TrafficModule extends FeatureModule {
@@ -52,6 +69,7 @@ class TrafficModule extends FeatureModule {
           label: AppLocalizations.of(context).trafficAim,
         ),
         banner: const TrafficSafetyBanner(),
+        liveFeature: liveTrafficLockSpec,
         resultBuilder: (bytes, image, onRetake, onPickAnother) =>
             TrafficResultView(
               bytes: bytes,

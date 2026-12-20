@@ -40,8 +40,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final text = Theme.of(context).textTheme;
     final t = context.tokens;
     final gradientOn = ref.watch(gradientThemeProvider);
-    final gradientAvailable =
-        ref.watch(themeRepositoryProvider).hasGradientTheme;
+    final gradientAvailable = ref
+        .watch(themeRepositoryProvider)
+        .hasGradientTheme;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.screenSettings)),
@@ -97,13 +98,18 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     key: const Key('gradientThemeNote'),
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.info_outline, size: 20, color: t.textSecondary),
+                      Icon(
+                        Icons.info_outline,
+                        size: 20,
+                        color: t.textSecondary,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           l10n.settingsGradientThemeActiveNote,
-                          style:
-                              text.bodyMedium?.copyWith(color: t.textSecondary),
+                          style: text.bodyMedium?.copyWith(
+                            color: t.textSecondary,
+                          ),
                         ),
                       ),
                     ],
@@ -286,6 +292,62 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               onTap: _busy ? null : () => _wipeAll(l10n),
             ),
 
+            // ฟีเจอร์ทดลอง
+            SectionHeader(l10n.settingsSectionExperimental),
+            OnOffSwitchTile(
+              switchKey: const Key('liveTrafficLockSwitch'),
+              contentPadding: EdgeInsets.zero,
+              secondary: const Icon(Icons.traffic_outlined),
+              title: Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(l10n.settingsLiveTrafficLock),
+                  const ExperimentalBadge(key: Key('liveTrafficLockBadge')),
+                ],
+              ),
+              subtitle: Text(l10n.settingsLiveTrafficLockHint),
+              value: s.liveTrafficLock,
+              onChanged: _settings.setLiveTrafficLock,
+            ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Semantics(
+                container: true,
+                child: Row(
+                  key: const Key('liveTrafficLockWarning'),
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.warning_amber_rounded,
+                      size: 22,
+                      color: t.textPrimary,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        l10n.settingsLiveTrafficLockWarning,
+                        style: text.bodyMedium?.copyWith(
+                          color: t.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (s.liveTrafficLock)
+              OnOffSwitchTile(
+                switchKey: const Key('liveTrafficLockVoiceSwitch'),
+                contentPadding: const EdgeInsetsDirectional.only(start: 16),
+                secondary: const Icon(Icons.campaign_outlined),
+                title: Text(l10n.settingsLiveTrafficLockVoice),
+                value: s.liveTrafficLockVoice,
+                onChanged: _settings.setLiveTrafficLockVoice,
+              ),
+
             // เกี่ยวกับ
             SectionHeader(l10n.settingsSectionAbout),
             _NavTile(
@@ -403,6 +465,38 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       ),
     );
     return result ?? false;
+  }
+}
+
+/// ป้าย "ทดลอง" ของฟีเจอร์ทดลอง (ไอคอน + ข้อความ ไม่ใช้สีอย่างเดียว)
+class ExperimentalBadge extends StatelessWidget {
+  const ExperimentalBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: t.surfaceVariant,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: t.textPrimary),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.science_outlined, size: 16, color: t.textPrimary),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              AppLocalizations.of(context).experimentalBadge,
+              style: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: t.textPrimary, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

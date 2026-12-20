@@ -10,6 +10,7 @@ import '../../../core/accessibility/color_name_label.dart';
 import '../../../core/accessibility/tts_service.dart';
 import '../../../core/ai/offline/color_classifier.dart';
 import '../../../core/device/camera_service.dart';
+import '../../../core/device/live_frame_feature.dart';
 import '../../../core/device/permission_service.dart';
 import '../../../core/storage/settings_store.dart';
 import '../../../core/theme/color_tokens.dart';
@@ -45,7 +46,12 @@ class CapturePage extends ConsumerStatefulWidget {
     this.aim,
     this.banner,
     this.liveColor = false,
+    this.liveFeature,
   });
+
+  /// งานวิเคราะห์เฟรมภาพสดของฟีเจอร์ (เช่น ล็อกไฟจราจรแบบสด)
+  /// เมื่อเปิดอยู่จะได้สตรีมเฟรมแทนโหมดสีสด (กล้องส่งเฟรมได้ทีละผู้รับ)
+  final LiveFeatureSpec? liveFeature;
 
   /// เปิดโหมดสีสดบนหน้านี้ได้ (บอกชื่อสี + ColorSym ของจุดเล็งโดยไม่ต้องถ่าย)
   /// ผู้ใช้เปิด/ปิดได้ด้วยสวิตช์บนหน้ากล้อง ค่าเก็บใน `settings.liveColor`
@@ -88,10 +94,14 @@ class _CapturePageState extends ConsumerState<CapturePage>
   /// โหมดสีสด (null ถ้าหน้านี้ไม่ใช้)
   LiveColorController? _live;
 
+  /// งานวิเคราะห์เฟรมภาพสดของฟีเจอร์ (null ถ้าหน้านี้ไม่ใช้)
+  LiveFrameFeature? _feature;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _feature = widget.liveFeature?.create(ref);
     if (widget.liveColor) {
       _live = LiveColorController(
         classifier: ref.read(colorClassifierProvider),
@@ -105,6 +115,7 @@ class _CapturePageState extends ConsumerState<CapturePage>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _live?.dispose();
+    _feature?.dispose();
     _camera?.dispose();
     super.dispose();
   }
@@ -112,22 +123,39 @@ class _CapturePageState extends ConsumerState<CapturePage>
   bool get _liveEnabled =>
       widget.liveColor && ref.read(settingsProvider).liveColor;
 
-  /// เริ่ม/หยุดสตรีมเฟรมสีสดให้ตรงกับสถานะหน้าจอ
+  bool get _featureEnabled {
+    final spec = widget.liveFeature;
+    return _feature != null && spec != null && ref.read(spec.enabled);
+  }
+
+  /// หยุดทุกสตรีมเฟรม (ก่อนถ่ายภาพ หรือก่อนปิดกล้อง)
+  Future<void> _stopStreams() async {
+    await _live?.stop();
+    await _feature?.stop();
+  }
+
+  /// เริ่ม/หยุดสตรีมเฟรม (สีสด หรืองานของฟีเจอร์) ให้ตรงกับสถานะหน้าจอ
+  /// งานของฟีเจอร์ได้เฟรมก่อนเมื่อเปิดอยู่ หยุดตัวหนึ่งก่อนเริ่มอีกตัวเสมอ
   Future<void> _syncLive() async {
     final live = _live;
-    if (live == null || !mounted) return;
+    final feature = _feature;
+    if ((live == null && feature == null) || !mounted) return;
     final camera = _camera;
-    final wanted =
-        _liveEnabled &&
+    final canStream =
         _photo == null &&
         !_busy &&
         _stage == _CameraStage.ready &&
         camera != null &&
         camera.isReady;
-    if (wanted) {
-      await live.start(camera);
-    } else {
-      await live.stop();
+    final featureWanted = canStream && _featureEnabled;
+    final liveWanted = canStream && !featureWanted && _liveEnabled;
+    if (!featureWanted) await feature?.stop();
+    if (!liveWanted) await live?.stop();
+    if (!mounted || !identical(camera, _camera)) return;
+    if (featureWanted) {
+      await feature!.start(camera);
+    } else if (liveWanted) {
+      await live!.start(camera);
     }
   }
 
@@ -175,8 +203,8 @@ class _CapturePageState extends ConsumerState<CapturePage>
     _camera = null;
     _zoomTarget = null;
     _pendingZoom = null;
-    // หยุดสตรีมสีสดก่อนปิดกล้องเสมอ
-    await _live?.stop();
+    // หยุดสตรีมเฟรมก่อนปิดกล้องเสมอ
+    await _stopStreams();
     await c?.dispose();
     if (mounted && _stage == _CameraStage.ready) {
       setState(() => _stage = _CameraStage.checking);
@@ -247,8 +275,8 @@ class _CapturePageState extends ConsumerState<CapturePage>
     final camera = _camera;
     if (camera == null || !camera.isReady || _busy) return;
     setState(() => _busy = true);
-    // หยุดสตรีมสีสดก่อนถ่าย (บางเครื่องถ่ายภาพระหว่างสตรีมไม่ได้)
-    await _live?.stop();
+    // หยุดสตรีมเฟรมก่อนถ่าย (บางเครื่องถ่ายภาพระหว่างสตรีมไม่ได้)
+    await _stopStreams();
     try {
       final bytes = await camera.takePicture();
       if (camera.torchOn) await camera.setTorch(false);
@@ -330,6 +358,12 @@ class _CapturePageState extends ConsumerState<CapturePage>
       );
     }
     final l10n = AppLocalizations.of(context);
+    final spec = widget.liveFeature;
+    var featureOn = false;
+    if (spec != null) {
+      featureOn = ref.watch(spec.enabled);
+      ref.listen<bool>(spec.enabled, (_, _) => _syncLive());
+    }
     return Scaffold(
       appBar: _stage == _CameraStage.ready
           ? null
@@ -339,6 +373,14 @@ class _CapturePageState extends ConsumerState<CapturePage>
         Stack(
           children: [
             Positioned.fill(child: _buildStage(context, l10n)),
+            if (featureOn &&
+                !_busy &&
+                _stage == _CameraStage.ready &&
+                _feature != null)
+              // แสดงผลอย่างเดียว ไม่รับการแตะ (ปุ่มกล้องด้านล่างยังกดได้)
+              Positioned.fill(
+                child: IgnorePointer(child: spec!.overlay(context, _feature!)),
+              ),
             if (_busy)
               Positioned.fill(
                 child: ColoredBox(

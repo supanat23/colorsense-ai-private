@@ -2692,6 +2692,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The model looks at the whole area around the chosen point and was trained on a limited set of photos. Use it only as extra information; the main result still comes from the color analysis in the aim box.'**
   String get trafficModelNote;
+
+  /// No description provided for @settingsSectionExperimental.
+  ///
+  /// In en, this message translates to:
+  /// **'Experimental features'**
+  String get settingsSectionExperimental;
+
+  /// No description provided for @experimentalBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Experimental'**
+  String get experimentalBadge;
+
+  /// No description provided for @settingsLiveTrafficLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Live traffic light lock'**
+  String get settingsLiveTrafficLock;
+
+  /// No description provided for @settingsLiveTrafficLockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On the traffic assistant camera, lock onto a lit traffic light and say which light it is without taking a photo.'**
+  String get settingsLiveTrafficLockHint;
+
+  /// No description provided for @settingsLiveTrafficLockWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Experimental and may be wrong. Never rely on it instead of looking at the real signal. Always watch your surroundings.'**
+  String get settingsLiveTrafficLockWarning;
+
+  /// No description provided for @settingsLiveTrafficLockVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Announce the locked light by voice'**
+  String get settingsLiveTrafficLockVoice;
+
+  /// No description provided for @trafficLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live lock (experimental)'**
+  String get trafficLockTitle;
+
+  /// No description provided for @trafficLockSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for a lit traffic light. Aim the box at the lamp.'**
+  String get trafficLockSearching;
+
+  /// No description provided for @trafficLockLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked: {light}'**
+  String trafficLockLocked(String light);
+
+  /// No description provided for @trafficLockUnsure.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure: the color check doesn\'t agree. Look at the real signal.'**
+  String get trafficLockUnsure;
+
+  /// No description provided for @trafficLockUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Live lock isn\'t available on this device. You can still take a photo.'**
+  String get trafficLockUnavailable;
+
+  /// No description provided for @trafficLockFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock frame around the aiming box'**
+  String get trafficLockFrame;
+
+  /// No description provided for @trafficLockSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Live lock: {light}. {action}. Always check the real signal too.'**
+  String trafficLockSemantics(String light, String action);
+
+  /// No description provided for @trafficLockUnsureSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Live lock not sure, possibly {light}. Look at the real signal.'**
+  String trafficLockUnsureSemantics(String light);
+
+  /// No description provided for @trafficLockMaybe.
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe: {light}'**
+  String trafficLockMaybe(String light);
 }
 
 class _AppLocalizationsDelegate
