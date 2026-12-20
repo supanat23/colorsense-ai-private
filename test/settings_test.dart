@@ -193,6 +193,9 @@ void main() {
     final h = await openSettings(tester);
     final slider = find.byKey(const Key('speechRateSlider'));
     await tester.scrollUntilVisible(slider, 200, scrollable: pageScrollable());
+    // ป้าย เปิด/ปิด ข้างสวิตช์ทำให้แถวสูงขึ้น เลื่อนให้สไลเดอร์อยู่กลางจอก่อนลาก
+    await tester.ensureVisible(slider);
+    await tester.pumpAndSettle();
     await tester.drag(slider, const Offset(400, 0));
     await tester.pumpAndSettle();
     final rate = h.c.read(settingsProvider).speechRate;

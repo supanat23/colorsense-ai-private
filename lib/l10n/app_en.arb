@@ -758,5 +758,10 @@
   "offlineReasonNoNetwork": "No internet, so the on-device result is used.",
   "offlineReasonTimeout": "The AI didn't answer in time, so the on-device result is used.",
   "offlineReasonServer": "The AI server had a problem, so the on-device result is used.",
-  "offlineReasonRateLimited": "Too many AI requests. Wait a moment and try again. Using the on-device result for now."
+  "offlineReasonRateLimited": "Too many AI requests. Wait a moment and try again. Using the on-device result for now.",
+  "switchOn": "ON",
+  "@switchOn": {"description": "Text label next to a switch that is on"},
+  "switchOff": "OFF",
+  "@switchOff": {"description": "Text label next to a switch that is off"},
+  "statsLoading": "Loading usage statistics…"
 }

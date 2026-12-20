@@ -23,6 +23,8 @@ import '../application/curb_marking_analyzer.dart';
 import '../application/traffic_signal_classifier.dart';
 import 'signal_shape.dart';
 import 'traffic_banner.dart';
+import '../../../core/ui/on_off_switch_tile.dart';
+import '../../../core/ui/appear.dart';
 
 enum TrafficMode { signal, curb }
 
@@ -356,10 +358,13 @@ class _TrafficResultViewState extends ConsumerState<TrafficResultView> {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    if (_mode == TrafficMode.signal)
-                      _SignalResult(result: _signal)
-                    else
-                      _CurbResult(result: _curb),
+                    // การ์ดผลเลื่อนขึ้น + ค่อย ๆ ชัด เมื่อเลือกจุดหรือโหมดใหม่
+                    Appear(
+                      key: ValueKey((_mode, _point)),
+                      child: _mode == TrafficMode.signal
+                          ? _SignalResult(result: _signal)
+                          : _CurbResult(result: _curb),
+                    ),
                     if (_voiceProblem case final problem?) ...[
                       const SizedBox(height: 12),
                       VoiceHelp(
@@ -373,8 +378,8 @@ class _TrafficResultViewState extends ConsumerState<TrafficResultView> {
                       featureId: 'traffic',
                       image: widget.image,
                     ),
-                    SwitchListTile(
-                      key: const Key('saveImageSwitch'),
+                    OnOffSwitchTile(
+                      switchKey: const Key('saveImageSwitch'),
                       contentPadding: EdgeInsets.zero,
                       secondary: const Icon(Icons.image_outlined),
                       title: Text(l10n.resultSaveImage),

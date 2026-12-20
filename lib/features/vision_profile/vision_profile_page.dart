@@ -11,6 +11,7 @@ import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/status_badge.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/ui/on_off_switch_tile.dart';
 
 /// คำอธิบายสั้นของแต่ละโปรไฟล์
 String visionProfileDescription(AppLocalizations l10n, VisionProfile p) =>
@@ -45,7 +46,9 @@ class _VisionProfilePageState extends ConsumerState<VisionProfilePage> {
     final text = Theme.of(context).textTheme;
     final repo = ref.watch(themeRepositoryProvider);
     final selected = ref.watch(visionProfileProvider);
-    final onboarding = !ref.watch(settingsProvider.select((s) => s.onboardingDone));
+    final onboarding = !ref.watch(
+      settingsProvider.select((s) => s.onboardingDone),
+    );
     final preview = _preview ?? Theme.of(context).brightness;
 
     return Scaffold(
@@ -54,8 +57,8 @@ class _VisionProfilePageState extends ConsumerState<VisionProfilePage> {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
           Text(l10n.visionProfileIntro, style: text.bodyLarge),
-          SwitchListTile(
-            key: const Key('previewDarkSwitch'),
+          OnOffSwitchTile(
+            switchKey: const Key('previewDarkSwitch'),
             contentPadding: EdgeInsets.zero,
             secondary: Icon(
               preview == Brightness.dark ? Icons.dark_mode : Icons.light_mode,
@@ -138,7 +141,9 @@ class _ProfileCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       name,
-                      style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                      style: text.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   if (selected)
@@ -204,13 +209,10 @@ class _SwatchStrip extends StatelessWidget {
                   const SizedBox(width: 4),
                   Text(
                     label,
-                    style: Theme.of(context)
-                        .textTheme
-                        .labelMedium
-                        ?.copyWith(
-                          color: sample.textPrimary,
-                          fontWeight: FontWeight.w600,
-                        ),
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: sample.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
               ),

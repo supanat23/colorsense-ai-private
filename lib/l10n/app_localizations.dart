@@ -2518,6 +2518,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Too many AI requests. Wait a moment and try again. Using the on-device result for now.'**
   String get offlineReasonRateLimited;
+
+  /// Text label next to a switch that is on
+  ///
+  /// In en, this message translates to:
+  /// **'ON'**
+  String get switchOn;
+
+  /// Text label next to a switch that is off
+  ///
+  /// In en, this message translates to:
+  /// **'OFF'**
+  String get switchOff;
+
+  /// No description provided for @statsLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading usage statistics…'**
+  String get statsLoading;
 }
 
 class _AppLocalizationsDelegate

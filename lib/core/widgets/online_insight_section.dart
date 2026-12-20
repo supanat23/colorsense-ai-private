@@ -11,6 +11,7 @@ import '../storage/settings_store.dart';
 import '../theme/color_tokens.dart';
 import 'online_consent_page.dart';
 import 'status_badge.dart';
+import '../ui/skeleton.dart';
 
 /// สถานะของส่วนผลออนไลน์
 sealed class _InsightState {
@@ -142,15 +143,25 @@ class _OnlineInsightSectionState extends ConsumerState<OnlineInsightSection> {
     final children = <Widget>[
       switch (_state) {
         _Idle() => const SizedBox.shrink(),
-        _Loading() => Row(
+        _Loading() => Column(
           key: const Key('onlineLoading'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SizedBox.square(
-              dimension: 20,
-              child: CircularProgressIndicator(strokeWidth: 2.5),
+            // ข้อความ + ไอคอนบอกว่ากำลังรอ แล้วโครงการ์ดผลแทนวงหมุน
+            Semantics(
+              liveRegion: true,
+              child: Row(
+                children: [
+                  Icon(Icons.cloud_sync_outlined, color: t.textSecondary),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(l10n.onlineLoading, style: text.bodyLarge),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(width: 12),
-            Expanded(child: Text(l10n.onlineLoading, style: text.bodyLarge)),
+            const SizedBox(height: 12),
+            const SkeletonBlock(lines: 3, leading: true),
           ],
         ),
         _Online(:final result) => _OnlineCard(result: result),

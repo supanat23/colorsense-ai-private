@@ -25,6 +25,8 @@ import '../../smart_analysis/presentation/photo_sample_view.dart'
 import '../application/ripeness_analyzer.dart';
 import '../application/ripeness_rules.dart';
 import 'food_labels.dart';
+import '../../../core/ui/on_off_switch_tile.dart';
+import '../../../core/ui/appear.dart';
 
 final foodPipelineProvider = Provider<AnalysisPipeline>(
   (ref) =>
@@ -344,10 +346,13 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    if (_isMeat)
-                      _MeatResult(color: _color)
-                    else
-                      _RipenessResultView(result: _ripeness!),
+                    // การ์ดผลเลื่อนขึ้น + ค่อย ๆ ชัด ทุกครั้งที่เลือกจุดใหม่
+                    Appear(
+                      key: ValueKey(_point),
+                      child: _isMeat
+                          ? _MeatResult(color: _color)
+                          : _RipenessResultView(result: _ripeness!),
+                    ),
                     if (_voiceProblem case final problem?) ...[
                       const SizedBox(height: 12),
                       VoiceHelp(
@@ -361,8 +366,8 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
                       featureId: 'food',
                       image: widget.image,
                     ),
-                    SwitchListTile(
-                      key: const Key('saveImageSwitch'),
+                    OnOffSwitchTile(
+                      switchKey: const Key('saveImageSwitch'),
                       contentPadding: EdgeInsets.zero,
                       secondary: const Icon(Icons.image_outlined),
                       title: Text(l10n.resultSaveImage),

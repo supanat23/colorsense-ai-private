@@ -1410,4 +1410,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get offlineReasonRateLimited =>
       'Too many AI requests. Wait a moment and try again. Using the on-device result for now.';
+
+  @override
+  String get switchOn => 'ON';
+
+  @override
+  String get switchOff => 'OFF';
+
+  @override
+  String get statsLoading => 'Loading usage statistics…';
 }

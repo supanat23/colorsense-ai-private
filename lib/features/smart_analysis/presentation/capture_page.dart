@@ -1,4 +1,6 @@
-import 'dart:typed_data';
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image/image.dart' as img;
@@ -7,6 +9,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/device/camera_service.dart';
 import '../../../core/device/permission_service.dart';
 import '../../../core/theme/color_tokens.dart';
+import '../../../core/ui/motion.dart';
+import '../../../core/ui/press_scale.dart';
+import '../../../core/ui/shutter_flash.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/image_decoder.dart';
@@ -398,7 +403,40 @@ class _CameraView extends StatefulWidget {
 class _CameraViewState extends State<_CameraView> {
   double _pinchBaseZoom = 1;
 
+  /// จำนวนครั้งที่กดถ่าย (เปลี่ยนแล้ว [ShutterFlash] วาบหนึ่งครั้ง)
+  int _shots = 0;
+
+  /// ตัวบอกระดับซูมกลางจอ: แสดงขณะซูม แล้วจางหายหลังหยุดซูม
+  bool _showZoomIndicator = false;
+  Timer? _zoomIndicatorTimer;
+
   bool get _canZoom => widget.camera.maxZoom > widget.camera.minZoom;
+
+  @override
+  void didUpdateWidget(_CameraView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.zoom != widget.zoom) _revealZoom();
+  }
+
+  @override
+  void dispose() {
+    _zoomIndicatorTimer?.cancel();
+    super.dispose();
+  }
+
+  void _revealZoom() {
+    _zoomIndicatorTimer?.cancel();
+    _zoomIndicatorTimer = Timer(Motion.zoomIndicatorHold, () {
+      if (mounted) setState(() => _showZoomIndicator = false);
+    });
+    if (!_showZoomIndicator) setState(() => _showZoomIndicator = true);
+  }
+
+  void _shutter() {
+    HapticFeedback.lightImpact();
+    setState(() => _shots++);
+    widget.onShutter();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -483,6 +521,7 @@ class _CameraViewState extends State<_CameraView> {
             ),
           ),
         ),
+        if (_canZoom) _zoomIndicator(context, l10n, zoom),
         Align(
           alignment: Alignment.bottomCenter,
           child: Column(
@@ -513,21 +552,25 @@ class _CameraViewState extends State<_CameraView> {
                           button: true,
                           label: l10n.captureTakePhoto,
                           excludeSemantics: true,
-                          child: Material(
-                            key: const Key('shutterButton'),
-                            color: t.button,
-                            shape: CircleBorder(
-                              side: BorderSide(color: t.border, width: 3),
-                            ),
-                            child: InkWell(
-                              customBorder: const CircleBorder(),
-                              onTap: busy ? null : widget.onShutter,
-                              child: SizedBox.square(
-                                dimension: 76,
-                                child: Icon(
-                                  Icons.camera_alt,
-                                  size: 36,
-                                  color: t.buttonText,
+                          child: PressScale(
+                            key: const Key('shutterPressScale'),
+                            enabled: !busy,
+                            child: Material(
+                              key: const Key('shutterButton'),
+                              color: t.button,
+                              shape: CircleBorder(
+                                side: BorderSide(color: t.border, width: 3),
+                              ),
+                              child: InkWell(
+                                customBorder: const CircleBorder(),
+                                onTap: busy ? null : _shutter,
+                                child: SizedBox.square(
+                                  dimension: 76,
+                                  child: Icon(
+                                    Icons.camera_alt,
+                                    size: 36,
+                                    color: t.buttonText,
+                                  ),
                                 ),
                               ),
                             ),
@@ -554,7 +597,65 @@ class _CameraViewState extends State<_CameraView> {
             ],
           ),
         ),
+        ShutterFlash(trigger: _shots),
       ],
+    );
+  }
+
+  /// ตัวเลขระดับซูมตัวใหญ่กลางจอ ค่าเปลี่ยนแบบนุ่มนวล จางหายหลังหยุดซูม ~1.5 วินาที
+  /// (สไลเดอร์ด้านล่างยังบอกค่าอยู่ตลอด สำหรับโปรแกรมอ่านหน้าจอ)
+  Widget _zoomIndicator(
+    BuildContext context,
+    AppLocalizations l10n,
+    double zoom,
+  ) {
+    final t = context.tokens;
+    final value = l10n.captureZoomValue(zoom.toStringAsFixed(1));
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: Align(
+          alignment: const Alignment(0, -0.45),
+          child: AnimatedOpacity(
+            key: const Key('zoomIndicator'),
+            opacity: _showZoomIndicator ? 1 : 0,
+            duration: Motion.of(context, Motion.medium),
+            curve: _showZoomIndicator ? Motion.enter : Motion.exit,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: t.surface.withValues(alpha: 0.92),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: t.border),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.zoom_in, color: t.textPrimary),
+                  const SizedBox(width: 6),
+                  AnimatedSwitcher(
+                    duration: Motion.of(context, Motion.fast),
+                    transitionBuilder: (child, animation) => FadeTransition(
+                      opacity: animation,
+                      child: ScaleTransition(
+                        scale: Tween(begin: 0.85, end: 1.0).animate(animation),
+                        child: child,
+                      ),
+                    ),
+                    child: Text(
+                      value,
+                      key: ValueKey(value),
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: t.textPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 

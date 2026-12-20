@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../theme/color_tokens.dart';
+import '../ui/appear.dart';
 import 'tts_service.dart';
 
 /// คำแนะนำเมื่ออ่านออกเสียงไม่ได้: บอกสาเหตุ ([problem]) และวิธีแก้
@@ -36,6 +37,22 @@ class VoiceHelp extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final isIos = Theme.of(context).platform == TargetPlatform.iOS;
     final (title, steps) = _message(l10n, isIos);
+    // แบนเนอร์ข้อผิดพลาดเลื่อนลงจากด้านบน (ลดการเคลื่อนไหว = แสดงทันที)
+    return Appear(
+      key: const Key('errorBanner'),
+      offset: const Offset(0, -0.4),
+      child: _banner(context, t, text, title, steps, l10n),
+    );
+  }
+
+  Widget _banner(
+    BuildContext context,
+    ColorTokens t,
+    TextTheme text,
+    String title,
+    String steps,
+    AppLocalizations l10n,
+  ) {
     return Semantics(
       liveRegion: true,
       container: true,

@@ -12,6 +12,7 @@ import '../metrics/metrics_service.dart';
 import '../navigation/feature_module.dart';
 import '../navigation/feature_registry.dart';
 import '../theme/color_tokens.dart';
+import '../ui/motion.dart';
 import 'orb_state.dart';
 import 'voice_command_router.dart';
 
@@ -79,7 +80,7 @@ class _CsOrbState extends ConsumerState<CsOrb>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduceMotion = MediaQuery.disableAnimationsOf(context);
+    _reduceMotion = Motion.reduced(context);
     _syncAnimation(ref.read(orbStateProvider));
   }
 
@@ -289,8 +290,14 @@ class _OrbBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = tokens;
-    // speaking: ขยาย-หดเบา ๆ, error: สั่นซ้าย-ขวาครั้งเดียว
-    final scale = state == OrbState.speaking ? 1 + 0.08 * progress : 1.0;
+    // listening: เต้นเบา ๆ ตามคลื่น, processing: หายใจ (ขยาย-หดช้า ๆ) พร้อมวงหมุน,
+    // speaking: ขยาย-หดเป็นจังหวะ, error: สั่นซ้าย-ขวาครั้งเดียว
+    final scale = switch (state) {
+      OrbState.listening => 1 + 0.04 * math.sin(math.pi * progress),
+      OrbState.processing => 1 + 0.05 * math.sin(2 * math.pi * progress),
+      OrbState.speaking => 1 + 0.08 * progress,
+      _ => 1.0,
+    };
     final shake = state == OrbState.error
         ? math.sin(progress * math.pi * 6) * 6 * (1 - progress)
         : 0.0;

@@ -17,6 +17,8 @@ import '../../../core/widgets/app_button.dart';
 import '../../../l10n/app_localizations.dart';
 import 'analysis_result_panel.dart';
 import '../application/last_result.dart';
+import '../../../core/ui/on_off_switch_tile.dart';
+import '../../../core/ui/appear.dart';
 
 /// แปลงจุดที่แตะบนกรอบแสดงภาพ เป็นพิกัดสัดส่วน 0..1 ของภาพ
 ///
@@ -270,7 +272,12 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      AnalysisResultPanel(result: _result),
+                      // การ์ดผลเลื่อนขึ้น + ค่อย ๆ ชัด ทุกครั้งที่เลือกจุดใหม่
+                      // (ชื่อสีกับสัญลักษณ์ ColorSym อยู่ในการ์ดเดียวกัน จึงปรากฏพร้อมกัน)
+                      Appear(
+                        key: ValueKey(_point),
+                        child: AnalysisResultPanel(result: _result),
+                      ),
                       if (_voiceProblem case final problem?) ...[
                         const SizedBox(height: 12),
                         VoiceHelp(
@@ -284,8 +291,8 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
                         featureId: 'smart_analysis',
                         image: widget.image,
                       ),
-                      SwitchListTile(
-                        key: const Key('saveImageSwitch'),
+                      OnOffSwitchTile(
+                        switchKey: const Key('saveImageSwitch'),
                         contentPadding: EdgeInsets.zero,
                         secondary: const Icon(Icons.image_outlined),
                         title: Text(l10n.resultSaveImage),

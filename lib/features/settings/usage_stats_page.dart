@@ -10,6 +10,8 @@ import '../../core/theme/color_tokens.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/section_header.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/ui/on_off_switch_tile.dart';
+import '../../core/ui/skeleton.dart';
 
 /// ชื่อฟีเจอร์สำหรับแสดงในสถิติ
 String metricsFeatureName(
@@ -105,8 +107,8 @@ class _UsageStatsPageState extends ConsumerState<UsageStatsPage> {
         key: const Key('usageStatsList'),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
         children: [
-          SwitchListTile(
-            key: const Key('statsMetricsSwitch'),
+          OnOffSwitchTile(
+            switchKey: const Key('statsMetricsSwitch'),
             contentPadding: EdgeInsets.zero,
             secondary: Icon(
               enabled ? Icons.insights_outlined : Icons.block,
@@ -128,9 +130,33 @@ class _UsageStatsPageState extends ConsumerState<UsageStatsPage> {
             AsyncData(:final value) => _content(l10n, text, t, value, registry),
             AsyncError() => [Text(l10n.statsEmpty)],
             _ => [
-              const Padding(
-                padding: EdgeInsets.all(24),
-                child: Center(child: CircularProgressIndicator()),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Column(
+                  key: const Key('statsLoading'),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Semantics(
+                      liveRegion: true,
+                      child: Row(
+                        children: [
+                          Icon(Icons.hourglass_empty, color: t.textSecondary),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              l10n.statsLoading,
+                              style: text.bodyMedium,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    const SkeletonBlock(lines: 2),
+                    const SizedBox(height: 16),
+                    const SkeletonBlock(lines: 4),
+                  ],
+                ),
               ),
             ],
           },

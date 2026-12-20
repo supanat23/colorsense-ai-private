@@ -19,6 +19,7 @@ import '../../smart_analysis/application/last_result.dart';
 import '../../smart_analysis/presentation/photo_sample_view.dart'
     show containRect, tapToImageFraction;
 import '../application/fashion_advisor.dart';
+import '../../../core/ui/on_off_switch_tile.dart';
 
 /// ขั้นตอนวิเคราะห์ของหน้าจับคู่สีเสื้อผ้า (feature = fashion)
 final fashionPipelineProvider = Provider<AnalysisPipeline>(
@@ -365,8 +366,8 @@ class _FashionResultViewState extends ConsumerState<FashionResultView> {
                       featureId: 'fashion',
                       image: widget.image,
                     ),
-                    SwitchListTile(
-                      key: const Key('saveImageSwitch'),
+                    OnOffSwitchTile(
+                      switchKey: const Key('saveImageSwitch'),
                       contentPadding: EdgeInsets.zero,
                       secondary: const Icon(Icons.image_outlined),
                       title: Text(l10n.resultSaveImage),

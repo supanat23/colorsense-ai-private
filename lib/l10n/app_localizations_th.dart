@@ -1400,4 +1400,13 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get offlineReasonRateLimited =>
       'ใช้ AI ถี่เกินไป รอสักครู่แล้วลองใหม่ ตอนนี้ใช้ผลวิเคราะห์ในเครื่อง';
+
+  @override
+  String get switchOn => 'เปิด';
+
+  @override
+  String get switchOff => 'ปิด';
+
+  @override
+  String get statsLoading => 'กำลังโหลดสถิติการใช้งาน…';
 }

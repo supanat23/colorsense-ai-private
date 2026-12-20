@@ -7,6 +7,7 @@ import '../../core/theme/theme_providers.dart';
 import '../../core/theme/vision_profile.dart';
 import '../../core/theme/vision_profile_l10n.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/ui/on_off_switch_tile.dart';
 
 /// หน้าทดสอบสำหรับนักพัฒนา ใช้ดูสีทั้ง 10 ธีมบนมือถือจริง
 ///
@@ -45,8 +46,8 @@ class ThemePreviewPage extends ConsumerWidget {
               if (p != null) ref.read(visionProfileProvider.notifier).select(p);
             },
           ),
-          SwitchListTile(
-            key: const Key('darkSwitch'),
+          OnOffSwitchTile(
+            switchKey: const Key('darkSwitch'),
             contentPadding: EdgeInsets.zero,
             secondary: Icon(isDark ? Icons.dark_mode : Icons.light_mode),
             title: Text(l10n.darkModeLabel),

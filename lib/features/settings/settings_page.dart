@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +16,7 @@ import '../../core/theme/vision_profile_l10n.dart';
 import '../../core/widgets/section_header.dart';
 import '../../l10n/app_localizations.dart';
 import '../history/data/analysis_history_repository.dart';
+import '../../core/ui/on_off_switch_tile.dart';
 
 /// Screen 10 ตั้งค่า ทุกตัวเลือกบันทึกผ่าน SettingsStore และมีผลทันที
 class SettingsPage extends ConsumerStatefulWidget {
@@ -126,8 +128,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
             // เสียง
             SectionHeader(l10n.settingsSectionSound),
-            SwitchListTile(
-              key: const Key('autoSpeakSwitch'),
+            OnOffSwitchTile(
+              switchKey: const Key('autoSpeakSwitch'),
               contentPadding: EdgeInsets.zero,
               secondary: const Icon(Icons.record_voice_over_outlined),
               title: Text(l10n.settingsAutoSpeak),
@@ -146,7 +148,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     label: s.speechRate.toStringAsFixed(1),
                     semanticFormatterCallback: (v) =>
                         '${l10n.settingsSpeechRate} ${v.toStringAsFixed(1)}',
-                    onChanged: _settings.setSpeechRate,
+                    onChanged: (v) {
+                      // สั่นเบา ๆ ทุกครั้งที่เลื่อนข้ามขั้น
+                      if (v != s.speechRate) HapticFeedback.selectionClick();
+                      _settings.setSpeechRate(v);
+                    },
                   ),
                 ),
                 Text(l10n.settingsSpeechRateFast, style: text.bodyMedium),
@@ -202,8 +208,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
             // ความเป็นส่วนตัว
             SectionHeader(l10n.settingsSectionPrivacy),
-            SwitchListTile(
-              key: const Key('metricsSwitch'),
+            OnOffSwitchTile(
+              switchKey: const Key('metricsSwitch'),
               contentPadding: EdgeInsets.zero,
               secondary: const Icon(Icons.insights_outlined),
               title: Text(l10n.settingsMetrics),
