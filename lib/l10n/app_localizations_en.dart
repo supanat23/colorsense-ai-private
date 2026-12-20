@@ -315,6 +315,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoTapHint => 'Tap the photo to choose the spot to measure.';
 
   @override
+  String get photoZoomIn => 'Zoom in';
+
+  @override
+  String get photoZoomOut => 'Zoom out';
+
+  @override
+  String get photoZoomReset => 'Reset zoom to show the whole photo';
+
+  @override
+  String get photoZoomHint =>
+      'Pinch or double-tap to zoom in for a closer look. Drag to move around the photo.';
+
+  @override
+  String photoZoomValue(String value) {
+    return '$value×';
+  }
+
+  @override
+  String photoZoomLevel(String value) {
+    return 'Zoom $value times';
+  }
+
+  @override
   String get photoMeasured => 'Measured color';
 
   @override

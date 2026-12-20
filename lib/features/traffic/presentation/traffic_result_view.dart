@@ -18,8 +18,7 @@ import '../../../core/theme/style_tokens.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../history/data/analysis_history_repository.dart';
-import '../../smart_analysis/presentation/photo_sample_view.dart'
-    show containRect, tapToImageFraction;
+import '../../../core/widgets/zoomable_photo.dart';
 import '../application/curb_marking_analyzer.dart';
 import '../application/traffic_signal_classifier.dart';
 import 'signal_shape.dart';
@@ -246,64 +245,41 @@ class _TrafficResultViewState extends ConsumerState<TrafficResultView> {
           const TrafficSafetyBanner(),
           Expanded(
             flex: 2,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final box = constraints.biggest;
-                final rect = containRect(box, imageSize);
+            child: ZoomablePhoto(
+              tapAreaKey: const Key('trafficTapArea'),
+              bytes: widget.bytes,
+              imageSize: imageSize,
+              semanticLabel: l10n.trafficTapHint,
+              onSelect: (f) {
+                _point = f;
+                _changed();
+              },
+              overlayBuilder: (context, viewport) {
+                // กรอบวัดเป็นพื้นที่บนภาพ จึงขยายตามซูม (เส้นขอบหนาคงที่)
+                final rect = viewport.imageRect;
                 final side = rect.shortestSide * _aim;
-                return GestureDetector(
-                  key: const Key('trafficTapArea'),
-                  behavior: HitTestBehavior.opaque,
-                  onTapDown: (d) {
-                    final f = tapToImageFraction(
-                      d.localPosition,
-                      box,
-                      imageSize,
-                    );
-                    if (f != null) {
-                      _point = f;
-                      _changed();
-                    }
-                  },
-                  child: Stack(
-                    children: [
-                      Positioned.fromRect(
-                        rect: rect,
-                        child: Semantics(
-                          image: true,
-                          label: l10n.trafficTapHint,
-                          child: Image.memory(
-                            widget.bytes,
-                            fit: BoxFit.fill,
-                            gaplessPlayback: true,
+                final c = viewport.at(_point);
+                return [
+                  Positioned(
+                    left: c.dx - side / 2,
+                    top: c.dy - side / 2,
+                    width: side,
+                    height: side,
+                    child: IgnorePointer(
+                      child: Container(
+                        key: const Key('trafficResultAim'),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: t.surface, width: 4),
+                        ),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            border: Border.all(color: t.textPrimary, width: 2),
                           ),
                         ),
                       ),
-                      Positioned(
-                        left: rect.left + _point.dx * rect.width - side / 2,
-                        top: rect.top + _point.dy * rect.height - side / 2,
-                        width: side,
-                        height: side,
-                        child: IgnorePointer(
-                          child: Container(
-                            key: const Key('trafficResultAim'),
-                            decoration: BoxDecoration(
-                              border: Border.all(color: t.surface, width: 4),
-                            ),
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                  color: t.textPrimary,
-                                  width: 2,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                );
+                ];
               },
             ),
           ),

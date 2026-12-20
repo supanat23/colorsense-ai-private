@@ -16,8 +16,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../history/data/analysis_history_repository.dart';
 import '../../smart_analysis/application/last_result.dart';
-import '../../smart_analysis/presentation/photo_sample_view.dart'
-    show containRect, tapToImageFraction;
+import '../../../core/widgets/zoomable_photo.dart';
 import '../application/fashion_advisor.dart';
 import '../../../core/ui/on_off_switch_tile.dart';
 
@@ -173,87 +172,67 @@ class _FashionResultViewState extends ConsumerState<FashionResultView> {
         children: [
           Expanded(
             flex: 2,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final box = constraints.biggest;
-                final rect = containRect(box, imageSize);
-                return GestureDetector(
-                  key: const Key('fashionTapArea'),
-                  behavior: HitTestBehavior.opaque,
-                  onTapDown: (d) {
-                    final f = tapToImageFraction(
-                      d.localPosition,
-                      box,
-                      imageSize,
-                    );
-                    if (f != null) _update(f);
-                  },
-                  child: Stack(
-                    children: [
-                      Positioned.fromRect(
-                        rect: rect,
-                        child: Semantics(
-                          image: true,
-                          label: l10n.photoTapHint,
-                          child: Image.memory(
-                            widget.bytes,
-                            fit: BoxFit.fill,
-                            gaplessPlayback: true,
+            child: ZoomablePhoto(
+              tapAreaKey: const Key('fashionTapArea'),
+              bytes: widget.bytes,
+              imageSize: imageSize,
+              semanticLabel: l10n.photoTapHint,
+              onSelect: _update,
+              overlayBuilder: (context, viewport) {
+                final rect = viewport.imageRect;
+                final point = _point;
+                return [
+                  if (point == null)
+                    // กรอบกลางที่ใช้หาสีเด่น (พื้นที่บนภาพ ขยายตามซูม)
+                    Positioned(
+                      left: rect.left + rect.width * 0.25,
+                      top: rect.top + rect.height * 0.25,
+                      width: rect.width * 0.5,
+                      height: rect.height * 0.5,
+                      child: IgnorePointer(
+                        child: Container(
+                          key: const Key('dominantBox'),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: t.surface, width: 4),
+                          ),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: t.textPrimary,
+                                width: 2,
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                      if (_point == null)
-                        // กรอบกลางที่ใช้หาสีเด่น
-                        Positioned(
-                          left: rect.left + rect.width * 0.25,
-                          top: rect.top + rect.height * 0.25,
-                          width: rect.width * 0.5,
-                          height: rect.height * 0.5,
-                          child: IgnorePointer(
-                            child: Container(
-                              key: const Key('dominantBox'),
-                              decoration: BoxDecoration(
-                                border: Border.all(color: t.surface, width: 4),
-                              ),
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  border: Border.all(
-                                    color: t.textPrimary,
-                                    width: 2,
-                                  ),
-                                ),
-                              ),
-                            ),
+                    )
+                  else
+                    // จุดที่แตะ: วงกลมขนาดคงที่บนพิกเซลเดิมของภาพ
+                    Positioned(
+                      left: viewport.at(point).dx - 18,
+                      top: viewport.at(point).dy - 18,
+                      child: IgnorePointer(
+                        child: Container(
+                          key: const Key('fashionMarker'),
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: t.surface, width: 5),
                           ),
-                        )
-                      else
-                        Positioned(
-                          left: rect.left + _point!.dx * rect.width - 18,
-                          top: rect.top + _point!.dy * rect.height - 18,
-                          child: IgnorePointer(
-                            child: Container(
-                              key: const Key('fashionMarker'),
-                              width: 36,
-                              height: 36,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(color: t.surface, width: 5),
-                              ),
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: t.textPrimary,
-                                    width: 2,
-                                  ),
-                                ),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: t.textPrimary,
+                                width: 2,
                               ),
                             ),
                           ),
                         ),
-                    ],
-                  ),
-                );
+                      ),
+                    ),
+                ];
               },
             ),
           ),

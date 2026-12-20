@@ -665,6 +665,42 @@ abstract class AppLocalizations {
   /// **'Tap the photo to choose the spot to measure.'**
   String get photoTapHint;
 
+  /// No description provided for @photoZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get photoZoomIn;
+
+  /// No description provided for @photoZoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get photoZoomOut;
+
+  /// No description provided for @photoZoomReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset zoom to show the whole photo'**
+  String get photoZoomReset;
+
+  /// No description provided for @photoZoomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinch or double-tap to zoom in for a closer look. Drag to move around the photo.'**
+  String get photoZoomHint;
+
+  /// Short zoom level shown on the photo, e.g. 2.5×
+  ///
+  /// In en, this message translates to:
+  /// **'{value}×'**
+  String photoZoomValue(String value);
+
+  /// Zoom level read by screen readers
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom {value} times'**
+  String photoZoomLevel(String value);
+
   /// No description provided for @photoMeasured.
   ///
   /// In en, this message translates to:

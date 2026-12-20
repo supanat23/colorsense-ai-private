@@ -312,6 +312,29 @@ class AppLocalizationsTh extends AppLocalizations {
   String get photoTapHint => 'แตะบนภาพเพื่อเลือกจุดที่ต้องการวัด';
 
   @override
+  String get photoZoomIn => 'ซูมเข้า';
+
+  @override
+  String get photoZoomOut => 'ซูมออก';
+
+  @override
+  String get photoZoomReset => 'รีเซ็ตการซูม แสดงทั้งภาพ';
+
+  @override
+  String get photoZoomHint =>
+      'บีบนิ้วหรือแตะสองครั้งเพื่อซูมดูใกล้ ๆ ลากเพื่อเลื่อนดูส่วนอื่นของภาพ';
+
+  @override
+  String photoZoomValue(String value) {
+    return '$value×';
+  }
+
+  @override
+  String photoZoomLevel(String value) {
+    return 'ซูม $value เท่า';
+  }
+
+  @override
   String get photoMeasured => 'สีที่วัดได้';
 
   @override

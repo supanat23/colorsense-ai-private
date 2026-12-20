@@ -112,6 +112,28 @@
   "cameraUnavailableBody": "The camera could not be opened on this device. You can still pick photos from your gallery.",
   "photoTitle": "Choose a spot to measure",
   "photoTapHint": "Tap the photo to choose the spot to measure.",
+  "photoZoomIn": "Zoom in",
+  "photoZoomOut": "Zoom out",
+  "photoZoomReset": "Reset zoom to show the whole photo",
+  "photoZoomHint": "Pinch or double-tap to zoom in for a closer look. Drag to move around the photo.",
+  "photoZoomValue": "{value}×",
+  "@photoZoomValue": {
+    "description": "Short zoom level shown on the photo, e.g. 2.5×",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "photoZoomLevel": "Zoom {value} times",
+  "@photoZoomLevel": {
+    "description": "Zoom level read by screen readers",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "photoMeasured": "Measured color",
   "photoRgb": "RGB {r}, {g}, {b}",
   "@photoRgb": {

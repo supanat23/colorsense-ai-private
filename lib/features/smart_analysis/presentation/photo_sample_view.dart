@@ -14,29 +14,15 @@ import '../../../core/storage/settings_store.dart';
 import '../../history/data/analysis_history_repository.dart';
 import '../../../core/theme/color_tokens.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/zoomable_photo.dart';
 import '../../../l10n/app_localizations.dart';
 import 'analysis_result_panel.dart';
 import '../application/last_result.dart';
 import '../../../core/ui/on_off_switch_tile.dart';
 import '../../../core/ui/appear.dart';
 
-/// แปลงจุดที่แตะบนกรอบแสดงภาพ เป็นพิกัดสัดส่วน 0..1 ของภาพ
-///
-/// ภาพแสดงแบบ [BoxFit.contain] กลางกรอบ คืน null ถ้าแตะนอกภาพ
-Offset? tapToImageFraction(Offset local, Size box, Size image) {
-  final rect = containRect(box, image);
-  if (!rect.contains(local)) return null;
-  return Offset(
-    ((local.dx - rect.left) / rect.width).clamp(0.0, 1.0),
-    ((local.dy - rect.top) / rect.height).clamp(0.0, 1.0),
-  );
-}
-
-/// ตำแหน่งของภาพในกรอบเมื่อแสดงแบบ [BoxFit.contain] กึ่งกลาง
-Rect containRect(Size box, Size image) {
-  final fitted = applyBoxFit(BoxFit.contain, image, box).destination;
-  return Alignment.center.inscribe(fitted, Offset.zero & box);
-}
+export '../../../core/widgets/zoomable_photo.dart'
+    show containRect, tapToImageFraction, viewportToImageFraction;
 
 /// ภาพนิ่งที่ผู้ใช้แตะเลือกจุดวัดสีได้ (ค่าเริ่มต้นคือจุดกลาง)
 ///
@@ -177,66 +163,38 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
       body: Column(
         children: [
           Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final box = constraints.biggest;
-                final rect = containRect(box, imageSize);
-                final marker = Offset(
-                  rect.left + _point.dx * rect.width,
-                  rect.top + _point.dy * rect.height,
-                );
-                return GestureDetector(
-                  key: const Key('photoTapArea'),
-                  behavior: HitTestBehavior.opaque,
-                  onTapDown: (d) {
-                    final f = tapToImageFraction(
-                      d.localPosition,
-                      box,
-                      imageSize,
-                    );
-                    if (f != null) _select(f);
-                  },
-                  child: Stack(
-                    children: [
-                      Positioned.fromRect(
-                        rect: rect,
-                        child: Semantics(
-                          image: true,
-                          label: l10n.photoTapHint,
-                          child: Image.memory(
-                            widget.bytes,
-                            fit: BoxFit.fill,
-                            gaplessPlayback: true,
+            child: ZoomablePhoto(
+              tapAreaKey: const Key('photoTapArea'),
+              bytes: widget.bytes,
+              imageSize: imageSize,
+              semanticLabel: l10n.photoTapHint,
+              onSelect: _select,
+              overlayBuilder: (context, viewport) {
+                // วาดนอกภาพที่ซูม: วงกลมขนาดคงที่ อยู่บนพิกเซลเดิมของภาพเสมอ
+                final marker = viewport.at(_point);
+                return [
+                  Positioned(
+                    left: marker.dx - 18,
+                    top: marker.dy - 18,
+                    child: IgnorePointer(
+                      child: Container(
+                        key: const Key('sampleMarker'),
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: t.surface, width: 5),
+                        ),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: t.textPrimary, width: 2),
                           ),
                         ),
                       ),
-                      Positioned(
-                        left: marker.dx - 18,
-                        top: marker.dy - 18,
-                        child: IgnorePointer(
-                          child: Container(
-                            key: const Key('sampleMarker'),
-                            width: 36,
-                            height: 36,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(color: t.surface, width: 5),
-                            ),
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: t.textPrimary,
-                                  width: 2,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                );
+                ];
               },
             ),
           ),
