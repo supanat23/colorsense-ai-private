@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../ai/ai_mode.dart';
+import '../ai/offline/live_target.dart';
 import '../theme/vision_profile.dart';
 
 /// ขนาดตัวอักษรที่เลือกได้
@@ -19,6 +20,7 @@ class AppSettings {
     this.speechRate = 0.5,
     this.autoSpeak = true,
     this.liveColor = true,
+    this.liveSampleSize = LiveSampleSize.medium,
     this.liveTrafficLock = false,
     this.liveTrafficLockVoice = true,
     this.mangoRipenessModel = true,
@@ -47,6 +49,9 @@ class AppSettings {
 
   /// โหมดสีสด: บอกชื่อสีและ ColorSym ของจุดเล็งบนหน้ากล้องโดยไม่ต้องถ่าย
   final bool liveColor;
+
+  /// ขนาดกรอบวัดสีของโหมดสีสด (เล็ก/กลาง/ใหญ่)
+  final LiveSampleSize liveSampleSize;
 
   /// ฟีเจอร์ทดลอง: ล็อกไฟจราจรที่กำลังติดบนภาพสดของหน้าจราจรโดยไม่ต้องถ่าย
   /// (ค่าเริ่มต้นปิด)
@@ -80,6 +85,7 @@ class AppSettings {
     double? speechRate,
     bool? autoSpeak,
     bool? liveColor,
+    LiveSampleSize? liveSampleSize,
     bool? liveTrafficLock,
     bool? liveTrafficLockVoice,
     bool? mangoRipenessModel,
@@ -101,6 +107,7 @@ class AppSettings {
       speechRate: speechRate ?? this.speechRate,
       autoSpeak: autoSpeak ?? this.autoSpeak,
       liveColor: liveColor ?? this.liveColor,
+      liveSampleSize: liveSampleSize ?? this.liveSampleSize,
       liveTrafficLock: liveTrafficLock ?? this.liveTrafficLock,
       liveTrafficLockVoice: liveTrafficLockVoice ?? this.liveTrafficLockVoice,
       mangoRipenessModel: mangoRipenessModel ?? this.mangoRipenessModel,
@@ -124,6 +131,7 @@ class AppSettings {
       other.speechRate == speechRate &&
       other.autoSpeak == autoSpeak &&
       other.liveColor == liveColor &&
+      other.liveSampleSize == liveSampleSize &&
       other.liveTrafficLock == liveTrafficLock &&
       other.liveTrafficLockVoice == liveTrafficLockVoice &&
       other.mangoRipenessModel == mangoRipenessModel &&
@@ -144,6 +152,7 @@ class AppSettings {
     speechRate,
     autoSpeak,
     liveColor,
+    liveSampleSize,
     liveTrafficLock,
     liveTrafficLockVoice,
     mangoRipenessModel,
