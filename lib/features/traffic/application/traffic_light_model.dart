@@ -140,6 +140,18 @@ class TrafficLightModelRunner {
     return out;
   }
 
+  /// normalize ภาพ RGB ขนาด [inputSize] x [inputSize] ที่ย่อแล้ว ([rgb] ทีละแถว)
+  /// ลง [out] แบบเดียวกับ [preprocess] (x - 127.5) / 127.5 โดยไม่จองหน่วยความจำใหม่
+  static void normalizeInto(Uint8List rgb, Float32List out) {
+    final n = inputSize * inputSize * 3;
+    if (rgb.length < n || out.length < n) {
+      throw ArgumentError('expected $n values');
+    }
+    for (var i = 0; i < n; i++) {
+      out[i] = (rgb[i] - 127.5) / 127.5;
+    }
+  }
+
   static TrafficLightModelResult run(
     TrafficLightModel model,
     img.Image image, {

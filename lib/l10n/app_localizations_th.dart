@@ -1545,7 +1545,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'เครื่องนี้ใช้ล็อกสดไม่ได้ ยังถ่ายภาพได้ตามปกติ';
 
   @override
-  String get trafficLockFrame => 'กรอบล็อกรอบกรอบเล็ง';
+  String get trafficLockFrame => 'กรอบไฮไลต์รอบไฟที่ล็อก';
 
   @override
   String trafficLockSemantics(String light, String action) {
@@ -1561,4 +1561,17 @@ class AppLocalizationsTh extends AppLocalizations {
   String trafficLockMaybe(String light) {
     return 'อาจเป็น: $light';
   }
+
+  @override
+  String trafficLockHere(String light) {
+    return '$light อยู่ตรงนี้';
+  }
+
+  @override
+  String trafficLockInAim(String light) {
+    return '$light ในกรอบเล็ง';
+  }
+
+  @override
+  String get trafficLockZoomed => 'ซูมเข้าหาดวงไฟแล้ว';
 }

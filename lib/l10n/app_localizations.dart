@@ -2762,7 +2762,7 @@ abstract class AppLocalizations {
   /// No description provided for @trafficLockFrame.
   ///
   /// In en, this message translates to:
-  /// **'Lock frame around the aiming box'**
+  /// **'Highlight around the locked light'**
   String get trafficLockFrame;
 
   /// No description provided for @trafficLockSemantics.
@@ -2782,6 +2782,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Maybe: {light}'**
   String trafficLockMaybe(String light);
+
+  /// No description provided for @trafficLockHere.
+  ///
+  /// In en, this message translates to:
+  /// **'{light} here'**
+  String trafficLockHere(String light);
+
+  /// No description provided for @trafficLockInAim.
+  ///
+  /// In en, this message translates to:
+  /// **'{light} in the aim box'**
+  String trafficLockInAim(String light);
+
+  /// No description provided for @trafficLockZoomed.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoomed in on the light'**
+  String get trafficLockZoomed;
 }
 
 class _AppLocalizationsDelegate

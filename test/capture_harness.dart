@@ -17,6 +17,7 @@ import 'package:colorsense_ai/core/storage/settings_store.dart';
 import 'package:colorsense_ai/core/theme/theme_providers.dart';
 import 'package:colorsense_ai/features/smart_analysis/application/image_decoder.dart';
 import 'package:colorsense_ai/features/smart_analysis/application/live_color_controller.dart';
+import 'package:colorsense_ai/features/traffic/application/traffic_frame_worker.dart';
 import 'package:colorsense_ai/features/traffic/application/traffic_light_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -253,6 +254,12 @@ Future<Harness> openCapture(
       speechInputProvider.overrideWithValue(FakeSpeechInput([])),
       // ค่าเริ่มต้น: ไม่มีโมเดล (เหมือนเครื่องที่โหลดโมเดลไม่ได้)
       trafficLightModelProvider.overrideWith((ref) async => trafficModel),
+      // ล็อกสดในเทสต์หน้าจอ: วิเคราะห์บน isolate เดียวกัน (ผลพร้อมทันที ทดสอบได้ทีละเฟรม)
+      trafficFrameAnalyzerFactoryProvider.overrideWithValue(
+        () async => trafficModel == null
+            ? null
+            : InlineTrafficFrameAnalyzer(trafficModel),
+      ),
       ...extraOverrides,
       // เทสต์ส่งเฟรมเองทีละเฟรม: ไม่จำกัดอัตราเฟรม
       liveColorConfigProvider.overrideWithValue(

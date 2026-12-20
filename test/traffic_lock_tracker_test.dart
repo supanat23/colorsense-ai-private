@@ -51,8 +51,8 @@ void main() {
     expect(c.lockThreshold, greaterThan(TrafficLightModelRunner.minConfidence));
     expect(c.lockThreshold, closeTo(0.85, 1e-9));
     expect(c.lockFrames, 3);
-    // ไม่เกิน ~3-4 ครั้งต่อวินาที
-    expect(1000 / c.minFrameInterval.inMilliseconds, lessThanOrEqualTo(4));
+    // ไม่เกิน ~7 ครั้งต่อวินาที (โมเดลรันบน worker isolate และทิ้งเฟรมระหว่างประมวลผล)
+    expect(1000 / c.minFrameInterval.inMilliseconds, lessThanOrEqualTo(7));
   });
 
   test('ล็อกเมื่อสีเดียวกันชนะครบ N เฟรมติดกัน (ก่อนนั้นยังค้นหา)', () {

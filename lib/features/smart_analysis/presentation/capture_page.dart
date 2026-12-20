@@ -77,7 +77,7 @@ class CapturePage extends ConsumerStatefulWidget {
 }
 
 class _CapturePageState extends ConsumerState<CapturePage>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   CameraService? _camera;
   _CameraStage _stage = _CameraStage.checking;
   bool _busy = false;
@@ -97,6 +97,18 @@ class _CapturePageState extends ConsumerState<CapturePage>
   /// งานวิเคราะห์เฟรมภาพสดของฟีเจอร์ (null ถ้าหน้านี้ไม่ใช้)
   LiveFrameFeature? _feature;
 
+  /// การเลื่อนซูมอัตโนมัติที่ฟีเจอร์ขอ (เช่น ล็อกไฟแล้วซูมเข้า) ทีละขั้นตาม frame
+  late final AnimationController _autoZoom = AnimationController(
+    vsync: this,
+    duration: Motion.cameraZoom,
+  )..addListener(_onAutoZoomTick);
+  double _autoZoomFrom = 1;
+  double _autoZoomTo = 1;
+
+  /// จำนวนครั้งที่ผู้ใช้ซูมเอง (ฟีเจอร์ดูว่าผู้ใช้คุมซูมเองแล้วหรือยัง)
+  int _manualZoomCount = 0;
+  late final _PageZoomHost _zoomHost = _PageZoomHost(this);
+
   @override
   void initState() {
     super.initState();
@@ -114,6 +126,7 @@ class _CapturePageState extends ConsumerState<CapturePage>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _autoZoom.dispose();
     _live?.dispose();
     _feature?.dispose();
     _camera?.dispose();
@@ -153,7 +166,7 @@ class _CapturePageState extends ConsumerState<CapturePage>
     if (!liveWanted) await live?.stop();
     if (!mounted || !identical(camera, _camera)) return;
     if (featureWanted) {
-      await feature!.start(camera);
+      await feature!.start(camera, zoom: _zoomHost);
     } else if (liveWanted) {
       await live!.start(camera);
     }
@@ -201,6 +214,7 @@ class _CapturePageState extends ConsumerState<CapturePage>
   Future<void> _releaseCamera() async {
     final c = _camera;
     _camera = null;
+    _autoZoom.stop();
     _zoomTarget = null;
     _pendingZoom = null;
     // หยุดสตรีมเฟรมก่อนปิดกล้องเสมอ
@@ -306,7 +320,37 @@ class _CapturePageState extends ConsumerState<CapturePage>
     if (mounted) setState(() {});
   }
 
-  /// ตั้งซูมตามการบีบนิ้ว/สไลเดอร์ รวมคำสั่งที่มาถี่ ๆ ให้เหลือค่าล่าสุด
+  /// ผู้ใช้ซูมเอง (บีบนิ้ว/สไลเดอร์): หยุดการเลื่อนซูมอัตโนมัติ แล้วทำตามผู้ใช้
+  void _onUserZoom(double level) {
+    _autoZoom.stop();
+    _manualZoomCount++;
+    _setZoom(level);
+  }
+
+  /// เลื่อนซูมไปที่ [level] อย่างนุ่มนวลเป็นขั้นเล็ก ๆ (ease) ตามจังหวะ frame
+  /// ส่งให้กล้องเท่าที่กล้องรับทัน (รวมคำสั่งถี่ ๆ ใน [_setZoom])
+  /// ผู้ใช้ลดการเคลื่อนไหว: ตั้งซูมทันทีครั้งเดียว
+  void _animateZoomTo(double level) {
+    final camera = _camera;
+    if (camera == null || !camera.isReady || !mounted) return;
+    final target = level.clamp(camera.minZoom, camera.maxZoom);
+    _autoZoom.stop();
+    final from = _zoomTarget ?? camera.zoom;
+    if (Motion.reduced(context) || (target - from).abs() < 0.01) {
+      _setZoom(target);
+      return;
+    }
+    _autoZoomFrom = from;
+    _autoZoomTo = target;
+    _autoZoom.forward(from: 0);
+  }
+
+  void _onAutoZoomTick() {
+    final t = Motion.cameraZoomCurve.transform(_autoZoom.value);
+    _setZoom(_autoZoomFrom + (_autoZoomTo - _autoZoomFrom) * t);
+  }
+
+  /// ตั้งซูม รวมคำสั่งที่มาถี่ ๆ ให้เหลือค่าล่าสุด (ไม่ต่อคิวรอกล้อง)
   Future<void> _setZoom(double level) async {
     final camera = _camera;
     if (camera == null || !camera.isReady) return;
@@ -435,7 +479,7 @@ class _CapturePageState extends ConsumerState<CapturePage>
           onGallery: _pickFromGallery,
           onTorch: _toggleTorch,
           zoom: _zoomTarget ?? _camera!.zoom,
-          onZoom: _setZoom,
+          onZoom: _onUserZoom,
           live: _live == null
               ? null
               : _LiveProps(
@@ -505,6 +549,28 @@ class _CapturePageState extends ConsumerState<CapturePage>
         );
     }
   }
+}
+
+/// ให้ฟีเจอร์ขอซูมผ่านหน้ากล้อง (หน้ากล้องยังเป็นเจ้าของกล้องและแถบซูม)
+class _PageZoomHost implements LiveZoomHost {
+  _PageZoomHost(this._page);
+
+  final _CapturePageState _page;
+
+  @override
+  double get zoom => _page._camera?.zoom ?? 1;
+
+  @override
+  double get minZoom => _page._camera?.minZoom ?? 1;
+
+  @override
+  double get maxZoom => _page._camera?.maxZoom ?? 1;
+
+  @override
+  int get manualZoomCount => _page._manualZoomCount;
+
+  @override
+  void animateZoomTo(double level) => _page._animateZoomTo(level);
 }
 
 /// ภาพสดจากกล้องเต็มจอ + เป้าเล็งกลางจอ + แถบซูม + แถบปุ่มด้านล่าง

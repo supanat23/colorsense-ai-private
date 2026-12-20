@@ -46,19 +46,90 @@ void main() {
       expect(changes, lessThanOrEqualTo(3));
     });
 
-    test('เล็งสีใหม่ค้างไว้: เปลี่ยนเป็นสีใหม่ และต้องคงที่ 3 ครั้งก่อน', () {
+    test(
+      'เล็งสีใหม่ค้างไว้: เปลี่ยนเป็นสีใหม่ครั้งเดียว ไม่ไหลผ่านสีกลาง ๆ',
+      () {
+        final s = LiveColorStabilizer(classifier.classify);
+        s.add(red);
+        var changes = 0;
+        String? lastShown;
+        for (var i = 0; i < 25; i++) {
+          if (s.add(blue)) {
+            changes++;
+            lastShown = s.stable!.reference.id;
+          }
+        }
+        expect(lastShown, idOf(blue));
+        expect(changes, 1);
+      },
+    );
+
+    test('ตอบสนองเร็ว: เล็งสีใหม่แล้วเปลี่ยนชื่อสีในเฟรมที่ 2', () {
+      final s = LiveColorStabilizer(classifier.classify);
+      s.add(red);
+      for (var i = 0; i < 5; i++) {
+        s.add(red);
+      }
+      expect(s.add(blue), isFalse); // เฟรมเดียวยังไม่เชื่อ
+      expect(s.stable!.reference.id, idOf(red));
+      expect(s.add(blue), isTrue); // เฟรมที่ 2 ยืนยัน: เปลี่ยนทันที
+      expect(s.stable!.reference.id, idOf(blue));
+      // ค่าสีข้ามไปที่สีใหม่เลย ไม่ค้างอยู่กลางทาง
+      expect(s.smoothed, blue);
+    });
+
+    test(
+      'เทียบค่าเดิม (EMA 0.35 + ต้องนิ่ง 3 ครั้ง): เร็วขึ้นอย่างน้อย 3 เท่า',
+      () {
+        int framesToSwitch(LiveColorStabilizer s) {
+          for (var i = 0; i < 10; i++) {
+            s.add(red);
+          }
+          for (var i = 1; i <= 50; i++) {
+            s.add(blue);
+            if (s.stable!.reference.id == idOf(blue)) return i;
+          }
+          return 999;
+        }
+
+        final before = framesToSwitch(
+          LiveColorStabilizer(
+            classifier.classify,
+            alpha: 0.35,
+            requiredStreak: 3,
+            snapDistance: double.infinity,
+          ),
+        );
+        final after = framesToSwitch(LiveColorStabilizer(classifier.classify));
+        expect(after, 2);
+        expect(before, greaterThanOrEqualTo(3 * after));
+        // อัตราเฟรมเดิม 220 ms → ใหม่ 100 ms
+        final beforeMs = before * 220;
+        final afterMs = after * liveMinFrameInterval.inMilliseconds;
+        expect(afterMs, lessThan(beforeMs / 4));
+      },
+    );
+
+    test('ค่าแกว่งเล็กน้อย (noise ±10) รอบสีเดิม: ชื่อสีไม่เปลี่ยนเลย', () {
       final s = LiveColorStabilizer(classifier.classify);
       s.add(red);
       var changes = 0;
-      String? lastShown;
-      for (var i = 0; i < 25; i++) {
-        if (s.add(blue)) {
-          changes++;
-          lastShown = s.stable!.reference.id;
-        }
+      for (var i = 0; i < 60; i++) {
+        final d = (i * 7) % 21 - 10;
+        if (s.add(RgbSample(red.r + d, red.g - d, red.b + d))) changes++;
       }
-      expect(lastShown, idOf(blue));
-      expect(changes, lessThanOrEqualTo(3));
+      expect(changes, 0);
+      expect(s.stable!.reference.id, idOf(red));
+    });
+
+    test('เฟรมผิดปกติสองเฟรมติดที่ไม่ตรงกัน: ไม่เปลี่ยน', () {
+      final s = LiveColorStabilizer(classifier.classify);
+      s.add(red);
+      expect(s.add(blue), isFalse);
+      expect(s.add(const RgbSample(240, 240, 40)), isFalse);
+      expect(s.add(red), isFalse);
+      expect(s.stable!.reference.id, idOf(red));
+      expect(s.smoothed, red);
     });
 
     test('hysteresis: ต้องได้ผลใหม่ติดกันครบ requiredStreak ครั้ง', () {
@@ -67,6 +138,7 @@ void main() {
         classifier.classify,
         alpha: 1,
         requiredStreak: 3,
+        snapDistance: double.infinity,
       );
       s.add(red);
       expect(s.add(blue), isFalse);
@@ -83,7 +155,11 @@ void main() {
     });
 
     test('EMA เฉลี่ยค่าสี', () {
-      final s = LiveColorStabilizer(classifier.classify, alpha: 0.5);
+      final s = LiveColorStabilizer(
+        classifier.classify,
+        alpha: 0.5,
+        snapDistance: double.infinity,
+      );
       s.add(const RgbSample(100, 100, 100));
       s.add(const RgbSample(200, 0, 100));
       expect(s.smoothed, const RgbSample(150, 50, 100));
@@ -98,15 +174,15 @@ void main() {
   });
 
   group('FrameThrottle', () {
-    test('ไม่เร็วกว่า 220ms และทิ้งเฟรมระหว่างที่ยังประมวลผล', () {
+    test('ไม่เร็วกว่า 100ms และทิ้งเฟรมระหว่างที่ยังประมวลผล', () {
       var now = Duration.zero;
       final t = FrameThrottle(now: () => now);
-      expect(liveMinFrameInterval, const Duration(milliseconds: 220));
+      expect(liveMinFrameInterval, const Duration(milliseconds: 100));
       expect(t.tryBegin(), isTrue);
       t.end();
-      now = const Duration(milliseconds: 100);
+      now = const Duration(milliseconds: 60);
       expect(t.tryBegin(), isFalse);
-      now = const Duration(milliseconds: 220);
+      now = const Duration(milliseconds: 100);
       expect(t.tryBegin(), isTrue);
       // ยังไม่ end: ทิ้งเฟรมแม้เวลาผ่านไปนานแล้ว
       now = const Duration(seconds: 2);
@@ -116,7 +192,7 @@ void main() {
       expect(t.tryBegin(), isTrue);
     });
 
-    test('กล้อง 30fps นาน 1 วินาที ประมวลผลไม่เกิน 5 เฟรม', () {
+    test('กล้อง 30fps นาน 1 วินาที ประมวลผลไม่เกิน 10 เฟรม', () {
       var now = Duration.zero;
       final t = FrameThrottle(now: () => now);
       var processed = 0;
@@ -127,7 +203,7 @@ void main() {
           t.end();
         }
       }
-      expect(processed, inInclusiveRange(4, 5));
+      expect(processed, inInclusiveRange(9, 10));
     });
   });
 
@@ -185,7 +261,7 @@ void main() {
       expect(notifications, 1);
     });
 
-    test('จำกัดอัตราเฟรมด้วยค่าเริ่มต้น (~4.5 fps)', () async {
+    test('จำกัดอัตราเฟรมด้วยค่าเริ่มต้น (~10 fps)', () async {
       var now = Duration.zero;
       final (c, camera) = await started(
         now: () => now,
@@ -195,7 +271,7 @@ void main() {
         now = Duration(microseconds: (i * 1000000 / 30).round());
         camera.emit(solidFrame(204, 51, 51));
       }
-      expect(c.processedFrames, inInclusiveRange(9, 10));
+      expect(c.processedFrames, inInclusiveRange(19, 20));
     });
 
     test('กล้องไม่รองรับสตรีมภาพ: unavailable และไม่เริ่มสตรีม', () async {

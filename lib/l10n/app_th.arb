@@ -521,8 +521,11 @@
   "trafficLockLocked": "ล็อกแล้ว: {light}",
   "trafficLockUnsure": "ไม่แน่ใจ: ผลตรวจสีไม่ตรงกัน ให้ดูสัญญาณไฟจริง",
   "trafficLockUnavailable": "เครื่องนี้ใช้ล็อกสดไม่ได้ ยังถ่ายภาพได้ตามปกติ",
-  "trafficLockFrame": "กรอบล็อกรอบกรอบเล็ง",
+  "trafficLockFrame": "กรอบไฮไลต์รอบไฟที่ล็อก",
   "trafficLockSemantics": "ล็อกสด: {light} {action} ต้องดูสัญญาณจริงด้วยทุกครั้ง",
   "trafficLockUnsureSemantics": "ล็อกสดไม่แน่ใจ อาจเป็น{light} ให้ดูสัญญาณไฟจริง",
-  "trafficLockMaybe": "อาจเป็น: {light}"
+  "trafficLockMaybe": "อาจเป็น: {light}",
+  "trafficLockHere": "{light} อยู่ตรงนี้",
+  "trafficLockInAim": "{light} ในกรอบเล็ง",
+  "trafficLockZoomed": "ซูมเข้าหาดวงไฟแล้ว"
 }

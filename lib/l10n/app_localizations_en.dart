@@ -1558,7 +1558,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Live lock isn\'t available on this device. You can still take a photo.';
 
   @override
-  String get trafficLockFrame => 'Lock frame around the aiming box';
+  String get trafficLockFrame => 'Highlight around the locked light';
 
   @override
   String trafficLockSemantics(String light, String action) {
@@ -1574,4 +1574,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String trafficLockMaybe(String light) {
     return 'Maybe: $light';
   }
+
+  @override
+  String trafficLockHere(String light) {
+    return '$light here';
+  }
+
+  @override
+  String trafficLockInAim(String light) {
+    return '$light in the aim box';
+  }
+
+  @override
+  String get trafficLockZoomed => 'Zoomed in on the light';
 }

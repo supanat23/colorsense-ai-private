@@ -9,7 +9,7 @@ import '../../core/widgets/aim_box.dart';
 import '../../l10n/app_localizations.dart';
 import '../smart_analysis/presentation/capture_page.dart';
 import 'application/live_traffic_lock_controller.dart';
-import 'application/traffic_light_model.dart';
+import 'application/traffic_frame_worker.dart';
 import 'application/traffic_signal_classifier.dart';
 import 'presentation/live_traffic_lock_overlay.dart';
 import 'presentation/traffic_banner.dart';
@@ -19,7 +19,7 @@ import 'presentation/traffic_result_view.dart';
 final liveTrafficLockSpec = LiveFeatureSpec(
   enabled: settingsProvider.select((s) => s.liveTrafficLock),
   create: (ref) => LiveTrafficLockController(
-    loadModel: () => ref.read(trafficLightModelProvider.future),
+    loadAnalyzer: ref.read(trafficFrameAnalyzerFactoryProvider),
     config: ref.read(trafficLockConfigProvider),
   ),
   overlay: (context, feature) =>

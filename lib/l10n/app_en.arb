@@ -821,11 +821,16 @@
   "@trafficLockLocked": {"placeholders": {"light": {"type": "String"}}},
   "trafficLockUnsure": "Not sure: the color check doesn't agree. Look at the real signal.",
   "trafficLockUnavailable": "Live lock isn't available on this device. You can still take a photo.",
-  "trafficLockFrame": "Lock frame around the aiming box",
+  "trafficLockFrame": "Highlight around the locked light",
   "trafficLockSemantics": "Live lock: {light}. {action}. Always check the real signal too.",
   "@trafficLockSemantics": {"placeholders": {"light": {"type": "String"}, "action": {"type": "String"}}},
   "trafficLockUnsureSemantics": "Live lock not sure, possibly {light}. Look at the real signal.",
   "@trafficLockUnsureSemantics": {"placeholders": {"light": {"type": "String"}}},
   "trafficLockMaybe": "Maybe: {light}",
-  "@trafficLockMaybe": {"placeholders": {"light": {"type": "String"}}}
+  "@trafficLockMaybe": {"placeholders": {"light": {"type": "String"}}},
+  "trafficLockHere": "{light} here",
+  "@trafficLockHere": {"placeholders": {"light": {"type": "String"}}},
+  "trafficLockInAim": "{light} in the aim box",
+  "@trafficLockInAim": {"placeholders": {"light": {"type": "String"}}},
+  "trafficLockZoomed": "Zoomed in on the light"
 }

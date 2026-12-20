@@ -10,7 +10,8 @@ class TrafficLockConfig {
     this.lockFrames = 3,
     this.lockThreshold = defaultLockThreshold,
     this.releaseFrames = 4,
-    this.minFrameInterval = const Duration(milliseconds: 300),
+    this.minFrameInterval = const Duration(milliseconds: 150),
+    this.lockZoom = 2.0,
     this.minAnnounceGap = const Duration(seconds: 2),
     this.repeatAfter = const Duration(seconds: 8),
   }) : assert(lockFrames >= 1),
@@ -30,8 +31,13 @@ class TrafficLockConfig {
   /// เฟรมที่ไม่ใช่เป้าเดิม (ไม่พบไฟ / ไม่มั่นใจ / สลับไปมา) ติดกันกี่เฟรมจึงปลดล็อก
   final int releaseFrames;
 
-  /// ระยะห่างขั้นต่ำระหว่างเฟรมที่นำมารันโมเดล (300 ms ≈ 3.3 ครั้ง/วินาที)
+  /// ระยะห่างขั้นต่ำระหว่างเฟรมที่นำมารันโมเดล (150 ms ≈ 6.7 ครั้ง/วินาที)
+  /// โมเดลรันบน worker isolate และเฟรมที่มาระหว่างประมวลผลถูกทิ้ง
+  /// เครื่องช้าจึงได้อัตราเท่าที่ทำไหวเอง (ล็อกได้ใน ~0.45 วินาทีบนเครื่องที่ทันอัตรานี้)
   final Duration minFrameInterval;
+
+  /// ล็อกแล้วซูมเข้าเท่าไรของระดับซูมเดิม (1 = ไม่ซูม)
+  final double lockZoom;
 
   /// เป้าเปลี่ยนสี: เว้นจากประกาศครั้งก่อนอย่างน้อยเท่านี้ (รอแล้วค่อยพูด ไม่ทิ้ง)
   final Duration minAnnounceGap;

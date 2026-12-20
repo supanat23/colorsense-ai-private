@@ -20,6 +20,12 @@ abstract final class Motion {
   /// เวลาที่ตัวบอกระดับซูมค้างอยู่ก่อนจางหาย
   static const Duration zoomIndicatorHold = Duration(milliseconds: 1500);
 
+  /// กล้องเลื่อนซูมเข้า/ออกเองอัตโนมัติ (เช่น ล็อกไฟจราจร)
+  static const Duration cameraZoom = Duration(milliseconds: 380);
+
+  /// curve ของการเลื่อนซูมกล้อง: ออกตัวและหยุดนุ่ม ๆ ไม่กระชาก
+  static const Curve cameraZoomCurve = Curves.easeInOutCubic;
+
   /// ระยะห่างของ animation ที่ทยอยแสดง (stagger)
   static const Duration stagger = Duration(milliseconds: 60);
 
