@@ -497,5 +497,17 @@
   "liveColorSearching": "กำลังอ่านสี…",
   "liveColorSemantics": "สีสด: {name} แตะเพื่อฟัง",
   "liveColorSearchingSemantics": "สีสด: กำลังอ่านสี",
-  "liveColorUnavailable": "เครื่องนี้ใช้สีสดไม่ได้ ยังถ่ายภาพเพื่อวิเคราะห์ได้ตามปกติ"
+  "liveColorUnavailable": "เครื่องนี้ใช้สีสดไม่ได้ ยังถ่ายภาพเพื่อวิเคราะห์ได้ตามปกติ",
+  "trafficModelTitle": "ความเห็นเสริมจากโมเดล AI (ทดลอง)",
+  "trafficModelLoading": "กำลังโหลดโมเดล…",
+  "trafficModelUnavailable": "ใช้โมเดล AI ในเครื่องนี้ไม่ได้ ผลด้านบนมาจากการวิเคราะห์สีตามปกติ",
+  "trafficModelSaysRed": "โมเดลเห็นว่าเป็นไฟแดง",
+  "trafficModelSaysYellow": "โมเดลเห็นว่าเป็นไฟเหลือง",
+  "trafficModelSaysGreen": "โมเดลเห็นว่าเป็นไฟเขียว",
+  "trafficModelNoLight": "โมเดลไม่พบไฟจราจรในภาพ",
+  "trafficModelUnsure": "โมเดลไม่แน่ใจ จึงไม่ฟันธง (ความมั่นใจสูงสุด {percent}% ต่ำกว่าเกณฑ์ {threshold}%)",
+  "@trafficModelUnsure": {"placeholders": {"percent": {"type": "int"}, "threshold": {"type": "int"}}},
+  "trafficModelAgree": "ตรงกับผลวิเคราะห์สีด้านบน",
+  "trafficModelDisagree": "ไม่ตรงกับผลวิเคราะห์สีด้านบน ให้ดูสัญญาณจริงด้วยตาตัวเองและรอจนแน่ใจ",
+  "trafficModelNote": "โมเดลดูภาพทั้งช่วงรอบจุดที่เลือก และเทรนจากภาพจำนวนจำกัด ใช้เป็นข้อมูลเสริมเท่านั้น ผลหลักยังมาจากการวิเคราะห์สีในกรอบเล็ง"
 }

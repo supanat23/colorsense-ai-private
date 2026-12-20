@@ -2626,6 +2626,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Live color isn\'t available on this device. You can still take a photo.'**
   String get liveColorUnavailable;
+
+  /// No description provided for @trafficModelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Second opinion from the AI model (experimental)'**
+  String get trafficModelTitle;
+
+  /// No description provided for @trafficModelLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the model…'**
+  String get trafficModelLoading;
+
+  /// No description provided for @trafficModelUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI model can\'t run on this device. The result above comes from the usual color analysis.'**
+  String get trafficModelUnavailable;
+
+  /// No description provided for @trafficModelSaysRed.
+  ///
+  /// In en, this message translates to:
+  /// **'The model sees a red light'**
+  String get trafficModelSaysRed;
+
+  /// No description provided for @trafficModelSaysYellow.
+  ///
+  /// In en, this message translates to:
+  /// **'The model sees a yellow light'**
+  String get trafficModelSaysYellow;
+
+  /// No description provided for @trafficModelSaysGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'The model sees a green light'**
+  String get trafficModelSaysGreen;
+
+  /// No description provided for @trafficModelNoLight.
+  ///
+  /// In en, this message translates to:
+  /// **'The model found no traffic light in the photo'**
+  String get trafficModelNoLight;
+
+  /// No description provided for @trafficModelUnsure.
+  ///
+  /// In en, this message translates to:
+  /// **'The model isn\'t sure, so it gives no answer (top confidence {percent}%, below the {threshold}% threshold)'**
+  String trafficModelUnsure(int percent, int threshold);
+
+  /// No description provided for @trafficModelAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches the color analysis above'**
+  String get trafficModelAgree;
+
+  /// No description provided for @trafficModelDisagree.
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn\'t match the color analysis above. Look at the real signal yourself and wait until you\'re sure.'**
+  String get trafficModelDisagree;
+
+  /// No description provided for @trafficModelNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The model looks at the whole area around the chosen point and was trained on a limited set of photos. Use it only as extra information; the main result still comes from the color analysis in the aim box.'**
+  String get trafficModelNote;
 }
 
 class _AppLocalizationsDelegate

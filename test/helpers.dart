@@ -25,6 +25,7 @@ import 'package:colorsense_ai/core/device/speech_input.dart';
 import 'dart:async';
 
 import 'package:colorsense_ai/features/food/application/ripeness_rules.dart';
+import 'package:colorsense_ai/features/traffic/application/traffic_light_model.dart';
 
 /// โหลดชุดสีจากไฟล์ asset โดยตรง (ใช้ใน test ที่ไม่มี asset bundle)
 /// ตัวจำแนกสีจากไฟล์สีอ้างอิงจริงของแอป
@@ -65,6 +66,7 @@ Future<ProviderContainer> makeContainer({
   SecureStore? secure,
   SpeechInput? speech,
   NetworkStatus? network,
+  TrafficLightModel? trafficModel,
 }) async {
   final store = await makeSettingsStore(
     initial: {
@@ -90,6 +92,7 @@ Future<ProviderContainer> makeContainer({
       secureStoreProvider.overrideWithValue(secure ?? FakeSecureStore()),
       speechInputProvider.overrideWithValue(speech ?? FakeSpeechInput([])),
       networkStatusProvider.overrideWithValue(network ?? FakeNetworkStatus()),
+      trafficLightModelProvider.overrideWith((ref) async => trafficModel),
       ...overrides,
     ],
   );

@@ -1475,4 +1475,44 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get liveColorUnavailable =>
       'Live color isn\'t available on this device. You can still take a photo.';
+
+  @override
+  String get trafficModelTitle =>
+      'Second opinion from the AI model (experimental)';
+
+  @override
+  String get trafficModelLoading => 'Loading the model…';
+
+  @override
+  String get trafficModelUnavailable =>
+      'The AI model can\'t run on this device. The result above comes from the usual color analysis.';
+
+  @override
+  String get trafficModelSaysRed => 'The model sees a red light';
+
+  @override
+  String get trafficModelSaysYellow => 'The model sees a yellow light';
+
+  @override
+  String get trafficModelSaysGreen => 'The model sees a green light';
+
+  @override
+  String get trafficModelNoLight =>
+      'The model found no traffic light in the photo';
+
+  @override
+  String trafficModelUnsure(int percent, int threshold) {
+    return 'The model isn\'t sure, so it gives no answer (top confidence $percent%, below the $threshold% threshold)';
+  }
+
+  @override
+  String get trafficModelAgree => 'Matches the color analysis above';
+
+  @override
+  String get trafficModelDisagree =>
+      'Doesn\'t match the color analysis above. Look at the real signal yourself and wait until you\'re sure.';
+
+  @override
+  String get trafficModelNote =>
+      'The model looks at the whole area around the chosen point and was trained on a limited set of photos. Use it only as extra information; the main result still comes from the color analysis in the aim box.';
 }

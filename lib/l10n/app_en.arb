@@ -796,5 +796,17 @@
   "liveColorSemantics": "Live color: {name}. Tap to hear",
   "@liveColorSemantics": {"placeholders": {"name": {"type": "String"}}},
   "liveColorSearchingSemantics": "Live color: reading color",
-  "liveColorUnavailable": "Live color isn't available on this device. You can still take a photo."
+  "liveColorUnavailable": "Live color isn't available on this device. You can still take a photo.",
+  "trafficModelTitle": "Second opinion from the AI model (experimental)",
+  "trafficModelLoading": "Loading the model…",
+  "trafficModelUnavailable": "The AI model can't run on this device. The result above comes from the usual color analysis.",
+  "trafficModelSaysRed": "The model sees a red light",
+  "trafficModelSaysYellow": "The model sees a yellow light",
+  "trafficModelSaysGreen": "The model sees a green light",
+  "trafficModelNoLight": "The model found no traffic light in the photo",
+  "trafficModelUnsure": "The model isn't sure, so it gives no answer (top confidence {percent}%, below the {threshold}% threshold)",
+  "@trafficModelUnsure": {"placeholders": {"percent": {"type": "int"}, "threshold": {"type": "int"}}},
+  "trafficModelAgree": "Matches the color analysis above",
+  "trafficModelDisagree": "Doesn't match the color analysis above. Look at the real signal yourself and wait until you're sure.",
+  "trafficModelNote": "The model looks at the whole area around the chosen point and was trained on a limited set of photos. Use it only as extra information; the main result still comes from the color analysis in the aim box."
 }

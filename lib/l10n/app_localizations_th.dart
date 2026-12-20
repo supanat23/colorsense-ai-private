@@ -1465,4 +1465,42 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get liveColorUnavailable =>
       'เครื่องนี้ใช้สีสดไม่ได้ ยังถ่ายภาพเพื่อวิเคราะห์ได้ตามปกติ';
+
+  @override
+  String get trafficModelTitle => 'ความเห็นเสริมจากโมเดล AI (ทดลอง)';
+
+  @override
+  String get trafficModelLoading => 'กำลังโหลดโมเดล…';
+
+  @override
+  String get trafficModelUnavailable =>
+      'ใช้โมเดล AI ในเครื่องนี้ไม่ได้ ผลด้านบนมาจากการวิเคราะห์สีตามปกติ';
+
+  @override
+  String get trafficModelSaysRed => 'โมเดลเห็นว่าเป็นไฟแดง';
+
+  @override
+  String get trafficModelSaysYellow => 'โมเดลเห็นว่าเป็นไฟเหลือง';
+
+  @override
+  String get trafficModelSaysGreen => 'โมเดลเห็นว่าเป็นไฟเขียว';
+
+  @override
+  String get trafficModelNoLight => 'โมเดลไม่พบไฟจราจรในภาพ';
+
+  @override
+  String trafficModelUnsure(int percent, int threshold) {
+    return 'โมเดลไม่แน่ใจ จึงไม่ฟันธง (ความมั่นใจสูงสุด $percent% ต่ำกว่าเกณฑ์ $threshold%)';
+  }
+
+  @override
+  String get trafficModelAgree => 'ตรงกับผลวิเคราะห์สีด้านบน';
+
+  @override
+  String get trafficModelDisagree =>
+      'ไม่ตรงกับผลวิเคราะห์สีด้านบน ให้ดูสัญญาณจริงด้วยตาตัวเองและรอจนแน่ใจ';
+
+  @override
+  String get trafficModelNote =>
+      'โมเดลดูภาพทั้งช่วงรอบจุดที่เลือก และเทรนจากภาพจำนวนจำกัด ใช้เป็นข้อมูลเสริมเท่านั้น ผลหลักยังมาจากการวิเคราะห์สีในกรอบเล็ง';
 }

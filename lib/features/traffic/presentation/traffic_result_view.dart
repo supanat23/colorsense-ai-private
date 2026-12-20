@@ -20,6 +20,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../history/data/analysis_history_repository.dart';
 import '../../../core/widgets/zoomable_photo.dart';
 import '../application/curb_marking_analyzer.dart';
+import '../application/traffic_light_model.dart';
 import '../application/traffic_signal_classifier.dart';
 import 'signal_shape.dart';
 import 'traffic_banner.dart';
@@ -117,7 +118,11 @@ class _TrafficResultViewState extends ConsumerState<TrafficResultView> {
   bool _saving = false;
   bool _saved = false;
   SpeakOutcome? _voiceProblem;
-  late final TtsService _tts = ref.read(ttsServiceProvider);
+  late final TtsService _tts;
+
+  /// ผลของโมเดล AI (ตัวช่วยเสริม) ของจุดที่เลือกปัจจุบัน
+  TrafficLightModelResult? _modelResult;
+  Offset? _modelPoint;
 
   double get _aim => _mode == TrafficMode.signal
       ? TrafficSignalClassifier.aimFraction
@@ -126,8 +131,47 @@ class _TrafficResultViewState extends ConsumerState<TrafficResultView> {
   @override
   void initState() {
     super.initState();
+    // อ่านไว้ตั้งแต่ต้น: dispose ใช้ ref ไม่ได้ (เดิมพังเมื่อปิดอ่านออกเสียงอัตโนมัติ)
+    _tts = ref.read(ttsServiceProvider);
     _analyze();
     WidgetsBinding.instance.addPostFrameCallback((_) => _autoSpeak());
+    // โหลดโมเดลแล้วรันหลังเฟรมแรก ไม่ให้หน้าผลค้างตอนเปิด
+    ref.listenManual(
+      trafficLightModelProvider,
+      (_, _) => _scheduleModel(),
+      fireImmediately: true,
+    );
+  }
+
+  void _scheduleModel() {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _runModel());
+  }
+
+  void _runModel() {
+    if (!mounted) return;
+    final model = ref.read(trafficLightModelProvider).value;
+    if (model == null || _modelPoint == _point && _modelResult != null) return;
+    final point = _point;
+    try {
+      final result = ref
+          .read(metricsServiceProvider)
+          .measure(
+            'traffic_model',
+            'offline',
+            () => TrafficLightModelRunner.run(
+              model,
+              widget.image,
+              cx: point.dx,
+              cy: point.dy,
+            ),
+          );
+      setState(() {
+        _modelResult = result;
+        _modelPoint = point;
+      });
+    } catch (e) {
+      debugPrint('traffic model failed: $e');
+    }
   }
 
   @override
@@ -168,8 +212,10 @@ class _TrafficResultViewState extends ConsumerState<TrafficResultView> {
     setState(() {
       _analyze();
       _saved = false;
+      if (_modelPoint != _point) _modelResult = null;
     });
     _autoSpeak();
+    _scheduleModel();
   }
 
   void _autoSpeak() {
@@ -342,6 +388,14 @@ class _TrafficResultViewState extends ConsumerState<TrafficResultView> {
                           ? _SignalResult(result: _signal)
                           : _CurbResult(result: _curb),
                     ),
+                    if (_mode == TrafficMode.signal) ...[
+                      const SizedBox(height: 12),
+                      _ModelOpinion(
+                        status: ref.watch(trafficLightModelProvider),
+                        result: _modelResult,
+                        colorSignal: _signal.signal,
+                      ),
+                    ],
                     if (_voiceProblem case final problem?) ...[
                       const SizedBox(height: 12),
                       VoiceHelp(
@@ -704,6 +758,161 @@ class _CurbResult extends ConsumerWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// ความเห็นเสริมจากโมเดล AI: ไฟสีอะไร / ไม่พบไฟ / ไม่แน่ใจ และตรงกับผลวิเคราะห์สีหรือไม่
+class _ModelOpinion extends ConsumerWidget {
+  const _ModelOpinion({
+    required this.status,
+    required this.result,
+    required this.colorSignal,
+  });
+
+  final AsyncValue<TrafficLightModel?> status;
+  final TrafficLightModelResult? result;
+  final TrafficSignal colorSignal;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final t = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final r = result;
+    final unavailable = status.hasValue && status.value == null;
+
+    final (IconData icon, String message) = switch (r?.verdict) {
+      _ when unavailable => (Icons.block, l10n.trafficModelUnavailable),
+      null => (Icons.hourglass_empty, l10n.trafficModelLoading),
+      TrafficModelVerdict.red => (
+        Icons.front_hand_outlined,
+        l10n.trafficModelSaysRed,
+      ),
+      TrafficModelVerdict.yellow => (
+        Icons.warning_amber_rounded,
+        l10n.trafficModelSaysYellow,
+      ),
+      TrafficModelVerdict.green => (
+        Icons.directions_walk,
+        l10n.trafficModelSaysGreen,
+      ),
+      TrafficModelVerdict.noLight => (
+        Icons.visibility_off_outlined,
+        l10n.trafficModelNoLight,
+      ),
+      TrafficModelVerdict.unsure => (
+        Icons.question_mark,
+        l10n.trafficModelUnsure(
+          (r!.confidence * 100).round(),
+          (TrafficLightModelRunner.minConfidence * 100).round(),
+        ),
+      ),
+    };
+    final modelSignal = r?.signal;
+    final colorRef = _ref(ref, _signalColorId[modelSignal]);
+
+    // เทียบกับผลวิเคราะห์สีเมื่อมีฝั่งใดฝั่งหนึ่งฟันธง (ไม่แน่ใจไม่นับ)
+    final colorKnown = colorSignal != TrafficSignal.unknown;
+    final modelDecided =
+        r != null && r.verdict != TrafficModelVerdict.unsure && !unavailable;
+    final bool? agree = modelDecided && (colorKnown || modelSignal != null)
+        ? modelSignal == (colorKnown ? colorSignal : null)
+        : null;
+
+    final lines = [
+      l10n.trafficModelTitle,
+      message,
+      if (modelDecided) l10n.trafficConfidence((r.confidence * 100).round()),
+      if (agree == true) l10n.trafficModelAgree,
+      if (agree == false) l10n.trafficModelDisagree,
+      l10n.trafficModelNote,
+    ];
+
+    return Semantics(
+      key: const Key('trafficModelOpinion'),
+      container: true,
+      liveRegion: true,
+      label: lines.join(' '),
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(context.appStyle.panelRadius),
+          border: Border.all(color: t.border, width: 2),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.smart_toy_outlined, color: t.textSecondary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(l10n.trafficModelTitle, style: text.titleSmall),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Icon(icon, size: 28, color: t.textPrimary),
+                const SizedBox(width: 8),
+                if (colorRef != null) ...[
+                  ColorSymSymbol(code: colorRef.colorSymCode, size: 24),
+                  const SizedBox(width: 8),
+                ],
+                Expanded(
+                  child: Text(
+                    message,
+                    key: Key('trafficModel_${r?.verdict.name ?? 'none'}'),
+                    style: text.titleMedium,
+                  ),
+                ),
+              ],
+            ),
+            if (modelDecided) ...[
+              const SizedBox(height: 4),
+              Text(
+                l10n.trafficConfidence((r.confidence * 100).round()),
+                key: const Key('trafficModelConfidence'),
+                style: text.bodyMedium?.copyWith(color: t.textSecondary),
+              ),
+            ],
+            if (agree != null) ...[
+              const SizedBox(height: 8),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    agree ? Icons.check_circle_outline : Icons.error_outline,
+                    color: t.textPrimary,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      agree
+                          ? l10n.trafficModelAgree
+                          : l10n.trafficModelDisagree,
+                      key: Key(
+                        agree ? 'trafficModelAgree' : 'trafficModelDisagree',
+                      ),
+                      style: text.bodyLarge?.copyWith(
+                        fontWeight: agree ? null : FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            const SizedBox(height: 8),
+            Text(
+              l10n.trafficModelNote,
+              style: text.bodySmall?.copyWith(color: t.textSecondary),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

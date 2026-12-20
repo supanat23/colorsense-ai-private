@@ -17,6 +17,7 @@ import 'package:colorsense_ai/core/storage/settings_store.dart';
 import 'package:colorsense_ai/core/theme/theme_providers.dart';
 import 'package:colorsense_ai/features/smart_analysis/application/image_decoder.dart';
 import 'package:colorsense_ai/features/smart_analysis/application/live_color_controller.dart';
+import 'package:colorsense_ai/features/traffic/application/traffic_light_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
@@ -210,6 +211,7 @@ Future<Harness> openCapture(
   Map<String, Object> prefs = const {},
   List extraOverrides = const [],
   bool online = true,
+  TrafficLightModel? trafficModel,
 }) async {
   tester.view.physicalSize = const Size(1080, 2220);
   tester.view.devicePixelRatio = 3;
@@ -249,6 +251,8 @@ Future<Harness> openCapture(
         FakeNetworkStatus(online: online),
       ),
       speechInputProvider.overrideWithValue(FakeSpeechInput([])),
+      // ค่าเริ่มต้น: ไม่มีโมเดล (เหมือนเครื่องที่โหลดโมเดลไม่ได้)
+      trafficLightModelProvider.overrideWith((ref) async => trafficModel),
       ...extraOverrides,
       // เทสต์ส่งเฟรมเองทีละเฟรม: ไม่จำกัดอัตราเฟรม
       liveColorConfigProvider.overrideWithValue(
@@ -283,3 +287,22 @@ String textOf(WidgetTester tester, String key) =>
 
 String rgbText(WidgetTester tester) =>
     tester.widget<Text>(find.byKey(const Key('rgbText'))).data!;
+
+/// โมเดลไฟจราจรปลอม คืนความน่าจะเป็นที่กำหนด (ตามลำดับ เขียว แดง เหลือง ไม่พบไฟ)
+class FakeTrafficModel implements TrafficLightModel {
+  FakeTrafficModel(this.probabilities);
+
+  List<double> probabilities;
+  int calls = 0;
+  int? lastInputLength;
+
+  @override
+  List<double> predict(Float32List input) {
+    calls++;
+    lastInputLength = input.length;
+    return probabilities;
+  }
+
+  @override
+  void close() {}
+}

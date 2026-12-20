@@ -57,6 +57,7 @@ dependencies:
   device_info_plus: ^13.3.0
   share_plus: ^13.3.1
   flutter_svg: ^2.6.0
+  flutter_litert: ^4.5.0
 
 dev_dependencies:
   flutter_test:
@@ -101,6 +102,8 @@ flutter:
     - assets/tokens/theme_tokens.json
     - assets/data/color_references.json
     - assets/data/ripeness_rules.json
+    - assets/models/traffic_light.tflite
+    - assets/models/traffic_light_metadata.json
     - assets/samples/red_paper.png
     - assets/colorsym/
     - assets/fonts/OFL-NotoSans.txt
