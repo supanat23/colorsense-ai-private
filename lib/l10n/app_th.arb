@@ -491,5 +491,11 @@
   "offlineReasonRateLimited": "ใช้ AI ถี่เกินไป รอสักครู่แล้วลองใหม่ ตอนนี้ใช้ผลวิเคราะห์ในเครื่อง",
   "switchOn": "เปิด",
   "switchOff": "ปิด",
-  "statsLoading": "กำลังโหลดสถิติการใช้งาน…"
+  "statsLoading": "กำลังโหลดสถิติการใช้งาน…",
+  "liveColorToggle": "สีสด",
+  "liveColorSwitchLabel": "สีสด: บอกชื่อสีที่วงกลมเล็งโดยไม่ต้องถ่ายภาพ",
+  "liveColorSearching": "กำลังอ่านสี…",
+  "liveColorSemantics": "สีสด: {name} แตะเพื่อฟัง",
+  "liveColorSearchingSemantics": "สีสด: กำลังอ่านสี",
+  "liveColorUnavailable": "เครื่องนี้ใช้สีสดไม่ได้ ยังถ่ายภาพเพื่อวิเคราะห์ได้ตามปกติ"
 }

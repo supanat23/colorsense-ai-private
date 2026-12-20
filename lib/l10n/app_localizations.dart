@@ -2590,6 +2590,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loading usage statistics…'**
   String get statsLoading;
+
+  /// Short label of the live color on/off switch on the camera screen
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get liveColorToggle;
+
+  /// No description provided for @liveColorSwitchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Live color: name the color at the aiming circle without taking a photo'**
+  String get liveColorSwitchLabel;
+
+  /// No description provided for @liveColorSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading color…'**
+  String get liveColorSearching;
+
+  /// No description provided for @liveColorSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Live color: {name}. Tap to hear'**
+  String liveColorSemantics(String name);
+
+  /// No description provided for @liveColorSearchingSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Live color: reading color'**
+  String get liveColorSearchingSemantics;
+
+  /// No description provided for @liveColorUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Live color isn\'t available on this device. You can still take a photo.'**
+  String get liveColorUnavailable;
 }
 
 class _AppLocalizationsDelegate

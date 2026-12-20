@@ -25,6 +25,7 @@ class SettingsStore {
   static const _fontScale = 'settings.fontScale';
   static const _speechRate = 'settings.speechRate';
   static const _autoSpeak = 'settings.autoSpeak';
+  static const _liveColor = 'settings.liveColor';
   static const _aiMode = 'settings.aiMode';
   static const _metricsEnabled = 'settings.metricsEnabled';
   static const _metricsConsentAsked = 'settings.metricsConsentAsked';
@@ -66,6 +67,7 @@ class SettingsStore {
         1.0,
       ),
       autoSpeak: _prefs.getBool(_autoSpeak) ?? d.autoSpeak,
+      liveColor: _prefs.getBool(_liveColor) ?? d.liveColor,
       aiMode: _enum(AiMode.values, _prefs.getString(_aiMode), d.aiMode),
       metricsEnabled: _prefs.getBool(_metricsEnabled) ?? d.metricsEnabled,
       metricsConsentAsked:
@@ -98,6 +100,7 @@ class SettingsStore {
     await _prefs.setDouble(_fontScale, s.fontScale);
     await _prefs.setDouble(_speechRate, s.speechRate);
     await _prefs.setBool(_autoSpeak, s.autoSpeak);
+    await _prefs.setBool(_liveColor, s.liveColor);
     await _prefs.setString(_aiMode, s.aiMode.name);
     await _prefs.setBool(_metricsEnabled, s.metricsEnabled);
     await _prefs.setBool(_metricsConsentAsked, s.metricsConsentAsked);
@@ -154,6 +157,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
   Future<void> setSpeechRate(double v) =>
       update((s) => s.copyWith(speechRate: v));
   Future<void> setAutoSpeak(bool v) => update((s) => s.copyWith(autoSpeak: v));
+  Future<void> setLiveColor(bool v) => update((s) => s.copyWith(liveColor: v));
   Future<void> setAiMode(AiMode m) => update((s) => s.copyWith(aiMode: m));
 
   /// คำตอบของหน้าขอความยินยอมส่งภาพ: ปฏิเสธ = กลับไปใช้ออฟไลน์

@@ -1443,4 +1443,26 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get statsLoading => 'กำลังโหลดสถิติการใช้งาน…';
+
+  @override
+  String get liveColorToggle => 'สีสด';
+
+  @override
+  String get liveColorSwitchLabel =>
+      'สีสด: บอกชื่อสีที่วงกลมเล็งโดยไม่ต้องถ่ายภาพ';
+
+  @override
+  String get liveColorSearching => 'กำลังอ่านสี…';
+
+  @override
+  String liveColorSemantics(String name) {
+    return 'สีสด: $name แตะเพื่อฟัง';
+  }
+
+  @override
+  String get liveColorSearchingSemantics => 'สีสด: กำลังอ่านสี';
+
+  @override
+  String get liveColorUnavailable =>
+      'เครื่องนี้ใช้สีสดไม่ได้ ยังถ่ายภาพเพื่อวิเคราะห์ได้ตามปกติ';
 }

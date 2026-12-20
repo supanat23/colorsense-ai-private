@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:colorsense_ai/features/food/application/ripeness_rules.dart';
 import 'package:colorsense_ai/core/accessibility/tts_service.dart';
 import 'package:colorsense_ai/core/ai/offline/color_classifier.dart';
+import 'package:colorsense_ai/core/ai/offline/live_frame.dart';
 import 'package:colorsense_ai/core/ai/offline/pixel_sampler.dart';
 import 'package:colorsense_ai/core/device/camera_service.dart';
 import 'package:colorsense_ai/core/device/network_status.dart';
@@ -15,6 +16,7 @@ import 'package:colorsense_ai/core/navigation/app_router.dart';
 import 'package:colorsense_ai/core/storage/settings_store.dart';
 import 'package:colorsense_ai/core/theme/theme_providers.dart';
 import 'package:colorsense_ai/features/smart_analysis/application/image_decoder.dart';
+import 'package:colorsense_ai/features/smart_analysis/application/live_color_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
@@ -61,9 +63,47 @@ class FakePermissions implements PermissionService {
 }
 
 class FakeCamera implements CameraService {
-  FakeCamera({this.available = true});
+  FakeCamera({
+    this.available = true,
+    this.liveSupported = true,
+    this.liveStartThrows = false,
+  });
 
   final bool available;
+
+  /// จำลองว่ากล้องส่งเฟรมภาพสดได้หรือไม่
+  final bool liveSupported;
+
+  /// จำลองว่า startImageStream ล้มเหลว
+  final bool liveStartThrows;
+  void Function(LiveFrame frame)? _onFrame;
+  int liveStarts = 0;
+  int liveStops = 0;
+
+  /// สตรีมเฟรมอยู่ตอนถ่ายภาพหรือไม่ (ต้องเป็น false เสมอ)
+  final List<bool> streamingAtShutter = [];
+
+  bool get streaming => _onFrame != null;
+
+  /// ส่งเฟรมเข้าไปเหมือนกล้องจริง (ไม่ทำอะไรถ้าไม่ได้สตรีมอยู่)
+  void emit(LiveFrame frame) => _onFrame?.call(frame);
+
+  @override
+  bool get supportsLiveFrames => liveSupported && _ready;
+
+  @override
+  Future<void> startLiveFrames(void Function(LiveFrame frame) onFrame) async {
+    liveStarts++;
+    if (liveStartThrows) throw StateError('stream unsupported');
+    _onFrame = onFrame;
+  }
+
+  @override
+  Future<void> stopLiveFrames() async {
+    if (_onFrame != null) liveStops++;
+    _onFrame = null;
+  }
+
   bool _ready = false;
   bool _torch = false;
   bool disposed = false;
@@ -104,10 +144,14 @@ class FakeCamera implements CameraService {
   Future<bool> setTorch(bool on) async => _torch = on;
 
   @override
-  Future<Uint8List> takePicture() async => stripesPng();
+  Future<Uint8List> takePicture() async {
+    streamingAtShutter.add(streaming);
+    return stripesPng();
+  }
 
   @override
   Future<void> dispose() async {
+    _onFrame = null;
     disposed = true;
     _ready = false;
   }
@@ -152,6 +196,9 @@ Future<Harness> openCapture(
   CameraPermission permission = CameraPermission.granted,
   CameraPermission? afterRequest,
   bool cameraAvailable = true,
+  bool liveSupported = true,
+  bool liveStartThrows = false,
+  bool liveColor = true,
   double fontScale = 1.0,
   String themeMode = 'light',
   String language = 'en',
@@ -177,6 +224,7 @@ Future<Harness> openCapture(
       'settings.autoSpeak': autoSpeak,
       'settings.fontScale': fontScale,
       'settings.themeMode': themeMode,
+      'settings.liveColor': liveColor,
       ...prefs,
     },
   );
@@ -202,10 +250,18 @@ Future<Harness> openCapture(
       ),
       speechInputProvider.overrideWithValue(FakeSpeechInput([])),
       ...extraOverrides,
+      // เทสต์ส่งเฟรมเองทีละเฟรม: ไม่จำกัดอัตราเฟรม
+      liveColorConfigProvider.overrideWithValue(
+        const LiveColorConfig(minFrameInterval: Duration.zero),
+      ),
       permissionServiceProvider.overrideWithValue(permissions),
       galleryPickerProvider.overrideWithValue(gallery),
       cameraServiceFactoryProvider.overrideWithValue(() {
-        final cam = FakeCamera(available: cameraAvailable);
+        final cam = FakeCamera(
+          available: cameraAvailable,
+          liveSupported: liveSupported,
+          liveStartThrows: liveStartThrows,
+        );
         cameras.add(cam);
         return cam;
       }),

@@ -1453,4 +1453,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsLoading => 'Loading usage statistics…';
+
+  @override
+  String get liveColorToggle => 'Live';
+
+  @override
+  String get liveColorSwitchLabel =>
+      'Live color: name the color at the aiming circle without taking a photo';
+
+  @override
+  String get liveColorSearching => 'Reading color…';
+
+  @override
+  String liveColorSemantics(String name) {
+    return 'Live color: $name. Tap to hear';
+  }
+
+  @override
+  String get liveColorSearchingSemantics => 'Live color: reading color';
+
+  @override
+  String get liveColorUnavailable =>
+      'Live color isn\'t available on this device. You can still take a photo.';
 }

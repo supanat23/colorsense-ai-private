@@ -33,7 +33,7 @@ class SmartAnalysisModule extends FeatureModule {
     GoRoute(
       path: location,
       name: id,
-      builder: (context, state) => const CapturePage(),
+      builder: (context, state) => const CapturePage(liveColor: true),
     ),
   ];
 

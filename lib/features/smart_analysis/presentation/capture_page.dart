@@ -6,16 +6,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/accessibility/color_name_label.dart';
+import '../../../core/accessibility/tts_service.dart';
+import '../../../core/ai/offline/color_classifier.dart';
 import '../../../core/device/camera_service.dart';
 import '../../../core/device/permission_service.dart';
+import '../../../core/storage/settings_store.dart';
 import '../../../core/theme/color_tokens.dart';
 import '../../../core/theme/style_tokens.dart';
 import '../../../core/ui/motion.dart';
+import '../../../core/ui/on_off_switch_tile.dart';
 import '../../../core/ui/press_scale.dart';
 import '../../../core/ui/shutter_flash.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/image_decoder.dart';
+import '../application/live_color_controller.dart';
 import 'photo_sample_view.dart';
 
 enum _CameraStage { checking, needPermission, blocked, ready, unavailable }
@@ -38,7 +44,12 @@ class CapturePage extends ConsumerStatefulWidget {
     this.hint,
     this.aim,
     this.banner,
+    this.liveColor = false,
   });
+
+  /// เปิดโหมดสีสดบนหน้านี้ได้ (บอกชื่อสี + ColorSym ของจุดเล็งโดยไม่ต้องถ่าย)
+  /// ผู้ใช้เปิด/ปิดได้ด้วยสวิตช์บนหน้ากล้อง ค่าเก็บใน `settings.liveColor`
+  final bool liveColor;
 
   /// ข้อความแนะนำบนภาพสด (ค่าเริ่มต้น: เล็งวงกลมไปที่สี)
   final String Function(AppLocalizations l10n)? hint;
@@ -74,18 +85,78 @@ class _CapturePageState extends ConsumerState<CapturePage>
   double? _pendingZoom;
   bool _zoomRunning = false;
 
+  /// โหมดสีสด (null ถ้าหน้านี้ไม่ใช้)
+  LiveColorController? _live;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (widget.liveColor) {
+      _live = LiveColorController(
+        classifier: ref.read(colorClassifierProvider),
+        config: ref.read(liveColorConfigProvider),
+      );
+    }
     _startCamera();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _live?.dispose();
     _camera?.dispose();
     super.dispose();
+  }
+
+  bool get _liveEnabled =>
+      widget.liveColor && ref.read(settingsProvider).liveColor;
+
+  /// เริ่ม/หยุดสตรีมเฟรมสีสดให้ตรงกับสถานะหน้าจอ
+  Future<void> _syncLive() async {
+    final live = _live;
+    if (live == null || !mounted) return;
+    final camera = _camera;
+    final wanted =
+        _liveEnabled &&
+        _photo == null &&
+        !_busy &&
+        _stage == _CameraStage.ready &&
+        camera != null &&
+        camera.isReady;
+    if (wanted) {
+      await live.start(camera);
+    } else {
+      await live.stop();
+    }
+  }
+
+  Future<void> _setLiveEnabled(bool on) async {
+    await ref.read(settingsProvider.notifier).setLiveColor(on);
+    if (!mounted) return;
+    setState(() {});
+    await _syncLive();
+  }
+
+  /// อ่านชื่อสีสดออกเสียงเมื่อผู้ใช้แตะเท่านั้น (ไม่อ่านเองต่อเนื่อง)
+  Future<void> _speakLive() async {
+    final match = _live?.value.match;
+    if (match == null) return;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final name = ColorNameLabel.nameOf(
+      l10n,
+      match.reference,
+      approximate: match.isApproximate,
+    );
+    final outcome = await speakWithSettings(
+      ref,
+      name,
+      languageCode: l10n.localeName,
+    );
+    if (outcome == SpeakOutcome.missingVoice && l10n.localeName == 'th') {
+      messenger?.showSnackBar(SnackBar(content: Text(l10n.orbVoiceMissing)));
+    }
   }
 
   @override
@@ -104,6 +175,8 @@ class _CapturePageState extends ConsumerState<CapturePage>
     _camera = null;
     _zoomTarget = null;
     _pendingZoom = null;
+    // หยุดสตรีมสีสดก่อนปิดกล้องเสมอ
+    await _live?.stop();
     await c?.dispose();
     if (mounted && _stage == _CameraStage.ready) {
       setState(() => _stage = _CameraStage.checking);
@@ -126,6 +199,7 @@ class _CapturePageState extends ConsumerState<CapturePage>
     }
     if (_camera?.isReady ?? false) {
       setState(() => _stage = _CameraStage.ready);
+      await _syncLive();
       return;
     }
     final camera = ref.read(cameraServiceFactoryProvider)();
@@ -139,6 +213,7 @@ class _CapturePageState extends ConsumerState<CapturePage>
       setState(
         () => _stage = ok ? _CameraStage.ready : _CameraStage.unavailable,
       );
+      await _syncLive();
     } on Object {
       await camera.dispose();
       if (mounted) setState(() => _stage = _CameraStage.unavailable);
@@ -161,19 +236,28 @@ class _CapturePageState extends ConsumerState<CapturePage>
         _photo = decoded;
       }
     });
-    if (decoded != null) await _releaseCamera();
+    if (decoded != null) {
+      await _releaseCamera();
+    } else {
+      await _syncLive();
+    }
   }
 
   Future<void> _takePicture() async {
     final camera = _camera;
     if (camera == null || !camera.isReady || _busy) return;
     setState(() => _busy = true);
+    // หยุดสตรีมสีสดก่อนถ่าย (บางเครื่องถ่ายภาพระหว่างสตรีมไม่ได้)
+    await _live?.stop();
     try {
       final bytes = await camera.takePicture();
       if (camera.torchOn) await camera.setTorch(false);
       await _usePhoto(bytes);
     } on Object {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() => _busy = false);
+        await _syncLive();
+      }
     }
   }
 
@@ -310,6 +394,16 @@ class _CapturePageState extends ConsumerState<CapturePage>
           onTorch: _toggleTorch,
           zoom: _zoomTarget ?? _camera!.zoom,
           onZoom: _setZoom,
+          live: _live == null
+              ? null
+              : _LiveProps(
+                  controller: _live!,
+                  enabled: ref.watch(
+                    settingsProvider.select((s) => s.liveColor),
+                  ),
+                  onToggle: _setLiveEnabled,
+                  onSpeak: _speakLive,
+                ),
         );
       case _CameraStage.needPermission:
         return _MessageView(
@@ -383,7 +477,11 @@ class _CameraView extends StatefulWidget {
     required this.zoom,
     required this.onZoom,
     this.aim,
+    this.live,
   });
+
+  /// โหมดสีสด (null = หน้านี้ไม่มี)
+  final _LiveProps? live;
 
   final String hint;
   final WidgetBuilder? aim;
@@ -488,6 +586,7 @@ class _CameraViewState extends State<_CameraView> {
                   painter: CrosshairPainter(
                     light: t.surface,
                     dark: t.textPrimary,
+                    sampleMarker: widget.live?.enabled ?? false,
                   ),
                 ),
               ),
@@ -496,28 +595,40 @@ class _CameraViewState extends State<_CameraView> {
         SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(12),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                _RoundIconButton(
-                  icon: Icons.arrow_back,
-                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                  onPressed: () => Navigator.of(context).maybePop(),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _RoundIconButton(
+                      icon: Icons.arrow_back,
+                      tooltip: MaterialLocalizations.of(context)
+                          .backButtonTooltip,
+                      onPressed: () => Navigator.of(context).maybePop(),
                     ),
-                    decoration: BoxDecoration(
-                      color: t.surface.withValues(alpha: 0.9),
-                      borderRadius: BorderRadius.circular(context.appStyle.panelRadius),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: t.surface.withValues(alpha: 0.9),
+                          borderRadius: BorderRadius.circular(
+                            context.appStyle.panelRadius,
+                          ),
+                        ),
+                        child: Text(widget.hint, style: text.bodyMedium),
+                      ),
                     ),
-                    child: Text(widget.hint, style: text.bodyMedium),
-                  ),
+                  ],
                 ),
+                if (widget.live case final live?) ...[
+                  const SizedBox(height: 8),
+                  _LiveColorStatusRow(live: live, busy: busy),
+                ],
               ],
             ),
           ),
@@ -528,6 +639,8 @@ class _CameraViewState extends State<_CameraView> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (widget.live case final live?)
+                _LiveColorBannerSlot(live: live, busy: busy),
               if (_canZoom) _zoomBar(context, l10n, zoom),
               Container(
                 color: t.surface.withValues(alpha: 0.92),
@@ -711,11 +824,18 @@ class _CameraViewState extends State<_CameraView> {
 
 /// เป้าเล็งวงกลม 2 ชั้น (สว่าง + มืด) ให้เห็นชัดบนภาพทุกสี
 class CrosshairPainter extends CustomPainter {
-  const CrosshairPainter({required this.light, required this.dark});
+  const CrosshairPainter({
+    required this.light,
+    required this.dark,
+    this.sampleMarker = false,
+  });
 
   /// สีชั้นนอก (มักเป็น surface) และชั้นใน (มักเป็น textPrimary) จากธีม
   final Color light;
   final Color dark;
+
+  /// กรอบสี่เหลี่ยมเล็กกลางวง: พื้นที่ที่โหมดสีสดวัดสี
+  final bool sampleMarker;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -763,11 +883,311 @@ class CrosshairPainter extends CustomPainter {
             ..color = dark,
         );
     }
+    if (sampleMarker) {
+      // กรอบกลวง ไม่บังสีตรงกลาง (~2.5% ของความกว้างภาพสด)
+      final box = Rect.fromCenter(center: c, width: 12, height: 12);
+      canvas
+        ..drawRect(
+          box,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 4
+            ..color = light,
+        )
+        ..drawRect(
+          box,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5
+            ..color = dark,
+        );
+    }
   }
 
   @override
   bool shouldRepaint(CrosshairPainter oldDelegate) =>
-      oldDelegate.light != light || oldDelegate.dark != dark;
+      oldDelegate.light != light ||
+      oldDelegate.dark != dark ||
+      oldDelegate.sampleMarker != sampleMarker;
+}
+
+/// ข้อมูลโหมดสีสดที่หน้ากล้องส่งให้ภาพสด
+class _LiveProps {
+  const _LiveProps({
+    required this.controller,
+    required this.enabled,
+    required this.onToggle,
+    required this.onSpeak,
+  });
+
+  final LiveColorController controller;
+  final bool enabled;
+  final ValueChanged<bool> onToggle;
+  final VoidCallback onSpeak;
+}
+
+/// แถวด้านบน: สวิตช์เปิด/ปิดโหมดสีสด หรือข้อความเมื่อเครื่องใช้สีสดไม่ได้
+class _LiveColorStatusRow extends StatelessWidget {
+  const _LiveColorStatusRow({required this.live, required this.busy});
+
+  final _LiveProps live;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<LiveColorState>(
+      valueListenable: live.controller,
+      builder: (context, state, _) {
+        if (state.status == LiveColorStatus.unavailable) {
+          return const _LiveUnavailableNote();
+        }
+        return Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: _LiveToggle(
+            value: live.enabled,
+            onChanged: busy ? null : live.onToggle,
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// ตำแหน่งของป้ายสีสด: ใต้เป้าเล็ง เหนือแถบซูม/ปุ่มถ่าย
+class _LiveColorBannerSlot extends StatelessWidget {
+  const _LiveColorBannerSlot({required this.live, required this.busy});
+
+  final _LiveProps live;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!live.enabled || busy) return const SizedBox.shrink();
+    return ValueListenableBuilder<LiveColorState>(
+      valueListenable: live.controller,
+      builder: (context, state, _) {
+        if (state.status == LiveColorStatus.unavailable) {
+          return const SizedBox.shrink();
+        }
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: _LiveColorBanner(match: state.match, onSpeak: live.onSpeak),
+        );
+      },
+    );
+  }
+}
+
+/// ป้ายลอยบอกสีของจุดเล็ง: ตัวอย่างสีที่วัดได้ + ColorSym + ชื่อสี + ไอคอนลำโพง
+/// แตะเพื่อฟังชื่อสี (เป็น semantics node เดียว ไม่ใช้ liveRegion
+/// เพื่อไม่ให้โปรแกรมอ่านหน้าจอพูดทุกครั้งที่สีเปลี่ยน)
+class _LiveColorBanner extends StatelessWidget {
+  const _LiveColorBanner({required this.match, required this.onSpeak});
+
+  final ColorMatch? match;
+  final VoidCallback onSpeak;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final match = this.match;
+    final name = match == null
+        ? null
+        : ColorNameLabel.nameOf(
+            l10n,
+            match.reference,
+            approximate: match.isApproximate,
+          );
+    final style = text.titleMedium?.copyWith(
+      color: t.textPrimary,
+      fontWeight: FontWeight.w700,
+    );
+
+    final Widget content;
+    if (match == null) {
+      content = Row(
+        key: const ValueKey('searching'),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.colorize, color: t.textPrimary),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              l10n.liveColorSearching,
+              key: const Key('liveColorSearching'),
+              style: text.bodyMedium?.copyWith(color: t.textPrimary),
+            ),
+          ),
+        ],
+      );
+    } else {
+      final rgb = match.rgb;
+      content = Row(
+        key: ValueKey('${match.reference.id}|${match.isApproximate}'),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // ค่าสีจริงที่วัดได้ (ข้อยกเว้นของกฎห้าม hardcode สี) มีชื่อสีกำกับเสมอ
+          Container(
+            key: const Key('liveColorSwatch'),
+            width: 22,
+            height: 22,
+            decoration: BoxDecoration(
+              color: Color.fromARGB(255, rgb.r, rgb.g, rgb.b),
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: t.border, width: 1.5),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Flexible(
+            child: ColorNameLabel.match(
+              match,
+              key: const Key('liveColorLabel'),
+              textKey: const Key('liveColorName'),
+              style: style,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Icon(Icons.volume_up, color: t.textPrimary),
+        ],
+      );
+    }
+
+    return Semantics(
+      key: const Key('liveColorBanner'),
+      container: true,
+      button: match != null,
+      label: name == null
+          ? l10n.liveColorSearchingSemantics
+          : l10n.liveColorSemantics(name),
+      onTap: match == null ? null : onSpeak,
+      excludeSemantics: true,
+      child: Material(
+        color: t.surface.withValues(alpha: 0.94),
+        shape: StadiumBorder(side: BorderSide(color: t.border, width: 1.5)),
+        child: InkWell(
+          key: const Key('liveColorTap'),
+          customBorder: const StadiumBorder(),
+          onTap: match == null ? null : onSpeak,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              child: AnimatedSwitcher(
+                // ลดการเคลื่อนไหว: เปลี่ยนทันทีไม่มี transition
+                duration: Motion.of(context, Motion.fast),
+                switchInCurve: Motion.enter,
+                switchOutCurve: Motion.exit,
+                layoutBuilder: (current, previous) => Stack(
+                  alignment: AlignmentDirectional.centerStart,
+                  children: [...previous, ?current],
+                ),
+                child: content,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// สวิตช์เปิด/ปิดโหมดสีสด มีป้าย เปิด/ปิด เป็นข้อความ (ไม่สื่อด้วยสีอย่างเดียว)
+class _LiveToggle extends StatelessWidget {
+  const _LiveToggle({required this.value, required this.onChanged});
+
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = context.tokens;
+    final onChanged = this.onChanged;
+    return MergeSemantics(
+      child: Semantics(
+        label: l10n.liveColorSwitchLabel,
+        child: Material(
+          color: t.surface.withValues(alpha: 0.94),
+          shape: StadiumBorder(side: BorderSide(color: t.border, width: 1.5)),
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: onChanged == null
+                ? null
+                : () {
+                    HapticFeedback.selectionClick();
+                    onChanged(!value);
+                  },
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(start: 12, end: 4),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ExcludeSemantics(
+                      child: Text(
+                        l10n.liveColorToggle,
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: t.textPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    OnOffLabel(value: value),
+                    Switch(
+                      key: const Key('liveColorSwitch'),
+                      value: value,
+                      onChanged: onChanged == null
+                          ? null
+                          : (v) {
+                              HapticFeedback.selectionClick();
+                              onChanged(v);
+                            },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// ข้อความสั้น ๆ เมื่อเครื่องใช้สีสดไม่ได้ (ไม่บังการถ่ายภาพ)
+class _LiveUnavailableNote extends StatelessWidget {
+  const _LiveUnavailableNote();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = context.tokens;
+    return Container(
+      key: const Key('liveColorUnavailable'),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: t.surface.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(context.appStyle.panelRadius),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.info_outline, color: t.textPrimary),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              l10n.liveColorUnavailable,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: t.textPrimary),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _RoundIconButton extends StatelessWidget {

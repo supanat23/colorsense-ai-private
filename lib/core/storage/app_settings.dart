@@ -18,6 +18,7 @@ class AppSettings {
     this.fontScale = 1.0,
     this.speechRate = 0.5,
     this.autoSpeak = true,
+    this.liveColor = true,
     this.aiMode = AiMode.offline,
     this.metricsEnabled = false,
     this.metricsConsentAsked = false,
@@ -40,6 +41,9 @@ class AppSettings {
 
   /// อ่านผลวิเคราะห์ออกเสียงอัตโนมัติ
   final bool autoSpeak;
+
+  /// โหมดสีสด: บอกชื่อสีและ ColorSym ของจุดเล็งบนหน้ากล้องโดยไม่ต้องถ่าย
+  final bool liveColor;
   final AiMode aiMode;
   final bool metricsEnabled;
 
@@ -61,6 +65,7 @@ class AppSettings {
     double? fontScale,
     double? speechRate,
     bool? autoSpeak,
+    bool? liveColor,
     AiMode? aiMode,
     bool? metricsEnabled,
     bool? metricsConsentAsked,
@@ -78,6 +83,7 @@ class AppSettings {
       fontScale: fontScale ?? this.fontScale,
       speechRate: speechRate ?? this.speechRate,
       autoSpeak: autoSpeak ?? this.autoSpeak,
+      liveColor: liveColor ?? this.liveColor,
       aiMode: aiMode ?? this.aiMode,
       metricsEnabled: metricsEnabled ?? this.metricsEnabled,
       metricsConsentAsked: metricsConsentAsked ?? this.metricsConsentAsked,
@@ -97,6 +103,7 @@ class AppSettings {
       other.fontScale == fontScale &&
       other.speechRate == speechRate &&
       other.autoSpeak == autoSpeak &&
+      other.liveColor == liveColor &&
       other.aiMode == aiMode &&
       other.metricsEnabled == metricsEnabled &&
       other.metricsConsentAsked == metricsConsentAsked &&
@@ -113,6 +120,7 @@ class AppSettings {
     fontScale,
     speechRate,
     autoSpeak,
+    liveColor,
     aiMode,
     metricsEnabled,
     metricsConsentAsked,

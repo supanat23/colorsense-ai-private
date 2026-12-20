@@ -788,5 +788,13 @@
   "@switchOn": {"description": "Text label next to a switch that is on"},
   "switchOff": "OFF",
   "@switchOff": {"description": "Text label next to a switch that is off"},
-  "statsLoading": "Loading usage statistics…"
+  "statsLoading": "Loading usage statistics…",
+  "liveColorToggle": "Live",
+  "@liveColorToggle": {"description": "Short label of the live color on/off switch on the camera screen"},
+  "liveColorSwitchLabel": "Live color: name the color at the aiming circle without taking a photo",
+  "liveColorSearching": "Reading color…",
+  "liveColorSemantics": "Live color: {name}. Tap to hear",
+  "@liveColorSemantics": {"placeholders": {"name": {"type": "String"}}},
+  "liveColorSearchingSemantics": "Live color: reading color",
+  "liveColorUnavailable": "Live color isn't available on this device. You can still take a photo."
 }

@@ -1,9 +1,13 @@
 import 'dart:typed_data';
 
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../ai/offline/live_frame.dart';
 
 /// ควบคุมกล้อง แยกจาก UI เพื่อให้ทดสอบได้
 ///
@@ -40,6 +44,18 @@ abstract class CameraService {
   /// ถ่ายภาพ คืนไบต์ของไฟล์ภาพ (JPEG)
   Future<Uint8List> takePicture();
 
+  /// กล้องส่งเฟรมภาพสดให้วิเคราะห์ได้หรือไม่ (โหมดสีสด)
+  bool get supportsLiveFrames;
+
+  /// เริ่มส่งเฟรมภาพสดให้ [onFrame] (ภาพผ่านการซูมของกล้องแล้ว ตรงกับภาพสดบนจอ)
+  ///
+  /// เฟรมใช้ได้เฉพาะระหว่างที่ [onFrame] ทำงาน ห้ามเก็บไว้ใช้ภายหลัง
+  /// โยน exception ถ้าเครื่องไม่รองรับ
+  Future<void> startLiveFrames(void Function(LiveFrame frame) onFrame);
+
+  /// หยุดส่งเฟรมภาพสด (เรียกซ้ำได้)
+  Future<void> stopLiveFrames();
+
   Future<void> dispose();
 }
 
@@ -62,6 +78,10 @@ class DeviceCameraService implements CameraService {
       back,
       ResolutionPreset.high,
       enableAudio: false,
+      // รูปแบบเฟรมภาพสดสำหรับโหมดสีสด (ไม่มีผลกับไฟล์ภาพที่ถ่าย)
+      imageFormatGroup: defaultTargetPlatform == TargetPlatform.iOS
+          ? ImageFormatGroup.bgra8888
+          : ImageFormatGroup.yuv420,
     );
     await controller.initialize();
     await controller.setFlashMode(FlashMode.off);
@@ -132,8 +152,47 @@ class DeviceCameraService implements CameraService {
   }
 
   @override
+  bool get supportsLiveFrames {
+    final c = _controller;
+    if (c == null) return false;
+    try {
+      return c.supportsImageStreaming();
+    } on Object {
+      return false;
+    }
+  }
+
+  @override
+  Future<void> startLiveFrames(void Function(LiveFrame frame) onFrame) async {
+    final c = _controller;
+    if (c == null || !c.value.isInitialized) {
+      throw StateError('กล้องยังไม่พร้อม');
+    }
+    if (c.value.isStreamingImages) await c.stopImageStream();
+    final rotation = c.description.sensorOrientation;
+    await c.startImageStream((image) {
+      final frame = liveFrameFromCameraImage(image, rotation);
+      if (frame != null) onFrame(frame);
+    });
+  }
+
+  @override
+  Future<void> stopLiveFrames() async {
+    final c = _controller;
+    if (c == null || !c.value.isInitialized || !c.value.isStreamingImages) {
+      return;
+    }
+    await c.stopImageStream();
+  }
+
+  @override
   Future<void> dispose() async {
     final c = _controller;
+    try {
+      await stopLiveFrames();
+    } on Object {
+      // ปิดกล้องต่อแม้หยุดสตรีมไม่สำเร็จ
+    }
     _controller = null;
     _torch = false;
     _zoom = 1;
@@ -141,6 +200,32 @@ class DeviceCameraService implements CameraService {
     _maxZoom = 1;
     await c?.dispose();
   }
+}
+
+/// แปลง [CameraImage] ของแพ็กเกจกล้องเป็น [LiveFrame] (ไม่คัดลอกไบต์)
+/// คืน null ถ้ารูปแบบภาพไม่รองรับ
+LiveFrame? liveFrameFromCameraImage(CameraImage image, int rotation) {
+  final format = switch (image.format.group) {
+    ImageFormatGroup.yuv420 => LiveFrameFormat.yuv420,
+    ImageFormatGroup.nv21 => LiveFrameFormat.nv21,
+    ImageFormatGroup.bgra8888 => LiveFrameFormat.bgra8888,
+    _ => null,
+  };
+  if (format == null || image.planes.isEmpty) return null;
+  return LiveFrame(
+    width: image.width,
+    height: image.height,
+    format: format,
+    rotation: rotation,
+    planes: [
+      for (final p in image.planes)
+        LivePlane(
+          bytes: p.bytes,
+          bytesPerRow: p.bytesPerRow,
+          bytesPerPixel: p.bytesPerPixel,
+        ),
+    ],
+  );
 }
 
 /// เลือกภาพจากแกลเลอรี (ใช้ได้แม้ไม่ได้สิทธิ์กล้อง)
