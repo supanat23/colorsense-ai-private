@@ -149,9 +149,27 @@ class _CsOrbState extends ConsumerState<CsOrb>
     }
   }
 
-  Future<void> _listen() async {
+  /// แตะ: ถ้ากำลังฟังอยู่ = หยุดฟังแล้วใช้คำที่ได้ยิน ไม่เช่นนั้นเปิดปุ่มลัด
+  Future<void> _onTap() async {
+    if (ref.read(orbStateProvider) == OrbState.listening) {
+      await ref.read(voiceCommandRouterProvider).stop();
+      return;
+    }
+    await _openShortcuts();
+  }
+
+  /// กดค้าง: เริ่มฟัง หรือหยุดฟังถ้ากำลังฟังอยู่
+  Future<void> _onLongPress() async {
     final current = ref.read(orbStateProvider);
-    if (current == OrbState.listening || current == OrbState.processing) return;
+    if (current == OrbState.listening) {
+      await ref.read(voiceCommandRouterProvider).stop();
+      return;
+    }
+    if (current == OrbState.processing) return;
+    await _listen();
+  }
+
+  Future<void> _listen() async {
     final l10n = AppLocalizations.of(context);
     final lang = l10n.localeName;
     final router = GoRouter.of(context);
@@ -161,8 +179,22 @@ class _CsOrbState extends ConsumerState<CsOrb>
     unawaited(metrics.logEvent(MetricsEvent.orbVoice));
 
     await ref.read(ttsServiceProvider).stop();
-    orb.set(OrbState.listening);
-    final result = await voice.listen(languageCode: lang);
+    orb.set(OrbState.listening, message: l10n.orbListening);
+    final VoiceCommandResult result;
+    try {
+      result = await voice.listen(
+        languageCode: lang,
+        // แสดงคำที่ได้ยินระหว่างพูด (bubble เป็น live region ให้โปรแกรมอ่านจอ)
+        onPartial: (text) {
+          if (!mounted) return;
+          if (ref.read(orbStateProvider) != OrbState.listening) return;
+          orb.set(OrbState.listening, message: l10n.voiceHeard(text));
+        },
+      );
+    } catch (_) {
+      if (mounted) orb.flash(OrbState.error, l10n.orbVoiceNoService);
+      return;
+    }
     if (!mounted) return;
     orb.set(OrbState.processing);
     // บันทึกเฉพาะผลและ id ของคำสั่ง ไม่เก็บข้อความที่พูด
@@ -173,9 +205,21 @@ class _CsOrbState extends ConsumerState<CsOrb>
         value: result.outcome == VoiceOutcome.matched ? 1 : 0,
       ),
     );
+    // ฟังด้วยภาษาสำรอง: บอกผู้ใช้ว่าเครื่องไม่มีภาษาไทย พร้อมวิธีเพิ่ม
+    final fallbackNote = result.localeFallback && result.localeId != null
+        ? l10n.orbVoiceFallback(result.localeId!)
+        : null;
+    String withNote(String text) =>
+        fallbackNote == null ? text : '$text\n$fallbackNote';
+    const longFlash = Duration(seconds: 10);
+
     switch (result.outcome) {
       case VoiceOutcome.matched:
-        orb.clear();
+        if (fallbackNote != null) {
+          orb.flash(null, fallbackNote, duration: longFlash);
+        } else {
+          orb.clear();
+        }
         router.push(result.match!.command.location);
       case VoiceOutcome.notUnderstood:
         final examples = voice.matcher
@@ -185,11 +229,34 @@ class _CsOrbState extends ConsumerState<CsOrb>
             .join(', ');
         await orbSpeak(ref, l10n.voiceNotUnderstood, languageCode: lang);
         if (!mounted) return;
-        orb.flash(null, l10n.orbNotUnderstood(examples));
+        final heard = result.transcript;
+        orb.flash(
+          null,
+          withNote(
+            heard == null
+                ? l10n.orbNotUnderstood(examples)
+                : l10n.orbHeardNotUnderstood(heard, examples),
+          ),
+          duration: longFlash,
+        );
       case VoiceOutcome.noSpeech:
-        orb.flash(null, l10n.voiceNoSpeech);
+        orb.flash(null, withNote(l10n.orbVoiceNoSpeech));
       case VoiceOutcome.unavailable:
-        orb.flash(OrbState.error, l10n.voiceUnavailable);
+        orb.flash(OrbState.error, l10n.orbVoiceNoService, duration: longFlash);
+      case VoiceOutcome.permissionDenied:
+        orb.flash(
+          OrbState.error,
+          l10n.orbVoiceNoPermission,
+          duration: longFlash,
+        );
+      case VoiceOutcome.network:
+        orb.flash(OrbState.error, l10n.orbVoiceNetwork, duration: longFlash);
+      case VoiceOutcome.languageUnsupported:
+        orb.flash(
+          OrbState.error,
+          l10n.orbVoiceLanguageMissing,
+          duration: longFlash,
+        );
     }
   }
 
@@ -232,15 +299,15 @@ class _CsOrbState extends ConsumerState<CsOrb>
           liveRegion: true,
           label: l10n.orbSemantics(label),
           hint: l10n.orbHint,
-          onTap: _openShortcuts,
-          onLongPress: _listen,
+          onTap: _onTap,
+          onLongPress: _onLongPress,
           excludeSemantics: true,
           child: Focus(
             onFocusChange: (f) => setState(() => _focused = f),
             child: GestureDetector(
               key: const Key('csOrb'),
-              onTap: _openShortcuts,
-              onLongPress: _listen,
+              onTap: _onTap,
+              onLongPress: _onLongPress,
               child: AnimatedBuilder(
                 animation: _anim,
                 builder: (context, _) => _OrbBody(
@@ -563,17 +630,19 @@ class _ShortcutButton extends StatelessWidget {
         side: outline == null
             ? BorderSide(color: t.border, width: 2)
             : BorderSide.none,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radius),
+        ),
         // ธีมทดลอง: ขอบไล่สีตามมุมของปุ่มนี้
         backgroundBuilder: outline == null
             ? null
             : (context, states, child) => CustomPaint(
-                  painter: GradientOutlinePainter(
-                    gradient: outline,
-                    radius: radius,
-                  ),
-                  child: child,
+                painter: GradientOutlinePainter(
+                  gradient: outline,
+                  radius: radius,
                 ),
+                child: child,
+              ),
       ),
       onPressed: () => Navigator.of(context).pop(shortcut),
       child: Column(

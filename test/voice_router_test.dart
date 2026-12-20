@@ -173,7 +173,12 @@ void main() {
       ]);
       expect(tts.spoken.single.text, 'ขอโทษ ไม่เข้าใจคำสั่งนี้');
       expect(tts.spoken.single.lang, 'th');
-      expect(find.textContaining('ไม่เข้าใจคำสั่ง ลองพูดว่า'), findsOneWidget);
+      expect(
+        find.textContaining(
+          'ได้ยินว่า “ร้องเพลงให้ฟังหน่อย” แต่ไม่ตรงกับคำสั่งใด',
+        ),
+        findsOneWidget,
+      );
       expect(find.textContaining('“วิเคราะห์สี”'), findsOneWidget);
 
       await tester.longPress(find.byKey(const Key('csOrb')));
@@ -194,7 +199,7 @@ void main() {
       );
       expect(find.byKey(const Key('orbIcon_error')), findsOneWidget);
       // ข้อความหายไปเองหลังสักครู่
-      await tester.pump(const Duration(seconds: 7));
+      await tester.pump(const Duration(seconds: 11));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('orbIcon_idle')), findsOneWidget);
     });

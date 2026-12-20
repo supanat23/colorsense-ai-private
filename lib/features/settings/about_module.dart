@@ -44,8 +44,8 @@ class AboutModule extends FeatureModule {
     OrbCommand(
       id: 'open_about',
       location: '/about',
-      keywordsTh: ['เกี่ยวกับ', 'แหล่งที่มา'],
-      keywordsEn: ['about', 'credits'],
+      keywordsTh: ['เกี่ยวกับ', 'แหล่งที่มา', 'ข้อมูลแอป', 'ผู้พัฒนา'],
+      keywordsEn: ['about', 'credits', 'app info'],
     ),
   ];
 }

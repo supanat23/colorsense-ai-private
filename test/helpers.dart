@@ -196,31 +196,56 @@ class FakeSecureStore implements SecureStore {
 
 /// รู้จำเสียงปลอม คืนผลตามลำดับที่กำหนด ([hold] = ค้างสถานะกำลังฟังจนกว่าจะ [release])
 class FakeSpeechInput implements SpeechInput {
-  FakeSpeechInput(this.captures, {this.hold = false});
+  FakeSpeechInput(this.captures, {this.hold = false, this.partials = const []});
 
   final List<SpeechCapture> captures;
   final bool hold;
+
+  /// คำที่ "ได้ยินระหว่างพูด" ส่งให้ onPartial ก่อนรอ [release]
+  final List<String> partials;
   final List<String> languages = [];
   int cancels = 0;
+  int stops = 0;
   final StreamController<double> levels = StreamController.broadcast();
   Completer<void>? _gate;
+  SpeechPartialCallback? _onPartial;
 
   @override
   Stream<double> get soundLevels => levels.stream;
 
   @override
-  Future<SpeechCapture> listenOnce({required String languageCode}) async {
+  Future<SpeechCapture> listenOnce({
+    required String languageCode,
+    SpeechPartialCallback? onPartial,
+  }) async {
     languages.add(languageCode);
+    _onPartial = onPartial;
+    for (final p in partials) {
+      onPartial?.call(p);
+    }
     if (hold) {
       _gate = Completer<void>();
       await _gate!.future;
     }
+    _onPartial = null;
     return captures.isEmpty
         ? const SpeechCapture(SpeechCaptureStatus.noSpeech)
         : captures.removeAt(0);
   }
 
-  void release() => _gate?.complete();
+  /// จำลองคำที่ได้ยินระหว่างพูด (ใช้กับ hold)
+  void hear(String text) => _onPartial?.call(text);
+
+  void release() {
+    final gate = _gate;
+    if (gate != null && !gate.isCompleted) gate.complete();
+  }
+
+  @override
+  Future<void> stop() async {
+    stops++;
+    release();
+  }
 
   @override
   Future<void> cancel() async => cancels++;

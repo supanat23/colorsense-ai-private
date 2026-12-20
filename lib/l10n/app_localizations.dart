@@ -1001,6 +1001,54 @@ abstract class AppLocalizations {
   /// **'Some phones recognize Thai speech only when online.'**
   String get voiceOnlineNote;
 
+  /// No description provided for @orbListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening… say a command (tap the Orb to stop)'**
+  String get orbListening;
+
+  /// No description provided for @orbHeardNotUnderstood.
+  ///
+  /// In en, this message translates to:
+  /// **'Heard “{text}” but it doesn\'t match any command. Try saying: {examples}'**
+  String orbHeardNotUnderstood(String text, String examples);
+
+  /// No description provided for @orbVoiceNoSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'No speech was heard. Hold the Orb, wait for “Listening…”, then speak close to the microphone.'**
+  String get orbVoiceNoSpeech;
+
+  /// No description provided for @orbVoiceNoService.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice commands are not available: this phone has no speech recognition service. Install or enable the Google app (Speech Recognition and Synthesis by Google), then try again.'**
+  String get orbVoiceNoService;
+
+  /// No description provided for @orbVoiceNoPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice commands are not available: microphone permission was not granted. Allow the microphone for ColorSense AI in your phone settings.'**
+  String get orbVoiceNoPermission;
+
+  /// No description provided for @orbVoiceNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech recognition needs the internet on this phone. Check your connection, or download the offline speech language, then try again.'**
+  String get orbVoiceNetwork;
+
+  /// No description provided for @orbVoiceLanguageMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone\'s speech recognition doesn\'t support the app language yet. Add the language under Settings > System > Languages (or Google app > Voice), then try again.'**
+  String get orbVoiceLanguageMissing;
+
+  /// No description provided for @orbVoiceFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no Thai speech recognition, so it listened in {locale}. To speak Thai, add Thai under Settings > System > Languages > Speech recognition.'**
+  String orbVoiceFallback(String locale);
+
   /// No description provided for @settingsAutoSpeak.
   ///
   /// In en, this message translates to:

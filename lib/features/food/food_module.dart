@@ -65,8 +65,30 @@ class FoodModule extends FeatureModule {
     OrbCommand(
       id: 'food_ripeness',
       location: '/food',
-      keywordsTh: ['ความสุก', 'ผลไม้สุก', 'อาหาร', 'เนื้อหมู'],
-      keywordsEn: ['ripeness', 'ripe', 'food', 'pork'],
+      keywordsTh: [
+        'ความสุก',
+        'ผลไม้สุก',
+        'อาหาร',
+        'เนื้อหมู',
+        'มะม่วง',
+        'ผลไม้',
+        'ของกิน',
+        'สุกหรือยัง',
+        'เนื้อสัตว์',
+        'เนื้อไก่',
+        'เนื้อวัว',
+      ],
+      keywordsEn: [
+        'ripeness',
+        'ripe',
+        'food',
+        'pork',
+        'mango',
+        'fruit',
+        'meat',
+        'chicken',
+        'beef',
+      ],
     ),
   ];
 }

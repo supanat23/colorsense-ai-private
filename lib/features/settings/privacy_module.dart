@@ -41,8 +41,13 @@ class PrivacyModule extends FeatureModule {
     OrbCommand(
       id: 'open_privacy',
       location: '/privacy',
-      keywordsTh: ['นโยบายข้อมูล', 'ความเป็นส่วนตัว'],
-      keywordsEn: ['privacy', 'data policy'],
+      keywordsTh: [
+        'นโยบายข้อมูล',
+        'ความเป็นส่วนตัว',
+        'ข้อมูลส่วนตัว',
+        'นโยบาย',
+      ],
+      keywordsEn: ['privacy', 'data policy', 'privacy policy'],
     ),
   ];
 }

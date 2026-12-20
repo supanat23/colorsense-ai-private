@@ -44,8 +44,15 @@ class HistoryModule extends FeatureModule {
     OrbCommand(
       id: 'open_history',
       location: '/history',
-      keywordsTh: ['ประวัติ', 'ผลที่ผ่านมา'],
-      keywordsEn: ['history'],
+      keywordsTh: [
+        'ประวัติ',
+        'ผลที่ผ่านมา',
+        'ผลเก่า',
+        'ย้อนหลัง',
+        'ที่บันทึกไว้',
+        'ฮิสตอรี่',
+      ],
+      keywordsEn: ['history', 'past results', 'saved results', 'recent'],
     ),
   ];
 

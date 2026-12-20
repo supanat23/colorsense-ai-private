@@ -58,8 +58,27 @@ class FashionModule extends FeatureModule {
     OrbCommand(
       id: 'match_outfit',
       location: '/fashion',
-      keywordsTh: ['จับคู่สีเสื้อ', 'จับคู่สี', 'สีเสื้อ', 'แต่งตัว'],
-      keywordsEn: ['match outfit', 'outfit', 'match clothes', 'fashion'],
+      keywordsTh: [
+        'จับคู่สีเสื้อ',
+        'จับคู่สี',
+        'สีเสื้อ',
+        'แต่งตัว',
+        'เสื้อผ้า',
+        'ชุด',
+        'แฟชั่น',
+        'ใส่อะไรดี',
+        'เข้ากัน',
+      ],
+      keywordsEn: [
+        'match outfit',
+        'outfit',
+        'match clothes',
+        'fashion',
+        'clothes',
+        'clothing',
+        'what to wear',
+        'match colors',
+      ],
     ),
   ];
 }

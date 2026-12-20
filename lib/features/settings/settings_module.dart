@@ -51,8 +51,8 @@ class SettingsModule extends FeatureModule {
     OrbCommand(
       id: 'open_settings',
       location: '/settings',
-      keywordsTh: ['ตั้งค่า'],
-      keywordsEn: ['settings', 'setting'],
+      keywordsTh: ['ตั้งค่า', 'การตั้งค่า', 'เซ็ตติ้ง', 'เซตติ้ง', 'ปรับแต่ง'],
+      keywordsEn: ['settings', 'setting', 'preferences', 'options'],
     ),
   ];
 

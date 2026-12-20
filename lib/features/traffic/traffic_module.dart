@@ -86,8 +86,28 @@ class TrafficModule extends FeatureModule {
     OrbCommand(
       id: 'traffic_light',
       location: '/traffic',
-      keywordsTh: ['สัญญาณไฟ', 'ไฟจราจร', 'ไฟแดง', 'ข้ามถนน'],
-      keywordsEn: ['traffic light', 'traffic signal', 'crossing', 'traffic'],
+      keywordsTh: [
+        'สัญญาณไฟ',
+        'ไฟจราจร',
+        'ไฟแดง',
+        'ข้ามถนน',
+        'ไฟเขียว',
+        'ไฟเหลือง',
+        'สัญญาณจราจร',
+        'ไฟสัญญาณ',
+        'จราจร',
+        'ทางม้าลาย',
+      ],
+      keywordsEn: [
+        'traffic light',
+        'traffic signal',
+        'crossing',
+        'traffic',
+        'stop light',
+        'red light',
+        'green light',
+        'cross the road',
+      ],
     ),
   ];
 }

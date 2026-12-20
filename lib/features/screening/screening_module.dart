@@ -34,6 +34,23 @@ class ScreeningModule extends FeatureModule {
   ];
 
   @override
+  List<OrbCommand> get orbCommands => const [
+    OrbCommand(
+      id: 'open_screening',
+      location: '/screening',
+      keywordsTh: [
+        'ทดสอบตาบอดสี',
+        'คัดกรองสายตา',
+        'ทดสอบสายตา',
+        'ตาบอดสี',
+        'คัดกรอง',
+        'ทดสอบการมองเห็นสี',
+      ],
+      keywordsEn: ['color blind test', 'eye test', 'screening', 'vision test'],
+    ),
+  ];
+
+  @override
   bool get showOnDashboard => false;
 
   /// แบบคัดกรองต้องไม่มีสิ่งรบกวนบนจอ

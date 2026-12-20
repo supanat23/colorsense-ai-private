@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show immutable;
 
@@ -15,13 +18,77 @@ String normalizeSpeech(String text) => text
     .replaceAll(RegExp(r'\s+'), ' ')
     .trim();
 
+/// คำภาษาอังกฤษที่ไม่ใช่เนื้อคำสั่ง (คำสุภาพ คำเชื่อม คำว่าเปิด/ไป)
+const _englishFillers = {
+  'please', 'pls', 'plz', 'can', 'could', 'would', 'will', 'you', 'the', 'a', //
+  'an', 'me', 'for', 'my', 'open', 'go', 'to', 'show', 'hey', 'hi', 'ok', //
+  'okay', 'i', 'want', 'need', 'let', 'lets', 'let\'s', 'us', 'now', 'page', //
+  'screen', 'app', 'this', 'that', 'thanks', 'thank',
+};
+
+/// คำไทยที่มักอยู่หน้าคำสั่ง ("ช่วย", "ขอ", "เปิด") ไม่ตัด "ช่วยเหลือ" และ "ของ"
+final _thaiPrefix = RegExp(
+  r'^(?:ช่วย(?!เหลือ)|กรุณา|โปรด|ขอ(?!ง)|เปิด|ไปที่|ไป|อยาก|ฉันอยาก|ผมอยาก)',
+);
+
+/// คำลงท้าย/คำสุภาพไทย (ไม่ตัด "ค่า" เพราะเป็นส่วนของ "ตั้งค่า")
+final _thaiSuffix = RegExp(
+  r'(?:ครับผม|ครับ|คับ|ค่ะ|คะ|จ้า|จ้ะ|จ๊ะ|นะ|หน่อย|ด้วย|ให้ที|ให้ฟัง|ให้ดู|ให้)$',
+);
+
+/// ตัดคำสุภาพและส่วนเกินออก เหลือเนื้อคำสั่ง (ข้อความต้อง normalize แล้ว)
+///
+/// เช่น "ช่วยวิเคราะห์สีหน่อยครับ" → "วิเคราะห์สี", "please open history" → "history"
+String stripCommandFillers(String normalized) {
+  final out = <String>[];
+  for (final word in normalized.split(' ')) {
+    if (_englishFillers.contains(word)) continue;
+    var w = word;
+    for (var changed = true; changed && w.isNotEmpty;) {
+      final before = w;
+      w = w.replaceFirst(_thaiPrefix, '').replaceFirst(_thaiSuffix, '');
+      changed = w != before;
+    }
+    if (w.isNotEmpty) out.add(w);
+  }
+  return out.join(' ');
+}
+
+/// รูปแบบหลวม: ไม่มีช่องว่าง และตัดวรรณยุกต์/ไม้ไต่คู้/การันต์
+/// (การรู้จำเสียงไทยมักสะกดต่างกันตรงนี้ เช่น "วิเคราะ" กับ "วิเคราะห์")
+String _loose(String s) =>
+    s.replaceAll(' ', '').replaceAll(RegExp('[\u0E47-\u0E4C]'), '');
+
+/// ระยะแก้ไขน้อยที่สุดของ [pattern] กับข้อความย่อยใดก็ได้ใน [text]
+int _substringDistance(String text, String pattern) {
+  final m = pattern.length;
+  var prev = List<int>.generate(m + 1, (i) => i);
+  var best = prev[m];
+  for (var j = 1; j <= text.length; j++) {
+    final cur = List<int>.filled(m + 1, 0);
+    for (var i = 1; i <= m; i++) {
+      final cost = pattern.codeUnitAt(i - 1) == text.codeUnitAt(j - 1) ? 0 : 1;
+      cur[i] = math.min(
+        math.min(prev[i] + 1, cur[i - 1] + 1),
+        prev[i - 1] + cost,
+      );
+    }
+    best = math.min(best, cur[m]);
+    prev = cur;
+  }
+  return best;
+}
+
 /// คำสั่งที่จับคู่ได้ พร้อมคำที่ทำให้ตรง
 @immutable
 class VoiceCommandMatch {
-  const VoiceCommandMatch(this.command, this.keyword);
+  const VoiceCommandMatch(this.command, this.keyword, {this.transcript});
 
   final OrbCommand command;
   final String keyword;
+
+  /// ข้อความ (ตัวเลือกจากการรู้จำเสียง) ที่ตรงกับคำสั่ง
+  final String? transcript;
 }
 
 /// จับคู่ข้อความกับ [OrbCommand] ที่ module ลงทะเบียนไว้
@@ -30,7 +97,8 @@ class VoiceCommandMatch {
 /// - มีคำอื่นปนได้ เช่น "ช่วยวิเคราะห์สีหน่อย" หรือ "please open history"
 /// - ไม่สนช่องว่าง เพราะการรู้จำเสียงภาษาไทยมักเว้นวรรคระหว่างคำ ("วิเคราะห์ สี")
 /// - คำภาษาอังกฤษหลายคำ ยอมให้มีคำอื่นคั่น เช่น "analyze this color"
-/// - ถ้าตรงหลายคำสั่ง เลือกคำที่ยาวที่สุด (เจาะจงที่สุด)
+/// - ทนการสะกดเพี้ยนเล็กน้อยของคำยาว เช่น "วิเคราะสี", "histry"
+/// - ถ้าตรงหลายคำสั่ง เลือกที่ตรงตัวก่อน แล้วคำที่ยาวที่สุด (เจาะจงที่สุด)
 class VoiceCommandMatcher {
   VoiceCommandMatcher(List<OrbCommand> commands)
     : commands = List.unmodifiable(commands);
@@ -39,28 +107,48 @@ class VoiceCommandMatcher {
 
   static String _compact(String s) => s.replaceAll(' ', '');
 
-  /// คะแนนความตรงของ [keyword] กับ [text] ที่ normalize แล้ว (0 = ไม่ตรง)
+  /// คะแนนสำหรับตรงตัว (ชนะการสะกดเพี้ยนเสมอ)
+  static const _exactTier = 100000;
+
+  /// คะแนนความตรงของ [keyword] กับ [text] ที่ทำความสะอาดแล้ว (0 = ไม่ตรง)
   static int _score(String text, String keyword) {
-    final k = normalizeSpeech(keyword);
-    if (k.isEmpty) return 0;
+    final k = stripCommandFillers(normalizeSpeech(keyword));
+    if (k.isEmpty || text.isEmpty) return 0;
     final compactK = _compact(k);
-    if (_compact(text).contains(compactK)) return compactK.length * 2;
+    final n = compactK.length;
+    if (_compact(text).contains(compactK)) return _exactTier + n * 4;
+
+    final looseK = _loose(k);
+    final looseText = _loose(text);
+    if (looseK.isNotEmpty && looseText.contains(looseK)) {
+      return _exactTier + n * 4 - 1;
+    }
 
     // คำหลายคำ: ทุกคำต้องอยู่ครบตามลำดับ (มีคำอื่นคั่นได้)
     final kWords = k.split(' ');
-    if (kWords.length < 2) return 0;
-    final words = text.split(' ');
-    var i = 0;
-    for (final w in words) {
-      if (i < kWords.length && w == kWords[i]) i++;
+    if (kWords.length >= 2) {
+      final words = text.split(' ');
+      var i = 0;
+      for (final w in words) {
+        if (i < kWords.length && w == kWords[i]) i++;
+      }
+      if (i == kWords.length) return _exactTier + n * 4 - 2;
     }
-    return i == kWords.length ? compactK.length * 2 - 1 : 0;
+
+    // สะกดเพี้ยน: คำยาวยอมให้ผิดได้ 1–2 ตัวอักษร
+    final allowed = looseK.length >= 10
+        ? 2
+        : looseK.length >= 6
+        ? 1
+        : 0;
+    if (allowed == 0) return 0;
+    final d = _substringDistance(looseText, looseK);
+    return d <= allowed ? looseK.length * 4 - d * 4 : 0;
   }
 
-  /// คำสั่งที่ตรงกับ [transcript] มากที่สุด หรือ null ถ้าไม่ตรงคำสั่งใด
-  VoiceCommandMatch? match(String transcript) {
-    final text = normalizeSpeech(transcript);
-    if (text.isEmpty) return null;
+  (VoiceCommandMatch?, int) _best(String transcript) {
+    final text = stripCommandFillers(normalizeSpeech(transcript));
+    if (text.isEmpty) return (null, 0);
     VoiceCommandMatch? best;
     var bestScore = 0;
     for (final command in commands) {
@@ -68,20 +156,29 @@ class VoiceCommandMatcher {
         final score = _score(text, keyword);
         if (score > bestScore) {
           bestScore = score;
-          best = VoiceCommandMatch(command, keyword);
+          best = VoiceCommandMatch(command, keyword, transcript: transcript);
         }
       }
     }
-    return best;
+    return (best, bestScore);
   }
 
-  /// ลองทีละข้อความ (ตัวเลือกจากการรู้จำเสียง) คืนคำสั่งแรกที่ตรง
+  /// คำสั่งที่ตรงกับ [transcript] มากที่สุด หรือ null ถ้าไม่ตรงคำสั่งใด
+  VoiceCommandMatch? match(String transcript) => _best(transcript).$1;
+
+  /// ลองทุกตัวเลือกจากการรู้จำเสียง คืนคำสั่งที่ตรงที่สุด
+  /// (คะแนนเท่ากัน เลือกตัวเลือกที่มาก่อน)
   VoiceCommandMatch? matchAny(Iterable<String> transcripts) {
+    VoiceCommandMatch? best;
+    var bestScore = 0;
     for (final t in transcripts) {
-      final m = match(t);
-      if (m != null) return m;
+      final (m, score) = _best(t);
+      if (m != null && score > bestScore) {
+        best = m;
+        bestScore = score;
+      }
     }
-    return null;
+    return best;
   }
 
   /// คำสั่งที่ใช้ได้ สำหรับแสดงเมื่อไม่เข้าใจ: คำแรกของแต่ละคำสั่งตามภาษา
@@ -92,52 +189,126 @@ class VoiceCommandMatcher {
 }
 
 /// ผลของคำสั่งเสียงหนึ่งครั้ง
-enum VoiceOutcome { matched, notUnderstood, noSpeech, unavailable }
+enum VoiceOutcome {
+  matched,
+  notUnderstood,
+  noSpeech,
+
+  /// เครื่องไม่มีบริการรู้จำเสียง
+  unavailable,
+  permissionDenied,
+  network,
+
+  /// บริการรู้จำเสียงไม่มีภาษาที่ต้องการและไม่มีภาษาอื่นให้ลอง
+  languageUnsupported,
+}
 
 @immutable
 class VoiceCommandResult {
-  const VoiceCommandResult(this.outcome, {this.transcript, this.match});
+  const VoiceCommandResult(
+    this.outcome, {
+    this.transcript,
+    this.match,
+    this.localeId,
+    this.localeFallback = false,
+  });
 
   final VoiceOutcome outcome;
 
-  /// ข้อความที่ได้ยิน (ตัวเลือกแรก)
+  /// ข้อความที่ได้ยิน (ตัวเลือกที่ตรงคำสั่ง หรือตัวเลือกแรก)
   final String? transcript;
   final VoiceCommandMatch? match;
+
+  /// ภาษาที่ใช้ฟังจริง
+  final String? localeId;
+
+  /// true = เครื่องไม่มีภาษาของแอป จึงฟังด้วยภาษาอื่น
+  final bool localeFallback;
 }
 
 /// ฟังเสียง → แปลงเป็นข้อความ → จับคู่กับคำสั่ง
 ///
 /// การเปิดหน้าและการพูดตอบกลับทำโดย UI (ดู `CsOrb`)
 class VoiceCommandRouter {
-  VoiceCommandRouter({required this.input, required this.matcher});
+  VoiceCommandRouter({
+    required this.input,
+    required this.matcher,
+    this.timeout = const Duration(seconds: 25),
+  });
 
   final SpeechInput input;
   final VoiceCommandMatcher matcher;
 
-  VoiceCommandResult resolve(List<String> transcripts) {
-    if (transcripts.isEmpty) {
-      return const VoiceCommandResult(VoiceOutcome.noSpeech);
+  /// เวลาสูงสุดของการฟังหนึ่งครั้ง กันไม่ให้ Orb ค้างในสถานะกำลังฟัง
+  final Duration timeout;
+
+  VoiceCommandResult resolve(
+    List<String> transcripts, {
+    String? localeId,
+    bool localeFallback = false,
+  }) {
+    final texts = [
+      for (final t in transcripts)
+        if (t.trim().isNotEmpty) t.trim(),
+    ];
+    if (texts.isEmpty) {
+      return VoiceCommandResult(
+        VoiceOutcome.noSpeech,
+        localeId: localeId,
+        localeFallback: localeFallback,
+      );
     }
-    final m = matcher.matchAny(transcripts);
+    final m = matcher.matchAny(texts);
     return VoiceCommandResult(
       m == null ? VoiceOutcome.notUnderstood : VoiceOutcome.matched,
-      transcript: transcripts.first,
+      transcript: m?.transcript ?? texts.first,
       match: m,
+      localeId: localeId,
+      localeFallback: localeFallback,
     );
   }
 
-  Future<VoiceCommandResult> listen({required String languageCode}) async {
-    final capture = await input.listenOnce(languageCode: languageCode);
+  Future<VoiceCommandResult> listen({
+    required String languageCode,
+    SpeechPartialCallback? onPartial,
+  }) async {
+    SpeechCapture capture;
+    try {
+      capture = await input
+          .listenOnce(languageCode: languageCode, onPartial: onPartial)
+          .timeout(timeout);
+    } on TimeoutException {
+      await input.cancel();
+      capture = const SpeechCapture(SpeechCaptureStatus.noSpeech);
+    } catch (_) {
+      await input.cancel();
+      capture = const SpeechCapture(SpeechCaptureStatus.unavailable);
+    }
+    VoiceCommandResult plain(VoiceOutcome o) => VoiceCommandResult(
+      o,
+      localeId: capture.localeId,
+      localeFallback: capture.fellBack,
+    );
     return switch (capture.status) {
-      SpeechCaptureStatus.unavailable => const VoiceCommandResult(
-        VoiceOutcome.unavailable,
+      SpeechCaptureStatus.ok => resolve(
+        capture.transcripts,
+        localeId: capture.localeId,
+        localeFallback: capture.fellBack,
       ),
-      SpeechCaptureStatus.noSpeech => const VoiceCommandResult(
-        VoiceOutcome.noSpeech,
+      SpeechCaptureStatus.unavailable => plain(VoiceOutcome.unavailable),
+      SpeechCaptureStatus.permissionDenied => plain(
+        VoiceOutcome.permissionDenied,
       ),
-      SpeechCaptureStatus.ok => resolve(capture.transcripts),
+      SpeechCaptureStatus.noSpeech => plain(VoiceOutcome.noSpeech),
+      SpeechCaptureStatus.network => plain(VoiceOutcome.network),
+      SpeechCaptureStatus.languageUnsupported => plain(
+        VoiceOutcome.languageUnsupported,
+      ),
     };
   }
+
+  /// หยุดฟังแล้วใช้คำที่ได้ยินแล้ว (กด Orb ซ้ำระหว่างฟัง)
+  Future<void> stop() => input.stop();
 
   Future<void> cancel() => input.cancel();
 }

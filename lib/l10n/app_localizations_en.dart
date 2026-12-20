@@ -523,6 +523,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'Some phones recognize Thai speech only when online.';
 
   @override
+  String get orbListening => 'Listening… say a command (tap the Orb to stop)';
+
+  @override
+  String orbHeardNotUnderstood(String text, String examples) {
+    return 'Heard “$text” but it doesn\'t match any command. Try saying: $examples';
+  }
+
+  @override
+  String get orbVoiceNoSpeech =>
+      'No speech was heard. Hold the Orb, wait for “Listening…”, then speak close to the microphone.';
+
+  @override
+  String get orbVoiceNoService =>
+      'Voice commands are not available: this phone has no speech recognition service. Install or enable the Google app (Speech Recognition and Synthesis by Google), then try again.';
+
+  @override
+  String get orbVoiceNoPermission =>
+      'Voice commands are not available: microphone permission was not granted. Allow the microphone for ColorSense AI in your phone settings.';
+
+  @override
+  String get orbVoiceNetwork =>
+      'Speech recognition needs the internet on this phone. Check your connection, or download the offline speech language, then try again.';
+
+  @override
+  String get orbVoiceLanguageMissing =>
+      'This phone\'s speech recognition doesn\'t support the app language yet. Add the language under Settings > System > Languages (or Google app > Voice), then try again.';
+
+  @override
+  String orbVoiceFallback(String locale) {
+    return 'This phone has no Thai speech recognition, so it listened in $locale. To speak Thai, add Thai under Settings > System > Languages > Speech recognition.';
+  }
+
+  @override
   String get settingsAutoSpeak => 'Read results aloud automatically';
 
   @override

@@ -266,6 +266,31 @@
   "voiceUnavailable": "Voice commands are not available. Check microphone permission and speech recognition in your phone settings.",
   "voiceTryAgain": "Try again",
   "voiceOnlineNote": "Some phones recognize Thai speech only when online.",
+  "orbListening": "Listening… say a command (tap the Orb to stop)",
+  "orbHeardNotUnderstood": "Heard “{text}” but it doesn't match any command. Try saying: {examples}",
+  "@orbHeardNotUnderstood": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      },
+      "examples": {
+        "type": "String"
+      }
+    }
+  },
+  "orbVoiceNoSpeech": "No speech was heard. Hold the Orb, wait for “Listening…”, then speak close to the microphone.",
+  "orbVoiceNoService": "Voice commands are not available: this phone has no speech recognition service. Install or enable the Google app (Speech Recognition and Synthesis by Google), then try again.",
+  "orbVoiceNoPermission": "Voice commands are not available: microphone permission was not granted. Allow the microphone for ColorSense AI in your phone settings.",
+  "orbVoiceNetwork": "Speech recognition needs the internet on this phone. Check your connection, or download the offline speech language, then try again.",
+  "orbVoiceLanguageMissing": "This phone's speech recognition doesn't support the app language yet. Add the language under Settings > System > Languages (or Google app > Voice), then try again.",
+  "orbVoiceFallback": "This phone has no Thai speech recognition, so it listened in {locale}. To speak Thai, add Thai under Settings > System > Languages > Speech recognition.",
+  "@orbVoiceFallback": {
+    "placeholders": {
+      "locale": {
+        "type": "String"
+      }
+    }
+  },
   "settingsAutoSpeak": "Read results aloud automatically",
   "settingsSpeechRate": "Speech rate",
   "resultSave": "Save",

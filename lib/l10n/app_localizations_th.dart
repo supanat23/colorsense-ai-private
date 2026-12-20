@@ -519,6 +519,39 @@ class AppLocalizationsTh extends AppLocalizations {
       'บางเครื่องรู้จำเสียงภาษาไทยได้เฉพาะเมื่อต่ออินเทอร์เน็ต';
 
   @override
+  String get orbListening => 'กำลังฟัง… พูดคำสั่งได้เลย (แตะ Orb เพื่อหยุด)';
+
+  @override
+  String orbHeardNotUnderstood(String text, String examples) {
+    return 'ได้ยินว่า “$text” แต่ไม่ตรงกับคำสั่งใด ลองพูดว่า: $examples';
+  }
+
+  @override
+  String get orbVoiceNoSpeech =>
+      'ไม่ได้ยินเสียงพูด กดค้างที่ Orb รอให้ขึ้น “กำลังฟัง…” แล้วพูดใกล้ไมโครโฟน';
+
+  @override
+  String get orbVoiceNoService =>
+      'ใช้คำสั่งเสียงไม่ได้: เครื่องนี้ไม่มีบริการรู้จำเสียง ติดตั้งหรือเปิดใช้แอป Google (Speech Recognition and Synthesis by Google) แล้วลองใหม่';
+
+  @override
+  String get orbVoiceNoPermission =>
+      'ใช้คำสั่งเสียงไม่ได้: ยังไม่ได้รับสิทธิ์ใช้ไมโครโฟน เปิดสิทธิ์ไมโครโฟนให้ ColorSense AI ในการตั้งค่าของเครื่อง';
+
+  @override
+  String get orbVoiceNetwork =>
+      'เครื่องนี้ต้องใช้อินเทอร์เน็ตในการรู้จำเสียง ตรวจการเชื่อมต่อ หรือดาวน์โหลดภาษาสำหรับใช้ออฟไลน์ แล้วลองใหม่';
+
+  @override
+  String get orbVoiceLanguageMissing =>
+      'การรู้จำเสียงของเครื่องยังไม่รองรับภาษาไทย เพิ่มภาษาไทยที่ การตั้งค่า > ระบบ > ภาษา (หรือแอป Google > เสียง) แล้วลองใหม่';
+
+  @override
+  String orbVoiceFallback(String locale) {
+    return 'เครื่องนี้ไม่มีการรู้จำเสียงภาษาไทย จึงฟังเป็นภาษา $locale แทน หากต้องการพูดไทย เพิ่มภาษาไทยที่ การตั้งค่า > ระบบ > ภาษา > การรู้จำเสียง';
+  }
+
+  @override
   String get settingsAutoSpeak => 'อ่านผลออกเสียงอัตโนมัติ';
 
   @override
