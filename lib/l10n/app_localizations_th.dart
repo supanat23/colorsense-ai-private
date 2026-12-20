@@ -706,15 +706,15 @@ class AppLocalizationsTh extends AppLocalizations {
   String get settingsProfileDetails => 'ดูคำอธิบายและตัวอย่างสี';
 
   @override
-  String get settingsGradientTheme => 'ธีมทดลอง: ไล่สีเข้ม';
+  String get settingsGradientTheme => 'ธีมทดลอง: ไล่สี';
 
   @override
   String get settingsGradientThemeHint =>
-      'พื้นเข้ม การ์ดมุมโค้ง ปุ่มและแท็บไล่สีน้ำเงิน-ม่วง-ชมพู ข้อความทุกตัวยังอ่านชัด (คอนทราสต์อย่างน้อย 4.5:1)';
+      'การ์ดมุมโค้ง ปุ่ม แท็บ สไลเดอร์ และกราฟไล่สีตามรูปแบบการมองเห็นของคุณ ข้อความทุกตัวยังอ่านชัด (คอนทราสต์อย่างน้อย 4.5:1)';
 
   @override
   String get settingsGradientThemeActiveNote =>
-      'ขณะเปิดธีมทดลอง แอปใช้โหมดมืดเสมอ และใช้สีเน้นของธีมนี้แทนสีเน้นที่เลือกไว้ สีสถานะยังเป็นไปตามรูปแบบการมองเห็นของคุณ';
+      'ขณะเปิดธีมทดลอง สีไล่เปลี่ยนตามรูปแบบการมองเห็นและโหมดสว่าง/มืดที่เลือก และใช้สีเน้นของธีมนี้แทนสีเน้นที่เลือกไว้ สีสถานะยังเหมือนธีมเดิมของรูปแบบการมองเห็นของคุณ';
 
   @override
   String get settingsAccentNormalOnly =>

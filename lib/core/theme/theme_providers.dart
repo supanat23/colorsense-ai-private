@@ -17,8 +17,8 @@ final themeRepositoryProvider = Provider<ThemeRepository>(
 /// Vision Profile ปัจจุบัน (อ่าน/บันทึกผ่าน settingsProvider)
 final visionProfileProvider =
     NotifierProvider<VisionProfileNotifier, VisionProfile>(
-  VisionProfileNotifier.new,
-);
+      VisionProfileNotifier.new,
+    );
 
 class VisionProfileNotifier extends Notifier<VisionProfile> {
   @override
@@ -36,16 +36,18 @@ final themeModeProvider = NotifierProvider<ThemeModeNotifier, AppThemeMode>(
 
 class ThemeModeNotifier extends Notifier<AppThemeMode> {
   @override
-  AppThemeMode build() => ref.watch(settingsProvider.select((s) => s.themeMode));
+  AppThemeMode build() =>
+      ref.watch(settingsProvider.select((s) => s.themeMode));
 
   Future<void> select(AppThemeMode mode) =>
       ref.read(settingsProvider.notifier).setThemeMode(mode);
 }
 
 /// สีเน้นสำหรับผู้ใช้ Normal Vision
-final normalAccentProvider = NotifierProvider<NormalAccentNotifier, NormalAccent>(
-  NormalAccentNotifier.new,
-);
+final normalAccentProvider =
+    NotifierProvider<NormalAccentNotifier, NormalAccent>(
+      NormalAccentNotifier.new,
+    );
 
 class NormalAccentNotifier extends Notifier<NormalAccent> {
   @override
@@ -55,7 +57,7 @@ class NormalAccentNotifier extends Notifier<NormalAccent> {
       ref.read(settingsProvider.notifier).setAccent(accent);
 }
 
-/// ธีมทดลองไล่สีเข้มเปิดอยู่หรือไม่ (เปิดได้เมื่อชุดสีมีธีม gradient_dark)
+/// ธีมทดลองไล่สีเปิดอยู่หรือไม่ (เปิดได้เมื่อชุดสีมีธีมทดลองครบ 10 ชุด)
 final gradientThemeProvider = NotifierProvider<GradientThemeNotifier, bool>(
   GradientThemeNotifier.new,
 );
@@ -72,44 +74,49 @@ class GradientThemeNotifier extends Notifier<bool> {
 
 /// ชุดสีของความสว่างที่ระบุ ตามโปรไฟล์และ accent ปัจจุบัน
 ///
-/// เมื่อเปิดธีมทดลอง ทุกความสว่างใช้ชุดสีของธีมทดลอง (โหมดมืด)
-final colorTokensProvider = Provider.family<ColorTokens, Brightness>(
-  (ref, brightness) {
-    final repo = ref.watch(themeRepositoryProvider);
-    final profile = ref.watch(visionProfileProvider);
-    if (ref.watch(gradientThemeProvider)) {
-      return repo.gradientTokensFor(profile);
-    }
-    return repo.tokensFor(
-      profile,
-      brightness,
-      accent: ref.watch(normalAccentProvider),
-    );
-  },
-);
-
-/// รูปทรง/สีไล่ของธีมปัจจุบัน
-final styleTokensProvider = Provider<StyleTokens>((ref) {
-  final palette = ref.watch(themeRepositoryProvider).gradientPalette;
-  return ref.watch(gradientThemeProvider) && palette != null
-      ? StyleTokens.gradient(palette)
-      : StyleTokens.classic;
+/// เมื่อเปิดธีมทดลอง ใช้ชุดสีไล่ของโปรไฟล์และความสว่างนั้น (ไม่ใช้ accent)
+final colorTokensProvider = Provider.family<ColorTokens, Brightness>((
+  ref,
+  brightness,
+) {
+  final repo = ref.watch(themeRepositoryProvider);
+  final profile = ref.watch(visionProfileProvider);
+  if (ref.watch(gradientThemeProvider)) {
+    return repo.gradientTokensFor(profile, brightness);
+  }
+  return repo.tokensFor(
+    profile,
+    brightness,
+    accent: ref.watch(normalAccentProvider),
+  );
 });
 
-/// โหมดของ MaterialApp: ธีมทดลองเป็นโหมดมืดเสมอ
+/// รูปทรง/สีไล่ของธีมปัจจุบันสำหรับความสว่างที่ระบุ
+///
+/// ธีมทดลอง: สีไล่ (พื้นหลังการ์ด ปุ่ม แท็บ สไลเดอร์ Orb กราฟ) ตาม Vision Profile
+final styleTokensProvider = Provider.family<StyleTokens, Brightness>((
+  ref,
+  brightness,
+) {
+  if (!ref.watch(gradientThemeProvider)) return StyleTokens.classic;
+  final repo = ref.watch(themeRepositoryProvider);
+  final profile = ref.watch(visionProfileProvider);
+  return StyleTokens.gradient(repo.gradientPaletteFor(profile, brightness));
+});
+
+/// โหมดของ MaterialApp ตามที่ผู้ใช้เลือก (ธีมทดลองมีทั้งสว่างและมืด)
 final effectiveThemeModeProvider = Provider<ThemeMode>(
-  (ref) => ref.watch(gradientThemeProvider)
-      ? ThemeMode.dark
-      : toFlutterThemeMode(ref.watch(themeModeProvider)),
+  (ref) => toFlutterThemeMode(ref.watch(themeModeProvider)),
 );
 
 /// ขนาดตัวอักษรของทั้งแอป (1.0 / 1.3 / 1.6)
-final fontScaleProvider =
-    Provider<double>((ref) => ref.watch(settingsProvider.select((s) => s.fontScale)));
+final fontScaleProvider = Provider<double>(
+  (ref) => ref.watch(settingsProvider.select((s) => s.fontScale)),
+);
 
 /// แปลง [AppThemeMode] ของเราเป็น [ThemeMode] ของ Flutter
 ThemeMode toFlutterThemeMode(AppThemeMode mode) => switch (mode) {
-      AppThemeMode.light => ThemeMode.light,
-      AppThemeMode.dark => ThemeMode.dark,
-      AppThemeMode.system => ThemeMode.system,
-    };
+  AppThemeMode.light => ThemeMode.light,
+  AppThemeMode.dark => ThemeMode.dark,
+  AppThemeMode.system => ThemeMode.system,
+};

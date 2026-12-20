@@ -7,13 +7,15 @@ import 'style_tokens.dart';
 import 'vision_profile.dart';
 
 /// โหลดชุดสีทั้ง 10 ธีมจาก assets/tokens/theme_tokens.json
-/// และธีมทดลองไล่สี (`gradient_dark`) ถ้ามีในไฟล์
+/// และธีมทดลองไล่สี 10 ชุด (`gradient_<profile>_<light|dark>`) ถ้ามีในไฟล์
 class ThemeRepository {
   ThemeRepository(
     Map<String, ColorTokens> themes, {
-    this.gradientTokens,
-    this.gradientPalette,
-  }) : _themes = Map.unmodifiable(themes) {
+    Map<String, ColorTokens> gradientThemes = const {},
+    Map<String, GradientPalette> gradientPalettes = const {},
+  }) : _themes = Map.unmodifiable(themes),
+       _gradientThemes = Map.unmodifiable(gradientThemes),
+       _gradientPalettes = Map.unmodifiable(gradientPalettes) {
     for (final p in VisionProfile.values) {
       for (final b in Brightness.values) {
         final id = themeId(p, b);
@@ -27,46 +29,64 @@ class ThemeRepository {
   /// แปลงเนื้อหา JSON ทั้งไฟล์
   factory ThemeRepository.fromJsonString(String source) {
     final decoded = jsonDecode(source) as Map<String, dynamic>;
-    final gradient = decoded[gradientThemeId] as Map<String, dynamic>?;
+    final themes = <String, ColorTokens>{};
+    final gradientThemes = <String, ColorTokens>{};
+    final gradientPalettes = <String, GradientPalette>{};
+    for (final e in decoded.entries) {
+      final json = e.value as Map<String, dynamic>;
+      if (!e.key.startsWith(gradientPrefix)) {
+        themes[e.key] = ColorTokens.fromJson(json);
+        continue;
+      }
+      final palette = GradientPalette.tryFromJson(json);
+      if (palette == null) continue;
+      gradientThemes[e.key] = ColorTokens.fromJson(json);
+      gradientPalettes[e.key] = palette;
+    }
     return ThemeRepository(
-      {
-        for (final e in decoded.entries)
-          if (e.key != gradientThemeId)
-            e.key: ColorTokens.fromJson(e.value as Map<String, dynamic>),
-      },
-      gradientTokens: gradient == null ? null : ColorTokens.fromJson(gradient),
-      gradientPalette:
-          gradient == null ? null : GradientPalette.tryFromJson(gradient),
+      themes,
+      gradientThemes: gradientThemes,
+      gradientPalettes: gradientPalettes,
     );
   }
 
-  /// รหัสธีมทดลองไล่สีในไฟล์ (ไม่นับรวมใน [themeIds])
-  static const String gradientThemeId = 'gradient_dark';
+  /// คำนำหน้ารหัสธีมทดลองไล่สีในไฟล์ (ไม่นับรวมใน [themeIds])
+  static const String gradientPrefix = 'gradient_';
 
-  /// ชุดสีพื้นฐานของธีมทดลอง (ยังไม่ปรับสีสถานะตามโปรไฟล์)
-  final ColorTokens? gradientTokens;
+  /// รหัสธีมทดลองไล่สี เช่น `gradient_protanopia_dark`
+  static String gradientThemeId(VisionProfile profile, Brightness brightness) =>
+      '$gradientPrefix${themeId(profile, brightness)}';
 
-  /// สีไล่ของธีมทดลอง
-  final GradientPalette? gradientPalette;
+  final Map<String, ColorTokens> _gradientThemes;
+  final Map<String, GradientPalette> _gradientPalettes;
 
-  /// มีธีมทดลองครบทั้งชุดสีและสีไล่หรือไม่
-  bool get hasGradientTheme =>
-      gradientTokens != null && gradientPalette != null;
+  /// รหัสธีมทดลองทั้งหมดที่มีในไฟล์
+  Iterable<String> get gradientThemeIds => _gradientThemes.keys;
 
-  /// ชุดสีของธีมทดลองสำหรับ [profile]
+  /// มีธีมทดลองครบทุก Vision Profile x สว่าง/มืดหรือไม่
+  bool get hasGradientTheme => [
+    for (final p in VisionProfile.values)
+      for (final b in Brightness.values) gradientThemeId(p, b),
+  ].every(_gradientPalettes.containsKey);
+
+  /// ชุดสีของธีมทดลองสำหรับ [profile] และ [brightness]
   ///
-  /// พื้น ตัวอักษร และสีเน้นมาจาก `gradient_dark` ส่วนสีสถานะ
-  /// (success/warning/error) ใช้ของ `<profile>_dark` เพื่อให้ยังแยกกันได้
-  /// ตามภาวะการมองเห็นสีของผู้ใช้ (ตรวจคอนทราสต์ไว้ใน contrast_check.py)
-  ColorTokens gradientTokensFor(VisionProfile profile) {
-    final base = gradientTokens ??
-        (throw StateError('ไม่มีธีม "$gradientThemeId" ในชุดสี'));
-    final status = byId(themeId(profile, Brightness.dark));
-    return base.copyWith(
-      success: status.success,
-      warning: status.warning,
-      error: status.error,
-    );
+  /// สีหลัก (พื้น ปุ่ม สีเน้น) ออกแบบแยกตามโปรไฟล์ให้ยังแยกกันได้หลังจำลอง
+  /// ภาวะตาบอดสี ส่วนสีสถานะ (success/warning/error) เท่ากับธีมเดิมของ
+  /// `<profile>_<light|dark>` (ตรวจคอนทราสต์ไว้ใน contrast_check.py)
+  ColorTokens gradientTokensFor(VisionProfile profile, Brightness brightness) {
+    final id = gradientThemeId(profile, brightness);
+    return _gradientThemes[id] ?? (throw StateError('ไม่มีธีม "$id" ในชุดสี'));
+  }
+
+  /// สีไล่ของธีมทดลองสำหรับ [profile] และ [brightness]
+  GradientPalette gradientPaletteFor(
+    VisionProfile profile,
+    Brightness brightness,
+  ) {
+    final id = gradientThemeId(profile, brightness);
+    return _gradientPalettes[id] ??
+        (throw StateError('ไม่มีสีไล่ของธีม "$id" ในชุดสี'));
   }
 
   static const String assetPath = 'assets/tokens/theme_tokens.json';

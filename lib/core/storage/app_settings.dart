@@ -31,7 +31,7 @@ class AppSettings {
   final VisionProfile visionProfile;
   final NormalAccent accent;
 
-  /// ธีมทดลองไล่สีเข้ม (ใช้โหมดมืดเสมอเมื่อเปิด)
+  /// ธีมทดลองไล่สี (สีไล่ตาม Vision Profile และโหมดสว่าง/มืด)
   final bool gradientTheme;
   final double fontScale;
 

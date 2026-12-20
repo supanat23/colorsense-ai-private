@@ -2,7 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'contrast.dart';
 
-/// สีไล่ของธีมทดลอง อ่านจากธีม `gradient_dark` ใน theme_tokens.json
+/// สีไล่ของธีมทดลอง อ่านจากธีม `gradient_<profile>_<light|dark>` ใน theme_tokens.json
+/// (แยกตาม Vision Profile และความสว่าง)
 ///
 /// - [accent] ไล่สีสว่าง ใช้กับกราฟิกที่ไม่มีข้อความทับ (วงแหวน แท่งกราฟ
 ///   ขอบปุ่มรอง แถบสไลเดอร์ CS Orb)
@@ -87,7 +88,7 @@ class StyleTokens extends ThemeExtension<StyleTokens> {
     largePanelRadius: 16,
   );
 
-  /// ธีมทดลองไล่สีเข้ม
+  /// ธีมทดลองไล่สี ([p] ตามโปรไฟล์และความสว่าง)
   factory StyleTokens.gradient(GradientPalette p) => StyleTokens(
     isGradient: true,
     cardRadius: 22,

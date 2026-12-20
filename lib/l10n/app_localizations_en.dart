@@ -711,15 +711,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsProfileDetails => 'See descriptions and color samples';
 
   @override
-  String get settingsGradientTheme => 'Experimental theme: Dark gradient';
+  String get settingsGradientTheme => 'Experimental theme: Gradient';
 
   @override
   String get settingsGradientThemeHint =>
-      'Dark background, rounded cards, blue-purple-pink gradient buttons and tabs. All text stays readable (contrast at least 4.5:1)';
+      'Rounded cards, with gradient buttons, tabs, sliders and charts that follow your vision profile. All text stays readable (contrast at least 4.5:1)';
 
   @override
   String get settingsGradientThemeActiveNote =>
-      'While the experimental theme is on, the app always uses dark mode and this theme\'s accent instead of your chosen accent. Status colors still follow your vision profile';
+      'While the experimental theme is on, its gradients follow your vision profile and the light/dark mode you chose, and this theme\'s accent replaces your chosen accent. Status colors stay the same as your vision profile\'s usual theme';
 
   @override
   String get settingsAccentNormalOnly =>
