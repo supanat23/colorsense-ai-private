@@ -1176,7 +1176,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get foodStageRipe => 'สุก';
 
   @override
-  String get foodStageOverripe => 'สุกมาก';
+  String get foodStageOverripe => 'เน่า';
 
   @override
   String get foodStageUnknown => 'ไม่แน่ใจ';

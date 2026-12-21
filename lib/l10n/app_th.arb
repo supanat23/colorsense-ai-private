@@ -418,7 +418,7 @@
   "foodStageUnripe": "ยังไม่สุก",
   "foodStageRipening": "กำลังสุก",
   "foodStageRipe": "สุก",
-  "foodStageOverripe": "สุกมาก",
+  "foodStageOverripe": "เน่า",
   "foodStageUnknown": "ไม่แน่ใจ",
   "foodUnknownHelp": "สีผิวในกรอบไม่ตรงกับกฎของ{food} เล็งกรอบให้อยู่บนผิวผลไม้ในที่แสงสว่างพอ แล้วลองใหม่",
   "foodConfidence": "ความมั่นใจ {percent}%",
