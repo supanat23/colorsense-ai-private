@@ -79,6 +79,13 @@ class _CsOrbState extends ConsumerState<CsOrb>
   bool _focused = false;
   bool _reduceMotion = false;
 
+  /// มุมสะสมของวงแหวนตอนว่าง (หมุนต่อทีละช่วงตอนประกายวิ่งผ่าน)
+  double _ringBase = 0;
+
+  /// ตอนว่าง: ประกายวิ่งผ่านเป็นระยะ (animation จบในตัว ไม่วนไม่สิ้นสุด
+  /// จอจึงหยุดวาดเมื่อไม่มีอะไรเปลี่ยน ประหยัดแบตเตอรี่)
+  Timer? _shimmerTimer;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -88,6 +95,7 @@ class _CsOrbState extends ConsumerState<CsOrb>
 
   @override
   void dispose() {
+    _shimmerTimer?.cancel();
     _levelSub?.cancel();
     _anim.dispose();
     super.dispose();
@@ -95,6 +103,8 @@ class _CsOrbState extends ConsumerState<CsOrb>
 
   /// แต่ละสถานะมี animation ต่างกัน; ลดการเคลื่อนไหว = นิ่งทุกสถานะ
   void _syncAnimation(OrbState state) {
+    _shimmerTimer?.cancel();
+    _shimmerTimer = null;
     _anim.stop();
     _anim.value = 0;
     if (_reduceMotion) return;
@@ -103,18 +113,41 @@ class _CsOrbState extends ConsumerState<CsOrb>
         _anim.duration = const Duration(milliseconds: 1200);
         _anim.repeat();
       case OrbState.processing:
-        _anim.duration = const Duration(milliseconds: 900);
+        _anim.duration = const Duration(milliseconds: 1400);
         _anim.repeat();
       case OrbState.speaking:
-        _anim.duration = const Duration(milliseconds: 700);
-        _anim.repeat(reverse: true);
+        _anim.duration = const Duration(milliseconds: 900);
+        _anim.repeat();
       case OrbState.error:
-        _anim.duration = const Duration(milliseconds: 450);
+        _anim.duration = const Duration(milliseconds: 600);
         _anim.forward();
       case OrbState.idle:
+        _scheduleShimmer();
       case OrbState.offline:
         break;
     }
+  }
+
+  /// ตอนว่าง: ทุก ๆ 7 วินาที แสงหายใจหนึ่งครั้งและวงแหวนหมุนต่อ 60 องศา
+  void _scheduleShimmer() {
+    _shimmerTimer = Timer(orbShimmerInterval, () {
+      if (!mounted || ref.read(orbStateProvider) != OrbState.idle) return;
+      _anim.duration = orbShimmerDuration;
+      _anim.forward(from: 0).then((_) {
+        if (!mounted || ref.read(orbStateProvider) != OrbState.idle) return;
+        _ringBase += math.pi / 3;
+        _anim.value = 0;
+        _scheduleShimmer();
+      });
+    });
+  }
+
+  double get _level {
+    var sum = 0.0;
+    for (final l in _levels) {
+      sum += l;
+    }
+    return _levels.isEmpty ? 0 : sum / _levels.length;
   }
 
   void _syncLevels(OrbState state) {
@@ -313,6 +346,8 @@ class _CsOrbState extends ConsumerState<CsOrb>
                 builder: (context, _) => _OrbBody(
                   state: state,
                   progress: _anim.value,
+                  ringBase: _ringBase,
+                  level: _reduceMotion ? 0 : _level,
                   focused: _focused,
                   tokens: t,
                 ),
@@ -343,111 +378,303 @@ class _CsOrbState extends ConsumerState<CsOrb>
   }
 }
 
+/// ลูกแก้วพลังงานเรืองแสง: แกนกลางไล่แสงแบบรัศมี ไฮไลต์สะท้อน แสงเรืองรอบนอก
+/// และวงแหวนบางหมุนรอบ แต่ละสถานะต่างกันที่ไอคอนกลาง รูปทรงและการเคลื่อนไหว
+/// (ไม่สื่อสถานะด้วยสีอย่างเดียว)
 class _OrbBody extends StatelessWidget {
   const _OrbBody({
     required this.state,
     required this.progress,
+    required this.ringBase,
+    required this.level,
     required this.focused,
     required this.tokens,
   });
 
   final OrbState state;
   final double progress;
+  final double ringBase;
+  final double level;
   final bool focused;
   final ColorTokens tokens;
 
   @override
   Widget build(BuildContext context) {
     final t = tokens;
-    // listening: เต้นเบา ๆ ตามคลื่น, processing: หายใจ (ขยาย-หดช้า ๆ) พร้อมวงหมุน,
-    // speaking: ขยาย-หดเป็นจังหวะ, error: สั่นซ้าย-ขวาครั้งเดียว
+    // speaking: เต้นตามจังหวะ, listening: ขยายตามเสียง, error: สั่นซ้าย-ขวาครั้งเดียว
     final scale = switch (state) {
-      OrbState.listening => 1 + 0.04 * math.sin(math.pi * progress),
-      OrbState.processing => 1 + 0.05 * math.sin(2 * math.pi * progress),
-      OrbState.speaking => 1 + 0.08 * progress,
+      OrbState.listening =>
+        1 + 0.03 * math.sin(math.pi * progress) + 0.05 * level,
+      OrbState.processing => 1 + 0.03 * math.sin(2 * math.pi * progress),
+      OrbState.speaking => 1 + 0.05 * math.sin(2 * math.pi * progress).abs(),
       _ => 1.0,
     };
     final shake = state == OrbState.error
         ? math.sin(progress * math.pi * 6) * 6 * (1 - progress)
         : 0.0;
-    return SizedBox(
-      width: orbSize + 24,
-      height: orbSize + 24,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          // listening: วงคลื่นขยายออก
-          if (state == OrbState.listening)
-            Container(
-              width: orbSize * (1 + 0.35 * progress),
-              height: orbSize * (1 + 0.35 * progress),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: t.accent.withValues(alpha: 1 - progress),
-                  width: 3,
-                ),
-              ),
-            ),
-          // processing: วงหมุน
-          if (state == OrbState.processing)
-            SizedBox(
-              width: orbSize + 12,
-              height: orbSize + 12,
-              child: Transform.rotate(
-                angle: progress * 2 * math.pi,
-                child: CircularProgressIndicator(
-                  value: 0.3,
-                  strokeWidth: 4,
+    // แสงสะท้อนใช้สีที่สว่างกว่าระหว่าง surface กับ textPrimary (สว่างทั้งธีมสว่างและมืด)
+    final light =
+        t.surface.computeLuminance() > t.textPrimary.computeLuminance()
+        ? t.surface
+        : t.textPrimary;
+    final gradient =
+        context.appStyle.accentGradient ??
+        RadialGradient(
+          center: const Alignment(-0.3, -0.35),
+          radius: 0.95,
+          colors: [
+            t.accent,
+            t.accent,
+            Color.lerp(t.accent, t.textPrimary, 0.3)!,
+          ],
+          stops: const [0, 0.6, 1],
+        );
+    return RepaintBoundary(
+      child: SizedBox(
+        width: orbSize + 24,
+        height: orbSize + 24,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned.fill(
+              child: CustomPaint(
+                key: const Key('orbAura'),
+                painter: OrbAuraPainter(
+                  state: state,
+                  progress: progress,
+                  ringBase: ringBase,
+                  level: level,
+                  shake: shake,
                   color: t.accent,
                 ),
               ),
             ),
-          Transform.translate(
-            offset: Offset(shake, 0),
-            child: Transform.scale(
-              scale: scale,
-              child: Container(
-                width: orbSize,
-                height: orbSize,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: t.accent,
-                  // ธีมทดลอง: Orb ไล่สี (ไอคอนสีพื้นหลังยังผ่าน 3:1 ทุกจุด)
-                  gradient: context.appStyle.accentGradient,
-                  border: Border.all(
-                    color: focused ? t.focus : t.border,
-                    width: focused ? 4 : 2,
+            Transform.translate(
+              offset: Offset(shake, 0),
+              child: Transform.scale(
+                scale: scale,
+                child: Container(
+                  key: const Key('orbBody'),
+                  width: orbSize,
+                  height: orbSize,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: t.accent,
+                    gradient: gradient,
+                    border: Border.all(
+                      color: focused
+                          ? t.focus
+                          : Color.lerp(t.accent, light, 0.45)!,
+                      width: focused ? 4 : 1.5,
+                    ),
+                  ),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      // ไฮไลต์สะท้อนแบบแก้ว (มุมซ้ายบน ไม่ทับไอคอน)
+                      Positioned(
+                        left: 11,
+                        top: 9,
+                        child: ExcludeSemantics(
+                          child: Container(
+                            width: 16,
+                            height: 9,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  light.withValues(alpha: 0.7),
+                                  light.withValues(alpha: 0),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        orbStateIcon(state),
+                        key: Key('orbIcon_${state.name}'),
+                        size: 30,
+                        color: t.background,
+                      ),
+                    ],
                   ),
                 ),
-                child: Icon(
-                  orbStateIcon(state),
-                  key: Key('orbIcon_${state.name}'),
-                  size: 30,
-                  color: t.background,
-                ),
               ),
             ),
-          ),
-          // offline: เครื่องหมายเฉียงทับ (ไม่ใช้สีอย่างเดียว)
-          if (state == OrbState.offline)
-            Positioned(
-              right: 8,
-              top: 8,
-              child: Container(
-                padding: const EdgeInsets.all(2),
-                decoration: BoxDecoration(
-                  color: t.surface,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: t.border),
+            // offline: เครื่องหมายไม่มีเน็ต (ไม่ใช้สีอย่างเดียว)
+            if (state == OrbState.offline)
+              Positioned(
+                right: 8,
+                top: 8,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: t.surface,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: t.border),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(2),
+                    child: Icon(Icons.wifi_off, size: 16, color: t.textPrimary),
+                  ),
                 ),
-                child: Icon(Icons.wifi_off, size: 16, color: t.textPrimary),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
+}
+
+/// ระยะห่างระหว่างประกายตอนว่าง และความยาวของประกายแต่ละครั้ง
+const Duration orbShimmerInterval = Duration(seconds: 7);
+const Duration orbShimmerDuration = Duration(milliseconds: 1800);
+
+/// วาดแสงเรืองรอบนอก วงแหวน และเอฟเฟกต์ของแต่ละสถานะ รอบแกนของ Orb
+///
+/// - idle: แสงหายใจช้า ๆ วงแหวนหมุนต่อทีละช่วง
+/// - listening: วงแหวนหมุนเร็ว วงคลื่นขยายออก แสงเรืองตามระดับเสียง
+/// - processing: ส่วนโค้งกวาดรอบ พร้อมจุด 3 จุดโคจร
+/// - speaking: คลื่นวงกลมกระจายออกเป็นจังหวะ
+/// - error: วงแหวนกระตุก (glitch) แล้วนิ่ง
+/// - offline: แสงดับ วงแหวนเป็นเส้นประขาดเป็นช่วง
+class OrbAuraPainter extends CustomPainter {
+  OrbAuraPainter({
+    required this.state,
+    required this.progress,
+    required this.ringBase,
+    required this.level,
+    required this.shake,
+    required this.color,
+  });
+
+  final OrbState state;
+  final double progress;
+  final double ringBase;
+  final double level;
+  final double shake;
+  final Color color;
+
+  static const double _core = orbSize / 2;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero) + Offset(shake, 0);
+    final wave = math.sin(math.pi * progress);
+
+    // แสงเรืองรอบนอก
+    final glow = switch (state) {
+      OrbState.idle => 0.28 + 0.22 * wave,
+      OrbState.listening => 0.4 + 0.4 * level.clamp(0.0, 1.0),
+      OrbState.processing => 0.35 + 0.1 * math.sin(2 * math.pi * progress),
+      OrbState.speaking => 0.45,
+      OrbState.error => 0.3,
+      OrbState.offline => 0.0,
+    };
+    if (glow > 0) {
+      final r = _core + 12;
+      canvas.drawCircle(
+        c,
+        r,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              color.withValues(alpha: glow),
+              color.withValues(alpha: 0),
+            ],
+            stops: const [0.62, 1],
+          ).createShader(Rect.fromCircle(center: c, radius: r)),
+      );
+    }
+
+    final ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..color = color;
+    final r1 = _core + 5;
+    final r2 = _core + 9;
+
+    void arc(
+      double radius,
+      double start,
+      double sweep,
+      double width, [
+      double alpha = 1,
+    ]) {
+      ring
+        ..strokeWidth = width
+        ..color = color.withValues(alpha: alpha);
+      canvas.drawArc(
+        Rect.fromCircle(center: c, radius: radius),
+        start,
+        sweep,
+        false,
+        ring,
+      );
+    }
+
+    switch (state) {
+      case OrbState.idle:
+        final a = ringBase + progress * math.pi / 3;
+        arc(r1, a, math.pi * 1.5, 2);
+        arc(r2, -a * 1.5, math.pi / 3.5, 1.5, 0.7);
+        arc(r2, -a * 1.5 + math.pi, math.pi / 3.5, 1.5, 0.7);
+      case OrbState.listening:
+        final a = progress * 2 * math.pi;
+        arc(r1, a, math.pi * 1.5, 2.5);
+        arc(r2, -a * 1.4, math.pi / 3, 2, 0.8);
+        arc(r2, -a * 1.4 + math.pi, math.pi / 3, 2, 0.8);
+        // วงคลื่นขยายออก
+        ring
+          ..strokeWidth = 2
+          ..color = color.withValues(alpha: (1 - progress) * 0.8);
+        canvas.drawCircle(c, _core + 2 + 10 * progress, ring);
+      case OrbState.processing:
+        final a = progress * 2 * math.pi;
+        arc(r1, a, math.pi / 2, 3);
+        arc(r1, a + math.pi, math.pi / 6, 1.5, 0.5);
+        final dot = Paint()..color = color;
+        for (var i = 0; i < 3; i++) {
+          final t = -a * 1.2 + i * 0.45;
+          canvas.drawCircle(
+            c + Offset(math.cos(t), math.sin(t)) * r2,
+            2.6 - i * 0.5,
+            dot,
+          );
+        }
+      case OrbState.speaking:
+        arc(r1, progress * math.pi, math.pi * 1.5, 2);
+        for (var k = 0; k < 2; k++) {
+          final p = (progress + k / 2) % 1;
+          ring
+            ..strokeWidth = 2
+            ..color = color.withValues(alpha: (1 - p) * 0.8);
+          canvas.drawCircle(c, _core + 2 + 11 * p, ring);
+        }
+      case OrbState.error:
+        // glitch: วงแหวนขาดเป็นท่อน แต่ละท่อนเหลื่อมกัน แล้วกลับมานิ่ง
+        final jitter = (1 - progress) * 4;
+        for (var i = 0; i < 6; i++) {
+          final off = math.sin(i * 2.3 + progress * 20) * jitter;
+          arc(r1 + off, i * math.pi / 3, math.pi / 4, 2);
+        }
+      case OrbState.offline:
+        for (var i = 0; i < 12; i++) {
+          arc(r1, i * math.pi / 6, math.pi / 14, 1.5, 0.6);
+        }
+    }
+  }
+
+  @override
+  bool shouldRepaint(OrbAuraPainter old) =>
+      old.state != state ||
+      old.progress != progress ||
+      old.ringBase != ringBase ||
+      old.level != level ||
+      old.shake != shake ||
+      old.color != color;
 }
 
 class _OrbBubble extends StatelessWidget {
