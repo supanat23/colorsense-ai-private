@@ -245,4 +245,14 @@ void main() {
       );
     }
   });
+
+  test('น้องหมึกมีวิธีเล่นครบทุกเกม และจำได้ว่าแนะนำไปแล้ว', () {
+    final html = File(WebViewGameEngine.assetPath).readAsStringSync();
+    expect(html, contains("['tour', ...this.GAMES]"));
+    expect(html, contains('if (!Player.data.seen.tour) Helper.tour();'));
+    final guides = html.substring(html.indexOf('      guides: {'));
+    for (final game in ['market', 'transit', 'traffic']) {
+      expect(guides, contains('        $game: {\n          title: '));
+    }
+  });
 }

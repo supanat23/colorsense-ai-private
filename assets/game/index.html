@@ -226,6 +226,7 @@
     body:not(.dark-mode) #octo-bubble { background: #22262F !important; color: #F8FAFC !important; border-color: rgba(255,255,255,0.12) !important; }
     body:not(.dark-mode) #octo-bubble .text-zinc-100 { color: #F8FAFC !important; }
     body:not(.dark-mode) #btn-global-hub { background: #22262F !important; color: #FFFFFF !important; border-color: transparent !important; }
+    body:not(.dark-mode) #btn-help,
     body:not(.dark-mode) #btn-sound { background: #22262F !important; color: #FFFFFF !important; }
     body:not(.dark-mode) .panel:not(.hero-panel) button.bg-gradient-to-r,
     body:not(.dark-mode) button#btn-level-up {
@@ -371,6 +372,24 @@
     .tent-a { transform-origin: 70px 76px; animation: tentWaveA 2.6s ease-in-out infinite; }
     .tent-b { transform-origin: 70px 76px; animation: tentWaveB 2.9s ease-in-out infinite; }
 
+    /* น้องหมึกผู้ช่วย: การ์ดสีเข้มเหมือนกันทุกธีม ตัวหนังสือจึงอ่านชัดเสมอ */
+    #helper { position: fixed; inset: 0; z-index: 60; overflow: hidden; }
+    #helper[hidden] { display: none; }
+    #helper-ring { position: absolute; border-radius: 20px; border: 3px solid #FBBF24; box-shadow: 0 0 0 200vmax rgba(10, 13, 20, 0.72); transition: all 0.25s ease; }
+    #helper-ring.no-target { left: 50%; top: 50%; width: 0; height: 0; border-width: 0; }
+    #helper-card { position: absolute; left: 12px; right: 12px; bottom: 12px; max-width: 460px; max-height: calc(100% - 24px); overflow-y: auto; margin: 0 auto; padding: 16px; border-radius: 24px; background: #22262F; color: #F8FAFC; border: 1px solid rgba(255, 255, 255, 0.18); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5); }
+    #helper-card.at-top { top: 12px; bottom: auto; }
+    .helper-head { display: flex; align-items: center; gap: 12px; }
+    #helper-octo { width: 76px; height: 76px; flex-shrink: 0; }
+    #helper-title { font-size: 18px; font-weight: 700; line-height: 1.4; color: #FFFFFF; }
+    #helper-step { font-size: 13px; color: #CBD5E1; }
+    #helper-text { margin-top: 10px; font-size: 16px; line-height: 1.6; white-space: pre-line; }
+    #helper-actions { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; }
+    #helper-actions.is-menu { flex-direction: column; }
+    #helper-actions button { flex: 1 1 auto; min-height: 48px; padding: 10px 16px; border-radius: 16px; font-size: 16px; font-weight: 600; color: #F8FAFC; background: #343B49; border: 1px solid rgba(255, 255, 255, 0.2); }
+    #helper-actions.is-menu button { text-align: left; }
+    #helper-actions button.main { background: #FBBF24; color: #1E222B; border-color: #FBBF24; font-weight: 700; }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
     }
@@ -392,10 +411,11 @@
           <span id="user-title-badge" class="hidden text-xs font-medium px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30"></span>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button onclick="App.goHome(); App.setHubTab('shop');" class="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-sm font-mono font-bold text-amber-300 transition-colors" aria-label="เหรียญที่มี เปิดร้านค้า">
+          <button id="btn-coins" onclick="App.goHome(); App.setHubTab('shop');" class="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-sm font-mono font-bold text-amber-300 transition-colors" aria-label="เหรียญที่มี เปิดร้านค้า">
             <span>🪙</span>
             <span id="header-points">0</span>
           </button>
+          <button id="btn-help" onclick="Helper.howTo(App.currentMode)" class="hidden p-3 rounded-xl bg-surface/90 border border-white/10 text-zinc-200 transition-colors" aria-label="ถามน้องหมึกว่าเล่นยังไง"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 8.5a3.5 3.5 0 115.2 3.1c-1.1.6-1.7 1.3-1.7 2.6"/><path d="M12 18.5v.01"/></svg></button>
           <button id="btn-sound" onclick="SoundEngine.toggle()" class="p-3 rounded-xl bg-surface/90 border border-white/10 text-zinc-200 transition-colors"></button>
         </div>
       </div>
@@ -698,7 +718,7 @@
     </button>
 
     <!-- Cute 8-Tentacle Rainbow Octopus Button -->
-    <button id="octo-btn" type="button" onclick="OctoMascot.onMascotClick()" class="pointer-events-auto group relative w-[98px] h-[98px] sm:w-[112px] sm:h-[112px] flex items-center justify-center focus:outline-none rounded-full" aria-label="น้องหมึก ขอกำลังใจ">
+    <button id="octo-btn" type="button" onclick="OctoMascot.onMascotClick()" class="pointer-events-auto group relative w-[98px] h-[98px] sm:w-[112px] sm:h-[112px] flex items-center justify-center focus:outline-none rounded-full" aria-label="น้องหมึก ผู้ช่วยในโหมดเกม">
       <div id="octo-anim-wrap" class="octo-float w-full h-full flex items-center justify-center transition-transform group-hover:scale-105">
         <svg viewBox="0 -16 140 148" class="w-full h-full drop-shadow-[0_10px_18px_rgba(0,0,0,0.55)] select-none overflow-visible" aria-hidden="true">
           <defs>
@@ -791,6 +811,22 @@
         </svg>
       </div>
     </button>
+  </div>
+
+  <!-- น้องหมึกผู้ช่วย: พาดูครั้งแรก วิธีเล่น และเมนูถาม (ดู Helper) -->
+  <div id="helper" hidden>
+    <div id="helper-ring" class="no-target"></div>
+    <div id="helper-card" role="dialog" aria-modal="true" aria-labelledby="helper-title" aria-describedby="helper-text">
+      <div class="helper-head">
+        <div id="helper-octo" aria-hidden="true"></div>
+        <div>
+          <div id="helper-title"></div>
+          <div id="helper-step"></div>
+        </div>
+      </div>
+      <p id="helper-text"></p>
+      <div id="helper-actions"></div>
+    </div>
   </div>
 
   <!-- สรุปผลหลังจบเกม -->
@@ -937,6 +973,7 @@
         try { saved = JSON.parse(json); } catch (e) {}
         const obj = (v) => (v && typeof v === 'object' ? v : {});
         const int = (v, min) => (Number.isFinite(v) && v >= min ? Math.floor(v) : min);
+        const seen = obj(obj(saved).seen);
         const s = obj(saved), rw = obj(s.rewards), eq = obj(rw.equipped), best = obj(s.best);
         const ids = RewardShop.items.map(i => i.id);
         const unlocked = [...new Set([...this.FREE, ...(Array.isArray(rw.unlocked) ? rw.unlocked : [])])].filter(id => ids.includes(id));
@@ -945,6 +982,8 @@
         this.data = {
           version: 1,
           muted: s.muted === true,
+          // สิ่งที่น้องหมึกแนะนำไปแล้ว: ทัวร์ครั้งแรก และวิธีเล่นของแต่ละเกม
+          seen: Object.fromEntries(['tour', ...this.GAMES].map(k => [k, seen[k] === true])),
           plays: int(s.plays, 0),
           best: Object.fromEntries(this.GAMES.map(g => {
             const b = obj(best[g]);
@@ -1248,7 +1287,7 @@
     const App = {
       currentMode: 'home',
       hubTab: 'play',
-      paused: false,
+      hostPaused: false,
 
       gamesCatalog: [
         {
@@ -1288,18 +1327,22 @@
         RewardShop.applyEquipped();
         this.goHome();
         document.getElementById('app-shell').classList.remove('hidden');
-        OctoMascot.showBubble('มาเล่นกัน! ได้เหรียญแล้วแวะไปแต่งตัวให้น้องหมึกในร้านด้วยนะ 🐙✨', 5500);
+        if (!Player.data.seen.tour) Helper.tour();
+        else OctoMascot.showBubble('กลับมาแล้ว! สงสัยอะไรแตะเราได้เลยนะ 🐙✨', 4500);
       },
 
+      /** เกมหยุดเมื่อฝั่งแอปสั่ง (ถามก่อนออก สลับแอป) หรือน้องหมึกกำลังอธิบาย */
+      get paused() { return this.hostPaused || Helper.open; },
+
       setPaused(paused) {
-        this.paused = paused;
+        this.hostPaused = paused;
         const ctx = SoundEngine.ctx;
         if (ctx) (paused ? ctx.suspend() : ctx.resume()).catch(() => {});
       },
 
-      setHubTab(tab) {
+      setHubTab(tab, silent = false) {
         this.hubTab = tab;
-        SoundEngine.playClick();
+        if (!silent) SoundEngine.playClick();
         document.querySelectorAll('.hub-tab-btn').forEach(btn => {
           const active = btn.dataset.tab === tab;
           btn.classList.toggle('bg-amber-500', active);
@@ -1361,6 +1404,8 @@
       setInGame(inGame) {
         document.getElementById('btn-global-hub').classList.toggle('hidden', !inGame);
         document.getElementById('user-pill-wrap').classList.toggle('hidden', inGame);
+        document.getElementById('btn-coins').classList.toggle('hidden', inGame);
+        document.getElementById('btn-help').classList.toggle('hidden', !inGame);
         // ระหว่างเล่นซ่อนน้องหมึก ไม่ให้บังปุ่มในเกม
         document.getElementById('mascot-layer').classList.toggle('hidden', inGame);
       },
@@ -1382,6 +1427,7 @@
         this.setInGame(true);
         document.getElementById(`view-${mode}`).classList.remove('hidden');
         ({ market: MarketGame, transit: TransitGame, traffic: TrafficGame })[mode].start();
+        if (!Player.data.seen[mode]) Helper.howTo(mode);
       },
 
       showModal({ icon, subtitle, title, desc, bodyHtml, insight, onRetry }) {
@@ -3353,10 +3399,7 @@
         'เก่งมากเลยครับ! 8 หนวดของน้องหมึกขอปรบมือให้รัวๆ เลย 🐙✨',
         'ไม่ต้องรีบนะ ค่อยๆ สังเกตทีละนิด เดี๋ยวก็คล่องขึ้นเอง 💪🌈',
         'พลาดบ้างไม่เป็นไรเลยครับ แค่ลองเล่นต่อก็สุดยอดแล้ว สู้ๆ น้า! 🌟',
-        'สะสมเหรียญไปเรื่อยๆ แล้วแวะไปแลกหมวกกับแว่นในร้านด้วยนะ 🪙🎁',
-        '🍌 ทริคคัดผลไม้: มองภาพรวมทั้งแผงก่อนกด จะเห็นลูกที่ต่างจากเพื่อนชัดขึ้น',
-        '🚌 ทริครถโดยสาร: กดตอนที่รถเข้ากรอบตรงกลางพอดี',
-        '🚦 ทริคไฟจราจร: จำตำแหน่งไฟช่วยได้เยอะ บนแดง กลางเหลือง ล่างเขียว'
+        'สะสมเหรียญไปเรื่อยๆ แล้วแวะไปแลกหมวกกับแว่นในร้านด้วยนะ 🪙🎁'
       ],
 
       hatSVGs: {
@@ -3446,7 +3489,162 @@
 
       onMascotClick() {
         SoundEngine.playPop();
-        this.showBubble(this.cheers[Math.floor(Math.random() * this.cheers.length)]);
+        document.getElementById('octo-bubble').classList.add('hidden');
+        Helper.menu();
+      }
+    };
+
+    /* =====================================================================
+       น้องหมึกผู้ช่วย: พาดูโหมดเกมครั้งแรก สอนวิธีเล่น และตอบคำถาม
+       ===================================================================== */
+    const Helper = {
+      open: false,
+
+      guides: {
+        market: {
+          title: 'วิธีเล่น: คัดผลไม้',
+          text: '🍌 แตะเฉพาะลูกที่สุกพอดีให้ครบก่อนหมดเวลา\n💔 แตะลูกดิบหรือลูกช้ำ เสียหัวใจ 1 ดวงและเวลา 2.5 วินาที\n💡 มองทั้งแผงก่อนแตะ จะเห็นลูกที่ต่างจากเพื่อนง่ายขึ้น'
+        },
+        transit: {
+          title: 'วิธีเล่น: ขึ้นรถให้ถูกสาย',
+          text: '🎫 ดูก่อนว่าต้องขึ้นสายสีอะไร\n🚌 พอคันที่ใช่เข้ากรอบตรงกลาง ให้กดปุ่มขึ้นรถ\n💔 ขึ้นผิดคันเสียหัวใจ 1 ดวง ถ้าพลาดจังหวะ รอให้วนมาใหม่ได้'
+        },
+        traffic: {
+          title: 'วิธีเล่น: ดูไฟจราจร',
+          text: '🚦 ไฟเขียวขับต่อ ไฟเหลืองชะลอ ไฟแดงเบรก\n🚗 ถ้าไฟเบรกรถคันหน้าสว่าง ให้เบรกเสมอ\n💔 กดผิดหรือหมดเวลา เสียหัวใจ 1 ดวง\n💡 จำตำแหน่งไฟไว้ บนแดง กลางเหลือง ล่างเขียว'
+        }
+      },
+
+      tourSteps: [
+        { title: 'สวัสดี เราน้องหมึกเอง!', text: 'เราเป็นผู้ช่วยในโหมดเกมนี้ ขอพาดูรอบ ๆ แป๊บเดียวนะ' },
+        { target: '#hub-cards > :first-child', title: 'มี 3 เกมให้เล่น', text: 'คัดผลไม้ ขึ้นรถให้ถูกสาย และดูไฟจราจร เลื่อนลงไปดูได้ แตะเกมไหนก็เล่นเกมนั้น' },
+        { target: '#btn-coins', title: 'เหรียญของเรา', text: 'เล่นจบแต่ละรอบได้เหรียญเท่ากับคะแนน ยิ่งแม่นยิ่งได้เยอะ' },
+        { target: '[data-tab="shop"]', title: 'ร้านค้า', text: 'เอาเหรียญมาอัปเลเวล แลกฉายา กรอบ หรือหมวกกับแว่นให้เราใส่ก็ได้ ส่วนธีมเลือกใช้ได้ฟรี' },
+        { atTop: true, title: 'อยากกลับเมื่อไหร่ก็ได้', text: '↗ ปุ่ม "ออกจากเกม" อยู่มุมขวาบนสุดของจอ เหรียญกับของที่แลกไว้ไม่หายนะ' },
+        { target: '#octo-btn', title: 'สงสัยอะไร แตะเราได้เลย', text: 'เราอยู่มุมนี้เสมอ ส่วนตอนกำลังเล่น กดปุ่ม ? ด้านบน เราจะหยุดเวลาแล้วบอกวิธีเล่นให้' }
+      ],
+
+      markSeen(key) {
+        if (Player.data.seen[key]) return;
+        Player.data.seen[key] = true;
+        Player.persist();
+      },
+
+      /** actions: [ข้อความ, สิ่งที่ทำ, เป็นปุ่มหลักหรือไม่] */
+      show({ title, step = '', text, target, atTop = false, actions, isMenu = false }) {
+        this.open = true;
+        document.getElementById('helper').hidden = false;
+        // ข้างหลังแตะไม่ได้ และโปรแกรมอ่านหน้าจอไม่หลุดไปอ่าน
+        ['app-shell', 'mascot-layer', 'results-modal'].forEach(id => { document.getElementById(id).inert = true; });
+        // วาดน้องหมึกตัวเดียวกัน พร้อมชุดที่ใส่อยู่ (เปลี่ยน id ไม่ให้ซ้ำกับตัวจริง)
+        document.getElementById('helper-octo').innerHTML = document.querySelector('#octo-anim-wrap svg').outerHTML
+          .replace(/id="octo/g, 'id="helper-octo').replace(/url\(#octo/g, 'url(#helper-octo');
+        document.getElementById('helper-title').textContent = title;
+        document.getElementById('helper-step').textContent = step;
+        document.getElementById('helper-text').textContent = text;
+        const box = document.getElementById('helper-actions');
+        box.className = isMenu ? 'is-menu' : '';
+        box.replaceChildren(...actions.map(([label, run, main]) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = label;
+          if (main) b.className = 'main';
+          b.onclick = () => { SoundEngine.playClick(); run(); };
+          return b;
+        }));
+        document.getElementById('helper-card').scrollTop = 0;
+        this.spotlight(target ? document.querySelector(target) : null, atTop);
+        (box.querySelector('.main') || box.firstElementChild).focus({ preventScroll: true });
+      },
+
+      /** ส่องไฟที่ของที่กำลังพูดถึง แล้ววางการ์ดไว้คนละฝั่งของจอ */
+      spotlight(el, atTop) {
+        const ring = document.getElementById('helper-ring');
+        const card = document.getElementById('helper-card');
+        ring.classList.toggle('no-target', !el);
+        ring.removeAttribute('style');
+        if (el) {
+          if (el.closest('main')) window.scrollBy(0, el.getBoundingClientRect().top - 84);
+          const r = el.getBoundingClientRect();
+          const left = Math.max(4, r.left - 6), top = Math.max(4, r.top - 6);
+          Object.assign(ring.style, {
+            left: `${left}px`, top: `${top}px`,
+            width: `${Math.min(innerWidth - 4, r.right + 6) - left}px`,
+            height: `${Math.min(innerHeight - 4, r.bottom + 6) - top}px`
+          });
+          atTop = r.top > innerHeight / 2;
+        }
+        card.classList.toggle('at-top', atTop);
+      },
+
+      close() {
+        this.open = false;
+        document.getElementById('helper').hidden = true;
+        ['app-shell', 'mascot-layer', 'results-modal'].forEach(id => { document.getElementById(id).inert = false; });
+      },
+
+      tour(index = 0) {
+        if (index === 0) App.setHubTab('play', true);
+        const last = index === this.tourSteps.length - 1;
+        const end = () => {
+          this.close();
+          this.markSeen('tour');
+          window.scrollTo(0, 0);
+        };
+        this.show({
+          ...this.tourSteps[index],
+          step: `${index + 1} จาก ${this.tourSteps.length}`,
+          actions: last
+            ? [['ไปเล่นกันเลย', end, true]]
+            : [['ข้าม', end], [index === 0 ? 'พาดูหน่อย' : 'ต่อไป', () => this.tour(index + 1), true]]
+        });
+      },
+
+      /** วิธีเล่น: ขึ้นเองก่อนเล่นเกมนั้นครั้งแรก และเปิดดูซ้ำได้ (เวลาในเกมหยุดอยู่) */
+      howTo(mode, back) {
+        const first = !Player.data.seen[mode];
+        this.show({
+          ...this.guides[mode],
+          actions: back
+            ? [['กลับ', back], ['เข้าใจแล้ว', () => this.close(), true]]
+            : [[first ? 'เริ่มเล่น' : 'เล่นต่อ', () => { this.close(); this.markSeen(mode); }, true]]
+        });
+      },
+
+      menu() {
+        const back = () => this.menu();
+        const answer = (title, text) => this.show({
+          title, text, actions: [['กลับ', back], ['ขอบคุณนะ', () => this.close(), true]]
+        });
+        this.show({
+          title: 'ให้เราช่วยอะไรดี',
+          text: 'เลือกเรื่องที่อยากรู้ได้เลย',
+          isMenu: true,
+          actions: [
+            ['🍌 คัดผลไม้เล่นยังไง', () => this.howTo('market', back)],
+            ['🚌 ขึ้นรถเล่นยังไง', () => this.howTo('transit', back)],
+            ['🚦 ไฟจราจรเล่นยังไง', () => this.howTo('traffic', back)],
+            ['🪙 เหรียญที่มีแลกอะไรได้บ้าง', () => answer('เหรียญของเรา', this.coinAdvice())],
+            ['💪 ขอกำลังใจหน่อย', () => answer('สู้ ๆ นะ', OctoMascot.cheers[Math.floor(Math.random() * OctoMascot.cheers.length)])],
+            ['🧭 พาดูโหมดเกมอีกรอบ', () => this.tour()],
+            ['ปิด', () => this.close(), true]
+          ]
+        });
+      },
+
+      coinAdvice() {
+        const { points, level, unlocked } = Player.data.rewards;
+        const locked = RewardShop.items.filter(i => !unlocked.includes(i.id)).sort((a, b) => a.cost - b.cost);
+        const levelCost = RewardShop.getLevelCost(level);
+        const lines = [`ตอนนี้มี ${points.toLocaleString()} เหรียญ`];
+        const can = locked.filter(i => i.cost <= points);
+        if (can.length) lines.push(`แลกได้เลย ${can.length} อย่าง เช่น ${can.slice(-3).map(i => i.name).join(', ')}`);
+        else if (locked.length) lines.push(`อีก ${(locked[0].cost - points).toLocaleString()} เหรียญ จะแลก ${locked[0].name} ได้`);
+        else lines.push('แลกของครบทุกอย่างแล้ว เก่งมาก!');
+        lines.push(points >= levelCost
+          ? `หรือจะอัปเป็น Lv.${level + 1} ก็ได้ ใช้ ${levelCost.toLocaleString()} เหรียญ`
+          : `อัปเป็น Lv.${level + 1} ต้องใช้ ${levelCost.toLocaleString()} เหรียญ`);
+        return lines.join('\n');
       }
     };
 
