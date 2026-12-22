@@ -1831,4 +1831,79 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get settingsMeatModelHint =>
       'แสดงการประเมินเบื้องต้นจากโมเดล AI ในเครื่องบนหน้าผลเนื้อสัตว์ (เลือกเนื้อวัว หรือ เนื้อไก่/หมู) ไม่ส่งภาพออกนอกเครื่อง';
+
+  @override
+  String get bananaModelTitle => 'ประเมินความสุกกล้วยเบื้องต้น (ทดลอง)';
+
+  @override
+  String get bananaModelLoading => 'กำลังโหลดโมเดล…';
+
+  @override
+  String get bananaModelUnavailable =>
+      'ใช้โมเดล AI ในเครื่องนี้ไม่ได้ ผลด้านบนมาจากการวิเคราะห์สีตามปกติ';
+
+  @override
+  String get bananaModelUnripe => 'ประเมินเบื้องต้น: กล้วยเขียว ยังดิบ';
+
+  @override
+  String get bananaModelRipe => 'ประเมินเบื้องต้น: กล้วยเหลือง สุก';
+
+  @override
+  String get bananaModelOverripe =>
+      'ประเมินเบื้องต้น: กล้วยเหลืองปนน้ำตาล สุกงอม';
+
+  @override
+  String get bananaModelRotten =>
+      'ประเมินเบื้องต้น: กล้วยน้ำตาลเข้มถึงดำ อาจเน่าแล้ว';
+
+  @override
+  String get bananaModelUncertain => 'ไม่แน่ใจ: ไม่เห็นกล้วยชัดเจนในภาพ';
+
+  @override
+  String get bananaModelUncertainShort => 'ไม่แน่ใจ';
+
+  @override
+  String bananaModelLowConfidence(int percent, int threshold) {
+    return 'ไม่แน่ใจ: ความมั่นใจสูงสุด $percent% ต่ำกว่าเกณฑ์ $threshold% จึงไม่ฟันธง';
+  }
+
+  @override
+  String get bananaModelUnripeHelp =>
+      'เปลือกยังเขียว เนื้อมักแข็งและฝาด อาจรออีกสักหน่อย';
+
+  @override
+  String get bananaModelRipeHelp => 'เปลือกส่วนใหญ่เหลือง เนื้อมักนิ่มและหวาน';
+
+  @override
+  String get bananaModelOverripeHelp =>
+      'เปลือกเริ่มมีจุดหรือปื้นน้ำตาล เนื้อนิ่มมากและหวานจัด ควรดูเนื้อด้านในก่อน';
+
+  @override
+  String get bananaModelRottenHelp =>
+      'อาจมีส่วนที่เน่า ให้ตรวจกลิ่น เชื้อรา น้ำเยิ้ม และเนื้อด้านในด้วยตัวเอง ถ้าสงสัยควรทิ้ง';
+
+  @override
+  String get bananaModelUncertainHelp =>
+      'ถ่ายให้เห็นผลกล้วยชัด ๆ เกือบเต็มภาพ หรือแตะที่ตัวกล้วยในภาพ';
+
+  @override
+  String get bananaModelLowConfidenceHelp =>
+      'ลองถ่ายใหม่ในที่แสงสว่างพอ ให้เห็นเปลือกกล้วยชัด ๆ';
+
+  @override
+  String get bananaModelCaution => 'ควรระวัง';
+
+  @override
+  String get bananaModelLowConfidenceBadge => 'ความมั่นใจต่ำ';
+
+  @override
+  String get bananaModelNote =>
+      'เป็นการประเมินเบื้องต้นจากโมเดลที่เทรนจากภาพจำนวนจำกัด ไม่สามารถยืนยันได้ว่าอาหารปลอดภัย ให้ดูเปลือก เนื้อด้านใน และกลิ่นด้วยตัวเองเสมอ';
+
+  @override
+  String get settingsBananaModel => 'ประเมินความสุกกล้วยด้วย AI';
+
+  @override
+  String get settingsBananaModelHint =>
+      'ใช้ผลจากโมเดล AI ในเครื่องเป็นผลหลักของหน้าผลกล้วย ปิดแล้วใช้การวิเคราะห์สีแบบเดิม ไม่ส่งภาพออกนอกเครื่อง';
 }

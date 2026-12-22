@@ -28,6 +28,7 @@ import 'package:colorsense_ai/features/food/application/ripeness_rules.dart';
 import 'package:colorsense_ai/features/traffic/application/traffic_frame_worker.dart';
 import 'package:colorsense_ai/core/ai/offline/tm_image_input.dart';
 import 'package:colorsense_ai/features/food/application/mango_ripeness_model.dart';
+import 'package:colorsense_ai/features/food/application/banana_ripeness_model.dart';
 import 'package:colorsense_ai/features/food/application/meat_freshness_model.dart';
 import 'package:colorsense_ai/features/traffic/application/traffic_light_model.dart';
 
@@ -72,6 +73,7 @@ Future<ProviderContainer> makeContainer({
   NetworkStatus? network,
   TrafficLightModel? trafficModel,
   TmClassifier? mangoModel,
+  TmClassifier? bananaModel,
   TmClassifier? beefModel,
   TmClassifier? chickenPorkModel,
 }) async {
@@ -101,6 +103,8 @@ Future<ProviderContainer> makeContainer({
       networkStatusProvider.overrideWithValue(network ?? FakeNetworkStatus()),
       trafficLightModelProvider.overrideWith((ref) async => trafficModel),
       mangoRipenessModelProvider.overrideWith((ref) async => mangoModel),
+      // โมเดลกล้วย: ค่าเริ่มต้นไม่มี (หน้าผลกล้วยใช้กฎสีแทน)
+      bananaRipenessModelProvider.overrideWith((ref) async => bananaModel),
       // โมเดลเนื้อสัตว์: ค่าเริ่มต้นไม่มี (การ์ดบอกว่าใช้ไม่ได้)
       beefFreshnessModelProvider.overrideWith((ref) async => beefModel),
       chickenPorkFreshnessModelProvider.overrideWith(

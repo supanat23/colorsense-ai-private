@@ -365,6 +365,23 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               onChanged: _settings.setMangoRipenessModel,
             ),
             OnOffSwitchTile(
+              switchKey: const Key('bananaRipenessModelSwitch'),
+              contentPadding: EdgeInsets.zero,
+              secondary: const Icon(Icons.smart_toy_outlined),
+              title: Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(l10n.settingsBananaModel),
+                  const ExperimentalBadge(key: Key('bananaRipenessModelBadge')),
+                ],
+              ),
+              subtitle: Text(l10n.settingsBananaModelHint),
+              value: s.bananaRipenessModel,
+              onChanged: _settings.setBananaRipenessModel,
+            ),
+            OnOffSwitchTile(
               switchKey: const Key('meatFreshnessModelSwitch'),
               contentPadding: EdgeInsets.zero,
               secondary: const Icon(Icons.smart_toy_outlined),

@@ -3232,6 +3232,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show a preliminary estimate from an on-device AI model on the meat result page (beef or chicken/pork). Photos never leave the device.'**
   String get settingsMeatModelHint;
+
+  /// No description provided for @bananaModelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preliminary banana ripeness estimate (experimental)'**
+  String get bananaModelTitle;
+
+  /// No description provided for @bananaModelLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading model…'**
+  String get bananaModelLoading;
+
+  /// No description provided for @bananaModelUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI model can\'t run on this device. The result above comes from the usual color analysis.'**
+  String get bananaModelUnavailable;
+
+  /// No description provided for @bananaModelUnripe.
+  ///
+  /// In en, this message translates to:
+  /// **'Preliminary estimate: green banana, unripe'**
+  String get bananaModelUnripe;
+
+  /// No description provided for @bananaModelRipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Preliminary estimate: yellow banana, ripe'**
+  String get bananaModelRipe;
+
+  /// No description provided for @bananaModelOverripe.
+  ///
+  /// In en, this message translates to:
+  /// **'Preliminary estimate: yellow-brown banana, overripe'**
+  String get bananaModelOverripe;
+
+  /// No description provided for @bananaModelRotten.
+  ///
+  /// In en, this message translates to:
+  /// **'Preliminary estimate: dark brown to black banana, may be rotten'**
+  String get bananaModelRotten;
+
+  /// No description provided for @bananaModelUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncertain: no banana clearly visible in the photo'**
+  String get bananaModelUncertain;
+
+  /// No description provided for @bananaModelUncertainShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncertain'**
+  String get bananaModelUncertainShort;
+
+  /// No description provided for @bananaModelLowConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncertain: top confidence {percent}% is below the {threshold}% threshold, so no answer is given'**
+  String bananaModelLowConfidence(int percent, int threshold);
+
+  /// No description provided for @bananaModelUnripeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The peel is still green. The flesh is usually firm and astringent; it may need a little longer.'**
+  String get bananaModelUnripeHelp;
+
+  /// No description provided for @bananaModelRipeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The peel is mostly yellow. The flesh is usually soft and sweet.'**
+  String get bananaModelRipeHelp;
+
+  /// No description provided for @bananaModelOverripeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The peel has brown spots or patches. The flesh is very soft and sweet, so check the inside first.'**
+  String get bananaModelOverripeHelp;
+
+  /// No description provided for @bananaModelRottenHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts may be rotten. Check the smell, mold, leaking juice and the flesh inside yourself; if in doubt, throw it out.'**
+  String get bananaModelRottenHelp;
+
+  /// No description provided for @bananaModelUncertainHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo where the banana fills most of the frame, or tap on the banana in the photo.'**
+  String get bananaModelUncertainHelp;
+
+  /// No description provided for @bananaModelLowConfidenceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again in good light with the banana peel clearly visible.'**
+  String get bananaModelLowConfidenceHelp;
+
+  /// No description provided for @bananaModelCaution.
+  ///
+  /// In en, this message translates to:
+  /// **'Caution'**
+  String get bananaModelCaution;
+
+  /// No description provided for @bananaModelLowConfidenceBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Low confidence'**
+  String get bananaModelLowConfidenceBadge;
+
+  /// No description provided for @bananaModelNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a preliminary estimate from a model trained on a limited set of photos. It cannot confirm that the food is safe. Always check the peel, the flesh inside and the smell yourself.'**
+  String get bananaModelNote;
+
+  /// No description provided for @settingsBananaModel.
+  ///
+  /// In en, this message translates to:
+  /// **'AI banana ripeness estimate'**
+  String get settingsBananaModel;
+
+  /// No description provided for @settingsBananaModelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use an on-device AI model as the main result on the banana page. Turn it off to use the usual color analysis. Photos never leave the device.'**
+  String get settingsBananaModelHint;
 }
 
 class _AppLocalizationsDelegate

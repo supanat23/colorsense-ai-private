@@ -27,6 +27,7 @@ class AppSettings {
     this.liveTrafficLock = false,
     this.liveTrafficLockVoice = true,
     this.mangoRipenessModel = true,
+    this.bananaRipenessModel = true,
     this.meatFreshnessModel = true,
     this.meatModelKind = MeatModelKind.chickenPork,
     this.aiMode = AiMode.offline,
@@ -69,6 +70,10 @@ class AppSettings {
   /// (ค่าเริ่มต้นเปิด)
   final bool mangoRipenessModel;
 
+  /// ฟีเจอร์ทดลอง: ใช้โมเดล AI เป็นผลหลักของหน้าผลกล้วย (ปิด = ใช้กฎสีเดิม)
+  /// (ค่าเริ่มต้นเปิด เหมือนการ์ดมะม่วง)
+  final bool bananaRipenessModel;
+
   /// ฟีเจอร์ทดลอง: การ์ดประเมินความสดเนื้อสัตว์ด้วยโมเดล AI ในหน้าผลเนื้อสัตว์
   /// (ค่าเริ่มต้นเปิด เหมือนการ์ดมะม่วง)
   final bool meatFreshnessModel;
@@ -102,6 +107,7 @@ class AppSettings {
     bool? liveTrafficLock,
     bool? liveTrafficLockVoice,
     bool? mangoRipenessModel,
+    bool? bananaRipenessModel,
     bool? meatFreshnessModel,
     MeatModelKind? meatModelKind,
     AiMode? aiMode,
@@ -126,6 +132,7 @@ class AppSettings {
       liveTrafficLock: liveTrafficLock ?? this.liveTrafficLock,
       liveTrafficLockVoice: liveTrafficLockVoice ?? this.liveTrafficLockVoice,
       mangoRipenessModel: mangoRipenessModel ?? this.mangoRipenessModel,
+      bananaRipenessModel: bananaRipenessModel ?? this.bananaRipenessModel,
       meatFreshnessModel: meatFreshnessModel ?? this.meatFreshnessModel,
       meatModelKind: meatModelKind ?? this.meatModelKind,
       aiMode: aiMode ?? this.aiMode,
@@ -152,6 +159,7 @@ class AppSettings {
       other.liveTrafficLock == liveTrafficLock &&
       other.liveTrafficLockVoice == liveTrafficLockVoice &&
       other.mangoRipenessModel == mangoRipenessModel &&
+      other.bananaRipenessModel == bananaRipenessModel &&
       other.meatFreshnessModel == meatFreshnessModel &&
       other.meatModelKind == meatModelKind &&
       other.aiMode == aiMode &&
@@ -175,6 +183,7 @@ class AppSettings {
     liveTrafficLock,
     liveTrafficLockVoice,
     mangoRipenessModel,
+    bananaRipenessModel,
     meatFreshnessModel,
     meatModelKind,
     aiMode,

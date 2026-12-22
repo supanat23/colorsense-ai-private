@@ -1848,4 +1848,82 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsMeatModelHint =>
       'Show a preliminary estimate from an on-device AI model on the meat result page (beef or chicken/pork). Photos never leave the device.';
+
+  @override
+  String get bananaModelTitle =>
+      'Preliminary banana ripeness estimate (experimental)';
+
+  @override
+  String get bananaModelLoading => 'Loading model…';
+
+  @override
+  String get bananaModelUnavailable =>
+      'The AI model can\'t run on this device. The result above comes from the usual color analysis.';
+
+  @override
+  String get bananaModelUnripe => 'Preliminary estimate: green banana, unripe';
+
+  @override
+  String get bananaModelRipe => 'Preliminary estimate: yellow banana, ripe';
+
+  @override
+  String get bananaModelOverripe =>
+      'Preliminary estimate: yellow-brown banana, overripe';
+
+  @override
+  String get bananaModelRotten =>
+      'Preliminary estimate: dark brown to black banana, may be rotten';
+
+  @override
+  String get bananaModelUncertain =>
+      'Uncertain: no banana clearly visible in the photo';
+
+  @override
+  String get bananaModelUncertainShort => 'Uncertain';
+
+  @override
+  String bananaModelLowConfidence(int percent, int threshold) {
+    return 'Uncertain: top confidence $percent% is below the $threshold% threshold, so no answer is given';
+  }
+
+  @override
+  String get bananaModelUnripeHelp =>
+      'The peel is still green. The flesh is usually firm and astringent; it may need a little longer.';
+
+  @override
+  String get bananaModelRipeHelp =>
+      'The peel is mostly yellow. The flesh is usually soft and sweet.';
+
+  @override
+  String get bananaModelOverripeHelp =>
+      'The peel has brown spots or patches. The flesh is very soft and sweet, so check the inside first.';
+
+  @override
+  String get bananaModelRottenHelp =>
+      'Parts may be rotten. Check the smell, mold, leaking juice and the flesh inside yourself; if in doubt, throw it out.';
+
+  @override
+  String get bananaModelUncertainHelp =>
+      'Take a photo where the banana fills most of the frame, or tap on the banana in the photo.';
+
+  @override
+  String get bananaModelLowConfidenceHelp =>
+      'Try again in good light with the banana peel clearly visible.';
+
+  @override
+  String get bananaModelCaution => 'Caution';
+
+  @override
+  String get bananaModelLowConfidenceBadge => 'Low confidence';
+
+  @override
+  String get bananaModelNote =>
+      'This is a preliminary estimate from a model trained on a limited set of photos. It cannot confirm that the food is safe. Always check the peel, the flesh inside and the smell yourself.';
+
+  @override
+  String get settingsBananaModel => 'AI banana ripeness estimate';
+
+  @override
+  String get settingsBananaModelHint =>
+      'Use an on-device AI model as the main result on the banana page. Turn it off to use the usual color analysis. Photos never leave the device.';
 }

@@ -25,6 +25,8 @@ import '../../smart_analysis/application/last_result.dart';
 import '../../../core/widgets/zoomable_photo.dart';
 import '../../../core/ai/offline/tm_image_input.dart';
 import '../application/mango_ripeness_model.dart';
+import '../application/banana_ripeness_model.dart';
+import '../../../core/widgets/status_badge.dart';
 import '../application/meat_freshness_model.dart';
 import '../../../core/storage/app_settings.dart';
 import 'meat_model_opinion.dart';
@@ -62,9 +64,14 @@ String spokenFood(
   AppLocalizations l10n,
   FoodType food, {
   RipenessResult? ripeness,
+  BananaRipenessResult? bananaModel,
   required AnalysisResult color,
 }) {
   final lang = l10n.localeName;
+  if (bananaModel != null) {
+    return '${food.name(lang)} ${bananaVerdictText(l10n, bananaModel)} '
+        '${l10n.disclaimerFood}';
+  }
   final ref = color.match.reference;
   final main = food.kind == FoodKind.meat || ripeness == null
       ? l10n.foodSpokenMeat(
@@ -110,6 +117,8 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
   MeatFreshnessResult? _meatResult;
   Offset? _meatPoint;
   final Set<MeatModelKind> _meatListening = {};
+  BananaRipenessResult? _bananaResult;
+  Offset? _bananaPoint;
 
   bool get _isMeat => widget.food.kind == FoodKind.meat;
 
@@ -117,6 +126,21 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
   late final bool _mangoModelOn =
       widget.food.id == 'mango' &&
       ref.read(settingsProvider).mangoRipenessModel;
+
+  /// โมเดลกล้วย (ทดลอง) เป็นผลหลักของหน้าผลกล้วยเมื่อเปิดในตั้งค่า
+  /// ปิดแล้ว หรือเครื่องโหลดโมเดลไม่ได้ ใช้ผลจากกฎสีแบบเดิม
+  late final bool _bananaModelOn =
+      widget.food.id == 'banana' &&
+      ref.read(settingsProvider).bananaRipenessModel;
+
+  /// โมเดลกล้วยโหลดไม่ได้ (null) = กลับไปใช้กฎสี
+  bool get _bananaUnavailable {
+    final s = ref.read(bananaRipenessModelProvider);
+    return s.hasValue && s.value == null;
+  }
+
+  /// ผลหลักมาจากโมเดลกล้วย (ยังโหลดอยู่ก็นับ เพื่อไม่ให้ผลสลับไปมา)
+  bool get _bananaPrimary => _bananaModelOn && !_bananaUnavailable;
 
   /// การ์ดโมเดลเนื้อสัตว์ (ทดลอง) แสดงเฉพาะหน้าผลเนื้อสัตว์เมื่อเปิดในตั้งค่า
   late final bool _meatModelOn =
@@ -138,6 +162,54 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
       );
     }
     if (_meatModelOn) _listenMeat(ref.read(settingsProvider).meatModelKind);
+    if (_bananaModelOn) {
+      ref.listenManual(bananaRipenessModelProvider, (_, next) {
+        // โหลดไม่ได้: ผลหลักกลับเป็นกฎสี อ่านผลนั้นออกเสียงแทน
+        if (next.hasValue && next.value == null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            setState(() {});
+            if (ref.read(settingsProvider).autoSpeak) _speak();
+          });
+        }
+        _scheduleBananaModel();
+      }, fireImmediately: true);
+    }
+  }
+
+  void _scheduleBananaModel() {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _runBananaModel());
+  }
+
+  void _runBananaModel() {
+    if (!mounted) return;
+    final model = ref.read(bananaRipenessModelProvider).value;
+    if (model == null || _bananaPoint == _point && _bananaResult != null) {
+      return;
+    }
+    final point = _point;
+    try {
+      final result = ref
+          .read(metricsServiceProvider)
+          .measure(
+            'food_model',
+            'offline',
+            () => BananaRipenessRunner.run(
+              model,
+              widget.image,
+              cx: point.dx,
+              cy: point.dy,
+            ),
+          );
+      setState(() {
+        _bananaResult = result;
+        _bananaPoint = point;
+      });
+      // ผลหลักพร้อมแล้วจึงอ่านออกเสียง (ไม่อ่านผลกฎสีก่อน)
+      if (ref.read(settingsProvider).autoSpeak) _speak();
+    } catch (e) {
+      debugPrint('banana model failed: $e');
+    }
   }
 
   /// โหลดเฉพาะโมเดลเนื้อที่เลือก (โหลดครั้งแรกเมื่อผู้ใช้เลือก) แล้วรันหลังเฟรม
@@ -273,11 +345,14 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
     _publish();
     if (_mangoModelOn) _scheduleModel();
     if (_meatModelOn) _scheduleMeatModel();
+    if (_bananaModelOn) _scheduleBananaModel();
   }
 
   void _publish() {
     if (!mounted) return;
     ref.read(lastAnalysisProvider.notifier).set(_color);
+    // ผลหลักจากโมเดลกล้วย: อ่านออกเสียงเมื่อโมเดลตอบแล้ว
+    if (_bananaPrimary) return;
     if (ref.read(settingsProvider).autoSpeak) _speak();
   }
 
@@ -285,7 +360,15 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
     final l10n = AppLocalizations.of(context);
     final lang = l10n.localeName;
     final outcome = await _tts.speak(
-      spokenFood(l10n, widget.food, ripeness: _ripeness, color: _color),
+      spokenFood(
+        l10n,
+        widget.food,
+        ripeness: _ripeness,
+        bananaModel: _bananaPrimary && _bananaPoint == _point
+            ? _bananaResult
+            : null,
+        color: _color,
+      ),
       languageCode: lang,
       rate: ref.read(settingsProvider).speechRate,
     );
@@ -299,11 +382,20 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
   String _summary(String lang) {
     final l10n = lookupAppLocalizations(Locale(lang));
     final ref = _color.match.reference;
+    final banana = _savedBanana;
     final detail = _isMeat
         ? (lang == 'th' ? ref.nameTh : ref.nameEn)
+        : banana != null
+        ? (banana.decided
+              ? stageName(l10n, banana.stage)
+              : l10n.bananaModelUncertainShort)
         : stageName(l10n, _ripeness!.stage);
     return '${widget.food.name(lang)}: $detail';
   }
+
+  /// ผลโมเดลกล้วยที่ใช้เป็นผลหลักของจุดปัจจุบัน (null = ใช้กฎสี)
+  BananaRipenessResult? get _savedBanana =>
+      _bananaPrimary && _bananaPoint == _point ? _bananaResult : null;
 
   String _explanation(AppLocalizations l10n) {
     final r = _ripeness;
@@ -315,6 +407,12 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
         },
         'coverage': double.parse(r.coverage.toStringAsFixed(3)),
         if (r.rule != null) 'rule': {'min': r.rule!.min, 'max': r.rule!.max},
+        if (_savedBanana case final b?)
+          'banana_model': {
+            'verdict': b.verdict.name,
+            'top': b.top.name,
+            'confidence': double.parse(b.confidence.toStringAsFixed(3)),
+          },
         if (_modelResult case final m?)
           'mango_model': {
             'verdict': m.verdict.name,
@@ -339,6 +437,7 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final r = _ripeness;
+    final banana = _savedBanana;
     setState(() => _saving = true);
     try {
       await ref
@@ -346,8 +445,9 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
           .saveFoodAnalysis(
             _color,
             foodType: widget.food.id,
-            stage: r?.stage.name ?? 'color_only',
-            confidence: r?.confidence ?? _color.match.confidence,
+            stage: banana?.stage.name ?? r?.stage.name ?? 'color_only',
+            confidence:
+                banana?.confidence ?? r?.confidence ?? _color.match.confidence,
             explanation: _explanation(l10n),
             summaryTh: _summary('th'),
             summaryEn: _summary('en'),
@@ -363,6 +463,12 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  /// เหมือน [_bananaUnavailable] แต่ watch เพื่อวาดใหม่เมื่อโหลดเสร็จ
+  bool get _bananaUnavailableWatch {
+    final s = ref.watch(bananaRipenessModelProvider);
+    return s.hasValue && s.value == null;
   }
 
   @override
@@ -458,8 +564,18 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
                       key: ValueKey(_point),
                       child: _isMeat
                           ? _MeatResult(color: _color)
+                          : _bananaModelOn && !_bananaUnavailableWatch
+                          ? BananaModelResult(
+                              result: _bananaPoint == _point
+                                  ? _bananaResult
+                                  : null,
+                            )
                           : _RipenessResultView(result: _ripeness!),
                     ),
+                    if (_bananaModelOn && _bananaUnavailableWatch) ...[
+                      const SizedBox(height: 12),
+                      const _BananaModelUnavailable(),
+                    ],
                     if (_mangoModelOn) ...[
                       const SizedBox(height: 12),
                       MangoModelOpinion(
@@ -879,6 +995,222 @@ class _RipenessResultView extends ConsumerWidget {
             ],
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// ข้อความผลของโมเดลกล้วย (ใช้ทั้งบนการ์ดและเสียงอ่าน)
+String bananaVerdictText(AppLocalizations l10n, BananaRipenessResult r) =>
+    switch (r.verdict) {
+      BananaVerdict.unripe => l10n.bananaModelUnripe,
+      BananaVerdict.ripe => l10n.bananaModelRipe,
+      BananaVerdict.overripe => l10n.bananaModelOverripe,
+      BananaVerdict.rotten => l10n.bananaModelRotten,
+      BananaVerdict.uncertain => l10n.bananaModelUncertain,
+      BananaVerdict.lowConfidence => l10n.bananaModelLowConfidence(
+        (r.confidence * 100).round(),
+        (BananaRipenessRunner.minConfidence * 100).round(),
+      ),
+    };
+
+/// ผลหลักของหน้ากล้วยจากโมเดล AI ในเครื่อง "ประเมินความสุกกล้วยเบื้องต้น (ทดลอง)"
+///
+/// บอกผลด้วยไอคอน + ข้อความ (ไม่ใช้สีอย่างเดียว) คลาสไม่พบกล้วยแสดงเป็นไม่แน่ใจ
+/// ต่ำกว่าเกณฑ์แสดงคำเตือนความมั่นใจต่ำ เน่าใช้สไตล์คำเตือน
+/// และมีคำเตือนว่ายืนยันความปลอดภัยของอาหารไม่ได้
+class BananaModelResult extends StatelessWidget {
+  const BananaModelResult({super.key, required this.result});
+
+  /// null = กำลังโหลดหรือกำลังประเมิน
+  final BananaRipenessResult? result;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final r = result;
+
+    final (IconData icon, String message, String? help) = switch (r?.verdict) {
+      null => (Icons.hourglass_empty, l10n.bananaModelLoading, null),
+      BananaVerdict.unripe => (
+        stageIcon(RipenessStage.unripe),
+        bananaVerdictText(l10n, r!),
+        l10n.bananaModelUnripeHelp,
+      ),
+      BananaVerdict.ripe => (
+        stageIcon(RipenessStage.ripe),
+        bananaVerdictText(l10n, r!),
+        l10n.bananaModelRipeHelp,
+      ),
+      BananaVerdict.overripe => (
+        stageIcon(RipenessStage.overripe),
+        bananaVerdictText(l10n, r!),
+        l10n.bananaModelOverripeHelp,
+      ),
+      BananaVerdict.rotten => (
+        Icons.report_outlined,
+        bananaVerdictText(l10n, r!),
+        l10n.bananaModelRottenHelp,
+      ),
+      BananaVerdict.uncertain => (
+        Icons.question_mark,
+        bananaVerdictText(l10n, r!),
+        l10n.bananaModelUncertainHelp,
+      ),
+      BananaVerdict.lowConfidence => (
+        Icons.question_mark,
+        bananaVerdictText(l10n, r!),
+        l10n.bananaModelLowConfidenceHelp,
+      ),
+    };
+
+    final warning = r?.isWarning ?? false;
+    final lowConfidence = r?.verdict == BananaVerdict.lowConfidence;
+    final percent = r != null && r.decided
+        ? (r.confidence * 100).round()
+        : null;
+
+    final lines = [
+      l10n.bananaModelTitle,
+      if (warning) l10n.bananaModelCaution,
+      if (lowConfidence) l10n.bananaModelLowConfidenceBadge,
+      message,
+      if (percent != null) l10n.foodConfidence(percent),
+      ?help,
+      l10n.bananaModelNote,
+    ];
+
+    return Semantics(
+      key: const Key('bananaModelResult'),
+      container: true,
+      liveRegion: true,
+      label: lines.join(' '),
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(context.appStyle.panelRadius),
+          border: Border.all(
+            color: warning ? t.warning : t.border,
+            width: warning ? 3 : 2,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.smart_toy_outlined, color: t.textSecondary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(l10n.bananaModelTitle, style: text.titleSmall),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            if (warning || lowConfidence) ...[
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: StatusBadge(
+                  key: Key(
+                    warning ? 'bananaModelCaution' : 'bananaModelLowConfidence',
+                  ),
+                  kind: StatusKind.warning,
+                  label: warning
+                      ? l10n.bananaModelCaution
+                      : l10n.bananaModelLowConfidenceBadge,
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
+            Row(
+              children: [
+                Icon(
+                  icon,
+                  size: 48,
+                  color: warning ? t.warning : t.textPrimary,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    message,
+                    key: Key('bananaModel_${r?.verdict.name ?? 'none'}'),
+                    style: text.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (percent != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                l10n.foodConfidence(percent),
+                key: const Key('bananaModelConfidence'),
+                style: text.bodyMedium?.copyWith(color: t.textSecondary),
+              ),
+            ],
+            if (r != null) ...[
+              const SizedBox(height: 12),
+              _StageTrack(stage: r.stage),
+            ],
+            if (help != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                help,
+                key: const Key('bananaModelHelp'),
+                style: text.bodyLarge,
+              ),
+            ],
+            const SizedBox(height: 8),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.warning_amber_rounded,
+                  size: 18,
+                  color: t.textSecondary,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    l10n.bananaModelNote,
+                    key: const Key('bananaModelNote'),
+                    style: text.bodySmall?.copyWith(color: t.textSecondary),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// โมเดลกล้วยใช้ไม่ได้ในเครื่องนี้: บอกว่าผลด้านบนมาจากการวิเคราะห์สี
+class _BananaModelUnavailable extends StatelessWidget {
+  const _BananaModelUnavailable();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = context.tokens;
+    final text = Theme.of(context).textTheme;
+    return Row(
+      key: const Key('bananaModelUnavailable'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.block, size: 18, color: t.textSecondary),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            l10n.bananaModelUnavailable,
+            style: text.bodyMedium?.copyWith(color: t.textSecondary),
+          ),
+        ),
       ],
     );
   }

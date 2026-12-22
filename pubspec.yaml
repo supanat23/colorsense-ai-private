@@ -106,6 +106,8 @@ flutter:
     - assets/models/traffic_light_metadata.json
     - assets/models/mango_ripeness.tflite
     - assets/models/mango_ripeness_metadata.json
+    - assets/models/banana_ripeness.tflite
+    - assets/models/banana_ripeness_metadata.json
     - assets/models/beef_freshness.tflite
     - assets/models/beef_freshness_metadata.json
     - assets/models/chicken_pork_freshness.tflite
