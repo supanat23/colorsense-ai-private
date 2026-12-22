@@ -2183,4 +2183,160 @@ class AppLocalizationsTh extends AppLocalizations {
   String chatGuideOther(String feature) {
     return 'เรื่องนี้ดูได้ที่หน้า$featureเลย';
   }
+
+  @override
+  String get screenLibrary => 'ห้องสมุดสี';
+
+  @override
+  String get subtitleLibrary => 'เรียนรู้สัญลักษณ์ ColorSym';
+
+  @override
+  String get chatGuideLibrary =>
+      'ในห้องสมุดมีหนังสือสั้น ๆ สอนอ่านสัญลักษณ์สี ColorSym จำแค่ 3 ตัวก่อน ที่เหลือก็ผสมเอา มีเกมให้ลองทายด้วยนะ';
+
+  @override
+  String get dashboardGroupLearn => 'เรียนรู้';
+
+  @override
+  String get libraryWelcome =>
+      'นั่งสบาย ๆ แล้วหยิบเล่มที่อยากอ่านได้เลย แต่ละเล่มสั้นนิดเดียว';
+
+  @override
+  String libraryBookNumber(int number) {
+    return 'เล่ม $number';
+  }
+
+  @override
+  String get libraryBookIntro => 'ColorSym คืออะไร';
+
+  @override
+  String get libraryBookBasics => 'สัญลักษณ์พื้นฐาน';
+
+  @override
+  String get libraryBookMixing => 'ผสมสัญลักษณ์';
+
+  @override
+  String get libraryBookSymbols => 'สมุดรวมสัญลักษณ์';
+
+  @override
+  String get libraryBookQuiz => 'เกมทายสีผสม';
+
+  @override
+  String get libraryRead => 'อ่านให้ฟัง';
+
+  @override
+  String get libraryStopReading => 'หยุดอ่าน';
+
+  @override
+  String libraryNextBook(String title) {
+    return 'เล่มต่อไป: $title';
+  }
+
+  @override
+  String get libraryIntroWhat =>
+      'ColorSym คือสัญลักษณ์แทนสี แต่ละสีมีรูปของตัวเอง แค่จำรูปได้ก็รู้ว่าเป็นสีอะไร โดยไม่ต้องแยกสีด้วยตา';
+
+  @override
+  String get libraryIntroWhyTitle => 'ช่วยอะไรได้บ้าง';
+
+  @override
+  String get libraryIntroWhy =>
+      'บางสีดูคล้ายกันมากสำหรับคนที่มองเห็นสีต่างจากคนส่วนใหญ่ เช่น แดงกับเขียว พอมีสัญลักษณ์กำกับ ก็แยกออกได้ทันที';
+
+  @override
+  String get libraryIntroAppTitle => 'เจอได้ที่ไหนในแอปนี้';
+
+  @override
+  String get libraryIntroApp =>
+      'ทุกครั้งที่แอปบอกชื่อสี จะมีสัญลักษณ์อยู่ข้างหน้าเสมอ แบบนี้';
+
+  @override
+  String get libraryCreditTitle => 'ใครเป็นคนสร้าง';
+
+  @override
+  String get libraryBasicsLead =>
+      'จำแค่ 3 รูปนี้ก่อน เพราะสีอื่นเอารูปพวกนี้มาผสมกัน';
+
+  @override
+  String get libraryNeutralTitle => 'ขาวกับดำ';
+
+  @override
+  String get libraryNeutralLead => 'สองสีนี้มีรูปวงกลมใหญ่เป็นของตัวเอง';
+
+  @override
+  String get libraryMixingLead =>
+      'ผสมสีไหน ก็เอารูปของสีนั้นมารวมกัน เช่น แดงเป็นจุด เหลืองเป็นเส้น ส้มจึงมีทั้งจุดและเส้น';
+
+  @override
+  String libraryMixSpoken(String parts, String result) {
+    return '$parts ได้ $result';
+  }
+
+  @override
+  String get librarySymbolsLead =>
+      'ครบทั้ง 11 สัญลักษณ์ สีอ่อนกับสีเข้มของสีเดียวกันใช้รูปเดียวกัน ดูชื่อสีข้าง ๆ เพื่อรู้ว่าอ่อนหรือเข้ม';
+
+  @override
+  String get librarySameSymbol => 'สีอื่นที่ใช้รูปเดียวกัน';
+
+  @override
+  String get symShapeR => 'จุดกลมทึบหนึ่งจุด';
+
+  @override
+  String get symShapeY => 'เส้นแนวนอนหนึ่งเส้น';
+
+  @override
+  String get symShapeB => 'ปลายแหลมชี้ขึ้น เหมือนหลังคา';
+
+  @override
+  String get symShapeW => 'วงกลมใหญ่ ข้างในโปร่ง';
+
+  @override
+  String get symShapeK => 'วงกลมใหญ่ทึบ มีเส้นเฉียงพาด';
+
+  @override
+  String get symShapeO => 'จุดอยู่เหนือเส้น';
+
+  @override
+  String get symShapeG => 'หลังคาอยู่เหนือเส้น';
+
+  @override
+  String get symShapeV => 'หลังคาอยู่เหนือจุด';
+
+  @override
+  String get symShapeN => 'หลังคา จุด และเส้น ครบทั้งสามรูป';
+
+  @override
+  String get symShapeP => 'จุดอยู่ในวงกลมโปร่ง';
+
+  @override
+  String get symShapeA => 'วงกลมโปร่ง มีเส้นเฉียงพาด';
+
+  @override
+  String libraryQuizProgress(int number, int total) {
+    return 'ข้อ $number จาก $total';
+  }
+
+  @override
+  String get libraryQuizQuestion => 'ผสมกันแล้วได้สีอะไร';
+
+  @override
+  String get libraryQuizRight => 'ใช่เลย!';
+
+  @override
+  String get libraryQuizWrong => 'ยังไม่ใช่ ลองดูรูปที่เอามาผสมกันอีกที';
+
+  @override
+  String get libraryQuizNext => 'ข้อต่อไป';
+
+  @override
+  String get libraryQuizDone => 'จบเกมแล้ว เก่งมาก!';
+
+  @override
+  String libraryQuizScore(int right, int total) {
+    return 'ตอบถูกตั้งแต่ครั้งแรก $right จาก $total ข้อ';
+  }
+
+  @override
+  String get libraryQuizAgain => 'เล่นอีกรอบ';
 }

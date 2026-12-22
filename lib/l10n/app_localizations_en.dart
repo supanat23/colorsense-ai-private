@@ -2211,4 +2211,161 @@ class AppLocalizationsEn extends AppLocalizations {
   String chatGuideOther(String feature) {
     return 'You can find that on the $feature page.';
   }
+
+  @override
+  String get screenLibrary => 'Color library';
+
+  @override
+  String get subtitleLibrary => 'Learn the ColorSym symbols';
+
+  @override
+  String get chatGuideLibrary =>
+      'The library has short books on reading ColorSym color symbols. Start with just 3, then mix them for the rest. There is a small game too.';
+
+  @override
+  String get dashboardGroupLearn => 'Learn';
+
+  @override
+  String get libraryWelcome =>
+      'Make yourself comfortable and pick any book. They are all short.';
+
+  @override
+  String libraryBookNumber(int number) {
+    return 'Book $number';
+  }
+
+  @override
+  String get libraryBookIntro => 'What is ColorSym?';
+
+  @override
+  String get libraryBookBasics => 'The basic symbols';
+
+  @override
+  String get libraryBookMixing => 'Mixing symbols';
+
+  @override
+  String get libraryBookSymbols => 'All the symbols';
+
+  @override
+  String get libraryBookQuiz => 'Color mixing game';
+
+  @override
+  String get libraryRead => 'Read aloud';
+
+  @override
+  String get libraryStopReading => 'Stop reading';
+
+  @override
+  String libraryNextBook(String title) {
+    return 'Next book: $title';
+  }
+
+  @override
+  String get libraryIntroWhat =>
+      'ColorSym is a set of symbols that stand for colors. Each color has its own shape, so knowing the shape tells you the color without having to tell colors apart by eye.';
+
+  @override
+  String get libraryIntroWhyTitle => 'How it helps';
+
+  @override
+  String get libraryIntroWhy =>
+      'Some colors look very alike to people who see color differently, such as red and green. With a symbol beside them, they are easy to tell apart.';
+
+  @override
+  String get libraryIntroAppTitle => 'Where you will see it';
+
+  @override
+  String get libraryIntroApp =>
+      'Whenever the app names a color, its symbol sits in front of it, like this.';
+
+  @override
+  String get libraryCreditTitle => 'Who made it';
+
+  @override
+  String get libraryBasicsLead =>
+      'Learn these 3 shapes first. Other colors are made by combining them.';
+
+  @override
+  String get libraryNeutralTitle => 'White and black';
+
+  @override
+  String get libraryNeutralLead => 'These two have their own large circle.';
+
+  @override
+  String get libraryMixingLead =>
+      'Mix the colors and you combine their shapes. Red is a dot and yellow is a line, so orange has both a dot and a line.';
+
+  @override
+  String libraryMixSpoken(String parts, String result) {
+    return '$parts makes $result';
+  }
+
+  @override
+  String get librarySymbolsLead =>
+      'All 11 symbols. Light and dark shades of a color share one symbol, and the name beside it tells you the shade.';
+
+  @override
+  String get librarySameSymbol => 'Other colors with this symbol';
+
+  @override
+  String get symShapeR => 'One solid dot';
+
+  @override
+  String get symShapeY => 'One horizontal line';
+
+  @override
+  String get symShapeB => 'A point facing up, like a roof';
+
+  @override
+  String get symShapeW => 'A large hollow circle';
+
+  @override
+  String get symShapeK => 'A large solid circle with a slanted line';
+
+  @override
+  String get symShapeO => 'A dot above a line';
+
+  @override
+  String get symShapeG => 'A roof above a line';
+
+  @override
+  String get symShapeV => 'A roof above a dot';
+
+  @override
+  String get symShapeN => 'A roof, a dot and a line, all three shapes';
+
+  @override
+  String get symShapeP => 'A dot inside a hollow circle';
+
+  @override
+  String get symShapeA => 'A hollow circle with a slanted line';
+
+  @override
+  String libraryQuizProgress(int number, int total) {
+    return 'Question $number of $total';
+  }
+
+  @override
+  String get libraryQuizQuestion => 'What color do they make?';
+
+  @override
+  String get libraryQuizRight => 'That\'s it!';
+
+  @override
+  String get libraryQuizWrong =>
+      'Not quite. Look at the shapes being combined and try again.';
+
+  @override
+  String get libraryQuizNext => 'Next';
+
+  @override
+  String get libraryQuizDone => 'All done, well played!';
+
+  @override
+  String libraryQuizScore(int right, int total) {
+    return 'Right on the first try: $right of $total';
+  }
+
+  @override
+  String get libraryQuizAgain => 'Play again';
 }

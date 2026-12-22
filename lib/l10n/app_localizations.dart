@@ -3814,6 +3814,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can find that on the {feature} page.'**
   String chatGuideOther(String feature);
+
+  /// No description provided for @screenLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Color library'**
+  String get screenLibrary;
+
+  /// No description provided for @subtitleLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn the ColorSym symbols'**
+  String get subtitleLibrary;
+
+  /// No description provided for @chatGuideLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'The library has short books on reading ColorSym color symbols. Start with just 3, then mix them for the rest. There is a small game too.'**
+  String get chatGuideLibrary;
+
+  /// No description provided for @dashboardGroupLearn.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn'**
+  String get dashboardGroupLearn;
+
+  /// No description provided for @libraryWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Make yourself comfortable and pick any book. They are all short.'**
+  String get libraryWelcome;
+
+  /// No description provided for @libraryBookNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Book {number}'**
+  String libraryBookNumber(int number);
+
+  /// No description provided for @libraryBookIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'What is ColorSym?'**
+  String get libraryBookIntro;
+
+  /// No description provided for @libraryBookBasics.
+  ///
+  /// In en, this message translates to:
+  /// **'The basic symbols'**
+  String get libraryBookBasics;
+
+  /// No description provided for @libraryBookMixing.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixing symbols'**
+  String get libraryBookMixing;
+
+  /// No description provided for @libraryBookSymbols.
+  ///
+  /// In en, this message translates to:
+  /// **'All the symbols'**
+  String get libraryBookSymbols;
+
+  /// No description provided for @libraryBookQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Color mixing game'**
+  String get libraryBookQuiz;
+
+  /// No description provided for @libraryRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read aloud'**
+  String get libraryRead;
+
+  /// No description provided for @libraryStopReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop reading'**
+  String get libraryStopReading;
+
+  /// No description provided for @libraryNextBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Next book: {title}'**
+  String libraryNextBook(String title);
+
+  /// No description provided for @libraryIntroWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'ColorSym is a set of symbols that stand for colors. Each color has its own shape, so knowing the shape tells you the color without having to tell colors apart by eye.'**
+  String get libraryIntroWhat;
+
+  /// No description provided for @libraryIntroWhyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How it helps'**
+  String get libraryIntroWhyTitle;
+
+  /// No description provided for @libraryIntroWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Some colors look very alike to people who see color differently, such as red and green. With a symbol beside them, they are easy to tell apart.'**
+  String get libraryIntroWhy;
+
+  /// No description provided for @libraryIntroAppTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where you will see it'**
+  String get libraryIntroAppTitle;
+
+  /// No description provided for @libraryIntroApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Whenever the app names a color, its symbol sits in front of it, like this.'**
+  String get libraryIntroApp;
+
+  /// No description provided for @libraryCreditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who made it'**
+  String get libraryCreditTitle;
+
+  /// No description provided for @libraryBasicsLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn these 3 shapes first. Other colors are made by combining them.'**
+  String get libraryBasicsLead;
+
+  /// No description provided for @libraryNeutralTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'White and black'**
+  String get libraryNeutralTitle;
+
+  /// No description provided for @libraryNeutralLead.
+  ///
+  /// In en, this message translates to:
+  /// **'These two have their own large circle.'**
+  String get libraryNeutralLead;
+
+  /// No description provided for @libraryMixingLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mix the colors and you combine their shapes. Red is a dot and yellow is a line, so orange has both a dot and a line.'**
+  String get libraryMixingLead;
+
+  /// No description provided for @libraryMixSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'{parts} makes {result}'**
+  String libraryMixSpoken(String parts, String result);
+
+  /// No description provided for @librarySymbolsLead.
+  ///
+  /// In en, this message translates to:
+  /// **'All 11 symbols. Light and dark shades of a color share one symbol, and the name beside it tells you the shade.'**
+  String get librarySymbolsLead;
+
+  /// No description provided for @librarySameSymbol.
+  ///
+  /// In en, this message translates to:
+  /// **'Other colors with this symbol'**
+  String get librarySameSymbol;
+
+  /// No description provided for @symShapeR.
+  ///
+  /// In en, this message translates to:
+  /// **'One solid dot'**
+  String get symShapeR;
+
+  /// No description provided for @symShapeY.
+  ///
+  /// In en, this message translates to:
+  /// **'One horizontal line'**
+  String get symShapeY;
+
+  /// No description provided for @symShapeB.
+  ///
+  /// In en, this message translates to:
+  /// **'A point facing up, like a roof'**
+  String get symShapeB;
+
+  /// No description provided for @symShapeW.
+  ///
+  /// In en, this message translates to:
+  /// **'A large hollow circle'**
+  String get symShapeW;
+
+  /// No description provided for @symShapeK.
+  ///
+  /// In en, this message translates to:
+  /// **'A large solid circle with a slanted line'**
+  String get symShapeK;
+
+  /// No description provided for @symShapeO.
+  ///
+  /// In en, this message translates to:
+  /// **'A dot above a line'**
+  String get symShapeO;
+
+  /// No description provided for @symShapeG.
+  ///
+  /// In en, this message translates to:
+  /// **'A roof above a line'**
+  String get symShapeG;
+
+  /// No description provided for @symShapeV.
+  ///
+  /// In en, this message translates to:
+  /// **'A roof above a dot'**
+  String get symShapeV;
+
+  /// No description provided for @symShapeN.
+  ///
+  /// In en, this message translates to:
+  /// **'A roof, a dot and a line, all three shapes'**
+  String get symShapeN;
+
+  /// No description provided for @symShapeP.
+  ///
+  /// In en, this message translates to:
+  /// **'A dot inside a hollow circle'**
+  String get symShapeP;
+
+  /// No description provided for @symShapeA.
+  ///
+  /// In en, this message translates to:
+  /// **'A hollow circle with a slanted line'**
+  String get symShapeA;
+
+  /// No description provided for @libraryQuizProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {number} of {total}'**
+  String libraryQuizProgress(int number, int total);
+
+  /// No description provided for @libraryQuizQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What color do they make?'**
+  String get libraryQuizQuestion;
+
+  /// No description provided for @libraryQuizRight.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s it!'**
+  String get libraryQuizRight;
+
+  /// No description provided for @libraryQuizWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Not quite. Look at the shapes being combined and try again.'**
+  String get libraryQuizWrong;
+
+  /// No description provided for @libraryQuizNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get libraryQuizNext;
+
+  /// No description provided for @libraryQuizDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All done, well played!'**
+  String get libraryQuizDone;
+
+  /// No description provided for @libraryQuizScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Right on the first try: {right} of {total}'**
+  String libraryQuizScore(int right, int total);
+
+  /// No description provided for @libraryQuizAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Play again'**
+  String get libraryQuizAgain;
 }
 
 class _AppLocalizationsDelegate

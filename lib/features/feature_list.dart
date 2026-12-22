@@ -5,6 +5,7 @@ import 'dev/theme_preview_module.dart';
 import 'fashion/fashion_module.dart';
 import 'food/food_module.dart';
 import 'history/history_module.dart';
+import 'library/library_module.dart';
 import 'screening/screening_module.dart';
 import 'settings/about_module.dart';
 import 'settings/privacy_module.dart';
@@ -27,6 +28,7 @@ const List<FeatureModule> featureModules = [
   HistoryModule(), //            Screen 09
   VisionProfileModule(), //      Screen 03
   ScreeningModule(), //          Screen 02
+  LibraryModule(), //            ห้องสมุด: เรียนรู้สัญลักษณ์ ColorSym
   ChatModule(), //               แชทกับน้องหมึก
   SettingsModule(), //           Screen 10
   PrivacyModule(), //            นโยบายข้อมูล

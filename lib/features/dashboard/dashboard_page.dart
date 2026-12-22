@@ -77,14 +77,16 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
 
     const daily = {FeatureGroup.dailyLife};
     const mine = {FeatureGroup.history, FeatureGroup.vision};
+    const learn = {FeatureGroup.learning};
     final groups = [
       (l10n.dashboardGroupDaily, registry.dashboardIn(daily)),
       (l10n.dashboardGroupMine, registry.dashboardIn(mine)),
+      (l10n.dashboardGroupLearn, registry.dashboardIn(learn)),
       // ที่เหลือทั้งหมด: ฟีเจอร์ใหม่หมวดอื่นจึงไม่หายไปจากหน้าหลัก
       (
         l10n.dashboardGroupApp,
         registry.dashboardModules
-            .where((m) => !daily.contains(m.group) && !mine.contains(m.group))
+            .where((m) => ![...daily, ...mine, ...learn].contains(m.group))
             .toList(),
       ),
     ];

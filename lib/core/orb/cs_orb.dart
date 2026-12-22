@@ -306,14 +306,17 @@ class _CsOrbState extends ConsumerState<CsOrb> {
             height: 14,
             child: CustomPaint(
               key: const Key('orbSpectrum'),
-              painter: _SpectrumPainter(
-                levels: state == OrbState.listening && _reduceMotion
-                    ? List.filled(_levels.length, 0.5)
-                    : List.of(_levels),
-                active: state == OrbState.listening,
-                color: t.accent,
-                idleColor: t.border,
-              ),
+              // แสดงเฉพาะตอนฟัง ตอนอื่นใต้ตัวว่างไว้ น้องหมึกจึงดูลอย
+              painter: state == OrbState.listening
+                  ? _SpectrumPainter(
+                      levels: _reduceMotion
+                          ? List.filled(_levels.length, 0.5)
+                          : List.of(_levels),
+                      active: true,
+                      color: t.accent,
+                      idleColor: t.border,
+                    )
+                  : null,
             ),
           ),
         ),

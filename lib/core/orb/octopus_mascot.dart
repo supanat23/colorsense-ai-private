@@ -196,8 +196,10 @@ class OctopusPainter extends CustomPainter {
     final bob = switch (state) {
       OrbState.offline || OrbState.error => 0.0,
       OrbState.listening => -1.5 * math.sin(phase) - 2 * level,
-      _ => -2.5 * math.sin(phase),
+      // ลอยเหนือเงาเสมอ แม้ช่วงที่หยุดขยับ
+      _ => -3 - 3 * math.sin(phase),
     };
+    _shadow(canvas, bob);
     final shake = state == OrbState.error
         ? math.sin(progress * math.pi * 6) * 5 * (1 - progress)
         : 0.0;
@@ -277,6 +279,19 @@ class OctopusPainter extends CustomPainter {
     _face(canvas, line);
     _extras(canvas, line, phase);
     canvas.restore();
+  }
+
+  /// เงาบนพื้น ยิ่งลอยสูงยิ่งเล็กและจาง ช่วยให้เห็นว่าตัวลอยอยู่
+  void _shadow(Canvas canvas, double bob) {
+    final lift = (-bob / 6).clamp(0.0, 1.0);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: const Offset(50, 96),
+        width: 62 - 14 * lift,
+        height: 7 - 2 * lift,
+      ),
+      Paint()..color = MascotPalette.ink.withValues(alpha: 0.32 - 0.12 * lift),
+    );
   }
 
   void _face(Canvas canvas, Paint Function(Color, double) line) {
