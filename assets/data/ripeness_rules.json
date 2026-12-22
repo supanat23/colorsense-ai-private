@@ -46,25 +46,6 @@
       "note_en": "A few dark spots are normal on ripe bananas. If the peel is mostly black, or the flesh is mushy or smells fermented, don't eat it."
     },
     {
-      "id": "avocado",
-      "kind": "fruit",
-      "name_th": "อะโวคาโด",
-      "name_en": "Avocado",
-      "aim": 0.5,
-      "min_coverage": 0.5,
-      "classes": [
-        {"id": "dark", "ref": "dark_purple", "match": [{"v_max": 0.28}, {"hue": [250, 360], "v_max": 0.45}, {"hue": [0, 30], "s_min": 0.2, "v_max": 0.4}]},
-        {"id": "green", "ref": "green", "match": [{"hue": [60, 170], "s_min": 0.2, "v_min": 0.28}]}
-      ],
-      "rules": [
-        {"stage": "unripe", "min": {"green": 0.6}},
-        {"stage": "ripening", "min": {"green": 0.25}},
-        {"stage": "ripe", "min": {"dark": 0.6}}
-      ],
-      "note_th": "ใช้ได้กับพันธุ์ที่ผิวเปลี่ยนเป็นสีเข้มเมื่อสุก (เช่น Hass) สีบอกความสุกมากเกินไม่ได้ ให้กดเบา ๆ ถ้ายุบลึกหรือเนื้อมีเส้นดำ ไม่ควรรับประทาน",
-      "note_en": "Works for varieties whose skin darkens when ripe (such as Hass). Color can't show overripeness; press gently, and avoid fruit that dents deeply or has dark streaks inside."
-    },
-    {
       "id": "pork",
       "kind": "meat",
       "name_th": "เนื้อหมู",

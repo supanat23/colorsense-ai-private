@@ -96,57 +96,61 @@ const blue = (r: 0x1E, g: 0x40, b: 0xC8, withPhoto: false);
 const darkRedWithPhoto = (r: 0x8B, g: 0x1A, b: 0x1A, withPhoto: true);
 
 void main() {
-  testWidgets('ประวัติมะละกอที่บันทึกไว้ก่อนเอาออก ยังเปิดดูได้ไม่พัง', (
-    tester,
-  ) async {
-    usePhoneView(tester);
-    late AppDatabase db;
-    late HistoryImageStore images;
-    await tester.runAsync(() async {
-      db = await makeTestDatabase();
-      images = makeTestImageStore();
-      await AnalysisHistoryRepository(db, images).saveFoodAnalysis(
-        analyzeRgb(240, 130, 40),
-        foodType: 'papaya',
-        stage: 'ripe',
-        confidence: 0.8,
-        explanation: '{}',
-        summaryTh: 'มะละกอ: สุกพอดี',
-        summaryEn: 'Papaya: Ripe',
-        saveImage: false,
-        at: DateTime(2026, 12, 17, 9),
+  // ชนิดอาหารที่เอาออกจากแอปแล้ว: ประวัติเก่ายังเปิดได้ ลิงก์เก่ากลับหน้าเลือกชนิด
+  for (final (id, th, en) in [
+    ('papaya', 'มะละกอ', 'Papaya'),
+    ('avocado', 'อะโวคาโด', 'Avocado'),
+  ]) {
+    testWidgets('ประวัติ$thที่บันทึกไว้ก่อนเอาออก ยังเปิดดูได้ไม่พัง', (
+      tester,
+    ) async {
+      usePhoneView(tester);
+      late AppDatabase db;
+      late HistoryImageStore images;
+      await tester.runAsync(() async {
+        db = await makeTestDatabase();
+        images = makeTestImageStore();
+        await AnalysisHistoryRepository(db, images).saveFoodAnalysis(
+          analyzeRgb(240, 130, 40),
+          foodType: id,
+          stage: 'ripe',
+          confidence: 0.8,
+          explanation: '{}',
+          summaryTh: '$th: สุกพอดี',
+          summaryEn: '$en: Ripe',
+          saveImage: false,
+          at: DateTime(2026, 12, 17, 9),
+        );
+      });
+      final c = await makeContainer(
+        prefs: {'settings.language': 'th'},
+        database: db,
+        images: images,
       );
+      addTearDown(c.dispose);
+      await tester.pumpWidget(buildApp(c));
+      await tester.pumpAndSettle();
+      c.read(appRouterProvider).push('/history');
+      await settle(tester, rounds: 20);
+      expect(tester.takeException(), isNull);
+      // รายการเดิมยังแสดง (ประวัติแสดงสีที่วัดได้ ไม่ต้องหาชนิดอาหารจากกฎ)
+      expect(find.byType(ColorNameLabel), findsOneWidget);
+      expect(find.byKey(const Key('historyEmpty')), findsNothing);
     });
-    final c = await makeContainer(
-      prefs: {'settings.language': 'th'},
-      database: db,
-      images: images,
-    );
-    addTearDown(c.dispose);
-    await tester.pumpWidget(buildApp(c));
-    await tester.pumpAndSettle();
-    c.read(appRouterProvider).push('/history');
-    await settle(tester, rounds: 20);
-    expect(tester.takeException(), isNull);
-    // รายการเดิมยังแสดง (ประวัติแสดงสีที่วัดได้ ไม่ต้องหาชนิดอาหารจากกฎ)
-    expect(find.byType(ColorNameLabel), findsOneWidget);
-    expect(find.byKey(const Key('historyEmpty')), findsNothing);
-  });
 
-  testWidgets('ลิงก์เก่า /food/papaya กลับไปหน้าเลือกชนิดอาหาร', (
-    tester,
-  ) async {
-    usePhoneView(tester);
-    final c = await makeContainer(prefs: {'settings.language': 'th'});
-    addTearDown(c.dispose);
-    await tester.pumpWidget(buildApp(c));
-    await tester.pumpAndSettle();
-    c.read(appRouterProvider).push('/food/papaya');
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    expect(find.byKey(const Key('foodType_mango')), findsOneWidget);
-    expect(find.byKey(const Key('foodType_papaya')), findsNothing);
-  });
+    testWidgets('ลิงก์เก่า /food/$id กลับไปหน้าเลือกชนิดอาหาร', (tester) async {
+      usePhoneView(tester);
+      final c = await makeContainer(prefs: {'settings.language': 'th'});
+      addTearDown(c.dispose);
+      await tester.pumpWidget(buildApp(c));
+      await tester.pumpAndSettle();
+      c.read(appRouterProvider).push('/food/$id');
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const Key('foodType_mango')), findsOneWidget);
+      expect(find.byKey(Key('foodType_$id')), findsNothing);
+    });
+  }
 
   testWidgets('ยังไม่มีประวัติ: แสดงข้อความแนะนำ', (tester) async {
     await openHistory(tester);

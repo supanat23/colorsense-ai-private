@@ -681,10 +681,12 @@ void main() {
         ),
         findsOneWidget,
       );
-      for (final id in ['mango', 'banana', 'avocado', 'pork']) {
+      for (final id in ['mango', 'banana', 'pork']) {
         expect(find.byKey(Key('foodType_$id')), findsOneWidget);
       }
       expect(find.byKey(const Key('foodType_papaya')), findsNothing);
+      expect(find.byKey(const Key('foodType_avocado')), findsNothing);
+      expect(find.text('อะโวคาโด'), findsNothing);
       expect(find.text('มะละกอ'), findsNothing);
       expect(find.text('กล้วย'), findsOneWidget);
       await tester.tap(find.byKey(const Key('foodType_banana')));

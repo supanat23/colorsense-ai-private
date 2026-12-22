@@ -22,6 +22,5 @@ IconData stageIcon(RipenessStage s) => switch (s) {
 IconData foodIcon(FoodType f) => switch (f.id) {
   'pork' => Icons.set_meal_outlined,
   'banana' => Icons.spa_outlined,
-  'avocado' => Icons.egg_outlined,
   _ => Icons.apple,
 };
