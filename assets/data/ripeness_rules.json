@@ -46,28 +46,6 @@
       "note_en": "A few dark spots are normal on ripe bananas. If the peel is mostly black, or the flesh is mushy or smells fermented, don't eat it."
     },
     {
-      "id": "papaya",
-      "kind": "fruit",
-      "name_th": "มะละกอ",
-      "name_en": "Papaya",
-      "aim": 0.5,
-      "min_coverage": 0.5,
-      "classes": [
-        {"id": "dark", "ref": "dark_brown", "match": [{"v_max": 0.3}, {"hue": [5, 35], "s_min": 0.3, "v_max": 0.45}]},
-        {"id": "green", "ref": "green", "match": [{"hue": [68, 170], "s_min": 0.2, "v_min": 0.2}]},
-        {"id": "yellow", "ref": "yellow", "match": [{"hue": [42, 68], "s_min": 0.3, "v_min": 0.45}]},
-        {"id": "orange", "ref": "orange", "match": [{"hue": [12, 42], "s_min": 0.35, "v_min": 0.5}]}
-      ],
-      "rules": [
-        {"stage": "overripe", "min": {"dark": 0.2}},
-        {"stage": "unripe", "min": {"green": 0.7}},
-        {"stage": "ripening", "min": {"green": 0.25}},
-        {"stage": "ripe", "min": {"yellow+orange": 0.5}}
-      ],
-      "note_th": "มะละกอสุกกดแล้วนิ่มเล็กน้อย ถ้ามีรอยช้ำนิ่มเป็นวงหรือมีเชื้อราไม่ควรรับประทาน",
-      "note_en": "A ripe papaya gives slightly when pressed. Soft bruised patches or mould mean don't eat it."
-    },
-    {
       "id": "avocado",
       "kind": "fruit",
       "name_th": "อะโวคาโด",

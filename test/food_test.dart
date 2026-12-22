@@ -26,28 +26,30 @@ void main() {
   const grey = [128, 128, 128];
 
   group('ripeness_rules.json', () {
-    test('มี 5 ชนิดตามลำดับ และอ้างอิงสี/กลุ่มสีที่มีอยู่จริง', () {
-      expect(rules.foods.map((f) => f.id), [
-        'mango',
-        'banana',
-        'papaya',
-        'avocado',
-        'pork',
-      ]);
-      expect(food('pork').kind, FoodKind.meat);
-      for (final f in rules.foods.where((f) => f.kind == FoodKind.fruit)) {
-        final ids = f.classes.map((c) => c.id).toSet();
-        for (final c in f.classes) {
-          expect(refs.map((r) => r.id), contains(c.refId), reason: f.id);
-        }
-        expect(f.rules, isNotEmpty, reason: f.id);
-        for (final r in f.rules) {
-          for (final key in [...r.min.keys, ...r.max.keys]) {
-            expect(ids, containsAll(key.split('+')), reason: '${f.id} $key');
+    test(
+      'มี 4 ชนิดตามลำดับ (เอามะละกอออกแล้ว) และอ้างอิงสี/กลุ่มสีที่มีอยู่จริง',
+      () {
+        expect(rules.foods.map((f) => f.id), [
+          'mango',
+          'banana',
+          'avocado',
+          'pork',
+        ]);
+        expect(food('pork').kind, FoodKind.meat);
+        for (final f in rules.foods.where((f) => f.kind == FoodKind.fruit)) {
+          final ids = f.classes.map((c) => c.id).toSet();
+          for (final c in f.classes) {
+            expect(refs.map((r) => r.id), contains(c.refId), reason: f.id);
+          }
+          expect(f.rules, isNotEmpty, reason: f.id);
+          for (final r in f.rules) {
+            for (final key in [...r.min.keys, ...r.max.keys]) {
+              expect(ids, containsAll(key.split('+')), reason: '${f.id} $key');
+            }
           }
         }
-      }
-    });
+      },
+    );
   });
 
   group('กฎความสุก (ภาพสังเคราะห์)', () {
@@ -80,17 +82,8 @@ void main() {
       );
     });
 
-    test('มะละกอ: เขียว / เริ่มเหลือง / ส้ม / มีรอยช้ำ', () {
-      expect(stageOf('papaya', [(green, 1)]), RipenessStage.unripe);
-      expect(
-        stageOf('papaya', [(green, 0.4), (yellow, 0.6)]),
-        RipenessStage.ripening,
-      );
-      expect(stageOf('papaya', [(orange, 1)]), RipenessStage.ripe);
-      expect(
-        stageOf('papaya', [(orange, 0.7), (dark, 0.3)]),
-        RipenessStage.overripe,
-      );
+    test('ไม่มีมะละกอในรายการแล้ว', () {
+      expect(rules.byId('papaya'), isNull);
     });
 
     test('อะโวคาโด: เขียว = ยังไม่สุก, ผิวเข้ม = สุก', () {
