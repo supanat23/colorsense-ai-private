@@ -16,10 +16,13 @@ class ScreeningModule extends FeatureModule {
   String title(AppLocalizations l10n) => l10n.screenScreening;
 
   @override
-  IconData get icon => Icons.remove_red_eye_outlined;
+  String? chatGuide(AppLocalizations l10n) => l10n.chatGuideScreening;
 
   @override
-  FeatureGroup get group => FeatureGroup.learning;
+  IconData get icon => Icons.pin_outlined;
+
+  @override
+  FeatureGroup get group => FeatureGroup.vision;
 
   @override
   String get location => '/screening';
@@ -51,7 +54,7 @@ class ScreeningModule extends FeatureModule {
   ];
 
   @override
-  bool get showOnDashboard => false;
+  bool get showOnDashboard => true;
 
   /// แบบคัดกรองต้องไม่มีสิ่งรบกวนบนจอ
   @override

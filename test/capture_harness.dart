@@ -350,3 +350,15 @@ class FakeMangoModel implements TmClassifier {
   @override
   void close() {}
 }
+
+/// เปิดสไลเดอร์ซูมละเอียด (ซ่อนไว้หลังปุ่มระดับซูม)
+Future<void> openZoomSlider(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('zoomSliderToggle')));
+  await tester.pumpAndSettle();
+}
+
+/// เปิดตัวเลือกขนาดกรอบวัดสีจากแถบเครื่องมือด้านบน
+Future<void> openSampleSizes(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('sampleSizeButton')));
+  await tester.pumpAndSettle();
+}

@@ -1,4 +1,5 @@
 import '../core/navigation/feature_module.dart';
+import 'chat/chat_module.dart';
 import 'dashboard/dashboard_module.dart';
 import 'dev/theme_preview_module.dart';
 import 'fashion/fashion_module.dart';
@@ -24,11 +25,12 @@ const List<FeatureModule> featureModules = [
   FashionModule(), //            Screen 07
   TrafficModule(), //            Screen 08
   HistoryModule(), //            Screen 09
+  VisionProfileModule(), //      Screen 03
+  ScreeningModule(), //          Screen 02
+  ChatModule(), //               แชทกับน้องหมึก
   SettingsModule(), //           Screen 10
   PrivacyModule(), //            นโยบายข้อมูล
   AboutModule(), //              เกี่ยวกับแอป / แหล่งที่มา ColorSym
   WelcomeModule(), //            Screen 01
-  ScreeningModule(), //          Screen 02
-  VisionProfileModule(), //      Screen 03
   ThemePreviewModule(), //       หน้าทดสอบธีม (ชั่วคราว)
 ];

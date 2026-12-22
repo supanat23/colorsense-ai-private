@@ -231,6 +231,7 @@ void main() {
       await tester.pumpAndSettle();
       c.read(appRouterProvider).push('/settings');
       await tester.pumpAndSettle();
+      await openExperimental(tester);
 
       final sw = find.byKey(const Key('mangoRipenessModelSwitch'));
       await tester.scrollUntilVisible(

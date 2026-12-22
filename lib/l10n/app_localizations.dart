@@ -110,37 +110,37 @@ abstract class AppLocalizations {
   /// No description provided for @visionProfileLabel.
   ///
   /// In en, this message translates to:
-  /// **'Vision profile'**
+  /// **'My colors'**
   String get visionProfileLabel;
 
   /// No description provided for @profileNormal.
   ///
   /// In en, this message translates to:
-  /// **'Normal vision'**
+  /// **'Standard colors'**
   String get profileNormal;
 
   /// No description provided for @profileProtanopia.
   ///
   /// In en, this message translates to:
-  /// **'Protanopia (red-weak)'**
+  /// **'Red is hard to see (Protanopia)'**
   String get profileProtanopia;
 
   /// No description provided for @profileDeuteranopia.
   ///
   /// In en, this message translates to:
-  /// **'Deuteranopia (green-weak)'**
+  /// **'Green is hard to see (Deuteranopia)'**
   String get profileDeuteranopia;
 
   /// No description provided for @profileTritanopia.
   ///
   /// In en, this message translates to:
-  /// **'Tritanopia (blue-weak)'**
+  /// **'Blue is hard to see (Tritanopia)'**
   String get profileTritanopia;
 
   /// No description provided for @profileMonochromacy.
   ///
   /// In en, this message translates to:
-  /// **'Monochromacy (no color)'**
+  /// **'I see mostly grays (Monochromacy)'**
   String get profileMonochromacy;
 
   /// No description provided for @darkModeLabel.
@@ -296,13 +296,13 @@ abstract class AppLocalizations {
   /// No description provided for @screenScreening.
   ///
   /// In en, this message translates to:
-  /// **'Vision screening'**
+  /// **'Find the number'**
   String get screenScreening;
 
   /// No description provided for @screenVisionProfile.
   ///
   /// In en, this message translates to:
-  /// **'Vision profile'**
+  /// **'My colors'**
   String get screenVisionProfile;
 
   /// No description provided for @screenDashboard.
@@ -320,7 +320,7 @@ abstract class AppLocalizations {
   /// No description provided for @screenFood.
   ///
   /// In en, this message translates to:
-  /// **'Food ripeness & freshness'**
+  /// **'Is it ripe?'**
   String get screenFood;
 
   /// No description provided for @screenFashion.
@@ -332,7 +332,7 @@ abstract class AppLocalizations {
   /// No description provided for @screenTraffic.
   ///
   /// In en, this message translates to:
-  /// **'Traffic light assistant'**
+  /// **'Traffic light helper'**
   String get screenTraffic;
 
   /// No description provided for @screenHistory.
@@ -350,37 +350,37 @@ abstract class AppLocalizations {
   /// No description provided for @subtitleAnalyze.
   ///
   /// In en, this message translates to:
-  /// **'Take or pick a photo to name its colors'**
+  /// **'Point the camera and know the color'**
   String get subtitleAnalyze;
 
   /// No description provided for @subtitleFood.
   ///
   /// In en, this message translates to:
-  /// **'Check fruit ripeness from its color'**
+  /// **'See if fruit is ripe and how meat looks'**
   String get subtitleFood;
 
   /// No description provided for @subtitleFashion.
   ///
   /// In en, this message translates to:
-  /// **'Find colors that go together'**
+  /// **'Which colors look good together'**
   String get subtitleFashion;
 
   /// No description provided for @subtitleTraffic.
   ///
   /// In en, this message translates to:
-  /// **'Help reading traffic light colors'**
+  /// **'Tells you which light is on'**
   String get subtitleTraffic;
 
   /// No description provided for @subtitleHistory.
   ///
   /// In en, this message translates to:
-  /// **'Saved results'**
+  /// **'Colors and results you saved'**
   String get subtitleHistory;
 
   /// No description provided for @subtitleSettings.
   ///
   /// In en, this message translates to:
-  /// **'Language, display, sound and privacy'**
+  /// **'Language, text size, voice, privacy'**
   String get subtitleSettings;
 
   /// No description provided for @dashboardMainMenu.
@@ -392,7 +392,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardMoreMenu.
   ///
   /// In en, this message translates to:
-  /// **'More'**
+  /// **'App info and more'**
   String get dashboardMoreMenu;
 
   /// No description provided for @dashboardCurrentProfile.
@@ -410,7 +410,7 @@ abstract class AppLocalizations {
   /// No description provided for @disclaimerScreening.
   ///
   /// In en, this message translates to:
-  /// **'This is a basic screening only. It is not a medical diagnosis.'**
+  /// **'This only helps you pick colors. It is a basic screening, not a medical diagnosis.'**
   String get disclaimerScreening;
 
   /// No description provided for @disclaimerFood.
@@ -464,25 +464,25 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeScreeningTitle.
   ///
   /// In en, this message translates to:
-  /// **'Try a quick vision screening?'**
+  /// **'Let\'s find the colors that feel best for you'**
   String get welcomeScreeningTitle;
 
   /// No description provided for @welcomeScreeningBody.
   ///
   /// In en, this message translates to:
-  /// **'A short test can suggest which color profile may suit you. You can skip it and choose a profile yourself.'**
+  /// **'Everyone\'s eyes see color in their own way. Play a short find-the-number game and the app will suggest colors that may suit you, or just pick them yourself.'**
   String get welcomeScreeningBody;
 
   /// No description provided for @welcomeDoScreening.
   ///
   /// In en, this message translates to:
-  /// **'Take the screening'**
+  /// **'Let\'s play'**
   String get welcomeDoScreening;
 
   /// No description provided for @welcomeSkipScreening.
   ///
   /// In en, this message translates to:
-  /// **'Skip and choose a profile'**
+  /// **'Not now, I\'ll pick my colors'**
   String get welcomeSkipScreening;
 
   /// No description provided for @onboardingToProfile.
@@ -500,7 +500,7 @@ abstract class AppLocalizations {
   /// No description provided for @visionProfileIntro.
   ///
   /// In en, this message translates to:
-  /// **'Choose the color set that is easiest for you to see. The whole app changes right away, and you can change it later.'**
+  /// **'Tap the one that fits you best. You can change it any time.'**
   String get visionProfileIntro;
 
   /// No description provided for @visionProfilePreviewDark.
@@ -512,31 +512,31 @@ abstract class AppLocalizations {
   /// No description provided for @profileNormalDesc.
   ///
   /// In en, this message translates to:
-  /// **'Standard colors for typical color vision.'**
+  /// **'I can tell most colors apart'**
   String get profileNormalDesc;
 
   /// No description provided for @profileProtanopiaDesc.
   ///
   /// In en, this message translates to:
-  /// **'Red looks dark or similar to green. Uses blue and orange instead of red and green.'**
+  /// **'Red looks dark, or a bit like green'**
   String get profileProtanopiaDesc;
 
   /// No description provided for @profileDeuteranopiaDesc.
   ///
   /// In en, this message translates to:
-  /// **'Green and red look alike. Uses blue and orange instead of red and green.'**
+  /// **'Green and red look alike'**
   String get profileDeuteranopiaDesc;
 
   /// No description provided for @profileTritanopiaDesc.
   ///
   /// In en, this message translates to:
-  /// **'Blue and yellow look alike. Uses pink-red and teal instead.'**
+  /// **'Blue and green, or yellow and pink, look alike'**
   String get profileTritanopiaDesc;
 
   /// No description provided for @profileMonochromacyDesc.
   ///
   /// In en, this message translates to:
-  /// **'Little or no color seen. Uses shades of gray, shapes and icons.'**
+  /// **'I see very little color, or only white, gray and black'**
   String get profileMonochromacyDesc;
 
   /// No description provided for @inUse.
@@ -848,31 +848,31 @@ abstract class AppLocalizations {
   /// No description provided for @speakResult.
   ///
   /// In en, this message translates to:
-  /// **'{name}, {level} confidence'**
+  /// **'This is {name}. {level}'**
   String speakResult(String name, String level);
 
   /// No description provided for @speakResultNear.
   ///
   /// In en, this message translates to:
-  /// **'Close to {name}, {level} confidence'**
+  /// **'This looks close to {name}. {level}'**
   String speakResultNear(String name, String level);
 
   /// No description provided for @confidenceWordHigh.
   ///
   /// In en, this message translates to:
-  /// **'high'**
+  /// **'I\'m pretty sure.'**
   String get confidenceWordHigh;
 
   /// No description provided for @confidenceWordMedium.
   ///
   /// In en, this message translates to:
-  /// **'medium'**
+  /// **'I think so.'**
   String get confidenceWordMedium;
 
   /// No description provided for @confidenceWordLow.
   ///
   /// In en, this message translates to:
-  /// **'low'**
+  /// **'But I\'m not too sure. Try again in better light.'**
   String get confidenceWordLow;
 
   /// No description provided for @resultSpeakAgain.
@@ -956,7 +956,7 @@ abstract class AppLocalizations {
   /// No description provided for @voiceListening.
   ///
   /// In en, this message translates to:
-  /// **'Listening… say a command'**
+  /// **'I\'m listening, go ahead'**
   String get voiceListening;
 
   /// No description provided for @voiceHeard.
@@ -968,7 +968,7 @@ abstract class AppLocalizations {
   /// No description provided for @voiceNotUnderstood.
   ///
   /// In en, this message translates to:
-  /// **'Sorry, I didn\'t understand that command.'**
+  /// **'Oops, I didn\'t catch that. Try saying it again.'**
   String get voiceNotUnderstood;
 
   /// No description provided for @voiceAvailableCommands.
@@ -980,7 +980,7 @@ abstract class AppLocalizations {
   /// No description provided for @voiceNoSpeech.
   ///
   /// In en, this message translates to:
-  /// **'No speech was heard. Try again.'**
+  /// **'I didn\'t hear anything. Try again.'**
   String get voiceNoSpeech;
 
   /// No description provided for @voiceUnavailable.
@@ -1004,37 +1004,37 @@ abstract class AppLocalizations {
   /// No description provided for @orbListening.
   ///
   /// In en, this message translates to:
-  /// **'Listening… say a command (tap the Orb to stop)'**
+  /// **'I\'m listening… go ahead (tap me to stop)'**
   String get orbListening;
 
   /// No description provided for @orbHeardNotUnderstood.
   ///
   /// In en, this message translates to:
-  /// **'Heard “{text}” but it doesn\'t match any command. Try saying: {examples}'**
+  /// **'I heard “{text}” but I\'m not sure what to do. Try something like: {examples}'**
   String orbHeardNotUnderstood(String text, String examples);
 
   /// No description provided for @orbVoiceNoSpeech.
   ///
   /// In en, this message translates to:
-  /// **'No speech was heard. Hold the Orb, wait for “Listening…”, then speak close to the microphone.'**
+  /// **'I didn\'t hear anything. Hold me, wait for “Listening…”, then speak close to the mic.'**
   String get orbVoiceNoSpeech;
 
   /// No description provided for @orbVoiceNoService.
   ///
   /// In en, this message translates to:
-  /// **'Voice commands are not available: this phone has no speech recognition service. Install or enable the Google app (Speech Recognition and Synthesis by Google), then try again.'**
+  /// **'This phone can\'t listen to speech yet. Install or turn on the Google app (Speech Recognition and Synthesis by Google), then try again.'**
   String get orbVoiceNoService;
 
   /// No description provided for @orbVoiceNoPermission.
   ///
   /// In en, this message translates to:
-  /// **'Voice commands are not available: microphone permission was not granted. Allow the microphone for ColorSense AI in your phone settings.'**
+  /// **'I can\'t use the microphone yet. Allow the microphone for ColorSense AI in your phone settings.'**
   String get orbVoiceNoPermission;
 
   /// No description provided for @orbVoiceNetwork.
   ///
   /// In en, this message translates to:
-  /// **'Speech recognition needs the internet on this phone. Check your connection, or download the offline speech language, then try again.'**
+  /// **'This phone needs the internet to understand speech. Check your connection, or download the language for offline use, then try again.'**
   String get orbVoiceNetwork;
 
   /// No description provided for @orbVoiceLanguageMissing.
@@ -1184,7 +1184,7 @@ abstract class AppLocalizations {
   /// No description provided for @screeningIntroTitle.
   ///
   /// In en, this message translates to:
-  /// **'Before you start'**
+  /// **'Quick setup'**
   String get screeningIntroTitle;
 
   /// No description provided for @screeningTipBrightness.
@@ -1214,7 +1214,7 @@ abstract class AppLocalizations {
   /// No description provided for @screeningTipAnswer.
   ///
   /// In en, this message translates to:
-  /// **'There are {count} plates. Each hides one digit. If you can\'t see a digit, tap \"Can\'t see\"'**
+  /// **'There are {count} pictures, each with one number. If you don\'t see one, just tap \"No number\". There are no wrong answers'**
   String screeningTipAnswer(int count);
 
   /// No description provided for @screeningAccuracyNote.
@@ -1232,31 +1232,31 @@ abstract class AppLocalizations {
   /// No description provided for @screeningSkip.
   ///
   /// In en, this message translates to:
-  /// **'Skip and choose a profile myself'**
+  /// **'Skip and pick my colors'**
   String get screeningSkip;
 
   /// No description provided for @screeningProgress.
   ///
   /// In en, this message translates to:
-  /// **'Plate {current} of {total}'**
+  /// **'Picture {current} of {total}'**
   String screeningProgress(int current, int total);
 
   /// No description provided for @screeningQuestion.
   ///
   /// In en, this message translates to:
-  /// **'Which digit do you see in the circle?'**
+  /// **'Which number do you see?'**
   String get screeningQuestion;
 
   /// No description provided for @screeningCantSee.
   ///
   /// In en, this message translates to:
-  /// **'Can\'t see'**
+  /// **'No number'**
   String get screeningCantSee;
 
   /// No description provided for @screeningPlateLabel.
   ///
   /// In en, this message translates to:
-  /// **'Colored dot test plate {current}'**
+  /// **'Colored dot picture {current}'**
   String screeningPlateLabel(int current);
 
   /// No description provided for @screeningAnswerLabel.
@@ -1268,79 +1268,79 @@ abstract class AppLocalizations {
   /// No description provided for @screeningResultTitle.
   ///
   /// In en, this message translates to:
-  /// **'Screening summary'**
+  /// **'Colors that may suit you'**
   String get screeningResultTitle;
 
   /// No description provided for @screeningScore.
   ///
   /// In en, this message translates to:
-  /// **'{correct} of {total} correct'**
+  /// **'You read {correct} of {total} numbers'**
   String screeningScore(int correct, int total);
 
   /// No description provided for @screeningOutcomeNone.
   ///
   /// In en, this message translates to:
-  /// **'No signs that you found the test colors hard to tell apart'**
+  /// **'You told these colors apart easily. The standard colors should work well'**
   String get screeningOutcomeNone;
 
   /// No description provided for @screeningOutcomeRedGreen.
   ///
   /// In en, this message translates to:
-  /// **'You may find reds and greens harder to tell apart than most people'**
+  /// **'Red and green may look close to each other for you. The app has colors that make them easier to tell apart'**
   String get screeningOutcomeRedGreen;
 
   /// No description provided for @screeningOutcomeRedGreenUnclear.
   ///
   /// In en, this message translates to:
-  /// **'The plates could not tell whether a Protan or Deutan profile fits better. Try choosing one yourself and see which is more comfortable.'**
+  /// **'There are two color sets for red and green. Try both and keep the one that feels better.'**
   String get screeningOutcomeRedGreenUnclear;
 
   /// No description provided for @screeningOutcomeBlueYellow.
   ///
   /// In en, this message translates to:
-  /// **'You may find blues and yellows harder to tell apart than most people'**
+  /// **'Blue and yellow may look close to each other for you. The app has colors that make them easier to tell apart'**
   String get screeningOutcomeBlueYellow;
 
   /// No description provided for @screeningOutcomeBroad.
   ///
   /// In en, this message translates to:
-  /// **'You may find many colors hard to tell apart'**
+  /// **'Several colors may look close to each other for you. The app can use brightness and shapes to help'**
   String get screeningOutcomeBroad;
 
   /// No description provided for @screeningOutcomeInconclusive.
   ///
   /// In en, this message translates to:
-  /// **'No summary yet: the control plates that everyone should read were not answered as expected. Turn brightness up, turn off color filters and try again.'**
+  /// **'No suggestion this time. Turn the brightness up, turn off color filters and play again.'**
   String get screeningOutcomeInconclusive;
 
   /// No description provided for @screeningSuggested.
   ///
   /// In en, this message translates to:
-  /// **'Profile that may suit you: {profile}'**
+  /// **'Suggested colors: {profile}'**
   String screeningSuggested(String profile);
 
   /// No description provided for @screeningSeeDoctor.
   ///
   /// In en, this message translates to:
-  /// **'If you\'re concerned about your color vision, see an eye doctor for a full examination'**
+  /// **'To know more about your color vision, an eye doctor can do a full check'**
   String get screeningSeeDoctor;
 
   /// No description provided for @screeningUseProfile.
   ///
   /// In en, this message translates to:
-  /// **'Use this profile'**
+  /// **'Use these colors'**
   String get screeningUseProfile;
 
   /// No description provided for @screeningChooseSelf.
   ///
   /// In en, this message translates to:
-  /// **'Choose a profile myself'**
+  /// **'I\'ll pick myself'**
   String get screeningChooseSelf;
 
   /// No description provided for @screeningRetry.
   ///
   /// In en, this message translates to:
-  /// **'Take the screening again'**
+  /// **'Play again'**
   String get screeningRetry;
 
   /// No description provided for @screeningApplied.
@@ -1436,7 +1436,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAccentNormalOnly.
   ///
   /// In en, this message translates to:
-  /// **'Accent color can be chosen with Normal Vision'**
+  /// **'Accent color can be chosen with \"Standard colors\"'**
   String get settingsAccentNormalOnly;
 
   /// No description provided for @settingsSpeechRateSlow.
@@ -1460,7 +1460,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsTestSpeechSample.
   ///
   /// In en, this message translates to:
-  /// **'Hello, this is the ColorSense voice. The color found is red.'**
+  /// **'Hi, it\'s Inky! Does this voice sound nice? This is red. I\'m pretty sure.'**
   String get settingsTestSpeechSample;
 
   /// No description provided for @aiModeOffline.
@@ -1640,7 +1640,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacySendBody.
   ///
   /// In en, this message translates to:
-  /// **'• By default colors are analyzed on the device, and no photos or history are sent anywhere\n• Photos are sent out only if you choose the online or automatic AI mode and allow it on the consent screen: a reduced copy goes to the app\'s server on Cloudflare, which passes it to Anthropic\'s Claude for analysis. The app\'s server keeps neither photos nor results\n• The statistics CSV leaves the device only when you export it yourself\n• Voice commands use the phone\'s speech recognition (Google or Apple), which may process audio on that provider\'s servers\n• Spoken results use the phone\'s text-to-speech'**
+  /// **'• By default colors are analyzed on the device, and no photos or history are sent anywhere\n• Photos are sent out only if you choose the online or automatic AI mode and allow it on the consent screen: a reduced copy goes to the app\'s server on Cloudflare, which passes it to Anthropic\'s Claude for analysis. The app\'s server keeps neither photos nor results\n• The statistics CSV leaves the device only when you export it yourself\n• Voice commands use the phone\'s speech recognition (Google or Apple), which may process audio on that provider\'s servers\n• Spoken results use the phone\'s text-to-speech. If you pick an online voice in Settings, the text being read is sent to that voice\'s provider'**
   String get privacySendBody;
 
   /// No description provided for @privacyDeleteTitle.
@@ -1658,25 +1658,25 @@ abstract class AppLocalizations {
   /// No description provided for @orbName.
   ///
   /// In en, this message translates to:
-  /// **'CS Orb assistant'**
+  /// **'Inky, the CS Orb'**
   String get orbName;
 
   /// No description provided for @orbSemantics.
   ///
   /// In en, this message translates to:
-  /// **'CS Orb assistant: {state}'**
+  /// **'Inky, the CS Orb: {state}'**
   String orbSemantics(String state);
 
   /// No description provided for @orbHint.
   ///
   /// In en, this message translates to:
-  /// **'Tap for shortcuts. Long-press to give a voice command.'**
+  /// **'Tap to chat or open shortcuts. Long-press to give a voice command.'**
   String get orbHint;
 
   /// No description provided for @orbStateIdle.
   ///
   /// In en, this message translates to:
-  /// **'Ready'**
+  /// **'Ready to help'**
   String get orbStateIdle;
 
   /// No description provided for @orbStateListening.
@@ -1688,7 +1688,7 @@ abstract class AppLocalizations {
   /// No description provided for @orbStateProcessing.
   ///
   /// In en, this message translates to:
-  /// **'Processing…'**
+  /// **'Let me think…'**
   String get orbStateProcessing;
 
   /// No description provided for @orbStateSpeaking.
@@ -1706,7 +1706,7 @@ abstract class AppLocalizations {
   /// No description provided for @orbStateError.
   ///
   /// In en, this message translates to:
-  /// **'Problem'**
+  /// **'A little problem'**
   String get orbStateError;
 
   /// No description provided for @orbOfflineHint.
@@ -1718,19 +1718,19 @@ abstract class AppLocalizations {
   /// No description provided for @orbShortcutsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Shortcuts'**
+  /// **'What can I do for you?'**
   String get orbShortcutsTitle;
 
   /// No description provided for @orbShortcutAnalyze.
   ///
   /// In en, this message translates to:
-  /// **'Analyze color'**
+  /// **'What color is it?'**
   String get orbShortcutAnalyze;
 
   /// No description provided for @orbShortcutSpeakLast.
   ///
   /// In en, this message translates to:
-  /// **'Read last color'**
+  /// **'Hear the last color'**
   String get orbShortcutSpeakLast;
 
   /// No description provided for @orbShortcutHistory.
@@ -1748,25 +1748,25 @@ abstract class AppLocalizations {
   /// No description provided for @orbShortcutVoice.
   ///
   /// In en, this message translates to:
-  /// **'Long-press the Orb to give a voice command'**
+  /// **'Long-press Inky to give a voice command'**
   String get orbShortcutVoice;
 
   /// No description provided for @orbNoResult.
   ///
   /// In en, this message translates to:
-  /// **'No result yet. Try analyzing a color first.'**
+  /// **'There\'s no color to read yet. Try checking a color first.'**
   String get orbNoResult;
 
   /// No description provided for @orbLastSaved.
   ///
   /// In en, this message translates to:
-  /// **'The last saved result is {name}'**
+  /// **'The last one you saved is {name}'**
   String orbLastSaved(String name);
 
   /// No description provided for @orbNotUnderstood.
   ///
   /// In en, this message translates to:
-  /// **'Didn\'t understand. Try saying: {examples}'**
+  /// **'I didn\'t catch that. Try something like: {examples}'**
   String orbNotUnderstood(String examples);
 
   /// No description provided for @orbVoiceMissing.
@@ -2024,7 +2024,7 @@ abstract class AppLocalizations {
   /// No description provided for @trafficSpoken.
   ///
   /// In en, this message translates to:
-  /// **'{result}. {action}. Always check the real signal too.'**
+  /// **'{result}. {action}. Remember to always check the real signal too.'**
   String trafficSpoken(String result, String action);
 
   /// No description provided for @curbRedWhite.
@@ -2195,12 +2195,6 @@ abstract class AppLocalizations {
   /// **'Other colors not used {percent}%'**
   String foodOtherColors(int percent);
 
-  /// No description provided for @foodSpokenFruit.
-  ///
-  /// In en, this message translates to:
-  /// **'{food}: {stage}.'**
-  String foodSpokenFruit(String food, String stage);
-
   /// No description provided for @meatMeasured.
   ///
   /// In en, this message translates to:
@@ -2252,7 +2246,7 @@ abstract class AppLocalizations {
   /// No description provided for @foodSpokenMeat.
   ///
   /// In en, this message translates to:
-  /// **'{food}. Measured color: {color}. Please check the smell, texture, expiry date and storage yourself.'**
+  /// **'This {food} measures as {color}. Check the smell, texture, expiry date and storage yourself.'**
   String foodSpokenMeat(String food, String color);
 
   /// No description provided for @metricsConsentTitle.
@@ -3358,6 +3352,468 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use an on-device AI model as the main result on the banana page. Turn it off to use the usual color analysis. Photos never leave the device.'**
   String get settingsBananaModelHint;
+
+  /// No description provided for @foodSpokenUnripe.
+  ///
+  /// In en, this message translates to:
+  /// **'This {food} isn\'t ripe yet. Give it some time.'**
+  String foodSpokenUnripe(String food);
+
+  /// No description provided for @foodSpokenRipening.
+  ///
+  /// In en, this message translates to:
+  /// **'This {food} is almost ripe. Just a little longer.'**
+  String foodSpokenRipening(String food);
+
+  /// No description provided for @foodSpokenRipe.
+  ///
+  /// In en, this message translates to:
+  /// **'This {food} looks nicely ripe.'**
+  String foodSpokenRipe(String food);
+
+  /// No description provided for @foodSpokenOverripe.
+  ///
+  /// In en, this message translates to:
+  /// **'This {food} may have gone bad. Smell it and check inside first.'**
+  String foodSpokenOverripe(String food);
+
+  /// No description provided for @foodSpokenUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'I can\'t tell how ripe the {food} is. Try again in good light.'**
+  String foodSpokenUnknown(String food);
+
+  /// No description provided for @settingsVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get settingsVoice;
+
+  /// No description provided for @settingsVoiceAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick for me'**
+  String get settingsVoiceAuto;
+
+  /// No description provided for @settingsVoiceNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice {number}'**
+  String settingsVoiceNumber(int number);
+
+  /// No description provided for @settingsVoiceOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice {number} (online)'**
+  String settingsVoiceOnline(int number);
+
+  /// No description provided for @settingsVoiceOnlineNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Online voices often sound more human, but the text being read is sent to your phone\'s voice provider, such as Google.'**
+  String get settingsVoiceOnlineNote;
+
+  /// No description provided for @settingsSpeechPitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice tone'**
+  String get settingsSpeechPitch;
+
+  /// No description provided for @settingsSpeechPitchLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep'**
+  String get settingsSpeechPitchLow;
+
+  /// No description provided for @settingsSpeechPitchHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get settingsSpeechPitchHigh;
+
+  /// No description provided for @profileSampleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how the app will look'**
+  String get profileSampleTitle;
+
+  /// No description provided for @profileTryGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure? Play the number game'**
+  String get profileTryGame;
+
+  /// No description provided for @dashboardGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'What shall we look at today?'**
+  String get dashboardGreeting;
+
+  /// No description provided for @dashboardGroupDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyday helpers'**
+  String get dashboardGroupDaily;
+
+  /// No description provided for @dashboardGroupMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My stuff'**
+  String get dashboardGroupMine;
+
+  /// No description provided for @dashboardGroupApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat and settings'**
+  String get dashboardGroupApp;
+
+  /// No description provided for @dashboardBackAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re on Home. Press back again to leave the app.'**
+  String get dashboardBackAgain;
+
+  /// No description provided for @captureGridOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid: on'**
+  String get captureGridOn;
+
+  /// No description provided for @captureGridOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid: off'**
+  String get captureGridOff;
+
+  /// No description provided for @captureZoomTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom {value} times'**
+  String captureZoomTo(String value);
+
+  /// No description provided for @captureZoomSliderShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Fine zoom'**
+  String get captureZoomSliderShow;
+
+  /// No description provided for @captureSampleSizeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Color frame size'**
+  String get captureSampleSizeButton;
+
+  /// No description provided for @liveColorOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Live: on'**
+  String get liveColorOn;
+
+  /// No description provided for @liveColorOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Live: off'**
+  String get liveColorOff;
+
+  /// No description provided for @screenChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with Inky'**
+  String get screenChat;
+
+  /// No description provided for @subtitleChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Have a chat, ask how things work'**
+  String get subtitleChat;
+
+  /// No description provided for @chatNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Inky answers on this phone, offline, and keeps no chat history. Inky only knows a set list of topics.'**
+  String get chatNote;
+
+  /// No description provided for @chatInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type to Inky'**
+  String get chatInputHint;
+
+  /// No description provided for @chatSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get chatSend;
+
+  /// No description provided for @chatMic.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak instead of typing'**
+  String get chatMic;
+
+  /// No description provided for @chatMicStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop listening'**
+  String get chatMicStop;
+
+  /// No description provided for @chatSpeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear this message'**
+  String get chatSpeak;
+
+  /// No description provided for @chatYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You: {text}'**
+  String chatYou(String text);
+
+  /// No description provided for @chatInky.
+  ///
+  /// In en, this message translates to:
+  /// **'Inky: {text}'**
+  String chatInky(String text);
+
+  /// No description provided for @chatOpenFeature.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {feature}'**
+  String chatOpenFeature(String feature);
+
+  /// No description provided for @chatChipHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What can you do?'**
+  String get chatChipHelp;
+
+  /// No description provided for @chatChipColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Help me check a color'**
+  String get chatChipColor;
+
+  /// No description provided for @chatChipFact.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me a color fact'**
+  String get chatChipFact;
+
+  /// No description provided for @chatChipJoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me a joke'**
+  String get chatChipJoke;
+
+  /// No description provided for @chatWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi! I\'m Inky, the octopus with seven colors. Chat with me, or ask what this app can do.'**
+  String get chatWelcome;
+
+  /// No description provided for @chatGreeting1.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi there! Nice to see you. What color shall we check today?'**
+  String get chatGreeting1;
+
+  /// No description provided for @chatGreeting2.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello! I\'m waving all my arms at you.'**
+  String get chatGreeting2;
+
+  /// No description provided for @chatHowAreYou.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m great, all my arms are wiggling. How about you?'**
+  String get chatHowAreYou;
+
+  /// No description provided for @chatWhoAreYou.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m Inky, the helper in ColorSense. Colors are my thing. I have seven of them!'**
+  String get chatWhoAreYou;
+
+  /// No description provided for @chatAreYouAi.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m a cartoon helper in this app, not a real person. I only know a set list of topics, so sorry if I miss the point.'**
+  String get chatAreYouAi;
+
+  /// No description provided for @chatCapabilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Lots of things! I can help you name a color, see if fruit is ripe, match your outfit, check a traffic light, and keep results for later. Just ask about any of them.'**
+  String get chatCapabilities;
+
+  /// No description provided for @chatThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re welcome! Call me any time.'**
+  String get chatThanks;
+
+  /// No description provided for @chatBye.
+  ///
+  /// In en, this message translates to:
+  /// **'Bye! Come chat again soon.'**
+  String get chatBye;
+
+  /// No description provided for @chatJoke1.
+  ///
+  /// In en, this message translates to:
+  /// **'Why is an octopus never lonely? It has plenty of arms for a hug.'**
+  String get chatJoke1;
+
+  /// No description provided for @chatJoke2.
+  ///
+  /// In en, this message translates to:
+  /// **'Which color is always cold? Blue. It\'s a cool tone.'**
+  String get chatJoke2;
+
+  /// No description provided for @chatJoke3.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m good at writing, you know. I always carry my own ink.'**
+  String get chatJoke3;
+
+  /// No description provided for @chatFact1.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you know? Many octopuses can change color, yet most are thought not to see color the way people do.'**
+  String get chatFact1;
+
+  /// No description provided for @chatFact2.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow is very bright next to other colors, so it stands out on black. That\'s why warning signs love that pair.'**
+  String get chatFact2;
+
+  /// No description provided for @chatFact3.
+  ///
+  /// In en, this message translates to:
+  /// **'The same color can look different under different light. To be sure, check it in daylight.'**
+  String get chatFact3;
+
+  /// No description provided for @chatFavoriteColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard to choose! I love all seven on my arms, but my head is purple, so I\'m a bit biased.'**
+  String get chatFavoriteColor;
+
+  /// No description provided for @chatColorVision.
+  ///
+  /// In en, this message translates to:
+  /// **'Our eyes have several kinds of color cells, and they work a little differently in each person. Most differences are there from birth. An eye doctor can tell you about yours for sure.'**
+  String get chatColorVision;
+
+  /// No description provided for @chatBored.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s play! Find things around you in all seven of my colors, and check each one with the camera.'**
+  String get chatBored;
+
+  /// No description provided for @chatSad.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds like a hard day. Take a little break, have some water, breathe slowly. If there\'s someone you trust, try telling them about it.'**
+  String get chatSad;
+
+  /// No description provided for @chatPraise.
+  ///
+  /// In en, this message translates to:
+  /// **'Aw, you\'re making me blush. Thank you!'**
+  String get chatPraise;
+
+  /// No description provided for @chatHungry.
+  ///
+  /// In en, this message translates to:
+  /// **'Got any fruit at home? The camera can help guess which one is ripe. Smell it and look inside before eating though, a photo can\'t tell if it\'s safe.'**
+  String get chatHungry;
+
+  /// No description provided for @chatPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'The app normally checks colors right on this phone and photos stay here. They are only sent if you choose online AI and allow it yourself.'**
+  String get chatPrivacy;
+
+  /// No description provided for @chatOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet, no problem. Checking colors and chatting with me both work offline. Only voice commands may need the internet on some phones.'**
+  String get chatOffline;
+
+  /// No description provided for @chatCrisis.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m really worried about you. I can\'t help with this myself, but people can. In Thailand, call the mental health hotline 1323, free, 24 hours. If you are in danger now, call 1669 or your local emergency number, or go to someone you trust.'**
+  String get chatCrisis;
+
+  /// No description provided for @chatFallback1.
+  ///
+  /// In en, this message translates to:
+  /// **'I don\'t get that one yet. Try asking about colors, or what the app can do.'**
+  String get chatFallback1;
+
+  /// No description provided for @chatFallback2.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s a bit beyond my reach. How about one of the topics below?'**
+  String get chatFallback2;
+
+  /// No description provided for @chatGuideAnalyze.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at something and the app names its color. You can also take or pick a photo, then tap the spot you\'re curious about.'**
+  String get chatGuideAnalyze;
+
+  /// No description provided for @chatGuideFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the food, then take a clear photo of its skin. The app guesses how ripe it is. A photo can\'t confirm that food is safe, so smell and check it yourself too.'**
+  String get chatGuideFood;
+
+  /// No description provided for @chatGuideFashion.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo of one piece of clothing and the app suggests colors that go with it.'**
+  String get chatGuideFashion;
+
+  /// No description provided for @chatGuideTraffic.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim at the light and the app tells you its color. It\'s only an aid, so always look at the real signal and your surroundings before you go.'**
+  String get chatGuideTraffic;
+
+  /// No description provided for @chatGuideHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything you saved is here. You can search it or delete items one by one.'**
+  String get chatGuideHistory;
+
+  /// No description provided for @chatGuideSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the language, text size, voice and privacy options here.'**
+  String get chatGuideSettings;
+
+  /// No description provided for @chatGuideVision.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the colors that feel best for you. The whole app changes as soon as you tap.'**
+  String get chatGuideVision;
+
+  /// No description provided for @chatGuideScreening.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s a short find-the-number game that suggests colors for you. It is a basic screening, not a medical diagnosis.'**
+  String get chatGuideScreening;
+
+  /// No description provided for @chatGuideOther.
+  ///
+  /// In en, this message translates to:
+  /// **'You can find that on the {feature} page.'**
+  String chatGuideOther(String feature);
 }
 
 class _AppLocalizationsDelegate

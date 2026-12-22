@@ -37,6 +37,9 @@ class TrafficModule extends FeatureModule {
   String title(AppLocalizations l10n) => l10n.screenTraffic;
 
   @override
+  String? chatGuide(AppLocalizations l10n) => l10n.chatGuideTraffic;
+
+  @override
   IconData get icon => Icons.traffic_outlined;
 
   @override

@@ -25,6 +25,9 @@ class SettingsStore {
   static const _gradientTheme = 'settings.gradientTheme';
   static const _fontScale = 'settings.fontScale';
   static const _speechRate = 'settings.speechRate';
+  static const _speechPitch = 'settings.speechPitch';
+  static const _voiceTh = 'settings.voiceTh';
+  static const _voiceEn = 'settings.voiceEn';
   static const _autoSpeak = 'settings.autoSpeak';
   static const _liveColor = 'settings.liveColor';
   static const _liveSampleSize = 'settings.liveSampleSize';
@@ -74,6 +77,12 @@ class SettingsStore {
         0.0,
         1.0,
       ),
+      speechPitch: (_prefs.getDouble(_speechPitch) ?? d.speechPitch).clamp(
+        minSpeechPitch,
+        maxSpeechPitch,
+      ),
+      voiceTh: _prefs.getString(_voiceTh),
+      voiceEn: _prefs.getString(_voiceEn),
       autoSpeak: _prefs.getBool(_autoSpeak) ?? d.autoSpeak,
       liveColor: _prefs.getBool(_liveColor) ?? d.liveColor,
       liveSampleSize: _enum(
@@ -113,19 +122,21 @@ class SettingsStore {
   /// ลบค่าทั้งหมดของแอปใน key-value storage
   Future<void> clear() => _prefs.clear();
 
+  Future<void> _setOrRemove(String key, String? value) =>
+      value == null ? _prefs.remove(key) : _prefs.setString(key, value);
+
   /// บันทึกค่าทั้งหมด
   Future<void> save(AppSettings s) async {
-    if (s.language == null) {
-      await _prefs.remove(_language);
-    } else {
-      await _prefs.setString(_language, s.language!);
-    }
+    await _setOrRemove(_language, s.language);
     await _prefs.setString(_themeMode, s.themeMode.name);
     await _prefs.setString(_visionProfile, s.visionProfile.name);
     await _prefs.setString(_accent, s.accent.name);
     await _prefs.setBool(_gradientTheme, s.gradientTheme);
     await _prefs.setDouble(_fontScale, s.fontScale);
     await _prefs.setDouble(_speechRate, s.speechRate);
+    await _prefs.setDouble(_speechPitch, s.speechPitch);
+    await _setOrRemove(_voiceTh, s.voiceTh);
+    await _setOrRemove(_voiceEn, s.voiceEn);
     await _prefs.setBool(_autoSpeak, s.autoSpeak);
     await _prefs.setBool(_liveColor, s.liveColor);
     await _prefs.setString(_liveSampleSize, s.liveSampleSize.name);
@@ -190,6 +201,15 @@ class SettingsNotifier extends Notifier<AppSettings> {
       update((s) => s.copyWith(fontScale: v));
   Future<void> setSpeechRate(double v) =>
       update((s) => s.copyWith(speechRate: v));
+  Future<void> setSpeechPitch(double v) =>
+      update((s) => s.copyWith(speechPitch: v));
+
+  /// เลือกเสียงอ่านของภาษา [languageCode] (null = อัตโนมัติ)
+  Future<void> setVoice(String languageCode, String? name) => update(
+    (s) => languageCode == 'th'
+        ? s.copyWith(voiceTh: name)
+        : s.copyWith(voiceEn: name),
+  );
   Future<void> setAutoSpeak(bool v) => update((s) => s.copyWith(autoSpeak: v));
   Future<void> setLiveColor(bool v) => update((s) => s.copyWith(liveColor: v));
   Future<void> setLiveSampleSize(LiveSampleSize v) =>

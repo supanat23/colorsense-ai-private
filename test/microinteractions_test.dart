@@ -166,6 +166,7 @@ void main() {
     ) async {
       await openCapture(tester);
       expect(zoomIndicatorOpacity(tester), 0);
+      await openZoomSlider(tester);
 
       await tester.drag(
         find.byKey(const Key('zoomSlider')),
@@ -231,6 +232,7 @@ void main() {
       expect(scale.duration, Duration.zero);
 
       // ตัวบอกซูมแสดง/ซ่อนทันที
+      await openZoomSlider(tester);
       await tester.drag(
         find.byKey(const Key('zoomSlider')),
         const Offset(600, 0),

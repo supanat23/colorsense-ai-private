@@ -5,6 +5,7 @@ import '../metrics/metrics_service.dart';
 import '../orb/cs_orb.dart';
 import '../storage/settings_store.dart';
 import 'feature_registry.dart';
+import 'home_on_back.dart';
 
 /// scheme ของ deep link ภายในแอป เช่น `colorsense://analyze`
 const String deepLinkScheme = 'colorsense';
@@ -53,7 +54,7 @@ GoRouter buildAppRouter(
         builder: (context, state, child) => OrbShell(child: child),
         routes: registry.orbRoutes,
       ),
-      ...registry.noOrbRoutes,
+      ...registry.noOrbRoutes.map(withHomeOnBack),
     ],
     redirect: (context, state) =>
         resolveRedirect(state.uri, onboardingDone: isOnboardingDone()),
@@ -92,9 +93,7 @@ String topRoutePath(RouteMatchList config) {
   while (last is ShellRouteMatch && last.matches.isNotEmpty) {
     last = last.matches.last;
   }
-  return last is ImperativeRouteMatch
-      ? last.matches.uri.path
-      : config.uri.path;
+  return last is ImperativeRouteMatch ? last.matches.uri.path : config.uri.path;
 }
 
 /// id ของฟีเจอร์ที่เป็นเจ้าของ [path] (ตำแหน่งยาวสุดที่ตรงก่อน) หรือ null

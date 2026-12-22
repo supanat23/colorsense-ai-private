@@ -17,6 +17,9 @@ class SettingsModule extends FeatureModule {
   String title(AppLocalizations l10n) => l10n.screenSettings;
 
   @override
+  String? chatGuide(AppLocalizations l10n) => l10n.chatGuideSettings;
+
+  @override
   IconData get icon => Icons.settings_outlined;
 
   @override

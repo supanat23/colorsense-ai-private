@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/orb/octopus_mascot.dart';
+import '../../core/orb/orb_state.dart';
 import '../../core/storage/settings_store.dart';
 import '../../core/theme/color_tokens.dart';
 import '../../core/widgets/app_button.dart';
@@ -78,7 +80,8 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
           expand: true,
           variant: AppButtonVariant.secondary,
           selected: current == 'th',
-          onPressed: () => ref.read(settingsProvider.notifier).setLanguage('th'),
+          onPressed: () =>
+              ref.read(settingsProvider.notifier).setLanguage('th'),
         ),
         const SizedBox(height: 12),
         AppButton(
@@ -88,7 +91,8 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
           expand: true,
           variant: AppButtonVariant.secondary,
           selected: current == 'en',
-          onPressed: () => ref.read(settingsProvider.notifier).setLanguage('en'),
+          onPressed: () =>
+              ref.read(settingsProvider.notifier).setLanguage('en'),
         ),
         const SizedBox(height: 32),
         AppButton(
@@ -102,7 +106,11 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
     } else {
       body = [
         const SizedBox(height: 24),
-        Icon(Icons.remove_red_eye_outlined, size: 64, color: t.primary),
+        const Center(
+          child: ExcludeSemantics(
+            child: OctopusMascot(state: OrbState.idle, size: 144),
+          ),
+        ),
         const SizedBox(height: 16),
         Text(
           l10n.welcomeScreeningTitle,
@@ -117,7 +125,7 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
         AppButton(
           key: const Key('doScreeningButton'),
           label: l10n.welcomeDoScreening,
-          icon: Icons.checklist,
+          icon: Icons.play_arrow,
           expand: true,
           onPressed: () => context.push('/screening'),
         ),
@@ -144,10 +152,7 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
 
     return Scaffold(
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(24),
-          children: body,
-        ),
+        child: ListView(padding: const EdgeInsets.all(24), children: body),
       ),
     );
   }

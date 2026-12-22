@@ -5,12 +5,12 @@
     "description": "Application name"
   },
   "themePreviewTitle": "Theme preview (temporary)",
-  "visionProfileLabel": "Vision profile",
-  "profileNormal": "Normal vision",
-  "profileProtanopia": "Protanopia (red-weak)",
-  "profileDeuteranopia": "Deuteranopia (green-weak)",
-  "profileTritanopia": "Tritanopia (blue-weak)",
-  "profileMonochromacy": "Monochromacy (no color)",
+  "visionProfileLabel": "My colors",
+  "profileNormal": "Standard colors",
+  "profileProtanopia": "Red is hard to see (Protanopia)",
+  "profileDeuteranopia": "Green is hard to see (Deuteranopia)",
+  "profileTritanopia": "Blue is hard to see (Tritanopia)",
+  "profileMonochromacy": "I see mostly grays (Monochromacy)",
   "darkModeLabel": "Dark mode",
   "accentLabel": "Accent color",
   "accentBlue": "Blue",
@@ -36,23 +36,23 @@
   "fontScaleLarge": "Large",
   "fontScaleExtraLarge": "Extra large",
   "screenWelcome": "Welcome & language",
-  "screenScreening": "Vision screening",
-  "screenVisionProfile": "Vision profile",
+  "screenScreening": "Find the number",
+  "screenVisionProfile": "My colors",
   "screenDashboard": "Home",
   "screenAnalyze": "Analyze color",
-  "screenFood": "Food ripeness & freshness",
+  "screenFood": "Is it ripe?",
   "screenFashion": "Outfit color matching",
-  "screenTraffic": "Traffic light assistant",
+  "screenTraffic": "Traffic light helper",
   "screenHistory": "History",
   "screenSettings": "Settings",
-  "subtitleAnalyze": "Take or pick a photo to name its colors",
-  "subtitleFood": "Check fruit ripeness from its color",
-  "subtitleFashion": "Find colors that go together",
-  "subtitleTraffic": "Help reading traffic light colors",
-  "subtitleHistory": "Saved results",
-  "subtitleSettings": "Language, display, sound and privacy",
+  "subtitleAnalyze": "Point the camera and know the color",
+  "subtitleFood": "See if fruit is ripe and how meat looks",
+  "subtitleFashion": "Which colors look good together",
+  "subtitleTraffic": "Tells you which light is on",
+  "subtitleHistory": "Colors and results you saved",
+  "subtitleSettings": "Language, text size, voice, privacy",
   "dashboardMainMenu": "Main menu",
-  "dashboardMoreMenu": "More",
+  "dashboardMoreMenu": "App info and more",
   "dashboardCurrentProfile": "Vision profile: {profile}",
   "@dashboardCurrentProfile": {
     "placeholders": {
@@ -62,7 +62,7 @@
     }
   },
   "placeholderBody": "This screen will be built in a later phase.",
-  "disclaimerScreening": "This is a basic screening only. It is not a medical diagnosis.",
+  "disclaimerScreening": "This only helps you pick colors. It is a basic screening, not a medical diagnosis.",
   "disclaimerFood": "Results from a photo cannot confirm that food is safe. If in doubt, do not eat it.",
   "disclaimerTraffic": "Use this as an aid only. Always watch your surroundings and the real signals.",
   "offlineFoodLimitation": "AI assessment of pork needs the internet. Fruit works offline.",
@@ -71,19 +71,19 @@
   "languageThaiFull": "ภาษาไทย",
   "next": "Next",
   "back": "Back",
-  "welcomeScreeningTitle": "Try a quick vision screening?",
-  "welcomeScreeningBody": "A short test can suggest which color profile may suit you. You can skip it and choose a profile yourself.",
-  "welcomeDoScreening": "Take the screening",
-  "welcomeSkipScreening": "Skip and choose a profile",
+  "welcomeScreeningTitle": "Let's find the colors that feel best for you",
+  "welcomeScreeningBody": "Everyone's eyes see color in their own way. Play a short find-the-number game and the app will suggest colors that may suit you, or just pick them yourself.",
+  "welcomeDoScreening": "Let's play",
+  "welcomeSkipScreening": "Not now, I'll pick my colors",
   "onboardingToProfile": "Next: choose a vision profile",
   "onboardingFinish": "Start using ColorSense AI",
-  "visionProfileIntro": "Choose the color set that is easiest for you to see. The whole app changes right away, and you can change it later.",
+  "visionProfileIntro": "Tap the one that fits you best. You can change it any time.",
   "visionProfilePreviewDark": "Preview dark mode",
-  "profileNormalDesc": "Standard colors for typical color vision.",
-  "profileProtanopiaDesc": "Red looks dark or similar to green. Uses blue and orange instead of red and green.",
-  "profileDeuteranopiaDesc": "Green and red look alike. Uses blue and orange instead of red and green.",
-  "profileTritanopiaDesc": "Blue and yellow look alike. Uses pink-red and teal instead.",
-  "profileMonochromacyDesc": "Little or no color seen. Uses shades of gray, shapes and icons.",
+  "profileNormalDesc": "I can tell most colors apart",
+  "profileProtanopiaDesc": "Red looks dark, or a bit like green",
+  "profileDeuteranopiaDesc": "Green and red look alike",
+  "profileTritanopiaDesc": "Blue and green, or yellow and pink, look alike",
+  "profileMonochromacyDesc": "I see very little color, or only white, gray and black",
   "inUse": "In use",
   "swatchPrimary": "Primary",
   "swatchAccent": "Accent",
@@ -213,7 +213,7 @@
   "aboutColorScienceTitle": "Color science",
   "aboutColorScienceBody": "Color differences use the CIEDE2000 formula, checked against the test data of Sharma, Wu and Dalal (2005), Color Research & Application 30(1).",
   "aboutNotMedical": "This app helps identify colors. It is not a medical diagnosis.",
-  "speakResult": "{name}, {level} confidence",
+  "speakResult": "This is {name}. {level}",
   "@speakResult": {
     "placeholders": {
       "name": {
@@ -224,7 +224,7 @@
       }
     }
   },
-  "speakResultNear": "Close to {name}, {level} confidence",
+  "speakResultNear": "This looks close to {name}. {level}",
   "@speakResultNear": {
     "placeholders": {
       "name": {
@@ -235,9 +235,9 @@
       }
     }
   },
-  "confidenceWordHigh": "high",
-  "confidenceWordMedium": "medium",
-  "confidenceWordLow": "low",
+  "confidenceWordHigh": "I'm pretty sure.",
+  "confidenceWordMedium": "I think so.",
+  "confidenceWordLow": "But I'm not too sure. Try again in better light.",
   "resultSpeakAgain": "Read again",
   "ttsThaiMissingTitle": "This device has no Thai voice yet",
   "ttsThaiMissingAndroid": "To install it: open Settings > System > Languages & input > Text-to-speech output, choose Speech Services by Google, open its settings > Install voice data, then download Thai. Menu names can differ by phone brand.",
@@ -251,7 +251,7 @@
   "ttsFailedTitle": "Nothing was heard",
   "ttsFailedBody": "Check that media volume is turned up and the device is not muted, then try Test voice in Settings again. On an emulator such as BlueStacks, also check that the emulator itself is not muted and uses the right speaker on your computer.",
   "voiceCommandButton": "Voice command",
-  "voiceListening": "Listening… say a command",
+  "voiceListening": "I'm listening, go ahead",
   "voiceHeard": "Heard: “{text}”",
   "@voiceHeard": {
     "placeholders": {
@@ -260,14 +260,14 @@
       }
     }
   },
-  "voiceNotUnderstood": "Sorry, I didn't understand that command.",
+  "voiceNotUnderstood": "Oops, I didn't catch that. Try saying it again.",
   "voiceAvailableCommands": "Commands you can say",
-  "voiceNoSpeech": "No speech was heard. Try again.",
+  "voiceNoSpeech": "I didn't hear anything. Try again.",
   "voiceUnavailable": "Voice commands are not available. Check microphone permission and speech recognition in your phone settings.",
   "voiceTryAgain": "Try again",
   "voiceOnlineNote": "Some phones recognize Thai speech only when online.",
-  "orbListening": "Listening… say a command (tap the Orb to stop)",
-  "orbHeardNotUnderstood": "Heard “{text}” but it doesn't match any command. Try saying: {examples}",
+  "orbListening": "I'm listening… go ahead (tap me to stop)",
+  "orbHeardNotUnderstood": "I heard “{text}” but I'm not sure what to do. Try something like: {examples}",
   "@orbHeardNotUnderstood": {
     "placeholders": {
       "text": {
@@ -278,10 +278,10 @@
       }
     }
   },
-  "orbVoiceNoSpeech": "No speech was heard. Hold the Orb, wait for “Listening…”, then speak close to the microphone.",
-  "orbVoiceNoService": "Voice commands are not available: this phone has no speech recognition service. Install or enable the Google app (Speech Recognition and Synthesis by Google), then try again.",
-  "orbVoiceNoPermission": "Voice commands are not available: microphone permission was not granted. Allow the microphone for ColorSense AI in your phone settings.",
-  "orbVoiceNetwork": "Speech recognition needs the internet on this phone. Check your connection, or download the offline speech language, then try again.",
+  "orbVoiceNoSpeech": "I didn't hear anything. Hold me, wait for “Listening…”, then speak close to the mic.",
+  "orbVoiceNoService": "This phone can't listen to speech yet. Install or turn on the Google app (Speech Recognition and Synthesis by Google), then try again.",
+  "orbVoiceNoPermission": "I can't use the microphone yet. Allow the microphone for ColorSense AI in your phone settings.",
+  "orbVoiceNetwork": "This phone needs the internet to understand speech. Check your connection, or download the language for offline use, then try again.",
   "orbVoiceLanguageMissing": "This phone's speech recognition doesn't support the app language yet. Add the language under Settings > System > Languages (or Google app > Voice), then try again.",
   "orbVoiceFallback": "This phone has no Thai speech recognition, so it listened in {locale}. To speak Thai, add Thai under Settings > System > Languages > Speech recognition.",
   "@orbVoiceFallback": {
@@ -313,33 +313,33 @@
   "historyDeleted": "Deleted",
   "historyHasPhoto": "Photo saved",
   "historySwipeHint": "Swipe left on an item, or use its delete button, to remove it.",
-  "screeningIntroTitle": "Before you start",
+  "screeningIntroTitle": "Quick setup",
   "screeningTipBrightness": "Turn screen brightness up high",
   "screeningTipFilter": "Turn off Night Light / Night Shift, eye comfort mode and any system color filters",
   "screeningTipDistance": "Hold the phone about 40 cm from your eyes in good light",
   "screeningTipGlasses": "If you usually wear glasses, keep them on",
-  "screeningTipAnswer": "There are {count} plates. Each hides one digit. If you can't see a digit, tap \"Can't see\"",
+  "screeningTipAnswer": "There are {count} pictures, each with one number. If you don't see one, just tap \"No number\". There are no wrong answers",
   "screeningAccuracyNote": "These plates are generated by the app. Their accuracy has not been clinically validated, and colors differ between screens.",
   "screeningStart": "Start",
-  "screeningSkip": "Skip and choose a profile myself",
-  "screeningProgress": "Plate {current} of {total}",
-  "screeningQuestion": "Which digit do you see in the circle?",
-  "screeningCantSee": "Can't see",
-  "screeningPlateLabel": "Colored dot test plate {current}",
+  "screeningSkip": "Skip and pick my colors",
+  "screeningProgress": "Picture {current} of {total}",
+  "screeningQuestion": "Which number do you see?",
+  "screeningCantSee": "No number",
+  "screeningPlateLabel": "Colored dot picture {current}",
   "screeningAnswerLabel": "Answer {digit}",
-  "screeningResultTitle": "Screening summary",
-  "screeningScore": "{correct} of {total} correct",
-  "screeningOutcomeNone": "No signs that you found the test colors hard to tell apart",
-  "screeningOutcomeRedGreen": "You may find reds and greens harder to tell apart than most people",
-  "screeningOutcomeRedGreenUnclear": "The plates could not tell whether a Protan or Deutan profile fits better. Try choosing one yourself and see which is more comfortable.",
-  "screeningOutcomeBlueYellow": "You may find blues and yellows harder to tell apart than most people",
-  "screeningOutcomeBroad": "You may find many colors hard to tell apart",
-  "screeningOutcomeInconclusive": "No summary yet: the control plates that everyone should read were not answered as expected. Turn brightness up, turn off color filters and try again.",
-  "screeningSuggested": "Profile that may suit you: {profile}",
-  "screeningSeeDoctor": "If you're concerned about your color vision, see an eye doctor for a full examination",
-  "screeningUseProfile": "Use this profile",
-  "screeningChooseSelf": "Choose a profile myself",
-  "screeningRetry": "Take the screening again",
+  "screeningResultTitle": "Colors that may suit you",
+  "screeningScore": "You read {correct} of {total} numbers",
+  "screeningOutcomeNone": "You told these colors apart easily. The standard colors should work well",
+  "screeningOutcomeRedGreen": "Red and green may look close to each other for you. The app has colors that make them easier to tell apart",
+  "screeningOutcomeRedGreenUnclear": "There are two color sets for red and green. Try both and keep the one that feels better.",
+  "screeningOutcomeBlueYellow": "Blue and yellow may look close to each other for you. The app has colors that make them easier to tell apart",
+  "screeningOutcomeBroad": "Several colors may look close to each other for you. The app can use brightness and shapes to help",
+  "screeningOutcomeInconclusive": "No suggestion this time. Turn the brightness up, turn off color filters and play again.",
+  "screeningSuggested": "Suggested colors: {profile}",
+  "screeningSeeDoctor": "To know more about your color vision, an eye doctor can do a full check",
+  "screeningUseProfile": "Use these colors",
+  "screeningChooseSelf": "I'll pick myself",
+  "screeningRetry": "Play again",
   "screeningApplied": "Switched to {profile}",
   "@screeningTipAnswer": {
     "placeholders": {
@@ -410,11 +410,11 @@
   "settingsGradientTheme": "Experimental theme: Gradient",
   "settingsGradientThemeHint": "Rounded cards, with gradient buttons, tabs, sliders and charts that follow your vision profile. All text stays readable (contrast at least 4.5:1)",
   "settingsGradientThemeActiveNote": "While the experimental theme is on, its gradients follow your vision profile and the light/dark mode you chose, and this theme's accent replaces your chosen accent. Status colors stay the same as your vision profile's usual theme",
-  "settingsAccentNormalOnly": "Accent color can be chosen with Normal Vision",
+  "settingsAccentNormalOnly": "Accent color can be chosen with \"Standard colors\"",
   "settingsSpeechRateSlow": "Slow",
   "settingsSpeechRateFast": "Fast",
   "settingsTestSpeech": "Test voice",
-  "settingsTestSpeechSample": "Hello, this is the ColorSense voice. The color found is red.",
+  "settingsTestSpeechSample": "Hi, it's Inky! Does this voice sound nice? This is red. I'm pretty sure.",
   "aiModeOffline": "Offline",
   "aiModeOnline": "Online",
   "aiModeAuto": "Automatic",
@@ -444,11 +444,11 @@
   "privacyWhereTitle": "Where it is stored",
   "privacyWhereBody": "Everything is kept in the app's own storage on this device: an SQLite database, key-value settings and the app's photo folder. The AI server token and a random device code for online mode go in the system's secure storage. Android automatic backup is turned off for this app. On iOS, app data may be included in your device backup (iCloud or computer) if you have it turned on.",
   "privacySendTitle": "When anything leaves the device",
-  "privacySendBody": "• By default colors are analyzed on the device, and no photos or history are sent anywhere\n• Photos are sent out only if you choose the online or automatic AI mode and allow it on the consent screen: a reduced copy goes to the app's server on Cloudflare, which passes it to Anthropic's Claude for analysis. The app's server keeps neither photos nor results\n• The statistics CSV leaves the device only when you export it yourself\n• Voice commands use the phone's speech recognition (Google or Apple), which may process audio on that provider's servers\n• Spoken results use the phone's text-to-speech",
+  "privacySendBody": "• By default colors are analyzed on the device, and no photos or history are sent anywhere\n• Photos are sent out only if you choose the online or automatic AI mode and allow it on the consent screen: a reduced copy goes to the app's server on Cloudflare, which passes it to Anthropic's Claude for analysis. The app's server keeps neither photos nor results\n• The statistics CSV leaves the device only when you export it yourself\n• Voice commands use the phone's speech recognition (Google or Apple), which may process audio on that provider's servers\n• Spoken results use the phone's text-to-speech. If you pick an online voice in Settings, the text being read is sent to that voice's provider",
   "privacyDeleteTitle": "How to delete it",
   "privacyDeleteBody": "• Delete single items in History (swipe or tap delete). Their photos are deleted too\n• Settings > Delete all history\n• Settings > Delete all data and start over: removes everything above\n• Uninstall the app: the system removes all of its data",
-  "orbName": "CS Orb assistant",
-  "orbSemantics": "CS Orb assistant: {state}",
+  "orbName": "Inky, the CS Orb",
+  "orbSemantics": "Inky, the CS Orb: {state}",
   "@orbSemantics": {
     "placeholders": {
       "state": {
@@ -456,22 +456,22 @@
       }
     }
   },
-  "orbHint": "Tap for shortcuts. Long-press to give a voice command.",
-  "orbStateIdle": "Ready",
+  "orbHint": "Tap to chat or open shortcuts. Long-press to give a voice command.",
+  "orbStateIdle": "Ready to help",
   "orbStateListening": "Listening…",
-  "orbStateProcessing": "Processing…",
+  "orbStateProcessing": "Let me think…",
   "orbStateSpeaking": "Speaking…",
   "orbStateOffline": "Offline",
-  "orbStateError": "Problem",
+  "orbStateError": "A little problem",
   "orbOfflineHint": "No internet. Color analysis works on the device as usual, but voice commands may not work.",
-  "orbShortcutsTitle": "Shortcuts",
-  "orbShortcutAnalyze": "Analyze color",
-  "orbShortcutSpeakLast": "Read last color",
+  "orbShortcutsTitle": "What can I do for you?",
+  "orbShortcutAnalyze": "What color is it?",
+  "orbShortcutSpeakLast": "Hear the last color",
   "orbShortcutHistory": "History",
   "orbShortcutSettings": "Settings",
-  "orbShortcutVoice": "Long-press the Orb to give a voice command",
-  "orbNoResult": "No result yet. Try analyzing a color first.",
-  "orbLastSaved": "The last saved result is {name}",
+  "orbShortcutVoice": "Long-press Inky to give a voice command",
+  "orbNoResult": "There's no color to read yet. Try checking a color first.",
+  "orbLastSaved": "The last one you saved is {name}",
   "@orbLastSaved": {
     "placeholders": {
       "name": {
@@ -479,7 +479,7 @@
       }
     }
   },
-  "orbNotUnderstood": "Didn't understand. Try saying: {examples}",
+  "orbNotUnderstood": "I didn't catch that. Try something like: {examples}",
   "@orbNotUnderstood": {
     "placeholders": {
       "examples": {
@@ -529,7 +529,7 @@
   "trafficPositionGreen": "Bottom lamp (on horizontal signals, usually the rightmost)",
   "trafficConfidence": "Confidence {percent}%",
   "trafficColorsFound": "Colors found",
-  "trafficSpoken": "{result}. {action}. Always check the real signal too.",
+  "trafficSpoken": "{result}. {action}. Remember to always check the real signal too.",
   "curbRedWhite": "Red and white curb",
   "curbRedWhiteMeaning": "No stopping or parking of any kind, including picking up or dropping off.",
   "curbYellowWhite": "Yellow and white curb",
@@ -575,7 +575,6 @@
   "foodRuleMin": "Rule for this stage: {colors} at least {percent}%",
   "foodRuleMax": "and {colors} at most {percent}%",
   "foodOtherColors": "Other colors not used {percent}%",
-  "foodSpokenFruit": "{food}: {stage}.",
   "meatMeasured": "Measured color",
   "meatCheckTitle": "Check these yourself",
   "meatCheckSmell": "Smell: there should be no sour, musty or sharp unusual smell.",
@@ -584,7 +583,7 @@
   "meatCheckStorage": "Storage: it should stay in the fridge or freezer, not at room temperature for long.",
   "meatCheckColor": "Color: if it looks different from usual, dull, darkened or has odd spots, don't eat it.",
   "meatOnlineLater": "Online AI assessment will come in a later version, when online mode is on.",
-  "foodSpokenMeat": "{food}. Measured color: {color}. Please check the smell, texture, expiry date and storage yourself.",
+  "foodSpokenMeat": "This {food} measures as {color}. Check the smell, texture, expiry date and storage yourself.",
   "@foodHint": {
     "placeholders": {
       "food": {
@@ -637,16 +636,6 @@
     "placeholders": {
       "percent": {
         "type": "int"
-      }
-    }
-  },
-  "@foodSpokenFruit": {
-    "placeholders": {
-      "food": {
-        "type": "String"
-      },
-      "stage": {
-        "type": "String"
       }
     }
   },
@@ -949,5 +938,166 @@
   "bananaModelLowConfidenceBadge": "Low confidence",
   "bananaModelNote": "This is a preliminary estimate from a model trained on a limited set of photos. It cannot confirm that the food is safe. Always check the peel, the flesh inside and the smell yourself.",
   "settingsBananaModel": "AI banana ripeness estimate",
-  "settingsBananaModelHint": "Use an on-device AI model as the main result on the banana page. Turn it off to use the usual color analysis. Photos never leave the device."
+  "settingsBananaModelHint": "Use an on-device AI model as the main result on the banana page. Turn it off to use the usual color analysis. Photos never leave the device.",
+  "foodSpokenUnripe": "This {food} isn't ripe yet. Give it some time.",
+  "@foodSpokenUnripe": {
+    "placeholders": {
+      "food": {
+        "type": "String"
+      }
+    }
+  },
+  "foodSpokenRipening": "This {food} is almost ripe. Just a little longer.",
+  "@foodSpokenRipening": {
+    "placeholders": {
+      "food": {
+        "type": "String"
+      }
+    }
+  },
+  "foodSpokenRipe": "This {food} looks nicely ripe.",
+  "@foodSpokenRipe": {
+    "placeholders": {
+      "food": {
+        "type": "String"
+      }
+    }
+  },
+  "foodSpokenOverripe": "This {food} may have gone bad. Smell it and check inside first.",
+  "@foodSpokenOverripe": {
+    "placeholders": {
+      "food": {
+        "type": "String"
+      }
+    }
+  },
+  "foodSpokenUnknown": "I can't tell how ripe the {food} is. Try again in good light.",
+  "@foodSpokenUnknown": {
+    "placeholders": {
+      "food": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsVoice": "Voice",
+  "settingsVoiceAuto": "Pick for me",
+  "settingsVoiceNumber": "Voice {number}",
+  "@settingsVoiceNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsVoiceOnline": "Voice {number} (online)",
+  "@settingsVoiceOnline": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsVoiceOnlineNote": "Online voices often sound more human, but the text being read is sent to your phone's voice provider, such as Google.",
+  "settingsSpeechPitch": "Voice tone",
+  "settingsSpeechPitchLow": "Deep",
+  "settingsSpeechPitchHigh": "High",
+  "profileSampleTitle": "This is how the app will look",
+  "profileTryGame": "Not sure? Play the number game",
+  "dashboardGreeting": "What shall we look at today?",
+  "dashboardGroupDaily": "Everyday helpers",
+  "dashboardGroupMine": "My stuff",
+  "dashboardGroupApp": "Chat and settings",
+  "dashboardBackAgain": "You're on Home. Press back again to leave the app.",
+  "captureGridOn": "Grid: on",
+  "captureGridOff": "Grid: off",
+  "captureZoomTo": "Zoom {value} times",
+  "@captureZoomTo": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "captureZoomSliderShow": "Fine zoom",
+  "captureSampleSizeButton": "Color frame size",
+  "liveColorOn": "Live: on",
+  "liveColorOff": "Live: off",
+  "screenChat": "Chat with Inky",
+  "subtitleChat": "Have a chat, ask how things work",
+  "chatNote": "Inky answers on this phone, offline, and keeps no chat history. Inky only knows a set list of topics.",
+  "chatInputHint": "Type to Inky",
+  "chatSend": "Send",
+  "chatMic": "Speak instead of typing",
+  "chatMicStop": "Stop listening",
+  "chatSpeak": "Hear this message",
+  "chatYou": "You: {text}",
+  "@chatYou": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "chatInky": "Inky: {text}",
+  "@chatInky": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "chatOpenFeature": "Open {feature}",
+  "@chatOpenFeature": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "chatChipHelp": "What can you do?",
+  "chatChipColor": "Help me check a color",
+  "chatChipFact": "Tell me a color fact",
+  "chatChipJoke": "Tell me a joke",
+  "chatWelcome": "Hi! I'm Inky, the octopus with seven colors. Chat with me, or ask what this app can do.",
+  "chatGreeting1": "Hi there! Nice to see you. What color shall we check today?",
+  "chatGreeting2": "Hello! I'm waving all my arms at you.",
+  "chatHowAreYou": "I'm great, all my arms are wiggling. How about you?",
+  "chatWhoAreYou": "I'm Inky, the helper in ColorSense. Colors are my thing. I have seven of them!",
+  "chatAreYouAi": "I'm a cartoon helper in this app, not a real person. I only know a set list of topics, so sorry if I miss the point.",
+  "chatCapabilities": "Lots of things! I can help you name a color, see if fruit is ripe, match your outfit, check a traffic light, and keep results for later. Just ask about any of them.",
+  "chatThanks": "You're welcome! Call me any time.",
+  "chatBye": "Bye! Come chat again soon.",
+  "chatJoke1": "Why is an octopus never lonely? It has plenty of arms for a hug.",
+  "chatJoke2": "Which color is always cold? Blue. It's a cool tone.",
+  "chatJoke3": "I'm good at writing, you know. I always carry my own ink.",
+  "chatFact1": "Did you know? Many octopuses can change color, yet most are thought not to see color the way people do.",
+  "chatFact2": "Yellow is very bright next to other colors, so it stands out on black. That's why warning signs love that pair.",
+  "chatFact3": "The same color can look different under different light. To be sure, check it in daylight.",
+  "chatFavoriteColor": "Hard to choose! I love all seven on my arms, but my head is purple, so I'm a bit biased.",
+  "chatColorVision": "Our eyes have several kinds of color cells, and they work a little differently in each person. Most differences are there from birth. An eye doctor can tell you about yours for sure.",
+  "chatBored": "Let's play! Find things around you in all seven of my colors, and check each one with the camera.",
+  "chatSad": "Sounds like a hard day. Take a little break, have some water, breathe slowly. If there's someone you trust, try telling them about it.",
+  "chatPraise": "Aw, you're making me blush. Thank you!",
+  "chatHungry": "Got any fruit at home? The camera can help guess which one is ripe. Smell it and look inside before eating though, a photo can't tell if it's safe.",
+  "chatPrivacy": "The app normally checks colors right on this phone and photos stay here. They are only sent if you choose online AI and allow it yourself.",
+  "chatOffline": "No internet, no problem. Checking colors and chatting with me both work offline. Only voice commands may need the internet on some phones.",
+  "chatCrisis": "I'm really worried about you. I can't help with this myself, but people can. In Thailand, call the mental health hotline 1323, free, 24 hours. If you are in danger now, call 1669 or your local emergency number, or go to someone you trust.",
+  "chatFallback1": "I don't get that one yet. Try asking about colors, or what the app can do.",
+  "chatFallback2": "That's a bit beyond my reach. How about one of the topics below?",
+  "chatGuideAnalyze": "Point the camera at something and the app names its color. You can also take or pick a photo, then tap the spot you're curious about.",
+  "chatGuideFood": "Pick the food, then take a clear photo of its skin. The app guesses how ripe it is. A photo can't confirm that food is safe, so smell and check it yourself too.",
+  "chatGuideFashion": "Take a photo of one piece of clothing and the app suggests colors that go with it.",
+  "chatGuideTraffic": "Aim at the light and the app tells you its color. It's only an aid, so always look at the real signal and your surroundings before you go.",
+  "chatGuideHistory": "Everything you saved is here. You can search it or delete items one by one.",
+  "chatGuideSettings": "Change the language, text size, voice and privacy options here.",
+  "chatGuideVision": "Choose the colors that feel best for you. The whole app changes as soon as you tap.",
+  "chatGuideScreening": "It's a short find-the-number game that suggests colors for you. It is a basic screening, not a medical diagnosis.",
+  "chatGuideOther": "You can find that on the {feature} page.",
+  "@chatGuideOther": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  }
 }

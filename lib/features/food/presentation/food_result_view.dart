@@ -78,9 +78,18 @@ String spokenFood(
           food.name(lang),
           lang == 'th' ? ref.nameTh : ref.nameEn,
         )
-      : l10n.foodSpokenFruit(food.name(lang), stageName(l10n, ripeness.stage));
+      : _spokenStage(l10n, food.name(lang), ripeness.stage);
   return '$main ${l10n.disclaimerFood}';
 }
+
+String _spokenStage(AppLocalizations l10n, String food, RipenessStage stage) =>
+    switch (stage) {
+      RipenessStage.unripe => l10n.foodSpokenUnripe(food),
+      RipenessStage.ripening => l10n.foodSpokenRipening(food),
+      RipenessStage.ripe => l10n.foodSpokenRipe(food),
+      RipenessStage.overripe => l10n.foodSpokenOverripe(food),
+      RipenessStage.unknown => l10n.foodSpokenUnknown(food),
+    };
 
 /// Screen 06 ผล: ความสุกของผลไม้ หรือสีเนื้อหมู + รายการตรวจเอง
 class FoodResultView extends ConsumerStatefulWidget {

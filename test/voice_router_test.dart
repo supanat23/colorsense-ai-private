@@ -171,11 +171,11 @@ void main() {
         const SpeechCapture(SpeechCaptureStatus.ok, ['ร้องเพลงให้ฟังหน่อย']),
         const SpeechCapture(SpeechCaptureStatus.ok, ['ตั้งค่า']),
       ]);
-      expect(tts.spoken.single.text, 'ขอโทษ ไม่เข้าใจคำสั่งนี้');
+      expect(tts.spoken.single.text, 'เอ๊ะ ฟังไม่ทันเลย ลองพูดใหม่อีกทีนะ');
       expect(tts.spoken.single.lang, 'th');
       expect(
         find.textContaining(
-          'ได้ยินว่า “ร้องเพลงให้ฟังหน่อย” แต่ไม่ตรงกับคำสั่งใด',
+          'ได้ยินว่า “ร้องเพลงให้ฟังหน่อย” แต่ยังไม่รู้ว่าให้ทำอะไร',
         ),
         findsOneWidget,
       );
@@ -193,10 +193,7 @@ void main() {
       await open(tester, [
         const SpeechCapture(SpeechCaptureStatus.unavailable),
       ], lang: 'en');
-      expect(
-        find.textContaining('Voice commands are not available'),
-        findsOneWidget,
-      );
+      expect(find.textContaining("can't listen to speech yet"), findsOneWidget);
       expect(find.byKey(const Key('orbIcon_error')), findsOneWidget);
       // ข้อความหายไปเองหลังสักครู่
       await tester.pump(const Duration(seconds: 11));

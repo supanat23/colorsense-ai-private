@@ -16,23 +16,26 @@ class VisionProfileModule extends FeatureModule {
   String title(AppLocalizations l10n) => l10n.screenVisionProfile;
 
   @override
+  String? chatGuide(AppLocalizations l10n) => l10n.chatGuideVision;
+
+  @override
   IconData get icon => Icons.visibility_outlined;
 
   @override
-  FeatureGroup get group => FeatureGroup.settings;
+  FeatureGroup get group => FeatureGroup.vision;
 
   @override
   String get location => '/vision-profile';
 
   @override
   List<RouteBase> get routes => [
-        GoRoute(
-          path: location,
-          name: id,
-          builder: (context, state) => const VisionProfilePage(),
-        ),
-      ];
+    GoRoute(
+      path: location,
+      name: id,
+      builder: (context, state) => const VisionProfilePage(),
+    ),
+  ];
 
   @override
-  bool get showOnDashboard => false;
+  bool get showOnDashboard => true;
 }

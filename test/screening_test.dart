@@ -429,17 +429,16 @@ void main() {
     ) async {
       await open(tester);
       expect(
-        find.text(
-          'นี่เป็นการคัดกรองเบื้องต้นเท่านั้น ไม่ใช่การวินิจฉัยทางการแพทย์',
-        ),
+        find.textContaining('ไม่ใช่การวินิจฉัยทางการแพทย์'),
         findsOneWidget,
       );
       expect(find.textContaining('ความสว่างหน้าจอ'), findsOneWidget);
       expect(find.textContaining('Night Light'), findsOneWidget);
       expect(find.textContaining('40 ซม.'), findsOneWidget);
-      expect(
+      await tester.scrollUntilVisible(
         find.textContaining('ยังไม่ผ่านการตรวจสอบความแม่นยำทางคลินิก'),
-        findsOneWidget,
+        200,
+        scrollable: find.byType(Scrollable).hitTestable().first,
       );
       expect(
         find.byKey(const Key('screeningNextButton')),
@@ -453,11 +452,11 @@ void main() {
       (tester) async {
         final c = await open(tester);
         await tapKey(tester, 'startScreeningButton');
-        expect(find.text('แผ่นที่ 1 จาก 10'), findsOneWidget);
+        expect(find.text('ภาพที่ 1 จาก 10'), findsOneWidget);
         await answerAll(tester, (p) => p.digit);
 
         expect(find.byKey(const Key('screeningSummary')), findsOneWidget);
-        expect(find.text('ตอบถูก 10 จาก 10 แผ่น'), findsOneWidget);
+        expect(find.text('อ่านตัวเลขได้ 10 จาก 10 ภาพ'), findsOneWidget);
         expect(find.byKey(const Key('screeningDisclaimer')), findsOneWidget);
         expect(find.byKey(const Key('summary_seeDoctor')), findsNothing);
 
@@ -487,7 +486,7 @@ void main() {
 
         expect(find.byKey(const Key('summary_seeDoctor')), findsOneWidget);
         expect(find.byKey(const Key('screeningDisclaimer')), findsOneWidget);
-        expect(find.text('ตอบถูก 7 จาก 10 แผ่น'), findsOneWidget);
+        expect(find.text('อ่านตัวเลขได้ 7 จาก 10 ภาพ'), findsOneWidget);
         await tapKey(tester, 'useSuggestedProfileButton');
         expect(
           c.read(settingsProvider).visionProfile,
@@ -524,7 +523,7 @@ void main() {
       await tapKey(tester, 'startScreeningButton');
       await answerAll(tester, (p) => p.digit);
       await tapKey(tester, 'retryScreeningButton');
-      expect(find.text('แผ่นที่ 1 จาก 10'), findsOneWidget);
+      expect(find.text('ภาพที่ 1 จาก 10'), findsOneWidget);
       await answerAll(tester, (p) => p.digit);
       await tapKey(tester, 'chooseProfileButton');
       expect(find.byType(VisionProfilePage), findsOneWidget);

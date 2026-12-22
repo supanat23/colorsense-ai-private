@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform, visibleForTesting;
+    show TargetPlatform, defaultTargetPlatform, immutable, visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
@@ -26,6 +26,66 @@ enum SpeakOutcome {
 String ttsLocaleFor(String languageCode) =>
     languageCode == 'th' ? 'th-TH' : 'en-US';
 
+/// เสียงหนึ่งเสียงที่เครื่องมี
+@immutable
+class TtsVoice {
+  const TtsVoice({
+    required this.name,
+    required this.locale,
+    this.quality = 0,
+    this.needsNetwork = false,
+    this.identifier,
+  });
+
+  final String name;
+  final String locale;
+
+  /// ยิ่งมากยิ่งเป็นธรรมชาติ (ตามที่เครื่องแจ้ง)
+  final int quality;
+
+  /// true = สังเคราะห์เสียงบนเซิร์ฟเวอร์ของผู้ให้บริการ (ข้อความถูกส่งออกจากเครื่อง)
+  final bool needsNetwork;
+
+  /// รหัสเสียงของ iOS
+  final String? identifier;
+
+  /// ระดับคุณภาพจากคำที่ Android / iOS ใช้
+  static int qualityFrom(Object? raw) => switch ('$raw'.toLowerCase()) {
+    'very high' || 'premium' => 5,
+    'high' || 'enhanced' => 4,
+    'normal' || 'default' => 3,
+    'low' => 2,
+    'very low' => 1,
+    _ => 0,
+  };
+
+  /// อ่านจากข้อมูลของ flutter_tts คืน null ถ้าใช้ไม่ได้หรือยังไม่ได้ติดตั้ง
+  static TtsVoice? tryParse(Object? raw) {
+    if (raw is! Map) return null;
+    final name = raw['name'];
+    final locale = raw['locale'];
+    if (name is! String || locale is! String) return null;
+    if ('${raw['features']}'.contains('notInstalled')) return null;
+    return TtsVoice(
+      name: name,
+      locale: locale,
+      quality: qualityFrom(raw['quality']),
+      needsNetwork: '${raw['network_required']}' == '1',
+      identifier: raw['identifier'] as String?,
+    );
+  }
+
+  /// เสียงที่ดีที่สุดที่ใช้ได้โดยไม่ส่งข้อความออกจากเครื่อง
+  static TtsVoice? bestOffline(List<TtsVoice> voices) {
+    TtsVoice? best;
+    for (final v in voices) {
+      if (v.needsNetwork) continue;
+      if (best == null || v.quality > best.quality) best = v;
+    }
+    return best;
+  }
+}
+
 /// เสียงอ่านข้อความ (แยกจาก UI เพื่อเปลี่ยนเป็นตัวปลอมในเทสต์ได้)
 abstract class TtsService {
   /// อ่าน [text] ด้วยภาษา [languageCode] และความเร็ว [rate] (0..1, 0.5 = ปกติ)
@@ -38,6 +98,9 @@ abstract class TtsService {
   });
 
   Future<void> stop();
+
+  /// เสียงของภาษา [languageCode] ที่เครื่องมี (ว่าง = เครื่องไม่บอก)
+  Future<List<TtsVoice>> voices(String languageCode);
 }
 
 /// เสียงอ่านจริงของเครื่องผ่าน flutter_tts (ทำงานในเครื่อง ไม่ส่งข้อความออก)
@@ -48,12 +111,20 @@ abstract class TtsService {
 class DeviceTtsService implements TtsService {
   DeviceTtsService({
     FlutterTts? tts,
+    this.preferredVoice,
+    this.pitch,
     @visibleForTesting this.callTimeout = const Duration(seconds: 4),
     @visibleForTesting this.startTimeout = const Duration(seconds: 8),
   }) : _tts = tts ?? FlutterTts();
 
   /// engine ของ Google (Speech Services by Google) ซึ่งมีเสียงไทย
   static const googleEngine = 'com.google.android.tts';
+
+  /// ชื่อเสียงที่ผู้ใช้เลือกของภาษานั้น (null = เลือกเสียงที่ดีที่สุดในเครื่องให้)
+  final String? Function(String languageCode)? preferredVoice;
+
+  /// โทนเสียงจากการตั้งค่า (1.0 = ปกติ)
+  final double Function()? pitch;
 
   final FlutterTts _tts;
   final Duration callTimeout;
@@ -70,6 +141,7 @@ class DeviceTtsService implements TtsService {
   bool _handlersSet = false;
   bool _triedGoogleEngine = false;
   String? _currentLocale;
+  String? _currentVoice;
   Completer<SpeakOutcome>? _utterance;
   bool _started = false;
 
@@ -125,6 +197,7 @@ class DeviceTtsService implements TtsService {
         _triedGoogleEngine = true;
         await _call(() => _tts.setEngine(googleEngine));
         _currentLocale = null;
+        _currentVoice = null;
         available = await _languageAvailable(locale);
       }
       if (!available) return SpeakOutcome.missingVoice;
@@ -170,11 +243,74 @@ class DeviceTtsService implements TtsService {
         return SpeakOutcome.missingVoice;
       }
       _currentLocale = locale;
+      _currentVoice = null;
     }
+    final available = await voices(languageCode);
+    final wanted = preferredVoice?.call(languageCode);
+    final best = TtsVoice.bestOffline(available);
+    final voice = available.where((v) => v.name == wanted).firstOrNull ?? best;
+    await _useVoice(voice);
+    await _call(() => _tts.setPitch(pitch?.call() ?? 1.0));
     await _call(() => _tts.setSpeechRate(rate.clamp(0.0, 1.0)));
     // ตั้งเสียงดังสุดทุกครั้ง เผื่อ engine ถูกสร้างใหม่ (เช่น หลังสลับ engine)
     await _call(() => _tts.setVolume(1.0));
 
+    final turn = ++_turn;
+    var outcome = await _utter(text, rate);
+    // เสียงที่ใช้เน็ตพูดไม่ออก (เช่น ไม่มีสัญญาณ): เปลี่ยนไปใช้เสียงในเครื่อง
+    if (outcome == SpeakOutcome.failed &&
+        turn == _turn &&
+        voice != null &&
+        voice.needsNetwork &&
+        best != null) {
+      await _call(_tts.stop);
+      await _useVoice(best);
+      outcome = await _utter(text, rate);
+    }
+    if (outcome == SpeakOutcome.failed) {
+      // ให้ตรวจเครื่องใหม่ครั้งหน้า และไม่ให้คำสั่งที่ค้างพูดขึ้นมาทีหลัง
+      _ready.remove(locale);
+      await _call(_tts.stop);
+      if (_unsure.contains(locale)) return SpeakOutcome.missingVoice;
+    } else if (_started) {
+      _unsure.remove(locale);
+      _ready.add(locale);
+    }
+    return outcome;
+  }
+
+  @override
+  Future<List<TtsVoice>> voices(String languageCode) async {
+    final raw = await _call(() => _tts.getVoices);
+    if (raw is! List) return const [];
+    final all = [
+      for (final v in raw)
+        if (TtsVoice.tryParse(v) case final voice?
+            when voice.locale.toLowerCase().replaceAll('_', '-') ==
+                ttsLocaleFor(languageCode).toLowerCase())
+          voice,
+    ];
+    // เรียงตามชื่อ ให้ "เสียงที่ 1, 2, …" เป็นเสียงเดิมทุกครั้ง
+    return all..sort((a, b) => a.name.compareTo(b.name));
+  }
+
+  Future<void> _useVoice(TtsVoice? voice) async {
+    if (voice == null || voice.name == _currentVoice) return;
+    await _call(
+      () => _tts.setVoice({
+        'name': voice.name,
+        'locale': voice.locale,
+        'identifier': ?voice.identifier,
+      }),
+    );
+    _currentVoice = voice.name;
+  }
+
+  /// ลำดับของคำสั่งพูด (เพิ่มเมื่อพูดใหม่หรือสั่งหยุด)
+  int _turn = 0;
+
+  /// สั่งพูดหนึ่งครั้งแล้วรอจนจบ
+  Future<SpeakOutcome> _utter(String text, double rate) async {
     final utterance = _utterance = Completer<SpeakOutcome>();
     _started = false;
     final queued = await _call(() => _tts.speak(text));
@@ -192,20 +328,12 @@ class DeviceTtsService implements TtsService {
     );
     startTimer.cancel();
     if (identical(_utterance, utterance)) _utterance = null;
-    if (outcome == SpeakOutcome.failed) {
-      // ให้ตรวจเครื่องใหม่ครั้งหน้า และไม่ให้คำสั่งที่ค้างพูดขึ้นมาทีหลัง
-      _ready.remove(locale);
-      await _call(_tts.stop);
-      if (_unsure.contains(locale)) return SpeakOutcome.missingVoice;
-    } else if (_started) {
-      _unsure.remove(locale);
-      _ready.add(locale);
-    }
     return outcome;
   }
 
   @override
   Future<void> stop() async {
+    _turn++;
     // การพูดที่ค้างอยู่ถูกยกเลิก ไม่ใช่ข้อผิดพลาด
     _finish(SpeakOutcome.spoken);
     await _call(_tts.stop);
@@ -213,10 +341,19 @@ class DeviceTtsService implements TtsService {
 }
 
 final ttsServiceProvider = Provider<TtsService>((ref) {
-  final service = DeviceTtsService();
+  final service = DeviceTtsService(
+    preferredVoice: (lang) => ref.read(settingsProvider).voiceFor(lang),
+    pitch: () => ref.read(settingsProvider).speechPitch,
+  );
   ref.onDispose(service.stop);
   return service;
 });
+
+/// เสียงที่เลือกได้ของแต่ละภาษา (ถามเครื่องใหม่ทุกครั้งที่เปิดหน้าตั้งค่า)
+final ttsVoicesProvider = FutureProvider.autoDispose
+    .family<List<TtsVoice>, String>(
+      (ref, languageCode) => ref.watch(ttsServiceProvider).voices(languageCode),
+    );
 
 /// อ่านออกเสียงด้วยความเร็วจากการตั้งค่า
 Future<SpeakOutcome> speakWithSettings(

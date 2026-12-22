@@ -49,6 +49,10 @@ class FeatureRegistry {
       .where((m) => m.showInMenu && m.showOnDashboard && !m.isPrimaryAction)
       .toList();
 
+  /// ฟีเจอร์บน Dashboard ที่อยู่ในหมวด [groups] (เรียงตามรายการลงทะเบียน)
+  List<FeatureModule> dashboardIn(Set<FeatureGroup> groups) =>
+      dashboardModules.where((m) => groups.contains(m.group)).toList();
+
   /// ฟีเจอร์ที่อยู่ในเมนูพับเก็บ
   List<FeatureModule> get collapsedModules => modules
       .where((m) => m.showInMenu && !m.showOnDashboard && !m.isPrimaryAction)
@@ -62,10 +66,21 @@ class FeatureRegistry {
 
   /// ปุ่มลัดของ CS Orb เรียงตาม order (แผงแสดง [orbShortcutSlots] ปุ่มแรก)
   List<OrbShortcut> get orbShortcuts {
-    final all = [for (final m in modules) ...m.orbShortcuts];
+    final all = [
+      for (final m in modules)
+        for (final s in m.orbShortcuts)
+          if (!s.featured) s,
+    ];
     final sorted = [...all]..sort((a, b) => a.order.compareTo(b.order));
     return sorted;
   }
+
+  /// ปุ่มลัดเด่นที่แสดงเต็มแถวเหนือแผง 2x2
+  List<OrbShortcut> get featuredOrbShortcuts => [
+    for (final m in modules)
+      for (final s in m.orbShortcuts)
+        if (s.featured) s,
+  ];
 
   /// เส้นทางของ module ที่แสดง CS Orb / ไม่แสดง
   List<RouteBase> get orbRoutes => [

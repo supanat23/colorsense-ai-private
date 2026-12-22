@@ -16,6 +16,9 @@ class HistoryModule extends FeatureModule {
   String title(AppLocalizations l10n) => l10n.screenHistory;
 
   @override
+  String? chatGuide(AppLocalizations l10n) => l10n.chatGuideHistory;
+
+  @override
   IconData get icon => Icons.history;
 
   @override

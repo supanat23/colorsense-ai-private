@@ -171,7 +171,16 @@ void main() {
     );
     await tapKey(tester, 'autoSpeakSwitch');
     await tapKey(tester, 'metricsSwitch');
-    await tapKey(tester, 'profile_tritanopia');
+    // เลือกชุดสีในหน้าของมันเอง (หน้าตั้งค่ามีแค่ทางเข้า)
+    await tapKey(tester, 'profileDetailsButton');
+    final tritanopia = find.byKey(const Key('profileCard_tritanopia'));
+    await tester.ensureVisible(tritanopia);
+    await tester.pumpAndSettle();
+    await tester.tap(tritanopia);
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await scrollTo(tester, find.byKey(const Key('accentNormalOnly')));
     expect(find.byKey(const Key('accentNormalOnly')), findsOneWidget);
     expect(find.byKey(const Key('accent_teal')), findsNothing);
 
@@ -201,9 +210,54 @@ void main() {
     final rate = h.c.read(settingsProvider).speechRate;
     expect(rate, greaterThan(0.5));
     await tapKey(tester, 'testSpeechButton');
-    expect(h.tts.spoken.single.text, contains('ColorSense'));
+    expect(h.tts.spoken.single.text, contains('น้องหมึก'));
     expect(h.tts.spoken.single.lang, 'th');
     expect(h.tts.spoken.single.rate, rate);
+  });
+
+  testWidgets('เลือกเสียงพูดและโทนเสียง: ได้ฟังตัวอย่างทันทีและจำไว้', (
+    tester,
+  ) async {
+    final h = await openSettings(
+      tester,
+      tts: FakeTts(
+        available: const [
+          TtsVoice(name: 'th-a', locale: 'th-TH', quality: 4),
+          TtsVoice(name: 'th-b', locale: 'th-TH', needsNetwork: true),
+        ],
+      ),
+    );
+    await scrollTo(tester, find.byKey(const Key('voice_auto')));
+    expect(find.text('เสียงที่ 1'), findsOneWidget);
+    // เสียงที่ใช้เน็ตต้องบอกว่าข้อความถูกส่งออกไป
+    expect(find.byKey(const Key('voiceOnlineNote')), findsOneWidget);
+    await tapKey(tester, 'voice_th-b');
+    expect(h.c.read(settingsProvider).voiceTh, 'th-b');
+    expect(h.c.read(settingsProvider).voiceEn, isNull);
+    expect(h.tts.spoken, hasLength(1));
+
+    final pitch = find.byKey(const Key('speechPitchSlider'));
+    await tester.ensureVisible(pitch);
+    await tester.pumpAndSettle();
+    await tester.drag(pitch, const Offset(400, 0));
+    await tester.pumpAndSettle();
+    expect(h.c.read(settingsProvider).speechPitch, maxSpeechPitch);
+
+    final saved = (await makeSettingsStore(reset: false)).load();
+    expect(saved.voiceTh, 'th-b');
+    expect(saved.speechPitch, maxSpeechPitch);
+
+    await tapKey(tester, 'voice_auto');
+    expect(h.c.read(settingsProvider).voiceTh, isNull);
+    expect((await makeSettingsStore(reset: false)).load().voiceTh, isNull);
+  });
+
+  testWidgets('เครื่องมีเสียงเดียวหรือไม่บอก: ไม่แสดงตัวเลือกเสียง', (
+    tester,
+  ) async {
+    await openSettings(tester);
+    await scrollTo(tester, find.byKey(const Key('speechPitchSlider')));
+    expect(find.byKey(const Key('voice_auto')), findsNothing);
   });
 
   for (final (failure, title) in [

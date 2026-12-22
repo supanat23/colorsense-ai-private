@@ -16,7 +16,7 @@ import 'package:colorsense_ai/core/storage/settings_store.dart';
 import 'package:colorsense_ai/core/theme/theme_providers.dart';
 import 'package:colorsense_ai/core/theme/theme_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_test/flutter_test.dart' show addTearDown;
+import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:colorsense_ai/core/device/network_status.dart';
@@ -127,7 +127,14 @@ Widget buildApp(ProviderContainer container) => UncontrolledProviderScope(
 
 /// เสียงอ่านปลอม บันทึกข้อความที่สั่งอ่าน
 class FakeTts implements TtsService {
-  FakeTts({this.missingLanguages = const {}, this.failure});
+  FakeTts({
+    this.missingLanguages = const {},
+    this.failure,
+    this.available = const [],
+  });
+
+  /// เสียงที่จำลองว่าเครื่องมี
+  final List<TtsVoice> available;
 
   /// ภาษาที่จำลองว่าเครื่องไม่มีเสียง
   final Set<String> missingLanguages;
@@ -153,6 +160,9 @@ class FakeTts implements TtsService {
 
   @override
   Future<void> stop() async => stops++;
+
+  @override
+  Future<List<TtsVoice>> voices(String languageCode) async => available;
 }
 
 /// ฐานข้อมูลในหน่วยความจำที่ seed แล้ว (ปิดเองเมื่อจบเทสต์)
@@ -325,3 +335,22 @@ const testOnlineConfig = OnlineAiConfig(
   endpoint: 'https://proxy.example.test',
   seedToken: 'test-token',
 );
+
+/// เปิดกลุ่ม "ฟีเจอร์ทดลอง" ที่พับไว้ในหน้าตั้งค่า
+Future<void> openExperimental(WidgetTester tester) async {
+  final header = find.byKey(const Key('collapsibleMenuHeader'));
+  await tester.scrollUntilVisible(
+    header,
+    200,
+    scrollable: find
+        .descendant(
+          of: find.byKey(const Key('settingsList')),
+          matching: find.byType(Scrollable),
+        )
+        .first,
+  );
+  await tester.ensureVisible(header);
+  await tester.pumpAndSettle();
+  await tester.tap(header);
+  await tester.pumpAndSettle();
+}

@@ -17,6 +17,9 @@ class FashionModule extends FeatureModule {
   String title(AppLocalizations l10n) => l10n.screenFashion;
 
   @override
+  String? chatGuide(AppLocalizations l10n) => l10n.chatGuideFashion;
+
+  @override
   IconData get icon => Icons.checkroom_outlined;
 
   @override

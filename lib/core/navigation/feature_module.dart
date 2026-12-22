@@ -5,7 +5,19 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 
 /// หมวดของฟีเจอร์ ใช้จัดกลุ่มในเมนู
-enum FeatureGroup { analyze, dailyLife, history, settings, learning, system }
+///
+/// - analyze: ดูสี (ปุ่มใหญ่)  - dailyLife: ตัวช่วยประจำวัน
+/// - history, vision: ของฉัน   - assistant, settings: คุยและตั้งค่า
+enum FeatureGroup {
+  analyze,
+  dailyLife,
+  history,
+  vision,
+  assistant,
+  settings,
+  learning,
+  system,
+}
 
 /// ระดับการทำงานแบบออฟไลน์ของฟีเจอร์
 enum OfflineLevel { full, partial, none }
@@ -56,6 +68,7 @@ class OrbShortcut {
     this.location,
     this.action,
     this.order = 100,
+    this.featured = false,
   }) : assert(
          (location == null) != (action == null),
          'ต้องมี location หรือ action อย่างใดอย่างหนึ่ง',
@@ -69,6 +82,9 @@ class OrbShortcut {
 
   /// น้อย = อยู่ก่อน
   final int order;
+
+  /// true = ปุ่มเต็มแถวเหนือแผง 2x2 (ไม่นับรวมใน 4 ปุ่ม)
+  final bool featured;
 }
 
 /// สัญญาของทุกฟีเจอร์ (ดู docs/PLAN.md หัวข้อ 2.2)
@@ -109,6 +125,9 @@ abstract class FeatureModule {
   bool get showOrb => true;
 
   OfflineSupport get offlineSupport => const OfflineSupport.full();
+
+  /// คำแนะนำการใช้งานแบบเป็นกันเอง ใช้ตอบในแชทของน้องหมึก (จาก ARB)
+  String? chatGuide(AppLocalizations l10n) => null;
 
   /// true = มีการ์ดบน Dashboard, false = อยู่ในเมนูพับเก็บ
   bool get showOnDashboard;

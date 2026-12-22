@@ -1,5 +1,7 @@
 import 'package:colorsense_ai/core/orb/cs_orb.dart';
+import 'package:colorsense_ai/core/orb/octopus_mascot.dart';
 import 'package:colorsense_ai/core/orb/orb_state.dart';
+import 'package:colorsense_ai/core/theme/mascot_palette.dart';
 import 'package:colorsense_ai/core/theme/vision_profile.dart';
 import 'package:colorsense_ai/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,9 +15,9 @@ void usePhoneView(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
-OrbAuraPainter aura(WidgetTester tester) =>
-    tester.widget<CustomPaint>(find.byKey(const Key('orbAura'))).painter!
-        as OrbAuraPainter;
+OctopusPainter octopus(WidgetTester tester) =>
+    tester.widget<CustomPaint>(find.byKey(const Key('octopus'))).painter!
+        as OctopusPainter;
 
 Future<dynamic> openHome(
   WidgetTester tester, {
@@ -30,18 +32,18 @@ Future<dynamic> openHome(
 }
 
 void main() {
-  group('CS Orb แบบลูกแก้วเรืองแสง', () {
+  group('CS Orb ปลาหมึก', () {
     testWidgets('ทุกสถานะวาดเอฟเฟกต์ของตัวเอง ไอคอนและ semantics ตรงสถานะ', (
       tester,
     ) async {
       final c = await openHome(tester);
       final l10n = await AppLocalizations.delegate.load(const Locale('en'));
-      expect(aura(tester).state, OrbState.idle);
+      expect(octopus(tester).state, OrbState.idle);
       for (final s in OrbState.values) {
         c.read(orbActivityProvider.notifier).set(s);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 150));
-        expect(aura(tester).state, s);
+        expect(octopus(tester).state, s);
         expect(find.byKey(Key('orbIcon_${s.name}')), findsOneWidget);
         expect(
           tester.getSemantics(find.byKey(const Key('orbSemantics'))).label,
@@ -72,32 +74,28 @@ void main() {
       ]) {
         c.read(orbActivityProvider.notifier).set(s);
         await tester.pump();
-        final before = aura(tester).progress;
+        final before = octopus(tester).progress;
         await tester.pump(const Duration(milliseconds: 200));
-        expect(aura(tester).progress, isNot(before), reason: '$s');
+        expect(octopus(tester).progress, isNot(before), reason: '$s');
       }
       c.read(orbActivityProvider.notifier).clear();
       await tester.pumpAndSettle();
     });
 
-    testWidgets('ตอนว่าง: ประกายวิ่งผ่านเป็นระยะแล้วหยุดวาด วงแหวนหมุนต่อ', (
+    testWidgets('ตอนว่าง: ขยับเป็นระยะแล้วหยุดวาด (ไม่กินแบตตลอดเวลา)', (
       tester,
     ) async {
       await openHome(tester);
       expect(tester.binding.hasScheduledFrame, isFalse);
-      final base = aura(tester).ringBase;
-      await tester.pump(orbShimmerInterval);
+      final rest = octopus(tester).progress;
+      await tester.pump(octopusIdleRest);
       await tester.pump(const Duration(milliseconds: 600));
-      expect(aura(tester).progress, greaterThan(0));
+      expect(octopus(tester).progress, isNot(rest));
       await tester.pumpAndSettle();
-      expect(aura(tester).ringBase, greaterThan(base));
-      expect(aura(tester).progress, 0);
       expect(tester.binding.hasScheduledFrame, isFalse);
     });
 
-    testWidgets('ลดการเคลื่อนไหว: ทุกสถานะนิ่ง ไม่มีประกายตอนว่าง', (
-      tester,
-    ) async {
+    testWidgets('ลดการเคลื่อนไหว: ทุกสถานะนิ่ง รวมถึงตอนว่าง', (tester) async {
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures(disableAnimations: true);
       addTearDown(
@@ -108,14 +106,19 @@ void main() {
         c.read(orbActivityProvider.notifier).set(s);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
-        expect(aura(tester).progress, 0, reason: '$s');
+        final still = octopus(tester).progress;
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(octopus(tester).progress, still, reason: '$s');
         expect(find.byKey(Key('orbIcon_${s.name}')), findsOneWidget);
       }
       c.read(orbActivityProvider.notifier).clear();
       await tester.pump();
-      await tester.pump(orbShimmerInterval * 2);
-      expect(aura(tester).progress, 0);
+      await tester.pump(octopusIdleRest * 2);
       expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+
+    test('หนวดมี 7 สี ไม่ซ้ำกัน', () {
+      expect(MascotPalette.tentacles.toSet(), hasLength(7));
     });
 
     for (final gradient in [false, true]) {

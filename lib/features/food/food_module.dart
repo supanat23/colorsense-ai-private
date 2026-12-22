@@ -22,6 +22,9 @@ class FoodModule extends FeatureModule {
   String title(AppLocalizations l10n) => l10n.screenFood;
 
   @override
+  String? chatGuide(AppLocalizations l10n) => l10n.chatGuideFood;
+
+  @override
   IconData get icon => Icons.restaurant_outlined;
 
   @override
@@ -71,6 +74,7 @@ class FoodModule extends FeatureModule {
         'อาหาร',
         'เนื้อหมู',
         'มะม่วง',
+        'กล้วย',
         'ผลไม้',
         'ของกิน',
         'สุกหรือยัง',
@@ -84,6 +88,7 @@ class FoodModule extends FeatureModule {
         'food',
         'pork',
         'mango',
+        'banana',
         'fruit',
         'meat',
         'chicken',

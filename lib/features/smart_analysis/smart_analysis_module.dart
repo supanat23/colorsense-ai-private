@@ -17,6 +17,9 @@ class SmartAnalysisModule extends FeatureModule {
   String title(AppLocalizations l10n) => l10n.screenAnalyze;
 
   @override
+  String? chatGuide(AppLocalizations l10n) => l10n.chatGuideAnalyze;
+
+  @override
   IconData get icon => Icons.camera_alt_outlined;
 
   @override

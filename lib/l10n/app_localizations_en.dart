@@ -16,22 +16,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themePreviewTitle => 'Theme preview (temporary)';
 
   @override
-  String get visionProfileLabel => 'Vision profile';
+  String get visionProfileLabel => 'My colors';
 
   @override
-  String get profileNormal => 'Normal vision';
+  String get profileNormal => 'Standard colors';
 
   @override
-  String get profileProtanopia => 'Protanopia (red-weak)';
+  String get profileProtanopia => 'Red is hard to see (Protanopia)';
 
   @override
-  String get profileDeuteranopia => 'Deuteranopia (green-weak)';
+  String get profileDeuteranopia => 'Green is hard to see (Deuteranopia)';
 
   @override
-  String get profileTritanopia => 'Tritanopia (blue-weak)';
+  String get profileTritanopia => 'Blue is hard to see (Tritanopia)';
 
   @override
-  String get profileMonochromacy => 'Monochromacy (no color)';
+  String get profileMonochromacy => 'I see mostly grays (Monochromacy)';
 
   @override
   String get darkModeLabel => 'Dark mode';
@@ -110,10 +110,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screenWelcome => 'Welcome & language';
 
   @override
-  String get screenScreening => 'Vision screening';
+  String get screenScreening => 'Find the number';
 
   @override
-  String get screenVisionProfile => 'Vision profile';
+  String get screenVisionProfile => 'My colors';
 
   @override
   String get screenDashboard => 'Home';
@@ -122,13 +122,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screenAnalyze => 'Analyze color';
 
   @override
-  String get screenFood => 'Food ripeness & freshness';
+  String get screenFood => 'Is it ripe?';
 
   @override
   String get screenFashion => 'Outfit color matching';
 
   @override
-  String get screenTraffic => 'Traffic light assistant';
+  String get screenTraffic => 'Traffic light helper';
 
   @override
   String get screenHistory => 'History';
@@ -137,28 +137,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screenSettings => 'Settings';
 
   @override
-  String get subtitleAnalyze => 'Take or pick a photo to name its colors';
+  String get subtitleAnalyze => 'Point the camera and know the color';
 
   @override
-  String get subtitleFood => 'Check fruit ripeness from its color';
+  String get subtitleFood => 'See if fruit is ripe and how meat looks';
 
   @override
-  String get subtitleFashion => 'Find colors that go together';
+  String get subtitleFashion => 'Which colors look good together';
 
   @override
-  String get subtitleTraffic => 'Help reading traffic light colors';
+  String get subtitleTraffic => 'Tells you which light is on';
 
   @override
-  String get subtitleHistory => 'Saved results';
+  String get subtitleHistory => 'Colors and results you saved';
 
   @override
-  String get subtitleSettings => 'Language, display, sound and privacy';
+  String get subtitleSettings => 'Language, text size, voice, privacy';
 
   @override
   String get dashboardMainMenu => 'Main menu';
 
   @override
-  String get dashboardMoreMenu => 'More';
+  String get dashboardMoreMenu => 'App info and more';
 
   @override
   String dashboardCurrentProfile(String profile) {
@@ -170,7 +170,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get disclaimerScreening =>
-      'This is a basic screening only. It is not a medical diagnosis.';
+      'This only helps you pick colors. It is a basic screening, not a medical diagnosis.';
 
   @override
   String get disclaimerFood =>
@@ -201,17 +201,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get back => 'Back';
 
   @override
-  String get welcomeScreeningTitle => 'Try a quick vision screening?';
+  String get welcomeScreeningTitle =>
+      'Let\'s find the colors that feel best for you';
 
   @override
   String get welcomeScreeningBody =>
-      'A short test can suggest which color profile may suit you. You can skip it and choose a profile yourself.';
+      'Everyone\'s eyes see color in their own way. Play a short find-the-number game and the app will suggest colors that may suit you, or just pick them yourself.';
 
   @override
-  String get welcomeDoScreening => 'Take the screening';
+  String get welcomeDoScreening => 'Let\'s play';
 
   @override
-  String get welcomeSkipScreening => 'Skip and choose a profile';
+  String get welcomeSkipScreening => 'Not now, I\'ll pick my colors';
 
   @override
   String get onboardingToProfile => 'Next: choose a vision profile';
@@ -221,29 +222,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get visionProfileIntro =>
-      'Choose the color set that is easiest for you to see. The whole app changes right away, and you can change it later.';
+      'Tap the one that fits you best. You can change it any time.';
 
   @override
   String get visionProfilePreviewDark => 'Preview dark mode';
 
   @override
-  String get profileNormalDesc => 'Standard colors for typical color vision.';
+  String get profileNormalDesc => 'I can tell most colors apart';
 
   @override
-  String get profileProtanopiaDesc =>
-      'Red looks dark or similar to green. Uses blue and orange instead of red and green.';
+  String get profileProtanopiaDesc => 'Red looks dark, or a bit like green';
 
   @override
-  String get profileDeuteranopiaDesc =>
-      'Green and red look alike. Uses blue and orange instead of red and green.';
+  String get profileDeuteranopiaDesc => 'Green and red look alike';
 
   @override
   String get profileTritanopiaDesc =>
-      'Blue and yellow look alike. Uses pink-red and teal instead.';
+      'Blue and green, or yellow and pink, look alike';
 
   @override
   String get profileMonochromacyDesc =>
-      'Little or no color seen. Uses shades of gray, shapes and icons.';
+      'I see very little color, or only white, gray and black';
 
   @override
   String get inUse => 'In use';
@@ -432,22 +431,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String speakResult(String name, String level) {
-    return '$name, $level confidence';
+    return 'This is $name. $level';
   }
 
   @override
   String speakResultNear(String name, String level) {
-    return 'Close to $name, $level confidence';
+    return 'This looks close to $name. $level';
   }
 
   @override
-  String get confidenceWordHigh => 'high';
+  String get confidenceWordHigh => 'I\'m pretty sure.';
 
   @override
-  String get confidenceWordMedium => 'medium';
+  String get confidenceWordMedium => 'I think so.';
 
   @override
-  String get confidenceWordLow => 'low';
+  String get confidenceWordLow =>
+      'But I\'m not too sure. Try again in better light.';
 
   @override
   String get resultSpeakAgain => 'Read again';
@@ -495,7 +495,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voiceCommandButton => 'Voice command';
 
   @override
-  String get voiceListening => 'Listening… say a command';
+  String get voiceListening => 'I\'m listening, go ahead';
 
   @override
   String voiceHeard(String text) {
@@ -503,13 +503,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get voiceNotUnderstood => 'Sorry, I didn\'t understand that command.';
+  String get voiceNotUnderstood =>
+      'Oops, I didn\'t catch that. Try saying it again.';
 
   @override
   String get voiceAvailableCommands => 'Commands you can say';
 
   @override
-  String get voiceNoSpeech => 'No speech was heard. Try again.';
+  String get voiceNoSpeech => 'I didn\'t hear anything. Try again.';
 
   @override
   String get voiceUnavailable =>
@@ -523,28 +524,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'Some phones recognize Thai speech only when online.';
 
   @override
-  String get orbListening => 'Listening… say a command (tap the Orb to stop)';
+  String get orbListening => 'I\'m listening… go ahead (tap me to stop)';
 
   @override
   String orbHeardNotUnderstood(String text, String examples) {
-    return 'Heard “$text” but it doesn\'t match any command. Try saying: $examples';
+    return 'I heard “$text” but I\'m not sure what to do. Try something like: $examples';
   }
 
   @override
   String get orbVoiceNoSpeech =>
-      'No speech was heard. Hold the Orb, wait for “Listening…”, then speak close to the microphone.';
+      'I didn\'t hear anything. Hold me, wait for “Listening…”, then speak close to the mic.';
 
   @override
   String get orbVoiceNoService =>
-      'Voice commands are not available: this phone has no speech recognition service. Install or enable the Google app (Speech Recognition and Synthesis by Google), then try again.';
+      'This phone can\'t listen to speech yet. Install or turn on the Google app (Speech Recognition and Synthesis by Google), then try again.';
 
   @override
   String get orbVoiceNoPermission =>
-      'Voice commands are not available: microphone permission was not granted. Allow the microphone for ColorSense AI in your phone settings.';
+      'I can\'t use the microphone yet. Allow the microphone for ColorSense AI in your phone settings.';
 
   @override
   String get orbVoiceNetwork =>
-      'Speech recognition needs the internet on this phone. Check your connection, or download the offline speech language, then try again.';
+      'This phone needs the internet to understand speech. Check your connection, or download the language for offline use, then try again.';
 
   @override
   String get orbVoiceLanguageMissing =>
@@ -626,7 +627,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Swipe left on an item, or use its delete button, to remove it.';
 
   @override
-  String get screeningIntroTitle => 'Before you start';
+  String get screeningIntroTitle => 'Quick setup';
 
   @override
   String get screeningTipBrightness => 'Turn screen brightness up high';
@@ -644,7 +645,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String screeningTipAnswer(int count) {
-    return 'There are $count plates. Each hides one digit. If you can\'t see a digit, tap \"Can\'t see\"';
+    return 'There are $count pictures, each with one number. If you don\'t see one, just tap \"No number\". There are no wrong answers';
   }
 
   @override
@@ -655,22 +656,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screeningStart => 'Start';
 
   @override
-  String get screeningSkip => 'Skip and choose a profile myself';
+  String get screeningSkip => 'Skip and pick my colors';
 
   @override
   String screeningProgress(int current, int total) {
-    return 'Plate $current of $total';
+    return 'Picture $current of $total';
   }
 
   @override
-  String get screeningQuestion => 'Which digit do you see in the circle?';
+  String get screeningQuestion => 'Which number do you see?';
 
   @override
-  String get screeningCantSee => 'Can\'t see';
+  String get screeningCantSee => 'No number';
 
   @override
   String screeningPlateLabel(int current) {
-    return 'Colored dot test plate $current';
+    return 'Colored dot picture $current';
   }
 
   @override
@@ -679,54 +680,54 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get screeningResultTitle => 'Screening summary';
+  String get screeningResultTitle => 'Colors that may suit you';
 
   @override
   String screeningScore(int correct, int total) {
-    return '$correct of $total correct';
+    return 'You read $correct of $total numbers';
   }
 
   @override
   String get screeningOutcomeNone =>
-      'No signs that you found the test colors hard to tell apart';
+      'You told these colors apart easily. The standard colors should work well';
 
   @override
   String get screeningOutcomeRedGreen =>
-      'You may find reds and greens harder to tell apart than most people';
+      'Red and green may look close to each other for you. The app has colors that make them easier to tell apart';
 
   @override
   String get screeningOutcomeRedGreenUnclear =>
-      'The plates could not tell whether a Protan or Deutan profile fits better. Try choosing one yourself and see which is more comfortable.';
+      'There are two color sets for red and green. Try both and keep the one that feels better.';
 
   @override
   String get screeningOutcomeBlueYellow =>
-      'You may find blues and yellows harder to tell apart than most people';
+      'Blue and yellow may look close to each other for you. The app has colors that make them easier to tell apart';
 
   @override
   String get screeningOutcomeBroad =>
-      'You may find many colors hard to tell apart';
+      'Several colors may look close to each other for you. The app can use brightness and shapes to help';
 
   @override
   String get screeningOutcomeInconclusive =>
-      'No summary yet: the control plates that everyone should read were not answered as expected. Turn brightness up, turn off color filters and try again.';
+      'No suggestion this time. Turn the brightness up, turn off color filters and play again.';
 
   @override
   String screeningSuggested(String profile) {
-    return 'Profile that may suit you: $profile';
+    return 'Suggested colors: $profile';
   }
 
   @override
   String get screeningSeeDoctor =>
-      'If you\'re concerned about your color vision, see an eye doctor for a full examination';
+      'To know more about your color vision, an eye doctor can do a full check';
 
   @override
-  String get screeningUseProfile => 'Use this profile';
+  String get screeningUseProfile => 'Use these colors';
 
   @override
-  String get screeningChooseSelf => 'Choose a profile myself';
+  String get screeningChooseSelf => 'I\'ll pick myself';
 
   @override
-  String get screeningRetry => 'Take the screening again';
+  String get screeningRetry => 'Play again';
 
   @override
   String screeningApplied(String profile) {
@@ -779,7 +780,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAccentNormalOnly =>
-      'Accent color can be chosen with Normal Vision';
+      'Accent color can be chosen with \"Standard colors\"';
 
   @override
   String get settingsSpeechRateSlow => 'Slow';
@@ -792,7 +793,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsTestSpeechSample =>
-      'Hello, this is the ColorSense voice. The color found is red.';
+      'Hi, it\'s Inky! Does this voice sound nice? This is red. I\'m pretty sure.';
 
   @override
   String get aiModeOffline => 'Offline';
@@ -893,7 +894,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacySendBody =>
-      '• By default colors are analyzed on the device, and no photos or history are sent anywhere\n• Photos are sent out only if you choose the online or automatic AI mode and allow it on the consent screen: a reduced copy goes to the app\'s server on Cloudflare, which passes it to Anthropic\'s Claude for analysis. The app\'s server keeps neither photos nor results\n• The statistics CSV leaves the device only when you export it yourself\n• Voice commands use the phone\'s speech recognition (Google or Apple), which may process audio on that provider\'s servers\n• Spoken results use the phone\'s text-to-speech';
+      '• By default colors are analyzed on the device, and no photos or history are sent anywhere\n• Photos are sent out only if you choose the online or automatic AI mode and allow it on the consent screen: a reduced copy goes to the app\'s server on Cloudflare, which passes it to Anthropic\'s Claude for analysis. The app\'s server keeps neither photos nor results\n• The statistics CSV leaves the device only when you export it yourself\n• Voice commands use the phone\'s speech recognition (Google or Apple), which may process audio on that provider\'s servers\n• Spoken results use the phone\'s text-to-speech. If you pick an online voice in Settings, the text being read is sent to that voice\'s provider';
 
   @override
   String get privacyDeleteTitle => 'How to delete it';
@@ -903,25 +904,25 @@ class AppLocalizationsEn extends AppLocalizations {
       '• Delete single items in History (swipe or tap delete). Their photos are deleted too\n• Settings > Delete all history\n• Settings > Delete all data and start over: removes everything above\n• Uninstall the app: the system removes all of its data';
 
   @override
-  String get orbName => 'CS Orb assistant';
+  String get orbName => 'Inky, the CS Orb';
 
   @override
   String orbSemantics(String state) {
-    return 'CS Orb assistant: $state';
+    return 'Inky, the CS Orb: $state';
   }
 
   @override
   String get orbHint =>
-      'Tap for shortcuts. Long-press to give a voice command.';
+      'Tap to chat or open shortcuts. Long-press to give a voice command.';
 
   @override
-  String get orbStateIdle => 'Ready';
+  String get orbStateIdle => 'Ready to help';
 
   @override
   String get orbStateListening => 'Listening…';
 
   @override
-  String get orbStateProcessing => 'Processing…';
+  String get orbStateProcessing => 'Let me think…';
 
   @override
   String get orbStateSpeaking => 'Speaking…';
@@ -930,20 +931,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orbStateOffline => 'Offline';
 
   @override
-  String get orbStateError => 'Problem';
+  String get orbStateError => 'A little problem';
 
   @override
   String get orbOfflineHint =>
       'No internet. Color analysis works on the device as usual, but voice commands may not work.';
 
   @override
-  String get orbShortcutsTitle => 'Shortcuts';
+  String get orbShortcutsTitle => 'What can I do for you?';
 
   @override
-  String get orbShortcutAnalyze => 'Analyze color';
+  String get orbShortcutAnalyze => 'What color is it?';
 
   @override
-  String get orbShortcutSpeakLast => 'Read last color';
+  String get orbShortcutSpeakLast => 'Hear the last color';
 
   @override
   String get orbShortcutHistory => 'History';
@@ -952,19 +953,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orbShortcutSettings => 'Settings';
 
   @override
-  String get orbShortcutVoice => 'Long-press the Orb to give a voice command';
+  String get orbShortcutVoice => 'Long-press Inky to give a voice command';
 
   @override
-  String get orbNoResult => 'No result yet. Try analyzing a color first.';
+  String get orbNoResult =>
+      'There\'s no color to read yet. Try checking a color first.';
 
   @override
   String orbLastSaved(String name) {
-    return 'The last saved result is $name';
+    return 'The last one you saved is $name';
   }
 
   @override
   String orbNotUnderstood(String examples) {
-    return 'Didn\'t understand. Try saying: $examples';
+    return 'I didn\'t catch that. Try something like: $examples';
   }
 
   @override
@@ -1109,7 +1111,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String trafficSpoken(String result, String action) {
-    return '$result. $action. Always check the real signal too.';
+    return '$result. $action. Remember to always check the real signal too.';
   }
 
   @override
@@ -1217,11 +1219,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String foodSpokenFruit(String food, String stage) {
-    return '$food: $stage.';
-  }
-
-  @override
   String get meatMeasured => 'Measured color';
 
   @override
@@ -1253,7 +1250,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String foodSpokenMeat(String food, String color) {
-    return '$food. Measured color: $color. Please check the smell, texture, expiry date and storage yourself.';
+    return 'This $food measures as $color. Check the smell, texture, expiry date and storage yourself.';
   }
 
   @override
@@ -1926,4 +1923,292 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsBananaModelHint =>
       'Use an on-device AI model as the main result on the banana page. Turn it off to use the usual color analysis. Photos never leave the device.';
+
+  @override
+  String foodSpokenUnripe(String food) {
+    return 'This $food isn\'t ripe yet. Give it some time.';
+  }
+
+  @override
+  String foodSpokenRipening(String food) {
+    return 'This $food is almost ripe. Just a little longer.';
+  }
+
+  @override
+  String foodSpokenRipe(String food) {
+    return 'This $food looks nicely ripe.';
+  }
+
+  @override
+  String foodSpokenOverripe(String food) {
+    return 'This $food may have gone bad. Smell it and check inside first.';
+  }
+
+  @override
+  String foodSpokenUnknown(String food) {
+    return 'I can\'t tell how ripe the $food is. Try again in good light.';
+  }
+
+  @override
+  String get settingsVoice => 'Voice';
+
+  @override
+  String get settingsVoiceAuto => 'Pick for me';
+
+  @override
+  String settingsVoiceNumber(int number) {
+    return 'Voice $number';
+  }
+
+  @override
+  String settingsVoiceOnline(int number) {
+    return 'Voice $number (online)';
+  }
+
+  @override
+  String get settingsVoiceOnlineNote =>
+      'Online voices often sound more human, but the text being read is sent to your phone\'s voice provider, such as Google.';
+
+  @override
+  String get settingsSpeechPitch => 'Voice tone';
+
+  @override
+  String get settingsSpeechPitchLow => 'Deep';
+
+  @override
+  String get settingsSpeechPitchHigh => 'High';
+
+  @override
+  String get profileSampleTitle => 'This is how the app will look';
+
+  @override
+  String get profileTryGame => 'Not sure? Play the number game';
+
+  @override
+  String get dashboardGreeting => 'What shall we look at today?';
+
+  @override
+  String get dashboardGroupDaily => 'Everyday helpers';
+
+  @override
+  String get dashboardGroupMine => 'My stuff';
+
+  @override
+  String get dashboardGroupApp => 'Chat and settings';
+
+  @override
+  String get dashboardBackAgain =>
+      'You\'re on Home. Press back again to leave the app.';
+
+  @override
+  String get captureGridOn => 'Grid: on';
+
+  @override
+  String get captureGridOff => 'Grid: off';
+
+  @override
+  String captureZoomTo(String value) {
+    return 'Zoom $value times';
+  }
+
+  @override
+  String get captureZoomSliderShow => 'Fine zoom';
+
+  @override
+  String get captureSampleSizeButton => 'Color frame size';
+
+  @override
+  String get liveColorOn => 'Live: on';
+
+  @override
+  String get liveColorOff => 'Live: off';
+
+  @override
+  String get screenChat => 'Chat with Inky';
+
+  @override
+  String get subtitleChat => 'Have a chat, ask how things work';
+
+  @override
+  String get chatNote =>
+      'Inky answers on this phone, offline, and keeps no chat history. Inky only knows a set list of topics.';
+
+  @override
+  String get chatInputHint => 'Type to Inky';
+
+  @override
+  String get chatSend => 'Send';
+
+  @override
+  String get chatMic => 'Speak instead of typing';
+
+  @override
+  String get chatMicStop => 'Stop listening';
+
+  @override
+  String get chatSpeak => 'Hear this message';
+
+  @override
+  String chatYou(String text) {
+    return 'You: $text';
+  }
+
+  @override
+  String chatInky(String text) {
+    return 'Inky: $text';
+  }
+
+  @override
+  String chatOpenFeature(String feature) {
+    return 'Open $feature';
+  }
+
+  @override
+  String get chatChipHelp => 'What can you do?';
+
+  @override
+  String get chatChipColor => 'Help me check a color';
+
+  @override
+  String get chatChipFact => 'Tell me a color fact';
+
+  @override
+  String get chatChipJoke => 'Tell me a joke';
+
+  @override
+  String get chatWelcome =>
+      'Hi! I\'m Inky, the octopus with seven colors. Chat with me, or ask what this app can do.';
+
+  @override
+  String get chatGreeting1 =>
+      'Hi there! Nice to see you. What color shall we check today?';
+
+  @override
+  String get chatGreeting2 => 'Hello! I\'m waving all my arms at you.';
+
+  @override
+  String get chatHowAreYou =>
+      'I\'m great, all my arms are wiggling. How about you?';
+
+  @override
+  String get chatWhoAreYou =>
+      'I\'m Inky, the helper in ColorSense. Colors are my thing. I have seven of them!';
+
+  @override
+  String get chatAreYouAi =>
+      'I\'m a cartoon helper in this app, not a real person. I only know a set list of topics, so sorry if I miss the point.';
+
+  @override
+  String get chatCapabilities =>
+      'Lots of things! I can help you name a color, see if fruit is ripe, match your outfit, check a traffic light, and keep results for later. Just ask about any of them.';
+
+  @override
+  String get chatThanks => 'You\'re welcome! Call me any time.';
+
+  @override
+  String get chatBye => 'Bye! Come chat again soon.';
+
+  @override
+  String get chatJoke1 =>
+      'Why is an octopus never lonely? It has plenty of arms for a hug.';
+
+  @override
+  String get chatJoke2 =>
+      'Which color is always cold? Blue. It\'s a cool tone.';
+
+  @override
+  String get chatJoke3 =>
+      'I\'m good at writing, you know. I always carry my own ink.';
+
+  @override
+  String get chatFact1 =>
+      'Did you know? Many octopuses can change color, yet most are thought not to see color the way people do.';
+
+  @override
+  String get chatFact2 =>
+      'Yellow is very bright next to other colors, so it stands out on black. That\'s why warning signs love that pair.';
+
+  @override
+  String get chatFact3 =>
+      'The same color can look different under different light. To be sure, check it in daylight.';
+
+  @override
+  String get chatFavoriteColor =>
+      'Hard to choose! I love all seven on my arms, but my head is purple, so I\'m a bit biased.';
+
+  @override
+  String get chatColorVision =>
+      'Our eyes have several kinds of color cells, and they work a little differently in each person. Most differences are there from birth. An eye doctor can tell you about yours for sure.';
+
+  @override
+  String get chatBored =>
+      'Let\'s play! Find things around you in all seven of my colors, and check each one with the camera.';
+
+  @override
+  String get chatSad =>
+      'Sounds like a hard day. Take a little break, have some water, breathe slowly. If there\'s someone you trust, try telling them about it.';
+
+  @override
+  String get chatPraise => 'Aw, you\'re making me blush. Thank you!';
+
+  @override
+  String get chatHungry =>
+      'Got any fruit at home? The camera can help guess which one is ripe. Smell it and look inside before eating though, a photo can\'t tell if it\'s safe.';
+
+  @override
+  String get chatPrivacy =>
+      'The app normally checks colors right on this phone and photos stay here. They are only sent if you choose online AI and allow it yourself.';
+
+  @override
+  String get chatOffline =>
+      'No internet, no problem. Checking colors and chatting with me both work offline. Only voice commands may need the internet on some phones.';
+
+  @override
+  String get chatCrisis =>
+      'I\'m really worried about you. I can\'t help with this myself, but people can. In Thailand, call the mental health hotline 1323, free, 24 hours. If you are in danger now, call 1669 or your local emergency number, or go to someone you trust.';
+
+  @override
+  String get chatFallback1 =>
+      'I don\'t get that one yet. Try asking about colors, or what the app can do.';
+
+  @override
+  String get chatFallback2 =>
+      'That\'s a bit beyond my reach. How about one of the topics below?';
+
+  @override
+  String get chatGuideAnalyze =>
+      'Point the camera at something and the app names its color. You can also take or pick a photo, then tap the spot you\'re curious about.';
+
+  @override
+  String get chatGuideFood =>
+      'Pick the food, then take a clear photo of its skin. The app guesses how ripe it is. A photo can\'t confirm that food is safe, so smell and check it yourself too.';
+
+  @override
+  String get chatGuideFashion =>
+      'Take a photo of one piece of clothing and the app suggests colors that go with it.';
+
+  @override
+  String get chatGuideTraffic =>
+      'Aim at the light and the app tells you its color. It\'s only an aid, so always look at the real signal and your surroundings before you go.';
+
+  @override
+  String get chatGuideHistory =>
+      'Everything you saved is here. You can search it or delete items one by one.';
+
+  @override
+  String get chatGuideSettings =>
+      'Change the language, text size, voice and privacy options here.';
+
+  @override
+  String get chatGuideVision =>
+      'Choose the colors that feel best for you. The whole app changes as soon as you tap.';
+
+  @override
+  String get chatGuideScreening =>
+      'It\'s a short find-the-number game that suggests colors for you. It is a basic screening, not a medical diagnosis.';
+
+  @override
+  String chatGuideOther(String feature) {
+    return 'You can find that on the $feature page.';
+  }
 }

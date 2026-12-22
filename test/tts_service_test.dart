@@ -13,7 +13,16 @@ class FakeTtsPlatform {
     this.installed = const {'th-TH', 'en-US'},
     this.speakEvents = const ['speak.onStart', 'speak.onComplete'],
     this.hangOn = const {},
+    this.voices = const [],
+    this.brokenVoices = const {},
   });
+
+  /// คำตอบของ getVoices
+  final Object? voices;
+
+  /// เสียงที่พูดไม่ออก (เช่น เสียงออนไลน์ตอนไม่มีเน็ต)
+  final Set<String> brokenVoices;
+  String? voice;
 
   List<String> engines;
   final Set<String> defaultLanguages;
@@ -58,8 +67,16 @@ class FakeTtsPlatform {
         return installed.contains(call.arguments);
       case 'setLanguage':
         return _languages.contains(call.arguments) ? 1 : 0;
+      case 'getVoices':
+        return voices;
+      case 'setVoice':
+        voice = (call.arguments as Map)['name'] as String;
+        return 1;
       case 'speak':
-        for (final event in speakEvents) {
+        final events = brokenVoices.contains(voice)
+            ? const ['speak.onError']
+            : speakEvents;
+        for (final event in events) {
           scheduleMicrotask(() => _send(event));
         }
         return 1;
@@ -204,5 +221,79 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     await tts.stop();
     expect(await speaking, SpeakOutcome.spoken);
+  });
+
+  group('เลือกเสียงให้เป็นธรรมชาติ', () {
+    Map<String, String> v(
+      String name,
+      String quality, {
+      bool net = false,
+      String locale = 'th-TH',
+      String features = '',
+    }) => {
+      'name': name,
+      'locale': locale,
+      'quality': quality,
+      'network_required': net ? '1' : '0',
+      'features': features,
+    };
+    final voices = [
+      v('th-low', 'low'),
+      v('th-high', 'high'),
+      v('th-net', 'very high', net: true),
+      v('th-missing', 'very high', features: 'a\tnotInstalled'),
+      v('en-best', 'very high', locale: 'en-US'),
+    ];
+
+    test('อัตโนมัติ: เสียงดีที่สุดในเครื่อง ไม่เลือกเสียงออนไลน์เอง', () async {
+      final platform = FakeTtsPlatform(voices: voices)..install();
+      expect(await say(makeService()), SpeakOutcome.spoken);
+      expect(platform.voice, 'th-high');
+      expect(await say(makeService(), 'en'), SpeakOutcome.spoken);
+      expect(platform.voice, 'en-best');
+    });
+
+    test('รายการเสียง: เฉพาะภาษานั้น ไม่มีเสียงที่ยังไม่ติดตั้ง', () async {
+      FakeTtsPlatform(voices: voices).install();
+      final list = await makeService().voices('th');
+      expect(list.map((v) => v.name), ['th-high', 'th-low', 'th-net']);
+      expect(list.last.needsNetwork, isTrue);
+    });
+
+    DeviceTtsService chosen(String? name) => DeviceTtsService(
+      callTimeout: const Duration(milliseconds: 100),
+      startTimeout: const Duration(milliseconds: 200),
+      preferredVoice: (_) => name,
+      pitch: () => 1.2,
+    );
+
+    test(
+      'ใช้เสียงและโทนที่ผู้ใช้เลือก เสียงที่ถอนไปแล้วใช้อัตโนมัติ',
+      () async {
+        final platform = FakeTtsPlatform(voices: voices)..install();
+        expect(await say(chosen('th-net')), SpeakOutcome.spoken);
+        expect(platform.voice, 'th-net');
+        expect(
+          platform.calls.lastWhere((c) => c.method == 'setPitch').arguments,
+          1.2,
+        );
+        expect(await say(chosen('gone')), SpeakOutcome.spoken);
+        expect(platform.voice, 'th-high');
+      },
+    );
+
+    test('เสียงออนไลน์พูดไม่ออก: เปลี่ยนไปใช้เสียงในเครื่องให้เอง', () async {
+      final platform = FakeTtsPlatform(voices: voices, brokenVoices: {'th-net'})
+        ..install();
+      expect(await say(chosen('th-net')), SpeakOutcome.spoken);
+      expect(platform.voice, 'th-high');
+      expect(platform.count('speak'), 2);
+    });
+
+    test('เครื่องไม่บอกรายการเสียง: ใช้เสียงเริ่มต้นของภาษา', () async {
+      final platform = FakeTtsPlatform(voices: null)..install();
+      expect(await say(makeService()), SpeakOutcome.spoken);
+      expect(platform.voice, isNull);
+    });
   });
 }

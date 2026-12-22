@@ -121,6 +121,7 @@ void main() {
         await tester.pumpAndSettle();
         c.read(appRouterProvider).push('/settings');
         await tester.pumpAndSettle();
+        await openExperimental(tester);
 
         final sw = find.byKey(const Key('liveTrafficLockSwitch'));
         // หัวข้อก่อน: ส่วนฟีเจอร์ทดลองยาวขึ้น เลื่อนไปถึงคำเตือนแล้วหัวข้ออาจหลุดจาก cache
@@ -201,6 +202,7 @@ void main() {
       await tester.pumpAndSettle();
       c.read(appRouterProvider).push('/settings');
       await tester.pumpAndSettle();
+      await openExperimental(tester);
       await tester.scrollUntilVisible(
         find.text('ฟีเจอร์ทดลอง'),
         200,
@@ -822,6 +824,7 @@ void main() {
       final camera = h.cameras.single;
       await emit(tester, h, redLamp(), 3);
       expect(camera.zoom, 2.0);
+      await openZoomSlider(tester);
       final slider = tester.widget<Slider>(find.byKey(const Key('zoomSlider')));
       slider.onChanged!(3.0);
       await tester.pumpAndSettle();

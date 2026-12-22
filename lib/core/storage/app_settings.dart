@@ -7,6 +7,10 @@ import '../theme/vision_profile.dart';
 /// ขนาดตัวอักษรที่เลือกได้
 const List<double> fontScaleOptions = [1.0, 1.3, 1.6];
 
+/// ช่วงโทนเสียงอ่านที่ปรับได้
+const double minSpeechPitch = 0.7;
+const double maxSpeechPitch = 1.3;
+
 /// โมเดลประเมินความสดเนื้อสัตว์ที่ผู้ใช้เลือกในการ์ดหน้าผลเนื้อสัตว์
 enum MeatModelKind { beef, chickenPork }
 
@@ -21,6 +25,9 @@ class AppSettings {
     this.gradientTheme = false,
     this.fontScale = 1.0,
     this.speechRate = 0.5,
+    this.speechPitch = 1.0,
+    this.voiceTh,
+    this.voiceEn,
     this.autoSpeak = true,
     this.liveColor = true,
     this.liveSampleSize = LiveSampleSize.medium,
@@ -49,6 +56,16 @@ class AppSettings {
 
   /// ความเร็วเสียงอ่าน 0.0 ถึง 1.0
   final double speechRate;
+
+  /// โทนเสียงอ่าน [minSpeechPitch] (ทุ้ม) ถึง [maxSpeechPitch] (แหลม) 1.0 = ปกติ
+  final double speechPitch;
+
+  /// ชื่อเสียงที่ผู้ใช้เลือกของแต่ละภาษา (null = เลือกให้อัตโนมัติ)
+  final String? voiceTh;
+  final String? voiceEn;
+
+  String? voiceFor(String languageCode) =>
+      languageCode == 'th' ? voiceTh : voiceEn;
 
   /// อ่านผลวิเคราะห์ออกเสียงอัตโนมัติ
   final bool autoSpeak;
@@ -101,6 +118,9 @@ class AppSettings {
     bool? gradientTheme,
     double? fontScale,
     double? speechRate,
+    double? speechPitch,
+    Object? voiceTh = _keep,
+    Object? voiceEn = _keep,
     bool? autoSpeak,
     bool? liveColor,
     LiveSampleSize? liveSampleSize,
@@ -126,6 +146,9 @@ class AppSettings {
       gradientTheme: gradientTheme ?? this.gradientTheme,
       fontScale: fontScale ?? this.fontScale,
       speechRate: speechRate ?? this.speechRate,
+      speechPitch: speechPitch ?? this.speechPitch,
+      voiceTh: identical(voiceTh, _keep) ? this.voiceTh : voiceTh as String?,
+      voiceEn: identical(voiceEn, _keep) ? this.voiceEn : voiceEn as String?,
       autoSpeak: autoSpeak ?? this.autoSpeak,
       liveColor: liveColor ?? this.liveColor,
       liveSampleSize: liveSampleSize ?? this.liveSampleSize,
@@ -153,6 +176,9 @@ class AppSettings {
       other.gradientTheme == gradientTheme &&
       other.fontScale == fontScale &&
       other.speechRate == speechRate &&
+      other.speechPitch == speechPitch &&
+      other.voiceTh == voiceTh &&
+      other.voiceEn == voiceEn &&
       other.autoSpeak == autoSpeak &&
       other.liveColor == liveColor &&
       other.liveSampleSize == liveSampleSize &&
@@ -177,6 +203,9 @@ class AppSettings {
     gradientTheme,
     fontScale,
     speechRate,
+    speechPitch,
+    voiceTh,
+    voiceEn,
     autoSpeak,
     liveColor,
     liveSampleSize,

@@ -14,6 +14,7 @@ import '../../core/theme/color_tokens.dart';
 import '../../core/theme/theme_providers.dart';
 import '../../core/theme/vision_profile.dart';
 import '../../core/theme/vision_profile_l10n.dart';
+import '../../core/widgets/collapsible_menu.dart';
 import '../../core/widgets/section_header.dart';
 import '../../l10n/app_localizations.dart';
 import '../history/data/analysis_history_repository.dart';
@@ -116,25 +117,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   ),
                 ),
             ],
-            _Label(l10n.visionProfileLabel),
-            _Choices<VisionProfile>(
-              keyPrefix: 'profile',
-              options: {
-                for (final p in VisionProfile.values)
-                  p: visionProfileLabel(l10n, p),
-              },
-              keyOf: (v) => v.name,
-              selected: s.visionProfile,
-              onSelected: _settings.setVisionProfile,
-            ),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                key: const Key('profileDetailsButton'),
-                icon: const Icon(Icons.chevron_right),
-                label: Text(l10n.settingsProfileDetails),
-                onPressed: () => context.push('/vision-profile'),
-              ),
+            const SizedBox(height: 8),
+            _NavTile(
+              key: const Key('profileDetailsButton'),
+              icon: Icons.visibility_outlined,
+              title: l10n.visionProfileLabel,
+              subtitle: visionProfileLabel(l10n, s.visionProfile),
+              onTap: () => context.push('/vision-profile'),
             ),
             _Label(l10n.accentLabel),
             if (s.visionProfile == VisionProfile.normal)
@@ -178,6 +167,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               value: s.autoSpeak,
               onChanged: _settings.setAutoSpeak,
             ),
+            _VoicePicker(onPicked: () => _testSpeech(l10n)),
             _Label(l10n.settingsSpeechRate),
             Row(
               children: [
@@ -198,6 +188,29 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   ),
                 ),
                 Text(l10n.settingsSpeechRateFast, style: text.bodyMedium),
+              ],
+            ),
+            _Label(l10n.settingsSpeechPitch),
+            Row(
+              children: [
+                Text(l10n.settingsSpeechPitchLow, style: text.bodyMedium),
+                Expanded(
+                  child: Slider(
+                    key: const Key('speechPitchSlider'),
+                    value: s.speechPitch,
+                    min: minSpeechPitch,
+                    max: maxSpeechPitch,
+                    divisions: 6,
+                    label: s.speechPitch.toStringAsFixed(1),
+                    semanticFormatterCallback: (v) =>
+                        '${l10n.settingsSpeechPitch} ${v.toStringAsFixed(1)}',
+                    onChanged: (v) {
+                      if (v != s.speechPitch) HapticFeedback.selectionClick();
+                      _settings.setSpeechPitch(v);
+                    },
+                  ),
+                ),
+                Text(l10n.settingsSpeechPitchHigh, style: text.bodyMedium),
               ],
             ),
             Align(
@@ -293,110 +306,121 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             ),
 
             // ฟีเจอร์ทดลอง
-            SectionHeader(l10n.settingsSectionExperimental),
-            OnOffSwitchTile(
-              switchKey: const Key('liveTrafficLockSwitch'),
-              contentPadding: EdgeInsets.zero,
-              secondary: const Icon(Icons.traffic_outlined),
-              title: Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(l10n.settingsLiveTrafficLock),
-                  const ExperimentalBadge(key: Key('liveTrafficLockBadge')),
-                ],
-              ),
-              subtitle: Text(l10n.settingsLiveTrafficLockHint),
-              value: s.liveTrafficLock,
-              onChanged: _settings.setLiveTrafficLock,
-            ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Semantics(
-                container: true,
-                child: Row(
-                  key: const Key('liveTrafficLockWarning'),
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      Icons.warning_amber_rounded,
-                      size: 22,
-                      color: t.textPrimary,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        l10n.settingsLiveTrafficLockWarning,
-                        style: text.bodyMedium?.copyWith(
-                          color: t.textPrimary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
+            const SizedBox(height: 16),
+            CollapsibleMenu(
+              title: l10n.settingsSectionExperimental,
+              children: [
+                OnOffSwitchTile(
+                  switchKey: const Key('liveTrafficLockSwitch'),
+                  contentPadding: EdgeInsets.zero,
+                  secondary: const Icon(Icons.traffic_outlined),
+                  title: Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(l10n.settingsLiveTrafficLock),
+                      const ExperimentalBadge(key: Key('liveTrafficLockBadge')),
+                    ],
+                  ),
+                  subtitle: Text(l10n.settingsLiveTrafficLockHint),
+                  value: s.liveTrafficLock,
+                  onChanged: _settings.setLiveTrafficLock,
                 ),
-              ),
-            ),
-            if (s.liveTrafficLock)
-              OnOffSwitchTile(
-                switchKey: const Key('liveTrafficLockVoiceSwitch'),
-                contentPadding: const EdgeInsetsDirectional.only(start: 16),
-                secondary: const Icon(Icons.campaign_outlined),
-                title: Text(l10n.settingsLiveTrafficLockVoice),
-                value: s.liveTrafficLockVoice,
-                onChanged: _settings.setLiveTrafficLockVoice,
-              ),
-            OnOffSwitchTile(
-              switchKey: const Key('mangoRipenessModelSwitch'),
-              contentPadding: EdgeInsets.zero,
-              secondary: const Icon(Icons.smart_toy_outlined),
-              title: Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(l10n.settingsMangoModel),
-                  const ExperimentalBadge(key: Key('mangoRipenessModelBadge')),
-                ],
-              ),
-              subtitle: Text(l10n.settingsMangoModelHint),
-              value: s.mangoRipenessModel,
-              onChanged: _settings.setMangoRipenessModel,
-            ),
-            OnOffSwitchTile(
-              switchKey: const Key('bananaRipenessModelSwitch'),
-              contentPadding: EdgeInsets.zero,
-              secondary: const Icon(Icons.smart_toy_outlined),
-              title: Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(l10n.settingsBananaModel),
-                  const ExperimentalBadge(key: Key('bananaRipenessModelBadge')),
-                ],
-              ),
-              subtitle: Text(l10n.settingsBananaModelHint),
-              value: s.bananaRipenessModel,
-              onChanged: _settings.setBananaRipenessModel,
-            ),
-            OnOffSwitchTile(
-              switchKey: const Key('meatFreshnessModelSwitch'),
-              contentPadding: EdgeInsets.zero,
-              secondary: const Icon(Icons.smart_toy_outlined),
-              title: Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(l10n.settingsMeatModel),
-                  const ExperimentalBadge(key: Key('meatFreshnessModelBadge')),
-                ],
-              ),
-              subtitle: Text(l10n.settingsMeatModelHint),
-              value: s.meatFreshnessModel,
-              onChanged: _settings.setMeatFreshnessModel,
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Semantics(
+                    container: true,
+                    child: Row(
+                      key: const Key('liveTrafficLockWarning'),
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.warning_amber_rounded,
+                          size: 22,
+                          color: t.textPrimary,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            l10n.settingsLiveTrafficLockWarning,
+                            style: text.bodyMedium?.copyWith(
+                              color: t.textPrimary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (s.liveTrafficLock)
+                  OnOffSwitchTile(
+                    switchKey: const Key('liveTrafficLockVoiceSwitch'),
+                    contentPadding: const EdgeInsetsDirectional.only(start: 16),
+                    secondary: const Icon(Icons.campaign_outlined),
+                    title: Text(l10n.settingsLiveTrafficLockVoice),
+                    value: s.liveTrafficLockVoice,
+                    onChanged: _settings.setLiveTrafficLockVoice,
+                  ),
+                OnOffSwitchTile(
+                  switchKey: const Key('mangoRipenessModelSwitch'),
+                  contentPadding: EdgeInsets.zero,
+                  secondary: const Icon(Icons.smart_toy_outlined),
+                  title: Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(l10n.settingsMangoModel),
+                      const ExperimentalBadge(
+                        key: Key('mangoRipenessModelBadge'),
+                      ),
+                    ],
+                  ),
+                  subtitle: Text(l10n.settingsMangoModelHint),
+                  value: s.mangoRipenessModel,
+                  onChanged: _settings.setMangoRipenessModel,
+                ),
+                OnOffSwitchTile(
+                  switchKey: const Key('bananaRipenessModelSwitch'),
+                  contentPadding: EdgeInsets.zero,
+                  secondary: const Icon(Icons.smart_toy_outlined),
+                  title: Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(l10n.settingsBananaModel),
+                      const ExperimentalBadge(
+                        key: Key('bananaRipenessModelBadge'),
+                      ),
+                    ],
+                  ),
+                  subtitle: Text(l10n.settingsBananaModelHint),
+                  value: s.bananaRipenessModel,
+                  onChanged: _settings.setBananaRipenessModel,
+                ),
+                OnOffSwitchTile(
+                  switchKey: const Key('meatFreshnessModelSwitch'),
+                  contentPadding: EdgeInsets.zero,
+                  secondary: const Icon(Icons.smart_toy_outlined),
+                  title: Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(l10n.settingsMeatModel),
+                      const ExperimentalBadge(
+                        key: Key('meatFreshnessModelBadge'),
+                      ),
+                    ],
+                  ),
+                  subtitle: Text(l10n.settingsMeatModelHint),
+                  value: s.meatFreshnessModel,
+                  onChanged: _settings.setMeatFreshnessModel,
+                ),
+              ],
             ),
 
             // เกี่ยวกับ
@@ -547,6 +571,57 @@ class ExperimentalBadge extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// เลือกเสียงพูดจากเสียงที่เครื่องมี แตะแล้วได้ฟังตัวอย่างทันที
+/// ไม่แสดงถ้าเครื่องมีเสียงของภาษานี้ไม่เกินหนึ่งเสียง
+class _VoicePicker extends ConsumerWidget {
+  const _VoicePicker({required this.onPicked});
+
+  final VoidCallback onPicked;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final lang = l10n.localeName;
+    final voices = ref.watch(ttsVoicesProvider(lang)).value ?? const [];
+    if (voices.length < 2) return const SizedBox.shrink();
+    final saved = ref.watch(settingsProvider.select((s) => s.voiceFor(lang)));
+    // เสียงที่เคยเลือกถูกถอนออกจากเครื่องแล้ว = ใช้แบบอัตโนมัติ
+    final selected = voices.any((v) => v.name == saved) ? saved : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Label(l10n.settingsVoice),
+        _Choices<String?>(
+          keyPrefix: 'voice',
+          options: {
+            null: l10n.settingsVoiceAuto,
+            for (final (i, v) in voices.indexed)
+              v.name: v.needsNetwork
+                  ? l10n.settingsVoiceOnline(i + 1)
+                  : l10n.settingsVoiceNumber(i + 1),
+          },
+          keyOf: (v) => v ?? 'auto',
+          selected: selected,
+          onSelected: (name) async {
+            await ref.read(settingsProvider.notifier).setVoice(lang, name);
+            onPicked();
+          },
+        ),
+        if (voices.any((v) => v.needsNetwork))
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              l10n.settingsVoiceOnlineNote,
+              key: const Key('voiceOnlineNote'),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: context.tokens.textSecondary),
+            ),
+          ),
+      ],
     );
   }
 }

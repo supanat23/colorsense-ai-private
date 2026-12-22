@@ -3,6 +3,13 @@ import 'package:colorsense_ai/core/widgets/app_button.dart';
 import 'package:colorsense_ai/features/dashboard/dashboard_page.dart';
 import 'package:colorsense_ai/core/device/permission_service.dart';
 import 'package:colorsense_ai/features/smart_analysis/presentation/capture_page.dart';
+import 'package:colorsense_ai/core/orb/cs_orb.dart';
+import 'package:colorsense_ai/core/theme/vision_profile.dart';
+import 'package:colorsense_ai/core/theme/vision_profile_l10n.dart';
+import 'package:colorsense_ai/features/history/presentation/history_page.dart';
+import 'package:colorsense_ai/l10n/app_localizations.dart';
+import 'package:colorsense_ai/core/navigation/app_router.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -99,7 +106,147 @@ void main() {
     addTearDown(c.dispose);
     await tester.pumpWidget(buildApp(c));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Tritanopia'), findsOneWidget);
+    final row = find.byKey(const Key('dashboardCard_vision_profile'));
+    await tester.scrollUntilVisible(
+      row,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+    expect(
+      find.descendant(
+        of: row,
+        matching: find.text(visionProfileLabel(l10n, VisionProfile.tritanopia)),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('จัดเป็นหมวด มีหัวข้อครบ และไม่มีฟีเจอร์ไหนหาย', (tester) async {
+    tester.view.physicalSize = const Size(1080, 6000);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final c = await makeContainer(prefs: {'settings.language': 'th'});
+    addTearDown(c.dispose);
+    await tester.pumpWidget(buildApp(c));
+    await tester.pumpAndSettle();
+    final l10n = await AppLocalizations.delegate.load(const Locale('th'));
+    double y(Finder f) => tester.getTopLeft(f).dy;
+    final daily = y(find.text(l10n.dashboardGroupDaily));
+    final mine = y(find.text(l10n.dashboardGroupMine));
+    final app = y(find.text(l10n.dashboardGroupApp));
+    double card(String id) => y(find.byKey(Key('dashboardCard_$id')));
+    expect(daily, lessThan(mine));
+    expect(mine, lessThan(app));
+    for (final id in ['traffic', 'food', 'fashion']) {
+      expect(card(id), inExclusiveRange(daily, mine), reason: id);
+    }
+    for (final id in ['history', 'vision_profile', 'screening']) {
+      expect(card(id), inExclusiveRange(mine, app), reason: id);
+    }
+    for (final id in ['chat', 'settings']) {
+      expect(card(id), greaterThan(app), reason: id);
+    }
+    for (final m in c.read(featureRegistryProvider).dashboardModules) {
+      expect(find.byKey(Key('dashboardCard_${m.id}')), findsOneWidget);
+    }
+  });
+
+  group('ปุ่มย้อนของมือถือ', () {
+    /// จำนวนครั้งที่แอปสั่งปิดตัวเอง
+    int exits(WidgetTester tester, List<MethodCall> calls) =>
+        calls.where((c) => c.method == 'SystemNavigator.pop').length;
+
+    List<MethodCall> recordPlatform(WidgetTester tester) {
+      final calls = <MethodCall>[];
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        calls.add(call);
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+      return calls;
+    }
+
+    Future<void> back(WidgetTester tester) async {
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    testWidgets('หน้าหลัก: ครั้งแรกเตือน ครั้งที่สองจึงออก', (tester) async {
+      usePhoneView(tester);
+      final calls = recordPlatform(tester);
+      final c = await makeContainer(prefs: {'settings.language': 'th'});
+      addTearDown(c.dispose);
+      await tester.pumpWidget(buildApp(c));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('homeTitle')),
+          matching: find.byIcon(Icons.home),
+        ),
+        findsOneWidget,
+      );
+
+      await back(tester);
+      expect(exits(tester, calls), 0);
+      expect(find.byKey(const Key('homeBackHint')), findsOneWidget);
+      expect(find.byType(DashboardPage), findsOneWidget);
+
+      await back(tester);
+      expect(exits(tester, calls), 1);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('อยู่ในฟีเจอร์: ย้อนกลับหน้าหลัก ไม่ออกจากแอป', (tester) async {
+      usePhoneView(tester);
+      final calls = recordPlatform(tester);
+      final c = await makeContainer(prefs: {'settings.language': 'th'});
+      addTearDown(c.dispose);
+      await tester.pumpWidget(buildApp(c));
+      await tester.pumpAndSettle();
+      for (final path in [
+        '/history',
+        '/settings',
+        '/chat',
+        '/vision-profile',
+      ]) {
+        c.read(appRouterProvider).push(path);
+        await tester.pumpAndSettle();
+        expect(find.byType(DashboardPage), findsNothing, reason: path);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.byType(DashboardPage), findsOneWidget, reason: path);
+        expect(find.byKey(const Key('homeBackHint')), findsNothing);
+      }
+      expect(exits(tester, calls), 0);
+    });
+
+    testWidgets('เปิดหน้าอื่นเป็นหน้าแรก: ย้อนแล้วไปหน้าหลักก่อน', (
+      tester,
+    ) async {
+      usePhoneView(tester);
+      final calls = recordPlatform(tester);
+      final c = await makeContainer(prefs: {'settings.language': 'th'});
+      addTearDown(c.dispose);
+      await tester.pumpWidget(buildApp(c));
+      await tester.pumpAndSettle();
+      for (final path in ['/history', '/chat', '/traffic', '/screening']) {
+        c.read(appRouterProvider).go(path);
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.byType(DashboardPage), findsNothing, reason: path);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.byType(DashboardPage), findsOneWidget, reason: path);
+      }
+      expect(exits(tester, calls), 0);
+      expect(find.byType(HistoryPage), findsNothing);
+      expect(find.byType(CsOrb), findsOneWidget);
+    });
   });
 
   testWidgets('ปุ่มใหญ่มีขนาดแตะอย่างน้อย 48x48 dp', (tester) async {

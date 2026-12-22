@@ -16,22 +16,22 @@ class AppLocalizationsTh extends AppLocalizations {
   String get themePreviewTitle => 'ตัวอย่างธีม (ชั่วคราว)';
 
   @override
-  String get visionProfileLabel => 'รูปแบบการมองเห็นสี';
+  String get visionProfileLabel => 'ชุดสีที่ดูสบายตา';
 
   @override
-  String get profileNormal => 'การมองเห็นปกติ';
+  String get profileNormal => 'เห็นสีทั่วไป';
 
   @override
-  String get profileProtanopia => 'Protanopia (บกพร่องสีแดง)';
+  String get profileProtanopia => 'แยกสีแดงยาก (Protanopia)';
 
   @override
-  String get profileDeuteranopia => 'Deuteranopia (บกพร่องสีเขียว)';
+  String get profileDeuteranopia => 'แยกสีเขียวยาก (Deuteranopia)';
 
   @override
-  String get profileTritanopia => 'Tritanopia (บกพร่องสีน้ำเงิน)';
+  String get profileTritanopia => 'แยกสีน้ำเงินยาก (Tritanopia)';
 
   @override
-  String get profileMonochromacy => 'Monochromacy (ไม่เห็นสี)';
+  String get profileMonochromacy => 'เห็นเป็นโทนเทา (Monochromacy)';
 
   @override
   String get darkModeLabel => 'โหมดมืด';
@@ -109,10 +109,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get screenWelcome => 'ยินดีต้อนรับและเลือกภาษา';
 
   @override
-  String get screenScreening => 'คัดกรองสายตาเบื้องต้น';
+  String get screenScreening => 'เกมหาตัวเลข เลือกชุดสี';
 
   @override
-  String get screenVisionProfile => 'รูปแบบการมองเห็นสี';
+  String get screenVisionProfile => 'ชุดสีที่ดูสบายตา';
 
   @override
   String get screenDashboard => 'หน้าหลัก';
@@ -121,13 +121,13 @@ class AppLocalizationsTh extends AppLocalizations {
   String get screenAnalyze => 'วิเคราะห์สี';
 
   @override
-  String get screenFood => 'ความสุกและความสดของอาหาร';
+  String get screenFood => 'อาหารสุกหรือยัง';
 
   @override
   String get screenFashion => 'จับคู่สีเสื้อผ้า';
 
   @override
-  String get screenTraffic => 'ผู้ช่วยสัญญาณไฟจราจร';
+  String get screenTraffic => 'ผู้ช่วยดูไฟจราจร';
 
   @override
   String get screenHistory => 'ประวัติ';
@@ -136,28 +136,28 @@ class AppLocalizationsTh extends AppLocalizations {
   String get screenSettings => 'ตั้งค่า';
 
   @override
-  String get subtitleAnalyze => 'ถ่ายภาพหรือเลือกภาพเพื่อบอกชื่อสี';
+  String get subtitleAnalyze => 'ส่องกล้องแล้วรู้เลยว่าสีอะไร';
 
   @override
-  String get subtitleFood => 'ดูความสุกของผลไม้จากสี';
+  String get subtitleFood => 'ดูว่าผลไม้สุกหรือยัง เนื้อยังดูดีไหม';
 
   @override
-  String get subtitleFashion => 'หาสีที่เข้ากัน';
+  String get subtitleFashion => 'สีไหนใส่ด้วยกันแล้วสวย';
 
   @override
-  String get subtitleTraffic => 'ช่วยอ่านสีสัญญาณไฟจราจร';
+  String get subtitleTraffic => 'ช่วยบอกว่าไฟสีอะไร';
 
   @override
-  String get subtitleHistory => 'ผลที่บันทึกไว้';
+  String get subtitleHistory => 'สีและผลที่เคยบันทึกไว้';
 
   @override
-  String get subtitleSettings => 'ภาษา การแสดงผล เสียง และความเป็นส่วนตัว';
+  String get subtitleSettings => 'ภาษา ตัวอักษร เสียง ความเป็นส่วนตัว';
 
   @override
   String get dashboardMainMenu => 'เมนูหลัก';
 
   @override
-  String get dashboardMoreMenu => 'เมนูเพิ่มเติม';
+  String get dashboardMoreMenu => 'ข้อมูลแอปและอื่น ๆ';
 
   @override
   String dashboardCurrentProfile(String profile) {
@@ -169,11 +169,11 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get disclaimerScreening =>
-      'นี่เป็นการคัดกรองเบื้องต้นเท่านั้น ไม่ใช่การวินิจฉัยทางการแพทย์';
+      'ใช้ช่วยเลือกชุดสีเท่านั้น เป็นการคัดกรองเบื้องต้น ไม่ใช่การวินิจฉัยทางการแพทย์';
 
   @override
   String get disclaimerFood =>
-      'ผลจากภาพไม่สามารถยืนยันความปลอดภัยของอาหารได้ หากสงสัยไม่ควรรับประทาน';
+      'ดูจากรูปไม่สามารถยืนยันความปลอดภัยของอาหารได้นะ ถ้าไม่มั่นใจอย่าเพิ่งกิน';
 
   @override
   String get disclaimerTraffic =>
@@ -199,17 +199,17 @@ class AppLocalizationsTh extends AppLocalizations {
   String get back => 'ย้อนกลับ';
 
   @override
-  String get welcomeScreeningTitle => 'ทำแบบคัดกรองสายตาสั้น ๆ ไหม';
+  String get welcomeScreeningTitle => 'มาหาชุดสีที่ดูสบายตาสำหรับคุณกัน';
 
   @override
   String get welcomeScreeningBody =>
-      'แบบทดสอบสั้น ๆ ช่วยแนะนำชุดสีที่อาจเหมาะกับคุณ หรือจะข้ามแล้วเลือกเองก็ได้';
+      'ดวงตาของแต่ละคนเห็นสีไม่เหมือนกัน ลองเล่นหาตัวเลขในภาพสั้น ๆ แล้วแอปจะแนะนำชุดสีที่น่าจะเข้ากับคุณ หรือจะเลือกเองเลยก็ได้';
 
   @override
-  String get welcomeDoScreening => 'ทำแบบคัดกรอง';
+  String get welcomeDoScreening => 'ลองเล่นดู';
 
   @override
-  String get welcomeSkipScreening => 'ข้าม แล้วเลือกรูปแบบเอง';
+  String get welcomeSkipScreening => 'ไว้ก่อน ขอเลือกชุดสีเอง';
 
   @override
   String get onboardingToProfile => 'ถัดไป: เลือกรูปแบบการมองเห็น';
@@ -219,29 +219,26 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get visionProfileIntro =>
-      'เลือกชุดสีที่คุณมองเห็นได้ง่ายที่สุด ทั้งแอปจะเปลี่ยนทันที และเปลี่ยนภายหลังได้';
+      'ข้อไหนตรงกับคุณที่สุด แตะเลือกได้เลย เปลี่ยนใหม่ได้ตลอด';
 
   @override
   String get visionProfilePreviewDark => 'ดูตัวอย่างแบบโหมดมืด';
 
   @override
-  String get profileNormalDesc => 'ชุดสีมาตรฐานสำหรับการมองเห็นสีทั่วไป';
+  String get profileNormalDesc => 'แยกสีต่าง ๆ ได้ตามปกติ';
 
   @override
-  String get profileProtanopiaDesc =>
-      'เห็นสีแดงมืดหรือคล้ายสีเขียว ใช้สีน้ำเงินและส้มแทนแดงกับเขียว';
+  String get profileProtanopiaDesc => 'สีแดงดูมืด หรือดูคล้ายสีเขียว';
 
   @override
-  String get profileDeuteranopiaDesc =>
-      'แยกสีเขียวกับสีแดงได้ยาก ใช้สีน้ำเงินและส้มแทนแดงกับเขียว';
+  String get profileDeuteranopiaDesc => 'สีเขียวกับสีแดงดูคล้ายกัน';
 
   @override
   String get profileTritanopiaDesc =>
-      'แยกสีน้ำเงินกับสีเหลืองได้ยาก ใช้สีชมพูแดงและเขียวน้ำทะเลแทน';
+      'สีน้ำเงินกับสีเขียว หรือเหลืองกับชมพู ดูคล้ายกัน';
 
   @override
-  String get profileMonochromacyDesc =>
-      'เห็นสีน้อยมากหรือไม่เห็นสี ใช้ระดับสีเทา รูปทรง และไอคอนแทน';
+  String get profileMonochromacyDesc => 'เห็นสีน้อยมาก หรือเห็นเป็นขาว เทา ดำ';
 
   @override
   String get inUse => 'กำลังใช้';
@@ -428,22 +425,23 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String speakResult(String name, String level) {
-    return 'สี$name ความมั่นใจ$level';
+    return 'อันนี้สี$nameนะ $level';
   }
 
   @override
   String speakResultNear(String name, String level) {
-    return 'ใกล้เคียงสี$name ความมั่นใจ$level';
+    return 'ดูคล้ายสี$nameนะ $level';
   }
 
   @override
-  String get confidenceWordHigh => 'สูง';
+  String get confidenceWordHigh => 'มั่นใจเลย';
 
   @override
-  String get confidenceWordMedium => 'ปานกลาง';
+  String get confidenceWordMedium => 'น่าจะใช่อยู่';
 
   @override
-  String get confidenceWordLow => 'ต่ำ';
+  String get confidenceWordLow =>
+      'แต่ยังไม่ค่อยชัวร์ ลองถ่ายในที่สว่างกว่านี้ดูนะ';
 
   @override
   String get resultSpeakAgain => 'อ่านอีกครั้ง';
@@ -491,7 +489,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get voiceCommandButton => 'สั่งด้วยเสียง';
 
   @override
-  String get voiceListening => 'กำลังฟัง… พูดคำสั่งได้เลย';
+  String get voiceListening => 'น้องหมึกฟังอยู่ พูดมาได้เลย';
 
   @override
   String voiceHeard(String text) {
@@ -499,13 +497,13 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get voiceNotUnderstood => 'ขอโทษ ไม่เข้าใจคำสั่งนี้';
+  String get voiceNotUnderstood => 'เอ๊ะ ฟังไม่ทันเลย ลองพูดใหม่อีกทีนะ';
 
   @override
   String get voiceAvailableCommands => 'คำสั่งที่ใช้ได้';
 
   @override
-  String get voiceNoSpeech => 'ไม่ได้ยินเสียงพูด ลองอีกครั้ง';
+  String get voiceNoSpeech => 'ไม่ได้ยินเสียงเลย ลองอีกทีนะ';
 
   @override
   String get voiceUnavailable =>
@@ -519,36 +517,36 @@ class AppLocalizationsTh extends AppLocalizations {
       'บางเครื่องรู้จำเสียงภาษาไทยได้เฉพาะเมื่อต่ออินเทอร์เน็ต';
 
   @override
-  String get orbListening => 'กำลังฟัง… พูดคำสั่งได้เลย (แตะ Orb เพื่อหยุด)';
+  String get orbListening => 'ฟังอยู่นะ… พูดมาได้เลย (แตะน้องหมึกเพื่อหยุด)';
 
   @override
   String orbHeardNotUnderstood(String text, String examples) {
-    return 'ได้ยินว่า “$text” แต่ไม่ตรงกับคำสั่งใด ลองพูดว่า: $examples';
+    return 'ได้ยินว่า “$text” แต่ยังไม่รู้ว่าให้ทำอะไร ลองพูดแบบนี้ดูนะ: $examples';
   }
 
   @override
   String get orbVoiceNoSpeech =>
-      'ไม่ได้ยินเสียงพูด กดค้างที่ Orb รอให้ขึ้น “กำลังฟัง…” แล้วพูดใกล้ไมโครโฟน';
+      'ไม่ได้ยินเสียงเลย กดน้องหมึกค้างไว้ รอขึ้นว่า “กำลังฟัง…” แล้วพูดใกล้ ๆ ไมค์นะ';
 
   @override
   String get orbVoiceNoService =>
-      'ใช้คำสั่งเสียงไม่ได้: เครื่องนี้ไม่มีบริการรู้จำเสียง ติดตั้งหรือเปิดใช้แอป Google (Speech Recognition and Synthesis by Google) แล้วลองใหม่';
+      'เครื่องนี้ยังฟังเสียงพูดไม่ได้ ลองติดตั้งหรือเปิดแอป Google (Speech Recognition and Synthesis by Google) แล้วลองใหม่นะ';
 
   @override
   String get orbVoiceNoPermission =>
-      'ใช้คำสั่งเสียงไม่ได้: ยังไม่ได้รับสิทธิ์ใช้ไมโครโฟน เปิดสิทธิ์ไมโครโฟนให้ ColorSense AI ในการตั้งค่าของเครื่อง';
+      'ยังใช้ไมโครโฟนไม่ได้ เปิดสิทธิ์ไมโครโฟนให้ ColorSense AI ในการตั้งค่าของเครื่องก่อนนะ';
 
   @override
   String get orbVoiceNetwork =>
-      'เครื่องนี้ต้องใช้อินเทอร์เน็ตในการรู้จำเสียง ตรวจการเชื่อมต่อ หรือดาวน์โหลดภาษาสำหรับใช้ออฟไลน์ แล้วลองใหม่';
+      'เครื่องนี้ต้องต่ออินเทอร์เน็ตถึงจะฟังเสียงพูดได้ ลองเช็กเน็ต หรือโหลดภาษาไว้ใช้ออฟไลน์ แล้วลองใหม่นะ';
 
   @override
   String get orbVoiceLanguageMissing =>
-      'การรู้จำเสียงของเครื่องยังไม่รองรับภาษาไทย เพิ่มภาษาไทยที่ การตั้งค่า > ระบบ > ภาษา (หรือแอป Google > เสียง) แล้วลองใหม่';
+      'เครื่องนี้ยังฟังภาษาไทยไม่ได้ เพิ่มภาษาไทยได้ที่ การตั้งค่า > ระบบ > ภาษา (หรือแอป Google > เสียง) แล้วลองใหม่นะ';
 
   @override
   String orbVoiceFallback(String locale) {
-    return 'เครื่องนี้ไม่มีการรู้จำเสียงภาษาไทย จึงฟังเป็นภาษา $locale แทน หากต้องการพูดไทย เพิ่มภาษาไทยที่ การตั้งค่า > ระบบ > ภาษา > การรู้จำเสียง';
+    return 'เครื่องนี้ยังฟังภาษาไทยไม่ได้ เลยฟังเป็นภาษา $locale แทน ถ้าอยากพูดไทย เพิ่มภาษาไทยได้ที่ การตั้งค่า > ระบบ > ภาษา > การรู้จำเสียง';
   }
 
   @override
@@ -622,7 +620,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'ปัดรายการไปทางซ้าย หรือกดปุ่มลบของรายการ เพื่อลบ';
 
   @override
-  String get screeningIntroTitle => 'ก่อนเริ่มทดสอบ';
+  String get screeningIntroTitle => 'เตรียมตัวแป๊บเดียว';
 
   @override
   String get screeningTipBrightness => 'เพิ่มความสว่างหน้าจอให้สูง';
@@ -636,12 +634,11 @@ class AppLocalizationsTh extends AppLocalizations {
       'ถือโทรศัพท์ห่างจากตาประมาณ 40 ซม. ในที่ที่มีแสงสว่างพอ';
 
   @override
-  String get screeningTipGlasses =>
-      'ถ้าปกติใส่แว่นสายตา ให้ใส่ระหว่างทดสอบด้วย';
+  String get screeningTipGlasses => 'ถ้าปกติใส่แว่นสายตา ให้ใส่ไว้ด้วยนะ';
 
   @override
   String screeningTipAnswer(int count) {
-    return 'มีทั้งหมด $count แผ่น แต่ละแผ่นมีตัวเลข 1 หลัก ถ้าไม่เห็นตัวเลขให้กด \"มองไม่เห็น\"';
+    return 'มีทั้งหมด $count ภาพ แต่ละภาพมีตัวเลข 1 ตัว ภาพไหนไม่เห็นตัวเลขก็กด \"ไม่เห็นตัวเลข\" ได้เลย ไม่มีถูกหรือผิด';
   }
 
   @override
@@ -649,25 +646,25 @@ class AppLocalizationsTh extends AppLocalizations {
       'แผ่นภาพสร้างขึ้นเองในแอป ยังไม่ผ่านการตรวจสอบความแม่นยำทางคลินิก และสีบนจอแต่ละเครื่องอาจต่างกัน';
 
   @override
-  String get screeningStart => 'เริ่มทดสอบ';
+  String get screeningStart => 'เริ่มเลย';
 
   @override
-  String get screeningSkip => 'ข้ามไปเลือกรูปแบบเอง';
+  String get screeningSkip => 'ข้ามไปเลือกชุดสีเอง';
 
   @override
   String screeningProgress(int current, int total) {
-    return 'แผ่นที่ $current จาก $total';
+    return 'ภาพที่ $current จาก $total';
   }
 
   @override
-  String get screeningQuestion => 'เห็นตัวเลขอะไรในวงกลม';
+  String get screeningQuestion => 'เห็นเลขอะไรในวงกลม';
 
   @override
-  String get screeningCantSee => 'มองไม่เห็น';
+  String get screeningCantSee => 'ไม่เห็นตัวเลข';
 
   @override
   String screeningPlateLabel(int current) {
-    return 'แผ่นภาพจุดสีสำหรับทดสอบ แผ่นที่ $current';
+    return 'ภาพจุดสี ภาพที่ $current';
   }
 
   @override
@@ -676,56 +673,57 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get screeningResultTitle => 'สรุปผลการคัดกรองเบื้องต้น';
+  String get screeningResultTitle => 'ชุดสีที่น่าจะเหมาะกับคุณ';
 
   @override
   String screeningScore(int correct, int total) {
-    return 'ตอบถูก $correct จาก $total แผ่น';
+    return 'อ่านตัวเลขได้ $correct จาก $total ภาพ';
   }
 
   @override
-  String get screeningOutcomeNone => 'ไม่พบสัญญาณว่าคุณแยกสีในแผ่นทดสอบได้ยาก';
+  String get screeningOutcomeNone => 'คุณแยกสีในภาพได้สบาย ใช้ชุดสีปกติได้เลย';
 
   @override
   String get screeningOutcomeRedGreen =>
-      'คุณอาจแยกสีโทนแดงกับเขียวได้ยากกว่าคนทั่วไป';
+      'สีแดงกับสีเขียวอาจดูใกล้กันสำหรับคุณ แอปมีชุดสีที่ช่วยให้แยกง่ายขึ้น';
 
   @override
   String get screeningOutcomeRedGreenUnclear =>
-      'แผ่นทดสอบแยกได้ไม่ชัดว่าใกล้แบบ Protan หรือ Deutan มากกว่า ลองเลือกรูปแบบเองแล้วดูว่าแบบไหนสบายตา';
+      'มีชุดสีสำหรับแดงกับเขียวอยู่ 2 แบบ ลองเปิดดูทั้งคู่ แล้วเลือกแบบที่สบายตากว่า';
 
   @override
   String get screeningOutcomeBlueYellow =>
-      'คุณอาจแยกสีโทนน้ำเงินกับเหลืองได้ยากกว่าคนทั่วไป';
+      'สีน้ำเงินกับสีเหลืองอาจดูใกล้กันสำหรับคุณ แอปมีชุดสีที่ช่วยให้แยกง่ายขึ้น';
 
   @override
-  String get screeningOutcomeBroad => 'คุณอาจแยกสีได้ยากในหลายโทนสี';
+  String get screeningOutcomeBroad =>
+      'หลายสีอาจดูใกล้กันสำหรับคุณ แอปมีชุดสีที่ใช้ความสว่างและรูปทรงช่วยแยก';
 
   @override
   String get screeningOutcomeInconclusive =>
-      'ยังสรุปไม่ได้ เพราะแผ่นควบคุมที่ทุกคนควรอ่านได้ตอบไม่ตรง ลองเพิ่มความสว่างหน้าจอ ปิดฟิลเตอร์สี แล้วทำใหม่';
+      'รอบนี้ยังแนะนำไม่ได้ ลองเพิ่มความสว่างหน้าจอ ปิดฟิลเตอร์สี แล้วเล่นใหม่อีกรอบนะ';
 
   @override
   String screeningSuggested(String profile) {
-    return 'รูปแบบที่อาจเหมาะ: $profile';
+    return 'แนะนำชุดสี: $profile';
   }
 
   @override
   String get screeningSeeDoctor =>
-      'หากสงสัยเรื่องการมองเห็นสี ควรปรึกษาจักษุแพทย์เพื่อตรวจอย่างละเอียด';
+      'ถ้าอยากรู้เรื่องการมองเห็นสีให้แน่ชัด จักษุแพทย์ช่วยตรวจอย่างละเอียดได้';
 
   @override
-  String get screeningUseProfile => 'ใช้รูปแบบนี้';
+  String get screeningUseProfile => 'ใช้ชุดสีนี้';
 
   @override
-  String get screeningChooseSelf => 'เลือกรูปแบบเอง';
+  String get screeningChooseSelf => 'ขอเลือกเอง';
 
   @override
-  String get screeningRetry => 'ทำแบบคัดกรองใหม่';
+  String get screeningRetry => 'เล่นอีกรอบ';
 
   @override
   String screeningApplied(String profile) {
-    return 'เปลี่ยนเป็นรูปแบบ $profile แล้ว';
+    return 'เปลี่ยนเป็นชุดสี $profile แล้ว';
   }
 
   @override
@@ -774,7 +772,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get settingsAccentNormalOnly =>
-      'สีเน้นเลือกได้เมื่อใช้รูปแบบ Normal Vision';
+      'สีเน้นเลือกได้เมื่อใช้ชุดสี \"เห็นสีทั่วไป\"';
 
   @override
   String get settingsSpeechRateSlow => 'ช้า';
@@ -787,7 +785,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get settingsTestSpeechSample =>
-      'สวัสดี นี่คือเสียงอ่านของ ColorSense สีที่พบคือสีแดง';
+      'สวัสดี น้องหมึกเองนะ เสียงแบบนี้ฟังสบายไหม อันนี้สีแดงนะ มั่นใจเลย';
 
   @override
   String get aiModeOffline => 'ออฟไลน์';
@@ -887,7 +885,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get privacySendBody =>
-      '• ค่าเริ่มต้นวิเคราะห์สีในเครื่อง และไม่ส่งภาพหรือประวัติออกนอกเครื่อง\n• ภาพจะถูกส่งออกเฉพาะเมื่อคุณเลือกโหมด AI ออนไลน์หรืออัตโนมัติ และกดอนุญาตในหน้าขอความยินยอมแล้ว: ส่งสำเนาที่ย่อแล้วไปที่เซิร์ฟเวอร์ของแอปบน Cloudflare ซึ่งส่งต่อให้ Claude ของ Anthropic วิเคราะห์ เซิร์ฟเวอร์ของแอปไม่เก็บภาพหรือผล\n• ไฟล์สถิติ CSV ออกจากเครื่องเมื่อคุณกดส่งออกเองเท่านั้น\n• คำสั่งเสียงใช้ระบบรู้จำเสียงของเครื่อง (Google หรือ Apple) ซึ่งอาจประมวลผลเสียงบนเซิร์ฟเวอร์ของผู้ให้บริการนั้น\n• เสียงอ่านผลใช้ระบบอ่านออกเสียงของเครื่อง';
+      '• ค่าเริ่มต้นวิเคราะห์สีในเครื่อง และไม่ส่งภาพหรือประวัติออกนอกเครื่อง\n• ภาพจะถูกส่งออกเฉพาะเมื่อคุณเลือกโหมด AI ออนไลน์หรืออัตโนมัติ และกดอนุญาตในหน้าขอความยินยอมแล้ว: ส่งสำเนาที่ย่อแล้วไปที่เซิร์ฟเวอร์ของแอปบน Cloudflare ซึ่งส่งต่อให้ Claude ของ Anthropic วิเคราะห์ เซิร์ฟเวอร์ของแอปไม่เก็บภาพหรือผล\n• ไฟล์สถิติ CSV ออกจากเครื่องเมื่อคุณกดส่งออกเองเท่านั้น\n• คำสั่งเสียงใช้ระบบรู้จำเสียงของเครื่อง (Google หรือ Apple) ซึ่งอาจประมวลผลเสียงบนเซิร์ฟเวอร์ของผู้ให้บริการนั้น\n• เสียงอ่านผลใช้ระบบอ่านออกเสียงของเครื่อง ถ้าคุณเลือกเสียงที่ใช้เน็ตในหน้าตั้งค่า ข้อความที่อ่านจะถูกส่งไปที่ผู้ให้บริการเสียงนั้น';
 
   @override
   String get privacyDeleteTitle => 'ลบอย่างไร';
@@ -897,46 +895,46 @@ class AppLocalizationsTh extends AppLocalizations {
       '• ลบทีละรายการในหน้าประวัติ (ปัดหรือกดปุ่มลบ) ภาพของรายการนั้นถูกลบด้วย\n• ตั้งค่า > ลบประวัติทั้งหมด\n• ตั้งค่า > ลบข้อมูลทั้งหมดและเริ่มใหม่: ลบทุกอย่างข้างต้น\n• ถอนการติดตั้งแอป ระบบจะลบข้อมูลของแอปทั้งหมด';
 
   @override
-  String get orbName => 'ผู้ช่วย CS Orb';
+  String get orbName => 'น้องหมึก CS Orb';
 
   @override
   String orbSemantics(String state) {
-    return 'ผู้ช่วย CS Orb: $state';
+    return 'น้องหมึก CS Orb: $state';
   }
 
   @override
-  String get orbHint => 'แตะเพื่อเปิดปุ่มลัด กดค้างเพื่อสั่งด้วยเสียง';
+  String get orbHint => 'แตะเพื่อคุยหรือเปิดปุ่มลัด กดค้างเพื่อสั่งด้วยเสียง';
 
   @override
-  String get orbStateIdle => 'พร้อมใช้งาน';
+  String get orbStateIdle => 'พร้อมช่วยแล้ว';
 
   @override
   String get orbStateListening => 'กำลังฟัง…';
 
   @override
-  String get orbStateProcessing => 'กำลังประมวลผล…';
+  String get orbStateProcessing => 'ขอคิดแป๊บนะ…';
 
   @override
   String get orbStateSpeaking => 'กำลังพูด…';
 
   @override
-  String get orbStateOffline => 'ออฟไลน์';
+  String get orbStateOffline => 'ไม่มีเน็ต';
 
   @override
-  String get orbStateError => 'มีปัญหา';
+  String get orbStateError => 'มีปัญหานิดหน่อย';
 
   @override
   String get orbOfflineHint =>
       'ไม่มีอินเทอร์เน็ต วิเคราะห์สีในเครื่องได้ตามปกติ แต่คำสั่งเสียงอาจใช้ไม่ได้';
 
   @override
-  String get orbShortcutsTitle => 'ปุ่มลัด';
+  String get orbShortcutsTitle => 'ให้ช่วยอะไรดี';
 
   @override
-  String get orbShortcutAnalyze => 'วิเคราะห์สี';
+  String get orbShortcutAnalyze => 'ดูว่าสีอะไร';
 
   @override
-  String get orbShortcutSpeakLast => 'อ่านสีล่าสุด';
+  String get orbShortcutSpeakLast => 'ฟังสีล่าสุดอีกที';
 
   @override
   String get orbShortcutHistory => 'ประวัติ';
@@ -945,24 +943,24 @@ class AppLocalizationsTh extends AppLocalizations {
   String get orbShortcutSettings => 'ตั้งค่า';
 
   @override
-  String get orbShortcutVoice => 'กดค้างที่ Orb เพื่อสั่งด้วยเสียง';
+  String get orbShortcutVoice => 'กดน้องหมึกค้างไว้ เพื่อสั่งด้วยเสียง';
 
   @override
-  String get orbNoResult => 'ยังไม่มีผลวิเคราะห์ ลองวิเคราะห์สีก่อน';
+  String get orbNoResult => 'ยังไม่มีสีให้อ่านเลย ลองถ่ายดูสีก่อนนะ';
 
   @override
   String orbLastSaved(String name) {
-    return 'ผลล่าสุดที่บันทึกไว้คือ $name';
+    return 'อันล่าสุดที่บันทึกไว้คือ $name';
   }
 
   @override
   String orbNotUnderstood(String examples) {
-    return 'ไม่เข้าใจคำสั่ง ลองพูดว่า: $examples';
+    return 'ฟังไม่ทันเลย ลองพูดแบบนี้ดูนะ: $examples';
   }
 
   @override
   String get orbVoiceMissing =>
-      'เครื่องยังไม่มีเสียงอ่านภาษาไทย ดูวิธีติดตั้งที่ ตั้งค่า > เสียง > ทดลองฟัง';
+      'เครื่องนี้ยังไม่มีเสียงภาษาไทย ดูวิธีเพิ่มได้ที่ ตั้งค่า > เสียง > ทดลองฟัง';
 
   @override
   String get fashionTitle => 'ผลจับคู่สีเสื้อผ้า';
@@ -1102,7 +1100,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String trafficSpoken(String result, String action) {
-    return '$result $action โปรดสังเกตสัญญาณจริงด้วยทุกครั้ง';
+    return '$result $actionนะ อย่าลืมมองไฟจริงด้วยทุกครั้ง';
   }
 
   @override
@@ -1210,11 +1208,6 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String foodSpokenFruit(String food, String stage) {
-    return '$food $stage';
-  }
-
-  @override
   String get meatMeasured => 'สีที่วัดได้';
 
   @override
@@ -1246,7 +1239,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String foodSpokenMeat(String food, String color) {
-    return '$food สีที่วัดได้คือ $color โปรดตรวจกลิ่น ผิวสัมผัส วันหมดอายุ และการเก็บรักษาด้วยตนเอง';
+    return '$foodชิ้นนี้ วัดได้สี$color ลองดมกลิ่น จับเนื้อดู เช็กวันหมดอายุ และดูว่าเก็บในตู้เย็นตลอดหรือเปล่า';
   }
 
   @override
@@ -1906,4 +1899,288 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get settingsBananaModelHint =>
       'ใช้ผลจากโมเดล AI ในเครื่องเป็นผลหลักของหน้าผลกล้วย ปิดแล้วใช้การวิเคราะห์สีแบบเดิม ไม่ส่งภาพออกนอกเครื่อง';
+
+  @override
+  String foodSpokenUnripe(String food) {
+    return '$foodลูกนี้ยังไม่สุกเลย รออีกหน่อยนะ';
+  }
+
+  @override
+  String foodSpokenRipening(String food) {
+    return '$foodลูกนี้กำลังจะสุกแล้ว อีกนิดเดียว';
+  }
+
+  @override
+  String foodSpokenRipe(String food) {
+    return '$foodลูกนี้สุกกำลังดีเลย';
+  }
+
+  @override
+  String foodSpokenOverripe(String food) {
+    return '$foodลูกนี้น่าจะเน่าแล้วนะ ลองดมและดูเนื้อข้างในก่อน';
+  }
+
+  @override
+  String foodSpokenUnknown(String food) {
+    return 'ยังดูไม่ออกเลยว่า$foodสุกแค่ไหน ลองถ่ายใหม่ในที่สว่าง ๆ นะ';
+  }
+
+  @override
+  String get settingsVoice => 'เสียงพูด';
+
+  @override
+  String get settingsVoiceAuto => 'เลือกให้อัตโนมัติ';
+
+  @override
+  String settingsVoiceNumber(int number) {
+    return 'เสียงที่ $number';
+  }
+
+  @override
+  String settingsVoiceOnline(int number) {
+    return 'เสียงที่ $number (ใช้เน็ต)';
+  }
+
+  @override
+  String get settingsVoiceOnlineNote =>
+      'เสียงที่ใช้เน็ตมักเหมือนคนกว่า แต่ข้อความที่อ่านจะถูกส่งไปที่ผู้ให้บริการเสียงของเครื่อง เช่น Google';
+
+  @override
+  String get settingsSpeechPitch => 'โทนเสียง';
+
+  @override
+  String get settingsSpeechPitchLow => 'ทุ้ม';
+
+  @override
+  String get settingsSpeechPitchHigh => 'แหลม';
+
+  @override
+  String get profileSampleTitle => 'สีในแอปจะเป็นแบบนี้';
+
+  @override
+  String get profileTryGame => 'ไม่แน่ใจ ลองเล่นเกมหาตัวเลข';
+
+  @override
+  String get dashboardGreeting => 'วันนี้ให้ช่วยดูอะไรดี';
+
+  @override
+  String get dashboardGroupDaily => 'ตัวช่วยประจำวัน';
+
+  @override
+  String get dashboardGroupMine => 'ของฉัน';
+
+  @override
+  String get dashboardGroupApp => 'คุยและตั้งค่า';
+
+  @override
+  String get dashboardBackAgain =>
+      'นี่คือหน้าหลักแล้ว กดย้อนอีกครั้งเพื่อออกจากแอป';
+
+  @override
+  String get captureGridOn => 'เส้นตาราง: เปิด';
+
+  @override
+  String get captureGridOff => 'เส้นตาราง: ปิด';
+
+  @override
+  String captureZoomTo(String value) {
+    return 'ซูม $value เท่า';
+  }
+
+  @override
+  String get captureZoomSliderShow => 'ปรับซูมละเอียด';
+
+  @override
+  String get captureSampleSizeButton => 'ขนาดกรอบวัดสี';
+
+  @override
+  String get liveColorOn => 'สีสด: เปิด';
+
+  @override
+  String get liveColorOff => 'สีสด: ปิด';
+
+  @override
+  String get screenChat => 'คุยกับน้องหมึก';
+
+  @override
+  String get subtitleChat => 'คุยเล่น ถามวิธีใช้แอป';
+
+  @override
+  String get chatNote =>
+      'น้องหมึกตอบจากในเครื่อง ไม่ใช้เน็ตและไม่เก็บบทสนทนา คุยได้เฉพาะเรื่องที่เตรียมไว้';
+
+  @override
+  String get chatInputHint => 'พิมพ์คุยกับน้องหมึก';
+
+  @override
+  String get chatSend => 'ส่ง';
+
+  @override
+  String get chatMic => 'พูดแทนการพิมพ์';
+
+  @override
+  String get chatMicStop => 'หยุดฟัง';
+
+  @override
+  String get chatSpeak => 'ฟังข้อความนี้';
+
+  @override
+  String chatYou(String text) {
+    return 'คุณ: $text';
+  }
+
+  @override
+  String chatInky(String text) {
+    return 'น้องหมึก: $text';
+  }
+
+  @override
+  String chatOpenFeature(String feature) {
+    return 'เปิด$feature';
+  }
+
+  @override
+  String get chatChipHelp => 'ทำอะไรได้บ้าง';
+
+  @override
+  String get chatChipColor => 'ช่วยดูสีหน่อย';
+
+  @override
+  String get chatChipFact => 'เล่าเกร็ดเรื่องสี';
+
+  @override
+  String get chatChipJoke => 'เล่ามุกหน่อย';
+
+  @override
+  String get chatWelcome =>
+      'สวัสดี เราน้องหมึกหนวด 7 สี คุยเล่นกันได้ หรือถามได้เลยว่าแอปทำอะไรได้บ้าง';
+
+  @override
+  String get chatGreeting1 => 'สวัสดี ดีใจที่ได้เจอ วันนี้อยากดูสีอะไรดี';
+
+  @override
+  String get chatGreeting2 => 'หวัดดี โบกหนวดให้ครบทุกเส้นเลย';
+
+  @override
+  String get chatHowAreYou =>
+      'สบายดีมาก หนวดพลิ้วทุกเส้น แล้วคุณล่ะ เป็นยังไงบ้าง';
+
+  @override
+  String get chatWhoAreYou =>
+      'เราชื่อน้องหมึก เป็นผู้ช่วยในแอป ColorSense ถนัดเรื่องสีเป็นพิเศษ เพราะมีหนวดตั้ง 7 สี';
+
+  @override
+  String get chatAreYouAi =>
+      'เราเป็นตัวการ์ตูนในแอป ไม่ใช่คนจริงนะ ตอบได้เฉพาะเรื่องที่เตรียมไว้ ถ้าตอบไม่ตรงก็ขอโทษด้วย';
+
+  @override
+  String get chatCapabilities =>
+      'ช่วยได้หลายอย่างเลย ดูว่าของชิ้นนี้สีอะไร ดูผลไม้สุกหรือยัง จับคู่สีเสื้อผ้า ช่วยดูไฟจราจร และเก็บสีที่ชอบไว้ดูทีหลัง อยากรู้เรื่องไหนพิมพ์ถามได้เลย';
+
+  @override
+  String get chatThanks => 'ยินดีมาก มีอะไรให้ช่วยอีกเรียกได้เสมอนะ';
+
+  @override
+  String get chatBye => 'บ๊ายบาย ไว้มาคุยกันใหม่นะ';
+
+  @override
+  String get chatJoke1 =>
+      'ทำไมปลาหมึกถึงไม่เคยเหงา เพราะมีหนวดไว้กอดตัวเองตั้งหลายเส้น';
+
+  @override
+  String get chatJoke2 => 'สีอะไรขี้หนาวที่สุด สีฟ้า เพราะเป็นโทนเย็น';
+
+  @override
+  String get chatJoke3 => 'หมึกอย่างเราเขียนหนังสือเก่งนะ เพราะพกหมึกมาเอง';
+
+  @override
+  String get chatFact1 =>
+      'รู้ไหม ปลาหมึกหลายชนิดเปลี่ยนสีตัวเองได้ แต่เชื่อกันว่าส่วนใหญ่มองเห็นสีไม่เหมือนคน';
+
+  @override
+  String get chatFact2 =>
+      'สีเหลืองสว่างมากเมื่อเทียบกับสีอื่น เลยเห็นได้ชัดบนพื้นดำ ป้ายเตือนถึงชอบใช้คู่นี้';
+
+  @override
+  String get chatFact3 =>
+      'สีเดียวกันอาจดูต่างกันเมื่อแสงเปลี่ยน ถ้าอยากรู้สีให้ชัวร์ ลองดูใต้แสงธรรมชาตินะ';
+
+  @override
+  String get chatFavoriteColor =>
+      'เลือกยากจัง ชอบทั้ง 7 สีบนหนวดเลย แต่หัวเราสีม่วง เลยแอบลำเอียงนิดนึง';
+
+  @override
+  String get chatColorVision =>
+      'ในตาเรามีเซลล์รับสีอยู่หลายแบบ แต่ละคนทำงานไม่เท่ากัน เลยเห็นสีต่างกันได้ ส่วนใหญ่เป็นมาแต่เกิด ถ้าอยากรู้ของตัวเองให้แน่ชัด จักษุแพทย์ช่วยตรวจได้';
+
+  @override
+  String get chatBored =>
+      'งั้นมาเล่นกัน ลองหาของรอบตัวให้ครบ 7 สีเหมือนหนวดเรา แล้วส่องกล้องเช็กทีละชิ้นเลย';
+
+  @override
+  String get chatSad =>
+      'วันนี้หนักหน่อยเนอะ พักสักแป๊บ ดื่มน้ำ หายใจลึก ๆ ถ้ามีคนที่ไว้ใจ ลองเล่าให้เขาฟังดูนะ';
+
+  @override
+  String get chatPraise => 'เขินเลย หนวดเป็นสีชมพูหมดแล้ว ขอบคุณนะ';
+
+  @override
+  String get chatHungry =>
+      'ลองดูผลไม้ในบ้านไหม ส่องกล้องดูได้ว่าลูกไหนน่าจะสุกแล้ว แต่ก่อนกินดมกลิ่นและดูเนื้อข้างในด้วยนะ ดูจากรูปบอกไม่ได้ว่าปลอดภัย';
+
+  @override
+  String get chatPrivacy =>
+      'ปกติแอปดูสีในเครื่องนี้เลย รูปไม่ถูกส่งออกไปไหน จะส่งก็ต่อเมื่อคุณเลือกโหมด AI ออนไลน์และกดอนุญาตเอง';
+
+  @override
+  String get chatOffline =>
+      'ไม่มีเน็ตก็ดูสีได้ตามปกติ คุยกับเราก็ได้ด้วย มีแค่การสั่งด้วยเสียงที่บางเครื่องต้องใช้เน็ต';
+
+  @override
+  String get chatCrisis =>
+      'เราเป็นห่วงคุณมากนะ เรื่องนี้เราช่วยเองไม่ได้ แต่มีคนที่ช่วยได้จริง ๆ ในไทยโทรสายด่วนสุขภาพจิต 1323 ได้ฟรีตลอด 24 ชั่วโมง ถ้าอันตรายตอนนี้โทร 1669 หรือไปหาคนที่ไว้ใจทันที';
+
+  @override
+  String get chatFallback1 =>
+      'อันนี้ยังไม่เข้าใจเลย ลองถามเรื่องสี หรือถามว่าแอปทำอะไรได้บ้างนะ';
+
+  @override
+  String get chatFallback2 => 'เกินหนวดเราไปนิด ลองแตะหัวข้อด้านล่างดูไหม';
+
+  @override
+  String get chatGuideAnalyze =>
+      'ส่องกล้องไปที่ของที่อยากรู้ แอปจะบอกชื่อสีให้เลย ถ่ายรูปไว้ หรือเลือกรูปจากเครื่องก็ได้ แล้วแตะตรงจุดที่สงสัย';
+
+  @override
+  String get chatGuideFood =>
+      'เลือกชนิดอาหารก่อน แล้วถ่ายให้เห็นผิวชัด ๆ แอปจะช่วยเดาว่าสุกหรือยัง แต่ดูจากรูปบอกไม่ได้ว่ากินได้ปลอดภัย ต้องดมและดูเองด้วยนะ';
+
+  @override
+  String get chatGuideFashion =>
+      'ถ่ายเสื้อผ้าสักตัว แล้วแอปจะแนะนำสีที่ใส่คู่กันแล้วเข้ากัน';
+
+  @override
+  String get chatGuideTraffic =>
+      'เล็งไปที่ดวงไฟ แอปจะช่วยบอกว่าไฟสีอะไร ใช้เป็นตัวช่วยเท่านั้นนะ ก่อนข้ามถนนหรือออกรถ ต้องมองไฟจริงและรอบตัวทุกครั้ง';
+
+  @override
+  String get chatGuideHistory =>
+      'สีและผลที่กดบันทึกไว้อยู่ตรงนี้ทั้งหมด ค้นหาหรือลบทีละอันก็ได้';
+
+  @override
+  String get chatGuideSettings =>
+      'ปรับภาษา ขนาดตัวอักษร เสียงพูด และเรื่องความเป็นส่วนตัวได้ที่นี่';
+
+  @override
+  String get chatGuideVision =>
+      'เลือกชุดสีที่ดูสบายตาสำหรับคุณ แตะแล้วทั้งแอปเปลี่ยนให้ทันที';
+
+  @override
+  String get chatGuideScreening =>
+      'เป็นเกมหาตัวเลขสั้น ๆ ช่วยแนะนำชุดสีที่น่าจะเหมาะ ใช้คัดกรองเบื้องต้นเท่านั้น ไม่ใช่การวินิจฉัยทางการแพทย์นะ';
+
+  @override
+  String chatGuideOther(String feature) {
+    return 'เรื่องนี้ดูได้ที่หน้า$featureเลย';
+  }
 }

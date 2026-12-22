@@ -4,6 +4,7 @@ import 'package:colorsense_ai/core/theme/color_tokens.dart';
 import 'package:colorsense_ai/core/theme/theme_providers.dart';
 import 'package:colorsense_ai/core/theme/vision_profile.dart';
 import 'package:colorsense_ai/features/dashboard/dashboard_page.dart';
+import 'package:colorsense_ai/features/screening/presentation/screening_page.dart';
 import 'package:colorsense_ai/features/vision_profile/vision_profile_page.dart';
 import 'package:colorsense_ai/features/welcome/welcome_page.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -120,7 +121,7 @@ void main() {
     expect(tokens(), repo.byId('normal_light'));
   });
 
-  testWidgets('สวิตช์ตัวอย่าง Light/Dark เปลี่ยนแถบตัวอย่างสีแต่ไม่เปลี่ยนธีมแอป',
+  testWidgets('หน้า 03: ตัวอย่างสีชุดเดียว เปลี่ยนตามชุดที่เลือก และไปเล่นเกมหาตัวเลขได้',
       (tester) async {
     usePhoneView(tester);
     final c = await makeContainer(prefs: {'settings.themeMode': 'light'});
@@ -130,16 +131,22 @@ void main() {
     c.read(appRouterProvider).push('/vision-profile');
     await tester.pumpAndSettle();
 
-    Color stripColor() {
-      final box = tester.widget<Container>(find.byKey(const Key('swatchStrip')).first);
-      return (box.decoration! as BoxDecoration).color!;
-    }
+    final strip = find.byKey(const Key('swatchStrip'));
+    Future<void> showStrip() => tester.scrollUntilVisible(strip, 200,
+        scrollable: find.byType(Scrollable).hitTestable().first);
+    Color stripColor() =>
+        (tester.widget<Container>(strip).decoration! as BoxDecoration).color!;
 
+    await showStrip();
+    expect(strip, findsOneWidget);
     expect(stripColor(), repo.byId('normal_light').background);
-    await tester.tap(find.byKey(const Key('previewDarkSwitch')));
-    await tester.pumpAndSettle();
-    expect(stripColor(), repo.byId('normal_dark').background);
-    expect(c.read(themeModeProvider), AppThemeMode.light);
+    await tapKey(tester, 'profileCard_tritanopia', delta: -200);
+    expect(find.byIcon(Icons.radio_button_checked), findsOneWidget);
+    await showStrip();
+    expect(stripColor(), repo.byId('tritanopia_light').background);
+
+    await tapKey(tester, 'tryScreeningButton');
+    expect(find.byType(ScreeningPage), findsOneWidget);
   });
 
   for (final mode in ['light', 'dark']) {

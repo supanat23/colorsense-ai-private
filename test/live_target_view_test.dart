@@ -145,6 +145,7 @@ void main() {
         hasTapAction: true,
       ),
     );
+    await openSampleSizes(tester);
     final medium = find.bySemanticsLabel('Sample box size: Medium');
     expect(
       tester.getSemantics(medium),
@@ -166,6 +167,8 @@ void main() {
   ) async {
     final h = await openCapture(tester);
     final medium = _painter(tester).sampleSide;
+    expect(find.byKey(const Key('liveSampleSize')), findsNothing);
+    await openSampleSizes(tester);
     await tester.tap(find.byKey(const Key('liveSampleSize_small')));
     await tester.pumpAndSettle();
     expect(_painter(tester).sampleSide, lessThan(medium));
@@ -192,6 +195,7 @@ void main() {
 
   testWidgets('เปิดหน้ากล้องใหม่: ใช้ขนาดกรอบที่เลือกไว้', (tester) async {
     await openCapture(tester, prefs: {'settings.liveSampleSize': 'large'});
+    await openSampleSizes(tester);
     expect(
       find.descendant(
         of: find.byKey(const Key('liveSampleSize_large')),
@@ -204,6 +208,7 @@ void main() {
   testWidgets('ซูมเข้า: กรอบย่อลงเอง', (tester) async {
     await openCapture(tester, prefs: {'settings.liveSampleSize': 'large'});
     final at1 = _painter(tester).sampleSide;
+    await openZoomSlider(tester);
     final slider = tester.widget<Slider>(find.byKey(const Key('zoomSlider')));
     slider.onChanged!(4);
     await tester.pumpAndSettle();
@@ -285,6 +290,7 @@ void main() {
   testWidgets('ภาษาไทย: ป้ายกรอบ ขนาด และการประกาศเป็นภาษาไทย', (tester) async {
     await openCapture(tester, language: 'th');
     expect(find.text('จุดวัด'), findsOneWidget);
+    await openSampleSizes(tester);
     expect(find.text('กลาง'), findsOneWidget);
     tester.takeAnnouncements();
     final preview = _preview(tester);
@@ -352,6 +358,8 @@ void main() {
             final preview = _preview(tester);
             await tester.tapAt(Offset(preview.left + 80, preview.center.dy));
             await tester.pumpAndSettle();
+            await openSampleSizes(tester);
+            await openZoomSlider(tester);
             await _emit(tester, h, _split, n: 8);
             expect(tester.takeException(), isNull);
             expect(find.byKey(const Key('liveTargetReset')), findsOneWidget);

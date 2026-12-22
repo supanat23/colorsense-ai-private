@@ -8,10 +8,8 @@ import '../../core/theme/theme_providers.dart';
 import '../../core/theme/vision_profile.dart';
 import '../../core/theme/vision_profile_l10n.dart';
 import '../../core/widgets/app_button.dart';
-import '../../core/widgets/app_card.dart';
-import '../../core/widgets/status_badge.dart';
+import '../../core/widgets/section_header.dart';
 import '../../l10n/app_localizations.dart';
-import '../../core/ui/on_off_switch_tile.dart';
 
 /// คำอธิบายสั้นของแต่ละโปรไฟล์
 String visionProfileDescription(AppLocalizations l10n, VisionProfile p) =>
@@ -23,94 +21,91 @@ String visionProfileDescription(AppLocalizations l10n, VisionProfile p) =>
       VisionProfile.monochromacy => l10n.profileMonochromacyDesc,
     };
 
-/// Screen 03: เลือก Vision Profile พร้อมตัวอย่างสีทั้ง Light/Dark
-class VisionProfilePage extends ConsumerStatefulWidget {
+/// Screen 03: เลือกชุดสีที่ดูสบายตา
+///
+/// รายการเดียวให้เลือก และตัวอย่างสีของชุดที่เลือกอยู่ชุดเดียว
+class VisionProfilePage extends ConsumerWidget {
   const VisionProfilePage({super.key});
 
   @override
-  ConsumerState<VisionProfilePage> createState() => _VisionProfilePageState();
-}
-
-class _VisionProfilePageState extends ConsumerState<VisionProfilePage> {
-  /// ความสว่างของตัวอย่างสี (null = ตามธีมที่ใช้อยู่)
-  Brightness? _preview;
-
-  Future<void> _finish() async {
-    await ref.read(settingsProvider.notifier).setOnboardingDone(true);
-    if (mounted) context.go('/');
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final t = context.tokens;
     final text = Theme.of(context).textTheme;
-    final repo = ref.watch(themeRepositoryProvider);
     final selected = ref.watch(visionProfileProvider);
     final onboarding = !ref.watch(
       settingsProvider.select((s) => s.onboardingDone),
     );
-    final preview = _preview ?? Theme.of(context).brightness;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.screenVisionProfile)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 128),
         children: [
           Text(l10n.visionProfileIntro, style: text.bodyLarge),
-          OnOffSwitchTile(
-            switchKey: const Key('previewDarkSwitch'),
-            contentPadding: EdgeInsets.zero,
-            secondary: Icon(
-              preview == Brightness.dark ? Icons.dark_mode : Icons.light_mode,
-            ),
-            title: Text(l10n.visionProfilePreviewDark),
-            value: preview == Brightness.dark,
-            onChanged: (v) => setState(
-              () => _preview = v ? Brightness.dark : Brightness.light,
+          const SizedBox(height: 16),
+          Card(
+            margin: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (final p in VisionProfile.values) ...[
+                  if (p != VisionProfile.values.first)
+                    Divider(height: 1, color: t.border),
+                  _ProfileRow(
+                    key: Key('profileCard_${p.name}'),
+                    profile: p,
+                    selected: p == selected,
+                    onTap: () =>
+                        ref.read(visionProfileProvider.notifier).select(p),
+                  ),
+                ],
+              ],
             ),
           ),
-          const SizedBox(height: 8),
-          for (final p in VisionProfile.values) ...[
-            _ProfileCard(
-              key: Key('profileCard_${p.name}'),
-              profile: p,
-              selected: p == selected,
-              sample: repo.tokensFor(p, preview),
-              onTap: () => ref.read(visionProfileProvider.notifier).select(p),
-            ),
-            const SizedBox(height: 12),
-          ],
-          if (onboarding) ...[
-            const SizedBox(height: 12),
+          SectionHeader(l10n.profileSampleTitle),
+          _SwatchStrip(sample: t),
+          const SizedBox(height: 16),
+          if (onboarding)
             AppButton(
               key: const Key('finishOnboardingButton'),
               label: l10n.onboardingFinish,
               icon: Icons.check,
               large: true,
               expand: true,
-              onPressed: _finish,
+              onPressed: () async {
+                await ref
+                    .read(settingsProvider.notifier)
+                    .setOnboardingDone(true);
+                if (context.mounted) context.go('/');
+              },
+            )
+          else
+            AppButton(
+              key: const Key('tryScreeningButton'),
+              label: l10n.profileTryGame,
+              icon: Icons.pin_outlined,
+              expand: true,
+              variant: AppButtonVariant.secondary,
+              onPressed: () => context.push('/screening'),
             ),
-          ],
         ],
       ),
     );
   }
 }
 
-class _ProfileCard extends StatelessWidget {
-  const _ProfileCard({
+/// แถวตัวเลือก: วงกลมเลือก + ชื่อแบบเข้าใจง่าย + ตัวอย่างอาการสั้น ๆ
+class _ProfileRow extends StatelessWidget {
+  const _ProfileRow({
     super.key,
     required this.profile,
     required this.selected,
-    required this.sample,
     required this.onTap,
   });
 
   final VisionProfile profile;
   final bool selected;
-
-  /// ชุดสีตัวอย่างของโปรไฟล์นี้ (ไม่ใช่ธีมที่ใช้อยู่)
-  final ColorTokens sample;
   final VoidCallback onTap;
 
   @override
@@ -118,46 +113,47 @@ class _ProfileCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final t = context.tokens;
     final text = Theme.of(context).textTheme;
-    final name = visionProfileLabel(l10n, profile);
-
-    return Semantics(
-      selected: selected,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: selected ? t.primary : t.surface.withValues(alpha: 0),
-            width: 3,
-          ),
-        ),
-        child: AppCard(
+    return MergeSemantics(
+      child: Semantics(
+        inMutuallyExclusiveGroup: true,
+        checked: selected,
+        child: InkWell(
           onTap: onTap,
-          semanticLabel: name,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      name,
-                      style: text.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              children: [
+                Icon(
+                  selected
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
+                  color: selected ? t.primary : t.textSecondary,
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        visionProfileLabel(l10n, profile),
+                        style: text.titleMedium?.copyWith(
+                          fontWeight: selected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 2),
+                      Text(
+                        visionProfileDescription(l10n, profile),
+                        style: text.bodyMedium?.copyWith(
+                          color: t.textSecondary,
+                        ),
+                      ),
+                    ],
                   ),
-                  if (selected)
-                    StatusBadge(kind: StatusKind.success, label: l10n.inUse),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                visionProfileDescription(l10n, profile),
-                style: text.bodyMedium?.copyWith(color: t.textSecondary),
-              ),
-              const SizedBox(height: 12),
-              _SwatchStrip(sample: sample),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

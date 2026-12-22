@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,13 +27,17 @@ class ThemePreviewModule extends FeatureModule {
 
   @override
   List<RouteBase> get routes => [
-        GoRoute(
-          path: '/dev/theme',
-          name: id,
-          builder: (context, state) => const ThemePreviewPage(),
-        ),
-      ];
+    GoRoute(
+      path: '/dev/theme',
+      name: id,
+      builder: (context, state) => const ThemePreviewPage(),
+    ),
+  ];
 
   @override
   bool get showOnDashboard => false;
+
+  /// หน้าสำหรับนักพัฒนา ไม่แสดงในแอปที่ปล่อยจริง
+  @override
+  bool get showInMenu => !kReleaseMode;
 }

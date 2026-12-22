@@ -277,7 +277,7 @@ void main() {
         final handle = tester.ensureSemantics();
         await tester.longPress(find.byKey(const Key('csOrb')));
         await tester.pump();
-        expect(find.textContaining('แตะ Orb เพื่อหยุด'), findsOneWidget);
+        expect(find.textContaining('แตะน้องหมึกเพื่อหยุด'), findsOneWidget);
 
         input.hear('ช่วยเปิดตั้ง');
         await tester.pump();
@@ -297,10 +297,10 @@ void main() {
     );
 
     final errors = {
-      SpeechCaptureStatus.permissionDenied: 'ยังไม่ได้รับสิทธิ์ใช้ไมโครโฟน',
-      SpeechCaptureStatus.unavailable: 'ไม่มีบริการรู้จำเสียง',
-      SpeechCaptureStatus.network: 'ต้องใช้อินเทอร์เน็ต',
-      SpeechCaptureStatus.languageUnsupported: 'ยังไม่รองรับภาษาไทย',
+      SpeechCaptureStatus.permissionDenied: 'ยังใช้ไมโครโฟนไม่ได้',
+      SpeechCaptureStatus.unavailable: 'ยังฟังเสียงพูดไม่ได้',
+      SpeechCaptureStatus.network: 'ต้องต่ออินเทอร์เน็ต',
+      SpeechCaptureStatus.languageUnsupported: 'ยังฟังภาษาไทยไม่ได้',
     };
     errors.forEach((status, text) {
       testWidgets(
@@ -324,7 +324,7 @@ void main() {
       await open(tester);
       await tester.longPress(find.byKey(const Key('csOrb')));
       await tester.pumpAndSettle();
-      expect(find.textContaining('พูดใกล้ไมโครโฟน'), findsOneWidget);
+      expect(find.textContaining('พูดใกล้ ๆ ไมค์'), findsOneWidget);
       expect(find.byKey(const Key('orbIcon_error')), findsNothing);
     });
 
@@ -345,13 +345,10 @@ void main() {
       await tester.longPress(find.byKey(const Key('csOrb')));
       await tester.pumpAndSettle();
       expect(
-        find.textContaining('ได้ยินว่า “sing a song” แต่ไม่ตรงกับคำสั่งใด'),
+        find.textContaining('ได้ยินว่า “sing a song” แต่ยังไม่รู้ว่าให้ทำอะไร'),
         findsOneWidget,
       );
-      expect(
-        find.textContaining('ไม่มีการรู้จำเสียงภาษาไทย จึงฟังเป็นภาษา en-US'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('เลยฟังเป็นภาษา en-US แทน'), findsOneWidget);
     });
 
     testWidgets('ภาษาอังกฤษ: ข้อความสาเหตุเป็นภาษาอังกฤษ', (tester) async {
@@ -363,7 +360,7 @@ void main() {
       await tester.longPress(find.byKey(const Key('csOrb')));
       await tester.pumpAndSettle();
       expect(
-        find.textContaining('microphone permission was not granted'),
+        find.textContaining('I can\'t use the microphone yet'),
         findsOneWidget,
       );
     });

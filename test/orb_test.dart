@@ -118,21 +118,21 @@ void main() {
       (tester) async {
         final h = await openApp(tester);
         final handle = tester.ensureSemantics();
-        expect(orbLabel(tester), 'ผู้ช่วย CS Orb: พร้อมใช้งาน');
+        expect(orbLabel(tester), 'น้องหมึก CS Orb: พร้อมช่วยแล้ว');
         expect(find.byKey(const Key('orbIcon_idle')), findsOneWidget);
         expect(find.byKey(const Key('orbBubble')), findsNothing);
 
         const expected = {
           OrbState.listening: 'กำลังฟัง…',
-          OrbState.processing: 'กำลังประมวลผล…',
+          OrbState.processing: 'ขอคิดแป๊บนะ…',
           OrbState.speaking: 'กำลังพูด…',
-          OrbState.error: 'มีปัญหา',
+          OrbState.error: 'มีปัญหานิดหน่อย',
         };
         final labels = <String>{orbLabel(tester)};
         for (final e in expected.entries) {
           h.c.read(orbActivityProvider.notifier).set(e.key);
           await tester.pump();
-          expect(orbLabel(tester), 'ผู้ช่วย CS Orb: ${e.value}');
+          expect(orbLabel(tester), 'น้องหมึก CS Orb: ${e.value}');
           expect(find.byKey(Key('orbIcon_${e.key.name}')), findsOneWidget);
           // มีข้อความกำกับบนจอด้วย ไม่ใช่แค่ไอคอน/สี
           expect(
@@ -148,12 +148,12 @@ void main() {
 
         h.c.read(orbActivityProvider.notifier).clear();
         await tester.pumpAndSettle();
-        expect(orbLabel(tester), 'ผู้ช่วย CS Orb: พร้อมใช้งาน');
+        expect(orbLabel(tester), 'น้องหมึก CS Orb: พร้อมช่วยแล้ว');
         expect(
           tester.getSemantics(find.byKey(const Key('orbSemantics'))),
           matchesSemantics(
-            label: 'ผู้ช่วย CS Orb: พร้อมใช้งาน',
-            hint: 'แตะเพื่อเปิดปุ่มลัด กดค้างเพื่อสั่งด้วยเสียง',
+            label: 'น้องหมึก CS Orb: พร้อมช่วยแล้ว',
+            hint: 'แตะเพื่อคุยหรือเปิดปุ่มลัด กดค้างเพื่อสั่งด้วยเสียง',
             isButton: true,
             isLiveRegion: true,
             hasTapAction: true,
@@ -171,21 +171,21 @@ void main() {
         final handle = tester.ensureSemantics();
         h.network.setOnline(false);
         await tester.pumpAndSettle();
-        expect(orbLabel(tester), 'CS Orb assistant: Offline');
+        expect(orbLabel(tester), 'Inky, the CS Orb: Offline');
         expect(find.byKey(const Key('orbIcon_offline')), findsOneWidget);
         expect(find.text('Offline'), findsOneWidget);
 
         // งานชั่วคราวแสดงก่อน offline แล้วกลับมา offline
         h.c.read(orbActivityProvider.notifier).set(OrbState.speaking);
         await tester.pump();
-        expect(orbLabel(tester), 'CS Orb assistant: Speaking…');
+        expect(orbLabel(tester), 'Inky, the CS Orb: Speaking…');
         h.c.read(orbActivityProvider.notifier).clear();
         await tester.pump();
-        expect(orbLabel(tester), 'CS Orb assistant: Offline');
+        expect(orbLabel(tester), 'Inky, the CS Orb: Offline');
 
         h.network.setOnline(true);
         await tester.pumpAndSettle();
-        expect(orbLabel(tester), 'CS Orb assistant: Ready');
+        expect(orbLabel(tester), 'Inky, the CS Orb: Ready to help');
         handle.dispose();
       },
     );
@@ -261,7 +261,7 @@ void main() {
         await tester.longPress(find.byKey(const Key('csOrb')));
         await tester.pump();
         await tester.pump();
-        expect(orbLabel(tester), 'ผู้ช่วย CS Orb: กำลังฟัง…');
+        expect(orbLabel(tester), 'น้องหมึก CS Orb: กำลังฟัง…');
         expect(find.byKey(const Key('orbIcon_listening')), findsOneWidget);
         expect(
           h.speech.levels.hasListener,
@@ -276,7 +276,7 @@ void main() {
         expect(h.path, '/history');
         expect(find.byType(HistoryPage), findsOneWidget);
         expect(h.speech.levels.hasListener, isFalse);
-        expect(orbLabel(tester), 'ผู้ช่วย CS Orb: พร้อมใช้งาน');
+        expect(orbLabel(tester), 'น้องหมึก CS Orb: พร้อมช่วยแล้ว');
         handle.dispose();
       },
     );
@@ -352,7 +352,7 @@ void main() {
         await settleAsync(tester);
         expect(
           h.tts.spoken.last.text,
-          'ยังไม่มีผลวิเคราะห์ ลองวิเคราะห์สีก่อน',
+          'ยังไม่มีสีให้อ่านเลย ลองถ่ายดูสีก่อนนะ',
         );
         expect(h.path, '/', reason: 'ไม่เปลี่ยนหน้า');
         await tester.pump(const Duration(seconds: 7));
@@ -373,7 +373,7 @@ void main() {
         await tester.tap(find.byKey(const Key('orbShortcut_speak_last')));
         await tester.pump();
         await settleAsync(tester);
-        expect(h.tts.spoken.last.text, 'ผลล่าสุดที่บันทึกไว้คือ แดง');
+        expect(h.tts.spoken.last.text, 'อันล่าสุดที่บันทึกไว้คือ แดง');
 
         h.c.read(lastAnalysisProvider.notifier).set(analyze(0, 0, 255));
         await openPanel(tester);
@@ -388,29 +388,25 @@ void main() {
   });
 
   group('ตำแหน่งของ Orb', () {
-    testWidgets('อยู่มุมขวาล่าง ขนาด 64 dp บนหน้าหลัก แต่ไม่อยู่ในแบบคัดกรอง', (
-      tester,
-    ) async {
-      final h = await openApp(tester);
-      final orb = tester.getRect(find.byKey(const Key('orbIcon_idle')).first);
-      final body = find
-          .ancestor(
-            of: find.byKey(const Key('orbIcon_idle')),
-            matching: find.byType(Container),
-          )
-          .first;
-      expect(tester.getSize(body), const Size(orbSize, orbSize));
-      final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
-      expect(orb.center.dx, greaterThan(screen.width * 0.75));
-      expect(orb.center.dy, greaterThan(screen.height * 0.8));
+    testWidgets(
+      'อยู่มุมขวาล่าง ขนาดตาม orbSize บนหน้าหลัก แต่ไม่อยู่ในแบบคัดกรอง',
+      (tester) async {
+        final h = await openApp(tester);
+        final body = find.byKey(const Key('orbBody'));
+        final orb = tester.getRect(body);
+        expect(tester.getSize(body), const Size(orbSize, orbSize));
+        final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+        expect(orb.center.dx, greaterThan(screen.width * 0.75));
+        expect(orb.center.dy, greaterThan(screen.height * 0.8));
 
-      h.c.read(appRouterProvider).push('/screening');
-      await tester.pumpAndSettle();
-      expect(find.byType(CsOrb), findsNothing);
-      h.c.read(appRouterProvider).pop();
-      await tester.pumpAndSettle();
-      expect(find.byType(CsOrb), findsOneWidget);
-    });
+        h.c.read(appRouterProvider).push('/screening');
+        await tester.pumpAndSettle();
+        expect(find.byType(CsOrb), findsNothing);
+        h.c.read(appRouterProvider).pop();
+        await tester.pumpAndSettle();
+        expect(find.byType(CsOrb), findsOneWidget);
+      },
+    );
 
     test('module ใหม่เพิ่มปุ่มลัดได้เองผ่าน registry (เรียงตาม order)', () {
       final registry = FeatureRegistry([

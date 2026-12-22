@@ -52,10 +52,10 @@ void main() {
     expect(find.byKey(const Key('shutterButton')), findsOneWidget);
     expect(find.byKey(const Key('galleryButton')), findsOneWidget);
 
-    expect(find.text('Light: off'), findsOneWidget);
+    expect(find.byTooltip('Light: off'), findsOneWidget);
     await tester.tap(find.byKey(const Key('torchButton')));
     await tester.pumpAndSettle();
-    expect(find.text('Light: on'), findsOneWidget);
+    expect(find.byTooltip('Light: on'), findsOneWidget);
     expect(h.cameras.single.torchOn, isTrue);
   });
 
@@ -64,6 +64,8 @@ void main() {
   ) async {
     final h = await openCapture(tester);
     final cam = h.cameras.single;
+    expect(find.byKey(const Key('zoomSlider')), findsNothing);
+    await openZoomSlider(tester);
     expect(find.byKey(const Key('zoomSlider')), findsOneWidget);
     expect(textOf(tester, 'zoomValueText'), '1.0x');
 
@@ -316,7 +318,7 @@ void main() {
     ) async {
       final h = await openCapture(tester);
       await shoot(tester);
-      expect(h.tts.spoken.single.text, 'Bright blue, high confidence');
+      expect(h.tts.spoken.single.text, "This is Bright blue. I'm pretty sure.");
       expect(h.tts.spoken.single.lang, 'en');
       expect(h.tts.spoken.single.rate, 0.5);
 
@@ -329,13 +331,15 @@ void main() {
         rect.topLeft + Offset(rect.width * 0.15, rect.height * 0.5),
       );
       await tester.pumpAndSettle();
-      expect(h.tts.spoken.last.text, 'Red, high confidence');
+      expect(h.tts.spoken.last.text, "This is Red. I'm pretty sure.");
     });
 
-    testWidgets('ภาษาไทยอ่านว่า "สี<ชื่อ> ความมั่นใจ<ระดับ>"', (tester) async {
+    testWidgets('ภาษาไทยอ่านเป็นประโยคคุยกัน มีชื่อสีและระดับความมั่นใจ', (
+      tester,
+    ) async {
       final h = await openCapture(tester, language: 'th');
       await shoot(tester);
-      expect(h.tts.spoken.single.text, 'สีฟ้าเข้ม ความมั่นใจสูง');
+      expect(h.tts.spoken.single.text, 'อันนี้สีฟ้าเข้มนะ มั่นใจเลย');
       expect(h.tts.spoken.single.lang, 'th');
     });
 
@@ -347,7 +351,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('speakAgainButton')));
       await tester.pumpAndSettle();
-      expect(h.tts.spoken.single.text, 'Bright blue, high confidence');
+      expect(h.tts.spoken.single.text, "This is Bright blue. I'm pretty sure.");
     });
 
     testWidgets('ไม่มีเสียงภาษาไทย: แสดงวิธีติดตั้ง และปิดได้', (tester) async {
@@ -404,10 +408,14 @@ void main() {
       }
       await tester.ensureVisible(find.byKey(const Key('saveButton')));
       await tester.pumpAndSettle();
-      await tester.runAsync(() async {
-        await tester.tap(find.byKey(const Key('saveButton')));
-        await Future<void>.delayed(const Duration(milliseconds: 200));
-      });
+      await tester.tap(find.byKey(const Key('saveButton')));
+      // รอเขียนไฟล์/ฐานข้อมูลจริงจนเสร็จ (เครื่องที่ทำงานหนักอาจช้ากว่า 200 ms)
+      for (var i = 0; i < 50 && find.text('Saved').evaluate().isEmpty; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await tester.pump();
+      }
       await tester.pumpAndSettle();
       expect(find.text('Saved'), findsWidgets);
       final entries = await tester.runAsync(
@@ -600,7 +608,7 @@ void main() {
         );
         expect(
           h.tts.spoken.last.text,
-          'Red light. STOP. Always check the real signal too.',
+          'Red light. STOP. Remember to always check the real signal too.',
         );
         expect(find.byKey(const Key('trafficSafetyBanner')), findsOneWidget);
 
@@ -676,9 +684,7 @@ void main() {
     ) async {
       await openCapture(tester, path: '/food', language: 'th');
       expect(
-        find.text(
-          'ผลจากภาพไม่สามารถยืนยันความปลอดภัยของอาหารได้ หากสงสัยไม่ควรรับประทาน',
-        ),
+        find.textContaining('ไม่สามารถยืนยันความปลอดภัยของอาหารได้'),
         findsOneWidget,
       );
       for (final id in ['mango', 'banana', 'pork']) {
@@ -721,7 +727,10 @@ void main() {
         '100%',
       );
       expect(find.byKey(const Key('ripenessRule')), findsOneWidget);
-      expect(h.tts.spoken.last.text, startsWith('Banana: Ripe.'));
+      expect(
+        h.tts.spoken.last.text,
+        startsWith('This Banana looks nicely ripe.'),
+      );
       expect(h.tts.spoken.last.text, contains('cannot confirm'));
 
       await tester.dragUntilVisible(
@@ -789,7 +798,7 @@ void main() {
       ]) {
         expect(find.textContaining(t), findsOneWidget, reason: t);
       }
-      expect(h.tts.spoken.last.text, contains('check the smell'));
+      expect(h.tts.spoken.last.text, contains('Check the smell'));
       expect(h.tts.spoken.last.text, contains('cannot confirm'));
 
       await tester.dragUntilVisible(

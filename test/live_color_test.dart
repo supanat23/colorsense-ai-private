@@ -66,7 +66,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('ON'), findsOneWidget);
+      expect(find.text('Live: on'), findsOneWidget);
     },
   );
 
@@ -124,7 +124,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(camera.streaming, isFalse);
     expect(find.byKey(_banner), findsNothing);
-    expect(find.text('OFF'), findsOneWidget);
+    expect(find.text('Live: off'), findsOneWidget);
     expect(h.container.read(settingsProvider).liveColor, isFalse);
     expect(h.container.read(settingsStoreProvider).load().liveColor, isFalse);
     // ถ่ายภาพยังได้ตามปกติ
@@ -168,7 +168,7 @@ void main() {
     await aimAt(tester, h, blue);
     final name = liveName(tester);
     expect(name, isNot('Bright blue'));
-    expect(find.text('สีสด'), findsOneWidget);
+    expect(find.text('สีสด: เปิด'), findsOneWidget);
     await tester.tap(find.byKey(_banner));
     await tester.pumpAndSettle();
     expect(h.tts.spoken.single, (text: name, lang: 'th', rate: 0.5));
@@ -219,7 +219,7 @@ void main() {
     expect(
       tester
           .getSize(
-            find.ancestor(
+            find.descendant(
               of: find.byKey(_switch),
               matching: find.byType(InkWell),
             ),

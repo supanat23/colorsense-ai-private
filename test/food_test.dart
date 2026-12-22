@@ -1,7 +1,6 @@
 import 'package:colorsense_ai/core/ai/analysis_pipeline.dart';
 import 'package:colorsense_ai/features/food/application/ripeness_analyzer.dart';
 import 'package:colorsense_ai/features/food/application/ripeness_rules.dart';
-import 'package:colorsense_ai/features/food/presentation/food_labels.dart';
 import 'package:colorsense_ai/features/food/presentation/food_result_view.dart';
 import 'package:colorsense_ai/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
@@ -137,6 +136,7 @@ void main() {
     );
     for (final lang in ['th', 'en']) {
       final l10n = lookupAppLocalizations(Locale(lang));
+      final heard = <String>{};
       for (final f in rules.foods) {
         for (final s in RipenessStage.values) {
           final r = RipenessResult(
@@ -158,7 +158,9 @@ void main() {
             reason: '$lang ${f.id} $s',
           );
           if (f.kind == FoodKind.fruit) {
-            expect(spoken, contains(stageName(l10n, s)));
+            // แต่ละระดับพูดไม่เหมือนกัน และบอกชื่ออาหารเสมอ
+            expect(spoken, contains(f.name(lang)));
+            expect(heard.add('${f.id}|$spoken'), isTrue, reason: '$s');
           }
         }
       }
