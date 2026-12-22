@@ -364,6 +364,23 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               value: s.mangoRipenessModel,
               onChanged: _settings.setMangoRipenessModel,
             ),
+            OnOffSwitchTile(
+              switchKey: const Key('meatFreshnessModelSwitch'),
+              contentPadding: EdgeInsets.zero,
+              secondary: const Icon(Icons.smart_toy_outlined),
+              title: Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(l10n.settingsMeatModel),
+                  const ExperimentalBadge(key: Key('meatFreshnessModelBadge')),
+                ],
+              ),
+              subtitle: Text(l10n.settingsMeatModelHint),
+              value: s.meatFreshnessModel,
+              onChanged: _settings.setMeatFreshnessModel,
+            ),
 
             // เกี่ยวกับ
             SectionHeader(l10n.settingsSectionAbout),

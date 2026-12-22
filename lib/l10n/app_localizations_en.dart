@@ -1771,4 +1771,81 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsMangoModelHint =>
       'Show a second opinion from an on-device AI model on the mango result page. Photos never leave the device.';
+
+  @override
+  String get meatModelTitle =>
+      'Preliminary meat freshness estimate (experimental)';
+
+  @override
+  String get meatModelPick => 'Pick the model for the type of meat';
+
+  @override
+  String get meatModelBeef => 'Beef';
+
+  @override
+  String get meatModelChickenPork => 'Chicken/Pork';
+
+  @override
+  String get meatModelLoading => 'Loading model…';
+
+  @override
+  String get meatModelUnavailable =>
+      'The AI model can\'t run on this device. Check the meat with the list above.';
+
+  @override
+  String get meatModelFresh =>
+      'Preliminary estimate: looks like raw meat with no visible signs of spoilage';
+
+  @override
+  String get meatModelStartingToSpoil =>
+      'Preliminary estimate: may be starting to spoil';
+
+  @override
+  String get meatModelSpoiled => 'Preliminary estimate: may be spoiled';
+
+  @override
+  String get meatModelUncertain =>
+      'Uncertain: no meat clearly visible in the photo';
+
+  @override
+  String meatModelLowConfidence(int percent, int threshold) {
+    return 'Uncertain: top confidence $percent% is below the $threshold% threshold, so no answer is given';
+  }
+
+  @override
+  String get meatModelFreshHelp =>
+      'A photo can\'t tell everything. Still smell it and check for slime, the expiry date and how it was stored.';
+
+  @override
+  String get meatModelStartingToSpoilHelp =>
+      'It may be starting to smell or get slimy. Smell and touch it yourself; if in doubt, throw it out.';
+
+  @override
+  String get meatModelSpoiledHelp =>
+      'Check the smell, slime and color yourself. If it smells bad or feels slimy, throw it out.';
+
+  @override
+  String get meatModelUncertainHelp =>
+      'Take a photo where the meat fills most of the frame, or tap on the meat, and pick the right meat type.';
+
+  @override
+  String get meatModelLowConfidenceHelp =>
+      'Try again in good light with the meat surface clearly visible, and pick the right meat type.';
+
+  @override
+  String get meatModelCaution => 'Caution';
+
+  @override
+  String get meatModelLowConfidenceBadge => 'Low confidence';
+
+  @override
+  String get meatModelNote =>
+      'This is a preliminary estimate from a model trained on a limited set of photos. It cannot confirm that the food is safe. Always check the smell, texture and expiry date yourself.';
+
+  @override
+  String get settingsMeatModel => 'AI meat freshness estimate';
+
+  @override
+  String get settingsMeatModelHint =>
+      'Show a preliminary estimate from an on-device AI model on the meat result page (beef or chicken/pork). Photos never leave the device.';
 }

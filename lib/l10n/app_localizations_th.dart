@@ -1757,4 +1757,78 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get settingsMangoModelHint =>
       'แสดงความเห็นเสริมจากโมเดล AI ในเครื่องบนหน้าผลมะม่วง ไม่ส่งภาพออกนอกเครื่อง';
+
+  @override
+  String get meatModelTitle => 'ประเมินความสดเนื้อสัตว์เบื้องต้น (ทดลอง)';
+
+  @override
+  String get meatModelPick => 'เลือกโมเดลตามชนิดเนื้อ';
+
+  @override
+  String get meatModelBeef => 'เนื้อวัว';
+
+  @override
+  String get meatModelChickenPork => 'ไก่/หมู';
+
+  @override
+  String get meatModelLoading => 'กำลังโหลดโมเดล…';
+
+  @override
+  String get meatModelUnavailable =>
+      'ใช้โมเดล AI ในเครื่องนี้ไม่ได้ ให้ตรวจเนื้อด้วยรายการด้านบน';
+
+  @override
+  String get meatModelFresh =>
+      'ประเมินเบื้องต้น: ดูเหมือนเนื้อดิบที่ยังไม่เห็นลักษณะเน่า';
+
+  @override
+  String get meatModelStartingToSpoil => 'ประเมินเบื้องต้น: อาจเริ่มเน่า';
+
+  @override
+  String get meatModelSpoiled => 'ประเมินเบื้องต้น: อาจเน่าแล้ว';
+
+  @override
+  String get meatModelUncertain => 'ไม่แน่ใจ: ไม่เห็นเนื้อสัตว์ชัดเจนในภาพ';
+
+  @override
+  String meatModelLowConfidence(int percent, int threshold) {
+    return 'ไม่แน่ใจ: ความมั่นใจสูงสุด $percent% ต่ำกว่าเกณฑ์ $threshold% จึงไม่ฟันธง';
+  }
+
+  @override
+  String get meatModelFreshHelp =>
+      'ภาพอย่างเดียวบอกได้ไม่หมด ยังต้องดมกลิ่น ดูเมือก วันหมดอายุ และการเก็บรักษาด้วยตัวเอง';
+
+  @override
+  String get meatModelStartingToSpoilHelp =>
+      'อาจเริ่มมีกลิ่นหรือเมือก ให้ดมกลิ่นและสัมผัสด้วยตัวเอง ถ้าสงสัยควรทิ้ง';
+
+  @override
+  String get meatModelSpoiledHelp =>
+      'ให้ตรวจกลิ่น เมือก และสีด้วยตัวเอง ถ้ามีกลิ่นเหม็นหรือเป็นเมือก ควรทิ้ง';
+
+  @override
+  String get meatModelUncertainHelp =>
+      'ถ่ายให้เห็นเนื้อชัด ๆ เกือบเต็มภาพ หรือแตะที่ตัวเนื้อในภาพ และเลือกชนิดเนื้อให้ตรง';
+
+  @override
+  String get meatModelLowConfidenceHelp =>
+      'ลองถ่ายใหม่ในที่แสงสว่างพอ ให้เห็นผิวเนื้อชัด ๆ และเลือกชนิดเนื้อให้ตรง';
+
+  @override
+  String get meatModelCaution => 'ควรระวัง';
+
+  @override
+  String get meatModelLowConfidenceBadge => 'ความมั่นใจต่ำ';
+
+  @override
+  String get meatModelNote =>
+      'เป็นการประเมินเบื้องต้นจากโมเดลที่เทรนจากภาพจำนวนจำกัด ไม่สามารถยืนยันได้ว่าอาหารปลอดภัย ให้ตรวจกลิ่น สัมผัส และวันหมดอายุด้วยตัวเองเสมอ';
+
+  @override
+  String get settingsMeatModel => 'ประเมินความสดเนื้อสัตว์ด้วย AI';
+
+  @override
+  String get settingsMeatModelHint =>
+      'แสดงการประเมินเบื้องต้นจากโมเดล AI ในเครื่องบนหน้าผลเนื้อสัตว์ (เลือกเนื้อวัว หรือ ไก่/หมู) ไม่ส่งภาพออกนอกเครื่อง';
 }

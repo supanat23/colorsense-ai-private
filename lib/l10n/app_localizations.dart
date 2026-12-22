@@ -3106,6 +3106,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show a second opinion from an on-device AI model on the mango result page. Photos never leave the device.'**
   String get settingsMangoModelHint;
+
+  /// No description provided for @meatModelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preliminary meat freshness estimate (experimental)'**
+  String get meatModelTitle;
+
+  /// No description provided for @meatModelPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the model for the type of meat'**
+  String get meatModelPick;
+
+  /// No description provided for @meatModelBeef.
+  ///
+  /// In en, this message translates to:
+  /// **'Beef'**
+  String get meatModelBeef;
+
+  /// No description provided for @meatModelChickenPork.
+  ///
+  /// In en, this message translates to:
+  /// **'Chicken/Pork'**
+  String get meatModelChickenPork;
+
+  /// No description provided for @meatModelLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading model…'**
+  String get meatModelLoading;
+
+  /// No description provided for @meatModelUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI model can\'t run on this device. Check the meat with the list above.'**
+  String get meatModelUnavailable;
+
+  /// No description provided for @meatModelFresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Preliminary estimate: looks like raw meat with no visible signs of spoilage'**
+  String get meatModelFresh;
+
+  /// No description provided for @meatModelStartingToSpoil.
+  ///
+  /// In en, this message translates to:
+  /// **'Preliminary estimate: may be starting to spoil'**
+  String get meatModelStartingToSpoil;
+
+  /// No description provided for @meatModelSpoiled.
+  ///
+  /// In en, this message translates to:
+  /// **'Preliminary estimate: may be spoiled'**
+  String get meatModelSpoiled;
+
+  /// No description provided for @meatModelUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncertain: no meat clearly visible in the photo'**
+  String get meatModelUncertain;
+
+  /// No description provided for @meatModelLowConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncertain: top confidence {percent}% is below the {threshold}% threshold, so no answer is given'**
+  String meatModelLowConfidence(int percent, int threshold);
+
+  /// No description provided for @meatModelFreshHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo can\'t tell everything. Still smell it and check for slime, the expiry date and how it was stored.'**
+  String get meatModelFreshHelp;
+
+  /// No description provided for @meatModelStartingToSpoilHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'It may be starting to smell or get slimy. Smell and touch it yourself; if in doubt, throw it out.'**
+  String get meatModelStartingToSpoilHelp;
+
+  /// No description provided for @meatModelSpoiledHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the smell, slime and color yourself. If it smells bad or feels slimy, throw it out.'**
+  String get meatModelSpoiledHelp;
+
+  /// No description provided for @meatModelUncertainHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo where the meat fills most of the frame, or tap on the meat, and pick the right meat type.'**
+  String get meatModelUncertainHelp;
+
+  /// No description provided for @meatModelLowConfidenceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again in good light with the meat surface clearly visible, and pick the right meat type.'**
+  String get meatModelLowConfidenceHelp;
+
+  /// No description provided for @meatModelCaution.
+  ///
+  /// In en, this message translates to:
+  /// **'Caution'**
+  String get meatModelCaution;
+
+  /// No description provided for @meatModelLowConfidenceBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Low confidence'**
+  String get meatModelLowConfidenceBadge;
+
+  /// No description provided for @meatModelNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a preliminary estimate from a model trained on a limited set of photos. It cannot confirm that the food is safe. Always check the smell, texture and expiry date yourself.'**
+  String get meatModelNote;
+
+  /// No description provided for @settingsMeatModel.
+  ///
+  /// In en, this message translates to:
+  /// **'AI meat freshness estimate'**
+  String get settingsMeatModel;
+
+  /// No description provided for @settingsMeatModelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a preliminary estimate from an on-device AI model on the meat result page (beef or chicken/pork). Photos never leave the device.'**
+  String get settingsMeatModelHint;
 }
 
 class _AppLocalizationsDelegate

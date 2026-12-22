@@ -123,6 +123,18 @@ void main() {
         await tester.pumpAndSettle();
 
         final sw = find.byKey(const Key('liveTrafficLockSwitch'));
+        // หัวข้อก่อน: ส่วนฟีเจอร์ทดลองยาวขึ้น เลื่อนไปถึงคำเตือนแล้วหัวข้ออาจหลุดจาก cache
+        await tester.scrollUntilVisible(
+          find.text('Experimental features'),
+          200,
+          scrollable: find
+              .descendant(
+                of: find.byKey(const Key('settingsList')),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        expect(find.text('Experimental features'), findsOneWidget);
         await tester.scrollUntilVisible(
           find.byKey(const Key('liveTrafficLockWarning')),
           200,
@@ -133,11 +145,9 @@ void main() {
               )
               .first,
         );
+        // เลื่อนทีละ 200 อาจเลยสวิตช์ขึ้นไป (มีรายการต่อท้ายส่วนนี้แล้ว) จึงเลื่อนกลับให้เห็นสวิตช์
+        await tester.ensureVisible(sw);
         await tester.pumpAndSettle();
-        expect(
-          find.text('Experimental features', skipOffstage: false),
-          findsOneWidget,
-        );
         expect(find.text('Live traffic light lock'), findsOneWidget);
         expect(find.byKey(const Key('liveTrafficLockBadge')), findsOneWidget);
         expect(
@@ -192,6 +202,17 @@ void main() {
       c.read(appRouterProvider).push('/settings');
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
+        find.text('ฟีเจอร์ทดลอง'),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const Key('settingsList')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(find.text('ฟีเจอร์ทดลอง'), findsOneWidget);
+      await tester.scrollUntilVisible(
         find.byKey(const Key('liveTrafficLockVoiceSwitch')),
         200,
         scrollable: find
@@ -201,8 +222,10 @@ void main() {
             )
             .first,
       );
+      await tester.ensureVisible(
+        find.byKey(const Key('liveTrafficLockSwitch')),
+      );
       await tester.pumpAndSettle();
-      expect(find.text('ฟีเจอร์ทดลอง', skipOffstage: false), findsOneWidget);
       expect(find.text('ล็อกไฟจราจรแบบสด'), findsOneWidget);
       expect(
         find.descendant(

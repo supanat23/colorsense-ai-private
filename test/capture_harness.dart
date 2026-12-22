@@ -20,6 +20,7 @@ import 'package:colorsense_ai/features/smart_analysis/application/live_color_con
 import 'package:colorsense_ai/features/traffic/application/traffic_frame_worker.dart';
 import 'package:colorsense_ai/core/ai/offline/tm_image_input.dart';
 import 'package:colorsense_ai/features/food/application/mango_ripeness_model.dart';
+import 'package:colorsense_ai/features/food/application/meat_freshness_model.dart';
 import 'package:colorsense_ai/features/traffic/application/traffic_light_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -216,6 +217,8 @@ Future<Harness> openCapture(
   bool online = true,
   TrafficLightModel? trafficModel,
   TmClassifier? mangoModel,
+  TmClassifier? beefModel,
+  TmClassifier? chickenPorkModel,
 }) async {
   tester.view.physicalSize = const Size(1080, 2220);
   tester.view.devicePixelRatio = 3;
@@ -259,6 +262,11 @@ Future<Harness> openCapture(
       trafficLightModelProvider.overrideWith((ref) async => trafficModel),
       // โมเดลมะม่วง: ค่าเริ่มต้นไม่มี (การ์ดบอกว่าใช้ไม่ได้)
       mangoRipenessModelProvider.overrideWith((ref) async => mangoModel),
+      // โมเดลเนื้อสัตว์: ค่าเริ่มต้นไม่มี (การ์ดบอกว่าใช้ไม่ได้)
+      beefFreshnessModelProvider.overrideWith((ref) async => beefModel),
+      chickenPorkFreshnessModelProvider.overrideWith(
+        (ref) async => chickenPorkModel,
+      ),
       // ล็อกสดในเทสต์หน้าจอ: วิเคราะห์บน isolate เดียวกัน (ผลพร้อมทันที ทดสอบได้ทีละเฟรม)
       trafficFrameAnalyzerFactoryProvider.overrideWithValue(
         () async => trafficModel == null

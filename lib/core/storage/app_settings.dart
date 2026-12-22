@@ -7,6 +7,9 @@ import '../theme/vision_profile.dart';
 /// ขนาดตัวอักษรที่เลือกได้
 const List<double> fontScaleOptions = [1.0, 1.3, 1.6];
 
+/// โมเดลประเมินความสดเนื้อสัตว์ที่ผู้ใช้เลือกในการ์ดหน้าผลเนื้อสัตว์
+enum MeatModelKind { beef, chickenPork }
+
 /// ค่าการตั้งค่าทั้งหมดของแอป (เก็บด้วย SettingsStore)
 @immutable
 class AppSettings {
@@ -24,6 +27,8 @@ class AppSettings {
     this.liveTrafficLock = false,
     this.liveTrafficLockVoice = true,
     this.mangoRipenessModel = true,
+    this.meatFreshnessModel = true,
+    this.meatModelKind = MeatModelKind.beef,
     this.aiMode = AiMode.offline,
     this.metricsEnabled = false,
     this.metricsConsentAsked = false,
@@ -63,6 +68,13 @@ class AppSettings {
   /// ฟีเจอร์ทดลอง: การ์ดประเมินความสุกมะม่วงด้วยโมเดล AI ในหน้าผลมะม่วง
   /// (ค่าเริ่มต้นเปิด)
   final bool mangoRipenessModel;
+
+  /// ฟีเจอร์ทดลอง: การ์ดประเมินความสดเนื้อสัตว์ด้วยโมเดล AI ในหน้าผลเนื้อสัตว์
+  /// (ค่าเริ่มต้นเปิด เหมือนการ์ดมะม่วง)
+  final bool meatFreshnessModel;
+
+  /// โมเดลที่เลือกล่าสุดในการ์ดเนื้อสัตว์ (เนื้อวัว หรือ ไก่/หมู)
+  final MeatModelKind meatModelKind;
   final AiMode aiMode;
   final bool metricsEnabled;
 
@@ -89,6 +101,8 @@ class AppSettings {
     bool? liveTrafficLock,
     bool? liveTrafficLockVoice,
     bool? mangoRipenessModel,
+    bool? meatFreshnessModel,
+    MeatModelKind? meatModelKind,
     AiMode? aiMode,
     bool? metricsEnabled,
     bool? metricsConsentAsked,
@@ -111,6 +125,8 @@ class AppSettings {
       liveTrafficLock: liveTrafficLock ?? this.liveTrafficLock,
       liveTrafficLockVoice: liveTrafficLockVoice ?? this.liveTrafficLockVoice,
       mangoRipenessModel: mangoRipenessModel ?? this.mangoRipenessModel,
+      meatFreshnessModel: meatFreshnessModel ?? this.meatFreshnessModel,
+      meatModelKind: meatModelKind ?? this.meatModelKind,
       aiMode: aiMode ?? this.aiMode,
       metricsEnabled: metricsEnabled ?? this.metricsEnabled,
       metricsConsentAsked: metricsConsentAsked ?? this.metricsConsentAsked,
@@ -135,6 +151,8 @@ class AppSettings {
       other.liveTrafficLock == liveTrafficLock &&
       other.liveTrafficLockVoice == liveTrafficLockVoice &&
       other.mangoRipenessModel == mangoRipenessModel &&
+      other.meatFreshnessModel == meatFreshnessModel &&
+      other.meatModelKind == meatModelKind &&
       other.aiMode == aiMode &&
       other.metricsEnabled == metricsEnabled &&
       other.metricsConsentAsked == metricsConsentAsked &&
@@ -142,7 +160,7 @@ class AppSettings {
       other.onboardingDone == onboardingDone;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     language,
     themeMode,
     visionProfile,
@@ -156,10 +174,12 @@ class AppSettings {
     liveTrafficLock,
     liveTrafficLockVoice,
     mangoRipenessModel,
+    meatFreshnessModel,
+    meatModelKind,
     aiMode,
     metricsEnabled,
     metricsConsentAsked,
     onlineImageConsent,
     onboardingDone,
-  );
+  ]);
 }

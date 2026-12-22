@@ -25,6 +25,9 @@ import '../../smart_analysis/application/last_result.dart';
 import '../../../core/widgets/zoomable_photo.dart';
 import '../../../core/ai/offline/tm_image_input.dart';
 import '../application/mango_ripeness_model.dart';
+import '../application/meat_freshness_model.dart';
+import '../../../core/storage/app_settings.dart';
+import 'meat_model_opinion.dart';
 import '../application/ripeness_analyzer.dart';
 import '../application/ripeness_rules.dart';
 import 'food_labels.dart';
@@ -104,6 +107,9 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
   late final TtsService _tts;
   MangoRipenessResult? _modelResult;
   Offset? _modelPoint;
+  MeatFreshnessResult? _meatResult;
+  Offset? _meatPoint;
+  final Set<MeatModelKind> _meatListening = {};
 
   bool get _isMeat => widget.food.kind == FoodKind.meat;
 
@@ -111,6 +117,10 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
   late final bool _mangoModelOn =
       widget.food.id == 'mango' &&
       ref.read(settingsProvider).mangoRipenessModel;
+
+  /// การ์ดโมเดลเนื้อสัตว์ (ทดลอง) แสดงเฉพาะหน้าผลเนื้อสัตว์เมื่อเปิดในตั้งค่า
+  late final bool _meatModelOn =
+      _isMeat && ref.read(settingsProvider).meatFreshnessModel;
 
   @override
   void initState() {
@@ -127,6 +137,59 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
         fireImmediately: true,
       );
     }
+    if (_meatModelOn) _listenMeat(ref.read(settingsProvider).meatModelKind);
+  }
+
+  /// โหลดเฉพาะโมเดลเนื้อที่เลือก (โหลดครั้งแรกเมื่อผู้ใช้เลือก) แล้วรันหลังเฟรม
+  void _listenMeat(MeatModelKind kind) {
+    if (!_meatListening.add(kind)) return;
+    ref.listenManual(
+      meatFreshnessModelProvider(kind),
+      (_, _) => _scheduleMeatModel(),
+      fireImmediately: true,
+    );
+  }
+
+  void _scheduleMeatModel() {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _runMeatModel());
+  }
+
+  void _runMeatModel() {
+    if (!mounted) return;
+    final kind = ref.read(settingsProvider).meatModelKind;
+    final model = ref.read(meatFreshnessModelProvider(kind)).value;
+    if (model == null) return;
+    if (_meatPoint == _point && _meatResult?.kind == kind) return;
+    final point = _point;
+    try {
+      final result = ref
+          .read(metricsServiceProvider)
+          .measure(
+            'food_model',
+            'offline',
+            () => MeatFreshnessRunner.run(
+              kind,
+              model,
+              widget.image,
+              cx: point.dx,
+              cy: point.dy,
+            ),
+          );
+      setState(() {
+        _meatResult = result;
+        _meatPoint = point;
+      });
+    } catch (e) {
+      debugPrint('meat model failed: $e');
+    }
+  }
+
+  void _setMeatKind(MeatModelKind kind) {
+    // state เปลี่ยนทันที (บันทึกลงเครื่องตามมา) จึงรันโมเดลใหม่ได้เลย
+    ref.read(settingsProvider.notifier).setMeatModelKind(kind);
+    _listenMeat(kind);
+    _scheduleMeatModel();
+    setState(() {});
   }
 
   void _scheduleModel() {
@@ -209,6 +272,7 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
     });
     _publish();
     if (_mangoModelOn) _scheduleModel();
+    if (_meatModelOn) _scheduleMeatModel();
   }
 
   void _publish() {
@@ -257,8 +321,16 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
             'top': m.top.name,
             'confidence': double.parse(m.confidence.toStringAsFixed(3)),
           },
-      } else
+      } else ...{
         'checks': ['smell', 'texture', 'expiry', 'storage', 'color'],
+        if (_meatResult case final m?)
+          'meat_model': {
+            'model': m.kind.name,
+            'verdict': m.verdict.name,
+            'top': m.top.name,
+            'confidence': double.parse(m.confidence.toStringAsFixed(3)),
+          },
+      },
       'disclaimer': l10n.disclaimerFood,
     });
   }
@@ -394,6 +466,22 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
                         status: ref.watch(mangoRipenessModelProvider),
                         result: _modelResult,
                         colorStage: _ripeness!.stage,
+                      ),
+                    ],
+                    if (_meatModelOn) ...[
+                      const SizedBox(height: 12),
+                      Builder(
+                        builder: (context) {
+                          final kind = ref.watch(
+                            settingsProvider.select((s) => s.meatModelKind),
+                          );
+                          return MeatModelOpinion(
+                            kind: kind,
+                            onKindChanged: _setMeatKind,
+                            status: ref.watch(meatFreshnessModelProvider(kind)),
+                            result: _meatResult,
+                          );
+                        },
                       ),
                     ],
                     if (_voiceProblem case final problem?) ...[
