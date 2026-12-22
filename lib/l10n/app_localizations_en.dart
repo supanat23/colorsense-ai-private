@@ -2223,7 +2223,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The library has short books on reading ColorSym color symbols. Start with just 3, then mix them for the rest. There is a small game too.';
 
   @override
-  String get dashboardGroupLearn => 'Learn';
+  String get dashboardGroupLearn => 'Learn and play';
 
   @override
   String get libraryWelcome =>
@@ -2368,4 +2368,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libraryQuizAgain => 'Play again';
+
+  @override
+  String get screenGame => 'Game mode';
+
+  @override
+  String get subtitleGame => '3 mini games, earn coins for goodies';
+
+  @override
+  String get chatGuideGame =>
+      'Game mode has 3 games: pick ripe fruit, catch the right ride and read the traffic lights. Finish a round to earn coins for themes and outfits for me!';
+
+  @override
+  String get gameEnterTitle => 'Enter game mode?';
+
+  @override
+  String get gameEnterBody =>
+      'This opens full-screen games (in Thai). Tap Exit game at the top right whenever you want to come back.';
+
+  @override
+  String get gameEnterConfirm => 'Let\'s play';
+
+  @override
+  String get gameEnterCancel => 'Not now';
+
+  @override
+  String get gameExitButton => 'Exit game';
+
+  @override
+  String get gameExitTitle => 'Leave game mode?';
+
+  @override
+  String get gameExitBody =>
+      'Your coins and unlocked items are safe, but the round you are playing will not be saved.';
+
+  @override
+  String get gameExitConfirm => 'Exit game';
+
+  @override
+  String get gameExitCancel => 'Keep playing';
+
+  @override
+  String get gameFailed =>
+      'The game could not be opened. Please leave and try again.';
 }

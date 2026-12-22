@@ -58,6 +58,7 @@ dependencies:
   share_plus: ^13.3.1
   flutter_svg: ^2.6.0
   flutter_litert: ^4.5.0
+  webview_flutter: ^4.14.1
 
 dev_dependencies:
   flutter_test:
@@ -114,6 +115,7 @@ flutter:
     - assets/models/chicken_pork_freshness_metadata.json
     - assets/samples/red_paper.png
     - assets/colorsym/
+    - assets/game/
     - assets/fonts/OFL-NotoSans.txt
     - assets/fonts/OFL-NotoSansThai.txt
 

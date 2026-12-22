@@ -703,7 +703,7 @@
   "screenLibrary": "ห้องสมุดสี",
   "subtitleLibrary": "เรียนรู้สัญลักษณ์ ColorSym",
   "chatGuideLibrary": "ในห้องสมุดมีหนังสือสั้น ๆ สอนอ่านสัญลักษณ์สี ColorSym จำแค่ 3 ตัวก่อน ที่เหลือก็ผสมเอา มีเกมให้ลองทายด้วยนะ",
-  "dashboardGroupLearn": "เรียนรู้",
+  "dashboardGroupLearn": "เรียนรู้และเล่นเกม",
   "libraryWelcome": "นั่งสบาย ๆ แล้วหยิบเล่มที่อยากอ่านได้เลย แต่ละเล่มสั้นนิดเดียว",
   "libraryBookNumber": "เล่ม {number}",
   "@libraryBookNumber": {"placeholders": {"number": {"type": "int"}}},
@@ -750,5 +750,18 @@
   "libraryQuizDone": "จบเกมแล้ว เก่งมาก!",
   "libraryQuizScore": "ตอบถูกตั้งแต่ครั้งแรก {right} จาก {total} ข้อ",
   "@libraryQuizScore": {"placeholders": {"right": {"type": "int"}, "total": {"type": "int"}}},
-  "libraryQuizAgain": "เล่นอีกรอบ"
+  "libraryQuizAgain": "เล่นอีกรอบ",
+  "screenGame": "โหมดเกม",
+  "subtitleGame": "3 มินิเกม เก็บเหรียญแลกของแต่ง",
+  "chatGuideGame": "โหมดเกมมี 3 เกม คัดผลไม้ ขึ้นรถให้ถูกสาย และดูไฟจราจร เล่นจบได้เหรียญไปแลกธีมกับชุดแต่งตัวของเราด้วยนะ",
+  "gameEnterTitle": "เข้าโหมดเกมไหม",
+  "gameEnterBody": "จะเปิดเป็นหน้าเกมเต็มจอ อยากกลับเมื่อไหร่กดปุ่มออกจากเกมมุมขวาบนได้เลย",
+  "gameEnterConfirm": "เข้าเล่นเลย",
+  "gameEnterCancel": "ยังก่อน",
+  "gameExitButton": "ออกจากเกม",
+  "gameExitTitle": "ออกจากโหมดเกมไหม",
+  "gameExitBody": "เหรียญและของที่แลกไว้ยังอยู่ครบ แต่รอบที่กำลังเล่นอยู่จะไม่ถูกบันทึก",
+  "gameExitConfirm": "ออกจากเกม",
+  "gameExitCancel": "เล่นต่อ",
+  "gameFailed": "เปิดเกมไม่ได้ ลองออกแล้วเข้าใหม่อีกครั้งนะ"
 }

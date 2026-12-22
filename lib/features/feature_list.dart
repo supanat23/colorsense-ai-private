@@ -4,6 +4,7 @@ import 'dashboard/dashboard_module.dart';
 import 'dev/theme_preview_module.dart';
 import 'fashion/fashion_module.dart';
 import 'food/food_module.dart';
+import 'game/game_module.dart';
 import 'history/history_module.dart';
 import 'library/library_module.dart';
 import 'screening/screening_module.dart';
@@ -29,6 +30,7 @@ const List<FeatureModule> featureModules = [
   VisionProfileModule(), //      Screen 03
   ScreeningModule(), //          Screen 02
   LibraryModule(), //            ห้องสมุด: เรียนรู้สัญลักษณ์ ColorSym
+  GameModule(), //               โหมดเกม: 3 มินิเกม ร้านค้า เหรียญ
   ChatModule(), //               แชทกับน้องหมึก
   SettingsModule(), //           Screen 10
   PrivacyModule(), //            นโยบายข้อมูล

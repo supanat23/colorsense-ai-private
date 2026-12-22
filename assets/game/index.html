@@ -1,0 +1,3465 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <!-- ทำงานออฟไลน์ล้วน: ไม่อนุญาตให้หน้านี้ติดต่ออินเทอร์เน็ต -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' file: 'unsafe-inline'; font-src data:; img-src data:" />
+  <title>โหมดเกม</title>
+  <link rel="stylesheet" href="fonts.css" />
+  <!-- สร้างจากคลาสในไฟล์นี้ด้วย tools/build_game_css.py เพิ่มคลาสใหม่แล้วต้องสร้างใหม่ -->
+  <link rel="stylesheet" href="tailwind.css" />
+  <style>
+    :root {
+      --studio: #EEF0F4;
+      --surface: #F7F8FB;
+      --surface-soft: #FFFFFF;
+      --charcoal: #22262F;
+      --charcoal-soft: #2B303B;
+      --ink: #1E222B;
+      --muted: #5F6878;
+      --border: rgba(30, 34, 43, 0.08);
+      --border-strong: rgba(255, 87, 51, 0.35);
+      --grad-coral: linear-gradient(135deg, #FF9933 0%, #FF5733 55%, #FF2E4C 100%);
+      --grad-coral-soft: linear-gradient(135deg, rgba(255, 153, 51, 0.14) 0%, rgba(255, 46, 76, 0.12) 100%);
+      --shadow-neu-light: -6px -6px 16px rgba(255, 255, 255, 0.92), 8px 8px 20px rgba(168, 176, 192, 0.34);
+      --shadow-neu-hover: -4px -4px 12px rgba(255, 255, 255, 0.95), 10px 14px 26px rgba(154, 163, 180, 0.42);
+      --shadow-dark-card: 0 18px 36px -14px rgba(20, 24, 34, 0.42);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: var(--studio);
+      background-image:
+        radial-gradient(ellipse 65% 45% at 10% 0%, rgba(255, 255, 255, 0.8), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 92% 100%, rgba(226, 232, 240, 0.65), transparent 60%);
+      background-attachment: fixed;
+      color: var(--ink);
+      font-family: 'GameThai', system-ui, sans-serif;
+      line-height: 1.65;
+      letter-spacing: 0.01em;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2.5px solid #FF5733;
+      outline-offset: 2px;
+    }
+
+    /* Soft Minimal Light Neumorphic Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: var(--shadow-neu-light);
+    }
+
+    /* Signature Matte-Charcoal Focal Hero Card (Direct from reference image!) */
+    .hero-panel {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(155deg, #282D37 0%, #1F232B 100%);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: var(--shadow-dark-card);
+    }
+
+    .stat-tile {
+      position: relative;
+      background: #F4F6FA;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: -4px -4px 10px rgba(255, 255, 255, 0.85), 5px 5px 14px rgba(174, 182, 198, 0.28);
+    }
+    .hero-panel .stat-tile {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .glass-bar {
+      background: rgba(244, 245, 249, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(30, 34, 43, 0.07);
+      box-shadow: 0 4px 20px -10px rgba(30, 34, 43, 0.12);
+    }
+
+    /* Minimal Soft-Neumorphic Game Cards */
+    .game-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow-neu-light);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .game-card:hover {
+      transform: translateY(-3px);
+      background: var(--surface-soft);
+      border-color: rgba(255, 107, 61, 0.35);
+      box-shadow: var(--shadow-neu-hover);
+    }
+
+    /* Signature Warm Coral-Orange Rounded App Icon (Direct from reference image!) */
+    .neon-ring-icon {
+      position: relative;
+      border-radius: 16px;
+      padding: 0;
+      background: var(--grad-coral);
+      box-shadow: 0 8px 18px -6px rgba(255, 77, 56, 0.45);
+    }
+    .neon-ring-icon > span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      background: transparent;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.18));
+    }
+
+    /* Active Navigation Pill (Signature Warm Coral-Orange Pill Button!) */
+    .hub-tab-btn.bg-amber-500 {
+      background: var(--grad-coral) !important;
+      color: #FFFFFF !important;
+      font-weight: 700 !important;
+      border-radius: 9999px !important;
+      box-shadow: 0 6px 16px -4px rgba(255, 77, 56, 0.48) !important;
+    }
+
+    /* Dark Matte Game Canvas Stage Frame */
+    .stage-frame {
+      background: #1B1F27;
+      border: 1px solid rgba(30, 34, 43, 0.14);
+      box-shadow: var(--shadow-dark-card);
+    }
+
+    .hud-pill {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: -3px -3px 8px rgba(255, 255, 255, 0.85), 4px 4px 12px rgba(174, 182, 198, 0.28);
+    }
+
+    /* Warm Coral-Orange Progress Track */
+    #shop-lv-bar, #trf-timebar {
+      background: var(--grad-coral) !important;
+    }
+
+    /* ---- DEFAULT MINIMAL LIGHT THEME: High-Contrast Ink Mapping ---- */
+    body:not(.dark-mode) .glass-bar .text-white,
+    body:not(.dark-mode) .game-card .text-white,
+    body:not(.dark-mode) .panel:not(.hero-panel) .text-white,
+    body:not(.dark-mode) .hud-pill .text-white,
+    body:not(.dark-mode) main > section > div h2.text-white {
+      color: #1E222B !important;
+    }
+    body:not(.dark-mode) .glass-bar .text-zinc-200,
+    body:not(.dark-mode) .glass-bar .text-zinc-300,
+    body:not(.dark-mode) .game-card .text-zinc-300\/90,
+    body:not(.dark-mode) .panel:not(.hero-panel) .text-zinc-200,
+    body:not(.dark-mode) .panel:not(.hero-panel) .text-zinc-300,
+    body:not(.dark-mode) #view-home .hub-tab-btn:not(.bg-amber-500) {
+      color: #475061 !important;
+    }
+    body:not(.dark-mode) .glass-bar .text-zinc-400,
+    body:not(.dark-mode) .game-card .text-zinc-400,
+    body:not(.dark-mode) .game-card .text-zinc-500,
+    body:not(.dark-mode) .panel:not(.hero-panel) .text-zinc-400,
+    body:not(.dark-mode) .panel:not(.hero-panel) .text-zinc-500,
+    body:not(.dark-mode) .hud-pill .text-zinc-400,
+    body:not(.dark-mode) main p.text-zinc-400 {
+      color: #647082 !important;
+    }
+    body:not(.dark-mode) .game-card .bg-studio\/80,
+    body:not(.dark-mode) .panel:not(.hero-panel) .bg-studio,
+    body:not(.dark-mode) .panel:not(.hero-panel) .bg-studio\/80,
+    body:not(.dark-mode) .panel:not(.hero-panel) .bg-studio\/70,
+    body:not(.dark-mode) .glass-bar .bg-surface\/90,
+    body:not(.dark-mode) #view-home .bg-surface\/90 {
+      background-color: #EAEDF3 !important;
+      border-color: rgba(30, 34, 43, 0.08) !important;
+    }
+    body:not(.dark-mode) .game-card .text-amber-300,
+    body:not(.dark-mode) .game-card .text-amber-300\/80,
+    body:not(.dark-mode) .panel:not(.hero-panel) .text-amber-300,
+    body:not(.dark-mode) .hud-pill .text-amber-400,
+    body:not(.dark-mode) .glass-bar .text-amber-300 {
+      color: #D9481E !important;
+    }
+    body:not(.dark-mode) .game-card .text-cyan-300,
+    body:not(.dark-mode) .game-card .text-cyan-300\/80,
+    body:not(.dark-mode) .panel:not(.hero-panel) .text-cyan-300,
+    body:not(.dark-mode) .hud-pill .text-cyan-300,
+    body:not(.dark-mode) .hud-pill .text-sky-400 {
+      color: #0369A1 !important;
+    }
+    body:not(.dark-mode) .panel:not(.hero-panel) .text-emerald-300,
+    body:not(.dark-mode) .panel:not(.hero-panel) .text-emerald-400,
+    body:not(.dark-mode) .hud-pill .text-emerald-400,
+    body:not(.dark-mode) .hud-pill .text-lime-400 {
+      color: #047857 !important;
+    }
+    body:not(.dark-mode) .panel:not(.hero-panel) .text-violet-300,
+    body:not(.dark-mode) .hud-pill .text-violet-300,
+    body:not(.dark-mode) .panel:not(.hero-panel) .text-indigo-200 {
+      color: #5B21B6 !important;
+    }
+    body:not(.dark-mode) .hud-pill .text-rose-300 {
+      color: #BE123C !important;
+    }
+    /* Keep dark matte modal, stage frame, and hero panel crisp white-on-charcoal */
+    body:not(.dark-mode) #results-modal .panel {
+      background: #22262F !important;
+      color: #F8FAFC !important;
+      border-color: rgba(255, 255, 255, 0.1) !important;
+      box-shadow: var(--shadow-dark-card) !important;
+    }
+    body:not(.dark-mode) #results-modal .text-white { color: #FFFFFF !important; }
+    body:not(.dark-mode) #results-modal .text-zinc-200,
+    body:not(.dark-mode) #results-modal .text-zinc-300 { color: #CBD5E1 !important; }
+    body:not(.dark-mode) #results-modal .text-zinc-400 { color: #A9B4C4 !important; }
+    body:not(.dark-mode) #results-modal .text-amber-300 { color: #FCD34D !important; }
+    body:not(.dark-mode) #results-modal .stat-tile { background: rgba(255,255,255,0.06) !important; border-color: rgba(255,255,255,0.1) !important; box-shadow: none !important; }
+    body:not(.dark-mode) #octo-bubble { background: #22262F !important; color: #F8FAFC !important; border-color: rgba(255,255,255,0.12) !important; }
+    body:not(.dark-mode) #octo-bubble .text-zinc-100 { color: #F8FAFC !important; }
+    body:not(.dark-mode) #btn-global-hub { background: #22262F !important; color: #FFFFFF !important; border-color: transparent !important; }
+    body:not(.dark-mode) #btn-sound { background: #22262F !important; color: #FFFFFF !important; }
+    body:not(.dark-mode) .panel:not(.hero-panel) button.bg-gradient-to-r,
+    body:not(.dark-mode) button#btn-level-up {
+      background: var(--grad-coral) !important;
+      color: #FFFFFF !important;
+      border-radius: 9999px !important;
+      box-shadow: 0 8px 18px -6px rgba(255, 77, 56, 0.45) !important;
+    }
+
+    body:not(.dark-mode) .hero-panel h2.text-white { color: #FFFFFF !important; }
+    body:not(.dark-mode) .glass-bar .text-indigo-200 { color: #3730A3 !important; }
+    body:not(.dark-mode) .panel:not(.hero-panel) .text-pink-200 { color: #9D174D !important; }
+    body:not(.dark-mode) .panel:not(.hero-panel) button.bg-surfaceLight.text-white { color: #FFFFFF !important; }
+    body:not(.dark-mode) .game-card .text-zinc-300 { color: #475061 !important; }
+    body:not(.dark-mode) .game-card .text-lime-300 { color: #3F6212 !important; }
+    body:not(.dark-mode) .game-card .text-rose-300 { color: #BE123C !important; }
+    body:not(.dark-mode) #shop-status { color: #1E222B !important; }
+
+    /* Dark Themes Restore Full Dark Surface & Light Ink */
+    body.dark-mode {
+      --studio: #161921; --surface: #212530; --surface-soft: #2A303E;
+      color: #F1F5F9;
+      --border: rgba(148, 163, 184, 0.16);
+      --shadow-neu-light: 0 10px 26px -12px rgba(5, 10, 20, 0.65);
+      --shadow-neu-hover: 0 14px 30px -12px rgba(5, 10, 20, 0.78), 0 0 0 1.5px rgba(255, 107, 61, 0.42);
+      background-image: radial-gradient(ellipse 75% 45% at 15% -10%, rgba(255, 122, 51, 0.06), transparent 60%), radial-gradient(ellipse 70% 45% at 88% 0%, rgba(56, 189, 248, 0.05), transparent 55%);
+    }
+    body.dark-mode .glass-bar { background: rgba(22, 25, 33, 0.92); border-bottom-color: rgba(255, 255, 255, 0.08); }
+    body.dark-mode .panel, body.dark-mode .game-card, body.dark-mode .hud-pill {
+      border-color: rgba(148, 163, 184, 0.16);
+    }
+    body.dark-mode .stat-tile {
+      background: rgba(15, 18, 26, 0.72);
+      border-color: rgba(148, 163, 184, 0.15);
+      box-shadow: none;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake { animation: shake 0.32s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.98) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop { animation: popIn 0.22s ease-out forwards; }
+
+    @keyframes ledBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.22; }
+    }
+    .led-blink { animation: ledBlink 1.1s ease-in-out infinite; }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-120%) skewX(-20deg); }
+      100% { transform: translateX(240%) skewX(-20deg); }
+    }
+    .battery-shimmer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.34), transparent);
+      animation: shimmerSweep 2.4s ease-in-out infinite;
+    }
+
+    @keyframes feverPulse {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.45), 0 0 20px rgba(245, 158, 11, 0.2); }
+      50% { box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.85), 0 0 30px rgba(245, 158, 11, 0.38); }
+    }
+    .fever-glow { animation: feverPulse 1.2s ease-in-out infinite; }
+
+    @keyframes zapFlash {
+      0% { box-shadow: 0 0 0 0 rgba(251, 113, 133, 0.9), inset 0 0 28px rgba(251, 113, 133, 0.65); }
+      100% { box-shadow: 0 0 0 10px rgba(251, 113, 133, 0), inset 0 0 0 rgba(251, 113, 133, 0); }
+    }
+    .animate-zap { animation: zapFlash 0.42s ease-out, shake 0.34s ease-in-out; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Redeemable App Themes */
+    body.theme-midnight {
+      --studio: #0D1526; --surface: #162238; --surface-soft: #1E2E4A;
+      background-image: radial-gradient(ellipse 80% 50% at 15% -10%, rgba(56, 189, 248, 0.09), transparent 60%), radial-gradient(ellipse 70% 45% at 88% 0%, rgba(99, 102, 241, 0.08), transparent 55%);
+    }
+    body.theme-midnight .hero-panel { background: linear-gradient(180deg, #1B2A46 0%, #142035 100%); }
+    body.theme-midnight .glass-bar { background: rgba(13, 21, 38, 0.92); }
+
+    body.theme-forest {
+      --studio: #101A16; --surface: #182721; --surface-soft: #20342C;
+      background-image: radial-gradient(ellipse 80% 50% at 15% -10%, rgba(52, 211, 153, 0.08), transparent 60%), radial-gradient(ellipse 70% 45% at 88% 0%, rgba(163, 230, 53, 0.06), transparent 55%);
+    }
+    body.theme-forest .hero-panel { background: linear-gradient(180deg, #1D3028 0%, #15231D 100%); }
+    body.theme-forest .glass-bar { background: rgba(16, 26, 22, 0.92); }
+
+    body.theme-sunset {
+      --studio: #1B1513; --surface: #281F1C; --surface-soft: #332723;
+      background-image: radial-gradient(ellipse 80% 50% at 15% -10%, rgba(251, 146, 60, 0.09), transparent 60%), radial-gradient(ellipse 70% 45% at 88% 0%, rgba(244, 63, 94, 0.07), transparent 55%);
+    }
+    body.theme-sunset .hero-panel { background: linear-gradient(180deg, #322521 0%, #241B18 100%); }
+    body.theme-sunset .glass-bar { background: rgba(27, 21, 19, 0.92); }
+
+    body.theme-cyber {
+      --studio: #151221; --surface: #211C33; --surface-soft: #2B2442;
+      background-image: radial-gradient(ellipse 80% 50% at 15% -10%, rgba(168, 85, 247, 0.1), transparent 60%), radial-gradient(ellipse 70% 45% at 88% 0%, rgba(236, 72, 153, 0.08), transparent 55%);
+    }
+    body.theme-cyber .hero-panel { background: linear-gradient(180deg, #2A2242 0%, #1D182E 100%); }
+    body.theme-cyber .glass-bar { background: rgba(21, 18, 33, 0.92); }
+
+    /* Cute 8-Tentacle Rainbow Octopus Mascot Animations */
+    @keyframes octoFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(1.5deg); }
+    }
+    @keyframes octoHop {
+      0% { transform: scale(1, 1) translateY(0); }
+      25% { transform: scale(1.12, 0.88) translateY(3px); }
+      55% { transform: scale(0.94, 1.08) translateY(-13px); }
+      80% { transform: scale(1.04, 0.96) translateY(1px); }
+      100% { transform: scale(1, 1) translateY(0); }
+    }
+    @keyframes octoBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.1); }
+    }
+    @keyframes tentWaveA {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(7deg); }
+    }
+    @keyframes tentWaveB {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-7deg); }
+    }
+    .octo-float { animation: octoFloat 3.4s ease-in-out infinite; }
+    .octo-hop { animation: octoHop 0.58s cubic-bezier(0.22, 1, 0.36, 1); }
+    .octo-eyes { transform-origin: 70px 56px; animation: octoBlink 4.6s ease-in-out infinite; }
+    .tent-a { transform-origin: 70px 76px; animation: tentWaveA 2.6s ease-in-out infinite; }
+    .tent-b { transform-origin: 70px 76px; animation: tentWaveB 2.9s ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <div id="app-shell" class="hidden flex-1 flex flex-col">
+
+    <!-- แถบบน: เลเวล เหรียญ เสียง (ปุ่มออกจากเกมอยู่ในแถบของแอปด้านบน) -->
+    <header class="sticky top-0 z-40 glass-bar">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+        <button id="btn-global-hub" onclick="App.goHome()" class="hidden px-3.5 py-2.5 rounded-xl bg-surfaceLight/90 text-sm font-medium text-white border border-white/10 transition-all active:scale-95">
+          ← เลือกเกมอื่น
+        </button>
+        <div id="user-pill-wrap" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface/90 border border-white/10 text-xs transition-all">
+          <span id="user-avatar-badge"></span>
+          <span id="user-level-badge" class="text-xs font-mono font-bold px-1.5 py-0.5 rounded bg-indigo-500/25 text-indigo-200 border border-indigo-400/40">Lv.1</span>
+          <span id="user-title-badge" class="hidden text-xs font-medium px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30"></span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="App.goHome(); App.setHubTab('shop');" class="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-sm font-mono font-bold text-amber-300 transition-colors" aria-label="เหรียญที่มี เปิดร้านค้า">
+            <span>🪙</span>
+            <span id="header-points">0</span>
+          </button>
+          <button id="btn-sound" onclick="SoundEngine.toggle()" class="p-3 rounded-xl bg-surface/90 border border-white/10 text-zinc-200 transition-colors"></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 flex flex-col">
+
+      <section id="view-home" class="animate-pop space-y-5 pb-28">
+
+        <div class="grid grid-cols-2 gap-1.5 bg-surface/90 p-1 rounded-2xl border border-white/10">
+          <button data-tab="play" onclick="App.setHubTab('play')" aria-pressed="true" class="hub-tab-btn px-4 py-3 rounded-xl text-sm font-semibold transition-all bg-amber-500 text-studio shadow-sm">🎮 เล่นเกม</button>
+          <button data-tab="shop" onclick="App.setHubTab('shop')" aria-pressed="false" class="hub-tab-btn px-4 py-3 rounded-xl text-sm font-semibold transition-all text-zinc-300">🎁 ร้านค้า</button>
+        </div>
+
+        <div id="hub-tab-play" class="space-y-5">
+          <div class="hero-panel rounded-3xl p-5 space-y-4">
+            <div>
+              <h2 class="text-xl font-bold text-white tracking-tight">อยากเล่นเกมไหนดี</h2>
+              <p class="text-sm text-zinc-300 mt-1">เล่นจบได้เหรียญ เอาไปแลกของแต่งในร้านค้า</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="stat-tile rounded-2xl px-3 py-3 text-center">
+                <div class="text-xs text-amber-300/90">สถิติรวม 3 เกม</div>
+                <div id="hub-best-total" class="font-mono text-lg font-bold text-white mt-0.5">0</div>
+              </div>
+              <div class="stat-tile rounded-2xl px-3 py-3 text-center">
+                <div class="text-xs text-cyan-300/90">เล่นไปแล้ว (รอบ)</div>
+                <div id="hub-plays" class="font-mono text-lg font-bold text-white mt-0.5">0</div>
+              </div>
+            </div>
+          </div>
+          <div id="hub-cards" class="grid grid-cols-1 lg:grid-cols-3 gap-5"></div>
+          <p class="text-center text-xs text-zinc-500">เกมนี้ทำไว้เล่นสนุก ไม่ใช่การตรวจสายตาหรือการวินิจฉัยทางการแพทย์</p>
+        </div>
+
+        <!-- ==================== TAB 2: REWARD SHOP & THEMES ==================== -->
+        <div id="hub-tab-shop" class="hidden space-y-6">
+          <div class="hero-panel rounded-3xl p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-1.5 text-xs text-amber-300 font-semibold mb-1">
+                <span>🎁</span> ร้านค้าในโหมดเกม
+              </div>
+              <h2 class="text-xl sm:text-2xl font-bold text-white">เอาเหรียญจากมินิเกมมาแลกของแต่งได้เลย</h2>
+              <p class="font-body text-xs sm:text-sm text-zinc-300 mt-1">เล่นจบแต่ละรอบ ได้เหรียญเท่ากับคะแนนที่ทำได้</p>
+            </div>
+            <div class="stat-tile rounded-2xl px-5 py-3.5 text-center shrink-0 min-w-[165px]">
+              <div class="text-xs text-amber-300/90">เหรียญที่มี</div>
+              <div class="font-mono text-2xl font-bold text-amber-400 mt-0.5">🪙 <span id="shop-points-balance">0</span></div>
+            </div>
+          </div>
+
+          <div id="shop-status" class="hidden text-xs rounded-2xl px-4 py-3 border"></div>
+
+          <!-- Section 0: Account ID Level-Up Card -->
+          <div class="panel rounded-3xl p-5 sm:p-6 border-indigo-400/30 bg-gradient-to-r from-indigo-500/[0.08] via-surface to-surface">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="space-y-1.5">
+                <div class="flex items-center gap-2.5">
+                  <span id="shop-level-pill" class="px-3 py-1 rounded-xl bg-indigo-500/25 border border-indigo-400/50 font-mono text-sm font-bold text-indigo-200">Lv.1</span>
+                  <h3 class="text-base sm:text-lg font-bold text-white">อัปเลเวล</h3>
+                </div>
+                <p class="font-body text-xs text-zinc-300">
+                  ระดับปัจจุบัน: <strong id="shop-rank-label" class="text-amber-300">ผู้เริ่มต้น (Beginner)</strong> • ใช้เหรียญอัปเลเวล แล้วป้ายเลเวลจะโชว์บนแถบด้านบน
+                </p>
+                <div class="pt-1 max-w-md">
+                  <div class="flex justify-between text-xs font-mono text-zinc-400 mb-1">
+                    <span>ความคืบหน้าสู่ Lv.<span id="shop-next-lv">2</span></span>
+                    <span><span id="shop-lv-progress-text">0 / 400</span> เหรียญ</span>
+                  </div>
+                  <div class="h-2.5 rounded-full bg-studio overflow-hidden border border-white/10">
+                    <div id="shop-lv-bar" class="h-full bg-gradient-to-r from-indigo-400 via-purple-400 to-amber-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+              <button id="btn-level-up" onclick="RewardShop.levelUp()" class="px-5 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-400 hover:to-purple-400 text-white font-bold text-xs sm:text-sm shadow-lg shadow-indigo-500/20 active:scale-95 transition-all shrink-0">
+                ⬆️ อัปเลเวลเป็น Lv.2 (🪙 400)
+              </button>
+            </div>
+          </div>
+
+          <!-- Section 0.5: Octopus Mascot Dress-Up (Hats & Accessories) -->
+          <div class="panel rounded-3xl p-5 sm:p-6 space-y-5 border-pink-400/25">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-bold text-white">🐙 แต่งตัวให้น้องหมึก</h3>
+                <p class="font-body text-xs text-zinc-400 mt-0.5">ซื้อและสวมใส่หมวก แว่นตา หรือของประดับให้น้องหมึก 8 หนวดที่มุมขวาล่างได้ทันที!</p>
+              </div>
+              <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-pink-500/15 text-pink-200 border border-pink-400/30">ใส่ผสมได้ 2 ช่อง (หมวก + แว่น/ของประดับ)</span>
+            </div>
+
+            <div class="space-y-3">
+              <div class="text-xs font-semibold text-zinc-300">🎩 หมวก &amp; เครื่องประดับศีรษะ (Hats)</div>
+              <div id="shop-octo-hats-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+            </div>
+
+            <div class="space-y-3 pt-2 border-t border-white/10">
+              <div class="text-xs font-semibold text-zinc-300">🕶️ แว่นตา &amp; ไอเทมเสริม (Accessories)</div>
+              <div id="shop-octo-accs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+            </div>
+          </div>
+
+          <!-- Section 1: App Themes -->
+          <div class="panel rounded-3xl p-5 sm:p-6 space-y-4">
+            <div>
+              <h3 class="text-base font-bold text-white">🎨 ธีมในโหมดเกม</h3>
+              <p class="font-body text-xs text-zinc-400 mt-0.5">เปลี่ยนบรรยากาศพื้นหลังของโหมดเกม (สีในตัวเกมและธีมของแอปเหมือนเดิม)</p>
+            </div>
+            <div id="shop-themes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+          </div>
+
+          <!-- Section 2: Avatar & Profile Frames -->
+          <div class="panel rounded-3xl p-5 sm:p-6 space-y-4">
+            <div>
+              <h3 class="text-base font-bold text-white">🖼️ ไอคอน &amp; กรอบโปรไฟล์ (Avatar &amp; Frames)</h3>
+              <p class="font-body text-xs text-zinc-400 mt-0.5">ตกแต่งป้ายของคุณบนแถบด้านบน</p>
+            </div>
+            <div id="shop-avatars-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+          </div>
+
+          <!-- Section 3: Title Badges -->
+          <div class="panel rounded-3xl p-5 sm:p-6 space-y-4">
+            <div>
+              <h3 class="text-base font-bold text-white">✨ ฉายา (Title Badges)</h3>
+              <p class="font-body text-xs text-zinc-400 mt-0.5">ปลดล็อกและติดฉายาสุดเท่ไว้บนแถบด้านบน</p>
+            </div>
+            <div id="shop-titles-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== GAME 1: FRESH MARKET (คัดผลไม้สุกสดจากสวน) ==================== -->
+      <section id="view-market" class="hidden flex-1 flex flex-col items-center animate-pop">
+        <div class="w-full max-w-2xl flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-white">1. คัดผลไม้สุกสดจากสวน</h2>
+            <p id="mkt-round-label" class="text-xs text-zinc-400 mt-0.5">รอบที่ 1 / 8 • หยิบเฉพาะผลไม้ที่ "สุกกำลังดี"</p>
+          </div>
+          <div class="flex items-center gap-1.5 bg-surface/90 p-1 rounded-xl border border-white/10">
+            <button data-diff="normal" onclick="MarketGame.setDifficulty('normal')" class="mkt-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-lime-400 text-studio">ปกติ</button>
+            <button data-diff="hard" onclick="MarketGame.setDifficulty('hard')" class="mkt-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white">ท้าทาย</button>
+            <button data-diff="pro" onclick="MarketGame.setDifficulty('pro')" class="mkt-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white">มือโปร</button>
+          </div>
+        </div>
+
+        <div class="w-full max-w-2xl grid grid-cols-4 gap-2.5 mb-3">
+          <div class="hud-pill rounded-xl px-3 py-2 text-center">
+            <div class="text-xs text-zinc-400">เก็บได้</div>
+            <div class="font-mono text-sm font-bold text-lime-400"><span id="mkt-picked">0</span>/<span id="mkt-need">4</span></div>
+          </div>
+          <div class="hud-pill rounded-xl px-3 py-2 text-center">
+            <div class="text-xs text-zinc-400">เวลา</div>
+            <div class="font-mono text-sm font-bold text-white"><span id="mkt-timer">20.0</span>s</div>
+          </div>
+          <div class="hud-pill rounded-xl px-3 py-2 text-center">
+            <div class="text-xs text-zinc-400">คอมโบ</div>
+            <div id="mkt-combo" class="font-mono text-sm font-bold text-amber-400">x0</div>
+          </div>
+          <div class="hud-pill rounded-xl px-3 py-2 text-center">
+            <div class="text-xs text-zinc-400">คะแนน</div>
+            <div id="mkt-score" class="font-mono text-sm font-bold text-emerald-400">0</div>
+          </div>
+        </div>
+
+        <div class="w-full max-w-2xl panel rounded-2xl p-3.5 mb-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div id="mkt-fruit-title" class="text-sm sm:text-base font-bold text-white">กล้วยหอมทองสุกพอดี</div>
+            <div id="mkt-fruit-hint" class="font-body text-xs text-zinc-400">หลีกเลี่ยงลูกดิบอมเขียวและลูกช้ำคล้ำ (กดผิดหักเวลา -2.5 วิ)</div>
+          </div>
+          <div id="mkt-hearts" class="text-sm tracking-wider" aria-label="หัวใจคงเหลือ">❤️❤️❤️</div>
+        </div>
+
+        <div class="w-full max-w-2xl aspect-[4/3] stage-frame rounded-3xl overflow-hidden relative">
+          <canvas id="mkt-canvas" class="w-full h-full block cursor-pointer touch-none"></canvas>
+        </div>
+      </section>
+
+      <!-- ==================== GAME 2: TRANSIT LINE (ขึ้นรถไฟฟ้า & รถเมล์ให้ถูกสาย) ==================== -->
+      <section id="view-transit" class="hidden flex-1 flex flex-col items-center animate-pop">
+        <div class="w-full max-w-2xl flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-white">2. ขึ้นรถโดยสาร &amp; เรือด่วนให้ถูกสาย</h2>
+            <p id="trn-round-label" class="text-xs text-zinc-400 mt-0.5">จุดจอดที่ 1 / 10 • สลับ 5 ยานพาหนะ (รถเมล์ รถไฟฟ้า แท็กซี่ เรือด่วน รถตู้) ขึ้นให้ตรงสีสาย!</p>
+          </div>
+          <div class="flex items-center gap-1.5 bg-surface/90 p-1 rounded-xl border border-white/10">
+            <button data-diff="normal" onclick="TransitGame.setDifficulty('normal')" class="trn-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-cyan-400 text-studio">ปกติ</button>
+            <button data-diff="hard" onclick="TransitGame.setDifficulty('hard')" class="trn-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white">เร่งด่วน</button>
+            <button data-diff="pro" onclick="TransitGame.setDifficulty('pro')" class="trn-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white">มือโปร</button>
+          </div>
+        </div>
+
+        <div class="w-full max-w-2xl grid grid-cols-4 gap-2.5 mb-3">
+          <div class="hud-pill rounded-xl px-3 py-2 text-center">
+            <div class="text-xs text-zinc-400">ด่าน</div>
+            <div class="font-mono text-sm font-bold text-white"><span id="trn-step">1</span>/10</div>
+          </div>
+          <div class="hud-pill rounded-xl px-3 py-2 text-center">
+            <div class="text-xs text-zinc-400">ประเภท</div>
+            <div id="trn-mode-badge" class="text-xs font-bold text-cyan-300 mt-0.5">🚌 ป้ายรถเมล์</div>
+          </div>
+          <div class="hud-pill rounded-xl px-3 py-2 text-center">
+            <div class="text-xs text-zinc-400">คอมโบ</div>
+            <div id="trn-combo" class="font-mono text-sm font-bold text-amber-400">x0</div>
+          </div>
+          <div class="hud-pill rounded-xl px-3 py-2 text-center">
+            <div class="text-xs text-zinc-400">คะแนน</div>
+            <div id="trn-score" class="font-mono text-sm font-bold text-cyan-300">0</div>
+          </div>
+        </div>
+
+        <div class="w-full max-w-2xl panel rounded-2xl p-4 mb-3.5 flex flex-wrap items-center justify-between gap-3 border-cyan-500/30">
+          <div>
+            <div class="text-xs text-zinc-400">ภารกิจการเดินทางของคุณ:</div>
+            <div id="trn-ticket-name" class="text-sm sm:text-base font-bold text-white">รถเมล์สายสีส้ม (ปอ. เชื่อมต่อเมือง)</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div id="trn-hearts" class="text-sm tracking-wider" aria-label="หัวใจคงเหลือ">❤️❤️❤️</div>
+            <span class="text-xs font-mono text-amber-300 animate-pulse">● รถกำลังเข้าจอด</span>
+          </div>
+        </div>
+
+        <div class="w-full max-w-2xl aspect-[16/9] stage-frame rounded-3xl overflow-hidden relative mb-4">
+          <canvas id="trn-canvas" class="w-full h-full block cursor-pointer touch-none"></canvas>
+        </div>
+
+        <button id="trn-board-btn" onclick="TransitGame.boardNow()" class="w-full max-w-sm py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-base shadow-lg shadow-cyan-500/20 active:scale-95 transition-all">
+          🚌 ก้าวขึ้นรถคันนี้!
+        </button>
+      </section>
+
+      <!-- ==================== GAME 3: TWILIGHT TRAFFIC (ฝ่าไฟจราจร & ไฟเบรกยามเย็น) ==================== -->
+      <section id="view-traffic" class="hidden flex-1 flex flex-col items-center animate-pop">
+        <div class="w-full max-w-2xl flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-white">3. ฝ่าไฟจราจร &amp; ไฟเบรกยามเย็น</h2>
+            <p id="trf-round-label" class="text-xs text-zinc-400 mt-0.5">สถานการณ์ที่ 1 / 10 • สังเกตสีไฟจราจรและไฟเบรกรถคันหน้าให้ทัน!</p>
+          </div>
+          <div class="flex items-center gap-1.5 bg-surface/90 p-1 rounded-xl border border-white/10">
+            <button data-diff="normal" onclick="TrafficGame.setDifficulty('normal')" class="trf-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-rose-400 text-studio">ปกติ</button>
+            <button data-diff="hard" onclick="TrafficGame.setDifficulty('hard')" class="trf-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white">เร่งด่วน</button>
+            <button data-diff="pro" onclick="TrafficGame.setDifficulty('pro')" class="trf-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white">มือโปร</button>
+          </div>
+        </div>
+
+        <div class="w-full max-w-2xl grid grid-cols-4 gap-2.5 mb-3">
+          <div class="hud-pill rounded-xl px-3 py-2 text-center">
+            <div class="text-xs text-zinc-400">สถานการณ์</div>
+            <div class="font-mono text-sm font-bold text-white"><span id="trf-step">1</span>/10</div>
+          </div>
+          <div class="hud-pill rounded-xl px-3 py-2 text-center">
+            <div class="text-xs text-zinc-400">หัวใจ</div>
+            <div id="trf-hearts" class="text-xs mt-0.5 whitespace-nowrap" aria-label="หัวใจคงเหลือ">❤️❤️❤️</div>
+          </div>
+          <div class="hud-pill rounded-xl px-3 py-2 text-center">
+            <div class="text-xs text-zinc-400">คอมโบ</div>
+            <div id="trf-combo" class="font-mono text-sm font-bold text-amber-400">x0</div>
+          </div>
+          <div class="hud-pill rounded-xl px-3 py-2 text-center">
+            <div class="text-xs text-zinc-400">คะแนน</div>
+            <div id="trf-score" class="font-mono text-sm font-bold text-rose-300">0</div>
+          </div>
+        </div>
+
+        <!-- Time pressure bar -->
+        <div class="w-full max-w-2xl h-2.5 bg-surface rounded-full overflow-hidden mb-3.5 border border-white/5">
+          <div id="trf-timebar" class="h-full bg-gradient-to-r from-amber-500 to-amber-300 transition-all duration-75 rounded-full" style="width: 100%"></div>
+        </div>
+
+        <div class="w-full max-w-2xl aspect-[16/9] stage-frame rounded-3xl overflow-hidden relative mb-4">
+          <canvas id="trf-canvas" class="w-full h-full block"></canvas>
+        </div>
+
+        <!-- 3 Driving Action Pedals (No color swatch emojis so players judge real signal colors!) -->
+        <div class="w-full max-w-2xl grid grid-cols-3 gap-3">
+          <button onclick="TrafficGame.act('go')" class="panel hover:bg-surfaceLight active:scale-95 rounded-2xl py-3.5 px-3 flex flex-col items-center gap-1 border-white/10 hover:border-white/25 transition-all">
+            <span class="text-lg font-bold text-white">▶</span>
+            <span class="text-sm font-bold text-white">ขับต่อไป (Go)</span>
+            <span class="text-xs text-zinc-400">ไฟเขียว / รถวิ่งปกติ</span>
+          </button>
+          <button onclick="TrafficGame.act('slow')" class="panel hover:bg-surfaceLight active:scale-95 rounded-2xl py-3.5 px-3 flex flex-col items-center gap-1 border-white/10 hover:border-white/25 transition-all">
+            <span class="text-lg font-bold text-white">⚠</span>
+            <span class="text-sm font-bold text-white">ชะลอเตรียมหยุด</span>
+            <span class="text-xs text-zinc-400">ไฟเหลืองอำพัน</span>
+          </button>
+          <button onclick="TrafficGame.act('brake')" class="panel hover:bg-surfaceLight active:scale-95 rounded-2xl py-3.5 px-3 flex flex-col items-center gap-1 border-white/10 hover:border-white/25 transition-all">
+            <span class="text-lg font-bold text-white">⏹</span>
+            <span class="text-sm font-bold text-white">เบรกหยุดรถทันที!</span>
+            <span class="text-xs text-zinc-400">ไฟแดง / ไฟเบรกจ้า</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- น้องหมึก -->
+  <div id="mascot-layer" class="hidden fixed right-3 bottom-3 z-40 flex flex-col items-end pointer-events-none">
+    <!-- Floating Quick Speech Bubble (Auto-encouragement) -->
+    <button id="octo-bubble" type="button" onclick="OctoMascot.onMascotClick()" class="hidden pointer-events-auto mb-1.5 max-w-[240px] panel rounded-2xl rounded-br-sm px-3.5 py-2 text-left text-xs font-body text-zinc-100 border-indigo-400/35 shadow-xl hover:bg-surfaceLight transition-all animate-pop">
+      <span id="octo-bubble-text"></span>
+    </button>
+
+    <!-- Cute 8-Tentacle Rainbow Octopus Button -->
+    <button id="octo-btn" type="button" onclick="OctoMascot.onMascotClick()" class="pointer-events-auto group relative w-[98px] h-[98px] sm:w-[112px] sm:h-[112px] flex items-center justify-center focus:outline-none rounded-full" aria-label="น้องหมึก ขอกำลังใจ">
+      <div id="octo-anim-wrap" class="octo-float w-full h-full flex items-center justify-center transition-transform group-hover:scale-105">
+        <svg viewBox="0 -16 140 148" class="w-full h-full drop-shadow-[0_10px_18px_rgba(0,0,0,0.55)] select-none overflow-visible" aria-hidden="true">
+          <defs>
+            <radialGradient id="octoHeadGrad" cx="38%" cy="30%" r="68%">
+              <stop offset="0%" stop-color="#A5B4FC"/>
+              <stop offset="48%" stop-color="#6366F1"/>
+              <stop offset="100%" stop-color="#3730A3"/>
+            </radialGradient>
+            <linearGradient id="octoShineGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Soft Ground/Water Shadow -->
+          <ellipse cx="70" cy="123" rx="42" ry="6" fill="rgba(0,0,0,0.38)"/>
+
+          <!-- 8 DISTINCTLY COLORED TENTACLES (Back Layer: #1 Red, #2 Orange, #7 Violet, #8 Pink) -->
+          <g class="tent-a">
+            <!-- 1. Coral Red (Far Left) -->
+            <path d="M40 76 C22 76, 10 88, 13 102 C15 111, 27 110, 27 101 C27 95, 34 90, 44 86" fill="none" stroke="#F43F5E" stroke-width="11" stroke-linecap="round"/>
+            <circle cx="17" cy="100" r="2.2" fill="#FDA4AF"/><circle cx="24" cy="92" r="2" fill="#FDA4AF"/>
+            <!-- 8. Sweet Pink (Far Right) -->
+            <path d="M100 76 C118 76, 130 88, 127 102 C125 111, 113 110, 113 101 C113 95, 106 90, 96 86" fill="none" stroke="#F472B6" stroke-width="11" stroke-linecap="round"/>
+            <circle cx="123" cy="100" r="2.2" fill="#FBCFE8"/><circle cx="116" cy="92" r="2" fill="#FBCFE8"/>
+          </g>
+
+          <g class="tent-b">
+            <!-- 2. Warm Orange (Mid-Left) -->
+            <path d="M46 80 C30 88, 22 104, 30 115 C36 122, 46 116, 44 107 C43 100, 48 94, 53 88" fill="none" stroke="#FB923C" stroke-width="10.5" stroke-linecap="round"/>
+            <circle cx="33" cy="111" r="2.1" fill="#FED7AA"/><circle cx="38" cy="100" r="1.9" fill="#FED7AA"/>
+            <!-- 7. Soft Violet (Mid-Right) -->
+            <path d="M94 80 C110 88, 118 104, 110 115 C104 122, 94 116, 96 107 C97 100, 92 94, 87 88" fill="none" stroke="#A855F7" stroke-width="10.5" stroke-linecap="round"/>
+            <circle cx="107" cy="111" r="2.1" fill="#E9D5FF"/><circle cx="102" cy="100" r="1.9" fill="#E9D5FF"/>
+          </g>
+
+          <!-- Front 4 Tentacles (#3 Yellow, #4 Emerald, #5 Cyan, #6 Royal Blue) -->
+          <g class="tent-a">
+            <!-- 3. Sunny Yellow (Inner-Left) -->
+            <path d="M54 83 C46 96, 44 113, 52 119 C58 123, 64 115, 61 106" fill="none" stroke="#FACC15" stroke-width="10" stroke-linecap="round"/>
+            <circle cx="51" cy="114" r="2" fill="#FEF08A"/>
+            <!-- 6. Royal Blue (Inner-Right) -->
+            <path d="M86 83 C94 96, 96 113, 88 119 C82 123, 76 115, 79 106" fill="none" stroke="#3B82F6" stroke-width="10" stroke-linecap="round"/>
+            <circle cx="89" cy="114" r="2" fill="#BFDBFE"/>
+          </g>
+
+          <g class="tent-b">
+            <!-- 4. Fresh Emerald (Front-Left) -->
+            <path d="M63 85 C60 98, 59 112, 65 117 C69 120, 72 114, 70 105" fill="none" stroke="#34D399" stroke-width="9.5" stroke-linecap="round"/>
+            <circle cx="65" cy="112" r="1.9" fill="#A7F3D0"/>
+            <!-- 5. Ocean Cyan (Front-Right) -->
+            <path d="M77 85 C80 98, 81 112, 75 117 C71 120, 68 114, 70 105" fill="none" stroke="#38BDF8" stroke-width="9.5" stroke-linecap="round"/>
+            <circle cx="75" cy="112" r="1.9" fill="#BAE6FD"/>
+          </g>
+
+          <!-- Cute Glossy Octopus Head / Mantle -->
+          <path d="M32 62 C32 28, 48 16, 70 16 C92 16, 108 28, 108 62 C108 79, 94 89, 70 89 C46 89, 32 79, 32 62 Z" fill="url(#octoHeadGrad)" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+
+          <!-- Specular Dome Highlight & Cute Pearl Spots -->
+          <ellipse cx="53" cy="33" rx="14" ry="8" transform="rotate(-24 53 33)" fill="url(#octoShineGrad)"/>
+          <circle cx="91" cy="32" r="4.2" fill="rgba(255,255,255,0.18)"/>
+          <circle cx="98" cy="41" r="2.5" fill="rgba(255,255,255,0.14)"/>
+
+          <!-- Rosy Cheeks -->
+          <ellipse cx="46" cy="67" rx="6.5" ry="4" fill="#FDA4AF" opacity="0.65"/>
+          <ellipse cx="94" cy="67" rx="6.5" ry="4" fill="#FDA4AF" opacity="0.65"/>
+
+          <!-- Expressive Blinking Eyes -->
+          <g class="octo-eyes">
+            <circle cx="55" cy="56" r="7.5" fill="#0F172A"/>
+            <circle cx="52.6" cy="53.4" r="2.8" fill="#FFFFFF"/>
+            <circle cx="57.8" cy="58.6" r="1.3" fill="#FFFFFF"/>
+
+            <circle cx="85" cy="56" r="7.5" fill="#0F172A"/>
+            <circle cx="82.6" cy="53.4" r="2.8" fill="#FFFFFF"/>
+            <circle cx="87.8" cy="58.6" r="1.3" fill="#FFFFFF"/>
+          </g>
+
+          <!-- Cute Friendly Smile -->
+          <path id="octo-mouth" d="M62 67 Q70 75 78 67" fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
+
+          <!-- Live Dress-Up Slots (Glasses/Bowtie/Headphones & Hats/Crowns) -->
+          <g id="octo-acc-slot"></g>
+          <g id="octo-hat-slot"></g>
+
+          <!-- Subtle Floating Sparkles around Octopus -->
+          <circle cx="24" cy="32" r="2.4" fill="#FACC15" opacity="0.85"/>
+          <circle cx="118" cy="42" r="2" fill="#38BDF8" opacity="0.85"/>
+          <circle cx="112" cy="22" r="1.7" fill="#F472B6" opacity="0.8"/>
+        </svg>
+      </div>
+    </button>
+  </div>
+
+  <!-- สรุปผลหลังจบเกม -->
+  <div id="results-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="panel rounded-3xl max-w-md w-full p-6 sm:p-7 animate-pop shadow-2xl max-h-[90vh] overflow-y-auto border-white/15">
+      <div class="text-center space-y-2 mb-5">
+        <div id="res-icon" class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-amber-500 to-rose-500 flex items-center justify-center text-3xl shadow-lg mb-2.5">🏆</div>
+        <p id="res-subtitle" class="text-xs uppercase tracking-widest text-amber-400 font-semibold">สรุปผล</p>
+        <h3 id="res-title" class="text-2xl font-bold text-white">ยอดเยี่ยม!</h3>
+        <p id="res-desc" class="font-body text-sm text-zinc-300 leading-relaxed"></p>
+      </div>
+
+      <div id="res-body" class="space-y-3 mb-4"></div>
+
+      <!-- Real-life Vision Insight Box -->
+      <div class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 mb-5 text-left">
+        <div class="text-xs font-bold text-amber-300 mb-1.5 flex items-center gap-1.5">
+          <span>💡</span> เอาไปใช้จริง
+        </div>
+        <p id="res-insight" class="font-body text-xs text-zinc-200 leading-relaxed"></p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <button id="res-btn-retry" class="py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-studio font-bold text-sm transition-all active:scale-95">
+          เล่นอีกครั้ง
+        </button>
+        <button onclick="App.goHome(); App.setHubTab('play');" class="py-3 px-4 rounded-2xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 font-semibold text-sm border border-cyan-400/30 transition-all active:scale-95">
+          กลับไปเลือกเกม
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SoundEngine = {
+      ctx: null,
+      muted: false,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+
+      toggle() {
+        this.muted = !this.muted;
+        this.updateIcons();
+        if (!this.muted) this.playClick();
+        Player.persist();
+      },
+
+      updateIcons() {
+        const on = `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>`;
+        const off = `<svg class="w-4 h-4 text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/><path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>`;
+        const el = document.getElementById('btn-sound');
+        if (!el) return;
+        el.innerHTML = this.muted ? off : on;
+        el.setAttribute('aria-label', this.muted ? 'เปิดเสียง' : 'ปิดเสียง');
+      },
+
+      tone(freq, dur, type = 'sine', vol = 0.13, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      },
+
+      playClick() { this.tone(540, 0.06, 'triangle', 0.07); },
+      playPop() { this.tone(680, 0.09, 'sine', 0.14); this.tone(1020, 0.08, 'triangle', 0.09, 0.03); },
+      playChime() { this.tone(784, 0.11, 'sine', 0.11, 0); this.tone(1046.5, 0.18, 'sine', 0.12, 0.08); },
+      playWaveUp() { [587.33, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.14, 'triangle', 0.11, i * 0.06)); },
+      playTrafficBeep() {
+        this.tone(440, 0.11, 'sawtooth', 0.08, 0);
+        this.tone(554.37, 0.14, 'sawtooth', 0.08, 0.09);
+      },
+      playCrash() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        // Low impact thud + horn
+        this.tone(110, 0.32, 'sawtooth', 0.22, 0);
+        this.tone(68, 0.38, 'triangle', 0.25, 0.02);
+        this.tone(390, 0.18, 'sawtooth', 0.1, 0);
+        // White noise glass/metal crunch burst
+        const len = Math.floor(this.ctx.sampleRate * 0.32);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28));
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const g = this.ctx.createGain();
+        g.gain.value = 0.22;
+        src.connect(g); g.connect(this.ctx.destination);
+        src.start();
+      },
+      playCorrect(combo = 1) {
+        const notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66];
+        const f = notes[Math.min(Math.max(0, combo - 1), notes.length - 1)];
+        this.tone(f, 0.13, 'sine', 0.14, 0);
+        this.tone(f * 1.25, 0.15, 'triangle', 0.09, 0.05);
+      },
+      playWrong() {
+        this.tone(175, 0.15, 'sawtooth', 0.11, 0);
+        this.tone(135, 0.2, 'sawtooth', 0.11, 0.08);
+      },
+      playWin() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.22, 'triangle', 0.13, i * 0.08));
+      }
+    };
+
+    /* =====================================================================
+       2. PLAYER: เหรียญ เลเวล ของที่ปลดล็อก และคะแนนสูงสุด (เก็บในเครื่องเท่านั้น)
+       ผู้เล่นคนเดียวต่อเครื่อง ไม่มีการเข้าสู่ระบบ ฝั่งแอปเป็นคนเก็บข้อมูลให้ผ่าน
+       ช่อง ColorSenseGame (ดู lib/features/game) เปิดในเบราว์เซอร์จะใช้ localStorage แทน
+       ===================================================================== */
+    const Player = {
+      STORAGE_KEY: 'colorsense_game_player',
+      GAMES: ['market', 'transit', 'traffic'],
+      FREE: ['theme_default', 'theme_dark', 'theme_midnight', 'theme_forest', 'theme_sunset', 'theme_cyber', 'avatar_dot', 'title_none', 'hat_none', 'acc_none'],
+      data: null,
+
+      send(message) {
+        if (!window.ColorSenseGame) return false;
+        window.ColorSenseGame.postMessage(JSON.stringify(message));
+        return true;
+      },
+
+      /** ข้อมูลที่บันทึกไว้อาจเก่าหรือเสีย: หยิบเฉพาะค่าที่ใช้ได้ ที่เหลือเริ่มใหม่ */
+      load(json) {
+        let saved = null;
+        try { saved = JSON.parse(json); } catch (e) {}
+        const obj = (v) => (v && typeof v === 'object' ? v : {});
+        const int = (v, min) => (Number.isFinite(v) && v >= min ? Math.floor(v) : min);
+        const s = obj(saved), rw = obj(s.rewards), eq = obj(rw.equipped), best = obj(s.best);
+        const ids = RewardShop.items.map(i => i.id);
+        const unlocked = [...new Set([...this.FREE, ...(Array.isArray(rw.unlocked) ? rw.unlocked : [])])].filter(id => ids.includes(id));
+        const wear = (type, fallback) =>
+          RewardShop.items.some(i => i.type === type && i.key === eq[type] && unlocked.includes(i.id)) ? eq[type] : fallback;
+        this.data = {
+          version: 1,
+          muted: s.muted === true,
+          plays: int(s.plays, 0),
+          best: Object.fromEntries(this.GAMES.map(g => {
+            const b = obj(best[g]);
+            return [g, { score: int(b.score, 0), acc: Math.min(100, int(b.acc, 0)), played: b.played === true }];
+          })),
+          rewards: {
+            points: int(rw.points, 0),
+            level: int(rw.level, 1),
+            unlocked,
+            equipped: {
+              theme: wear('theme', 'default'), avatar: wear('avatar', 'dot'), title: wear('title', 'none'),
+              octo_hat: wear('octo_hat', 'none'), octo_acc: wear('octo_acc', 'none')
+            }
+          }
+        };
+        SoundEngine.muted = this.data.muted;
+      },
+
+      persist() {
+        if (!this.data) return;
+        this.data.muted = SoundEngine.muted;
+        if (this.send({ type: 'save', player: this.data })) return;
+        try { localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.data)); } catch (e) {}
+      },
+
+      recordRun({ gameId, score, accuracy }) {
+        const slot = this.data.best[gameId];
+        if (!slot.played || score > slot.score) {
+          slot.score = score;
+          slot.acc = accuracy;
+        }
+        slot.played = true;
+        this.data.plays += 1;
+        this.data.rewards.points += score;
+        this.persist();
+        RewardShop.applyEquipped();
+      }
+    };
+
+    /* =====================================================================
+       3. ร้านค้า ธีม และเลเวล
+       ===================================================================== */
+    const RewardShop = {
+      items: [
+        // Themes (Free Light & Dark Mode — no points required!)
+        { id: 'theme_default', type: 'theme', key: 'default', name: '☀️ ธีมสว่าง (Minimal Light)', desc: 'โทนสว่างมินิมอลนุ่มตา ตัดกับการ์ดสีถ่านและปุ่มส้มคอรัล (เลือกใช้ฟรี)', cost: 0, preview: 'linear-gradient(135deg,#EEF0F4,#FFFFFF)' },
+        { id: 'theme_dark', type: 'theme', key: 'dark', name: '🌙 ธีมมืด (Minimal Dark)', desc: 'โทนมืดมินิมอลลดแสงจ้า สบายตาสำหรับเล่นตอนกลางคืน (เลือกใช้ฟรี)', cost: 0, preview: 'linear-gradient(135deg,#161921,#2A303E)' },
+        { id: 'theme_midnight', type: 'theme', key: 'midnight', name: '🌌 Midnight Ocean (มืด)', desc: 'ธีมมืดโทนน้ำเงินเข้มยามค่ำคืน นุ่มลึกและผ่อนคลาย (เลือกใช้ฟรี)', cost: 0, preview: 'linear-gradient(135deg,#0D1526,#1E3A5F)' },
+        { id: 'theme_forest', type: 'theme', key: 'forest', name: '🌿 Matcha Night (มืด)', desc: 'ธีมมืดโทนเขียวมัทฉะเข้ม สบายตาแบบธรรมชาติ (เลือกใช้ฟรี)', cost: 0, preview: 'linear-gradient(135deg,#101A16,#1F3D31)' },
+        { id: 'theme_sunset', type: 'theme', key: 'sunset', name: '☕ Warm Espresso (มืด)', desc: 'ธีมมืดโทนน้ำตาลคาเฟ่อบอุ่น ลดแสงสีฟ้าสบายตา (เลือกใช้ฟรี)', cost: 0, preview: 'linear-gradient(135deg,#1B1513,#422922)' },
+        { id: 'theme_cyber', type: 'theme', key: 'cyber', name: '🔮 Aurora Violet (มืด)', desc: 'ธีมมืดโทนม่วงออโรราเข้ม เพิ่มสีสันโดยไม่แสบตา (เลือกใช้ฟรี)', cost: 0, preview: 'linear-gradient(135deg,#151221,#3B2667)' },
+
+        // Avatars & Profile Frames
+        { id: 'avatar_dot', type: 'avatar', key: 'dot', name: 'จุดเขียวมาตรฐาน', desc: 'ป้ายโปรไฟล์เรียบง่ายสไตล์มินิมอล', cost: 0, icon: '●', frameClass: 'border-white/10' },
+        { id: 'avatar_star', type: 'avatar', key: 'star', name: '⭐ ดาวนักสังเกต', desc: 'ไอคอนดาวพร้อมกรอบโปรไฟล์ขอบสีทอง', cost: 400, icon: '⭐', frameClass: 'border-amber-400/60 bg-amber-500/10' },
+        { id: 'avatar_cat', type: 'avatar', key: 'cat', name: '🐱 แมวตาไว', desc: 'ไอคอนน้องแมวสุดน่ารักพร้อมขอบสีชมพู', cost: 500, icon: '🐱', frameClass: 'border-pink-400/60 bg-pink-500/10' },
+        { id: 'avatar_eye', type: 'avatar', key: 'eye', name: '👁️ เนตรอินทรี', desc: 'ไอคอนสายตาเฉียบคมพร้อมขอบสีฟ้าไซเบอร์', cost: 800, icon: '👁️', frameClass: 'border-cyan-400/60 bg-cyan-500/10' },
+        { id: 'avatar_crown', type: 'avatar', key: 'crown', name: '👑 มงกุฎปรมาจารย์', desc: 'ไอคอนมงกุฎระดับท็อปพร้อมขอบทองเรืองแสง', cost: 1000, icon: '👑', frameClass: 'border-yellow-300/80 bg-amber-500/15 shadow-sm shadow-amber-400/20' },
+
+        // Title Badges
+        { id: 'title_none', type: 'title', key: 'none', name: 'ไม่แสดงฉายา', desc: 'แสดงเฉพาะเลเวล', cost: 0, badge: '' },
+        { id: 'title_rookie', type: 'title', key: 'rookie', name: 'นักแยกสีฝึกหัด', desc: 'ฉายาเริ่มต้นสำหรับผู้พิชิตมินิเกม', cost: 300, badge: 'นักแยกสีฝึกหัด' },
+        { id: 'title_hunter', type: 'title', key: 'hunter', name: 'นักล่าเฉดสี', desc: 'ฉายาสำหรับสายตาไวที่จับเฉดสีได้แม่นยำ', cost: 700, badge: 'นักล่าเฉดสี' },
+        { id: 'title_master', type: 'title', key: 'master', name: 'เซียนสายตาเหยี่ยว', desc: 'ฉายาขั้นสูงสำหรับผู้ทำคะแนนระดับโปร', cost: 1400, badge: 'เซียนสายตาเหยี่ยว' },
+        { id: 'title_legend', type: 'title', key: 'legend', name: 'ตำนาน CHROMA', desc: 'ฉายาสูงสุดในโหมดเกม', cost: 2000, badge: 'ตำนาน CHROMA' },
+
+        // Octopus Mascot Hats
+        { id: 'hat_none', type: 'octo_hat', key: 'none', name: 'ไม่ใส่หมวก', desc: 'โชว์หัวน้องหมึกกลมๆ สุดน่ารักแบบดั้งเดิม', cost: 0, icon: '🐙' },
+        { id: 'hat_cap', type: 'octo_hat', key: 'cap', name: '🧢 หมวกแก๊ปสปอร์ต', desc: 'หมวกแก๊ปสีฟ้า-เหลืองเอียงเท่ๆ สไตล์สตรีท', cost: 350, icon: '🧢' },
+        { id: 'hat_ribbon', type: 'octo_hat', key: 'ribbon', name: '🎀 โบว์ชมพูคิ้วท์', desc: 'โบว์ริบบิ้นสีชมพูหวานประดับมุกสุดน่ารัก', cost: 400, icon: '🎀' },
+        { id: 'hat_crown', type: 'octo_hat', key: 'crown', name: '👑 มงกุฎทองคำ', desc: 'มงกุฎสีทองประดับอัญมณีสำหรับราชาแห่งสี', cost: 500, icon: '👑' },
+        { id: 'hat_wizard', type: 'octo_hat', key: 'wizard', name: '🧙‍♂️ หมวกพ่อมดดาว', desc: 'หมวกพ่อมดสีม่วงเข้มประดับดาวทองสุดขลัง', cost: 750, icon: '🧙‍♂️' },
+        { id: 'hat_halo', type: 'octo_hat', key: 'halo', name: '😇 วงแหวนนางฟ้า', desc: 'วงแหวนแสงสีทองลอยอยู่เหนือน้องหมึก', cost: 900, icon: '😇' },
+
+        // Octopus Mascot Accessories
+        { id: 'acc_none', type: 'octo_acc', key: 'none', name: 'ไม่ใส่เครื่องประดับ', desc: 'ถอดแว่นและของประดับออกทั้งหมด', cost: 0, icon: '✨' },
+        { id: 'acc_glasses', type: 'octo_acc', key: 'glasses', name: '👓 แว่นตานักปราชญ์', desc: 'แว่นตากรอบกลมสีทอง เพิ่มลุคฉลาดน่ารัก', cost: 350, icon: '👓' },
+        { id: 'acc_bowtie', type: 'octo_acc', key: 'bowtie', name: '🎀 หูกระต่ายสูทหล่อ', desc: 'หูกระต่ายสีแดงทับทิมสุดเนี๊ยบใต้รอยยิ้ม', cost: 400, icon: '🤵' },
+        { id: 'acc_shades', type: 'octo_acc', key: 'shades', name: '🕶️ แว่นกันแดดสุดเท่', desc: 'แว่นกันแดดสีดำมันเงาสไตล์ซูเปอร์สตาร์', cost: 450, icon: '🕶️' },
+        { id: 'acc_headphones', type: 'octo_acc', key: 'headphones', name: '🎧 หูฟังเกมเมอร์', desc: 'หูฟังครอบหูแสงไซแอนสำหรับสายเกมตัวจริง', cost: 700, icon: '🎧' }
+      ],
+
+      getLevelCost(lv) {
+        return lv * 400;
+      },
+
+      getRankName(lv) {
+        if (lv >= 12) return 'ตำนานโครม่า (Chroma Legend)';
+        if (lv >= 8) return 'มาสเตอร์สายตา (Vision Master)';
+        if (lv >= 5) return 'ผู้เชี่ยวชาญ (Specialist)';
+        if (lv >= 3) return 'นักสำรวจสี (Explorer)';
+        return 'ผู้เริ่มต้น (Beginner)';
+      },
+
+      levelUp() {
+        const rw = Player.data.rewards;
+        const cost = this.getLevelCost(rw.level);
+        if (rw.points < cost) {
+          SoundEngine.playWrong();
+          this.showStatus(`เหรียญยังไม่พออัปเลเวล! ต้องใช้ ${cost.toLocaleString()} เหรียญ (ขาดอีก ${(cost - rw.points).toLocaleString()} เหรียญ)`, 'amber');
+          return;
+        }
+        rw.points -= cost;
+        rw.level += 1;
+        Player.persist();
+        SoundEngine.playWin();
+        this.showStatus(`🎉 อัปเลเวลสำเร็จ! ตอนนี้คุณอยู่ที่ Lv.${rw.level} — ${this.getRankName(rw.level)}`, 'emerald');
+        OctoMascot.showBubble(`🎉 เย้! ยินดีด้วยครับ อัปเป็น Lv.${rw.level} แล้ว 8 หนวดขอฉลองให้เลย! 🐙✨`, 5000);
+        this.applyEquipped();
+        this.render();
+      },
+
+      applyEquipped() {
+        const rw = Player.data.rewards;
+
+        // Points counter in Header & Shop
+        const hp = document.getElementById('header-points');
+        const sp = document.getElementById('shop-points-balance');
+        if (hp) hp.textContent = rw.points.toLocaleString();
+        if (sp) sp.textContent = rw.points.toLocaleString();
+
+        // Account Level Badge in Header
+        const lvEl = document.getElementById('user-level-badge');
+        if (lvEl) lvEl.textContent = `Lv.${rw.level}`;
+
+        // Apply Light / Dark Mode & Theme Class
+        document.body.classList.remove('dark-mode', 'theme-midnight', 'theme-forest', 'theme-sunset', 'theme-cyber');
+        const activeTheme = rw.equipped.theme || 'default';
+        const isDark = activeTheme !== 'default';
+        if (isDark) {
+          document.body.classList.add('dark-mode');
+          if (activeTheme !== 'dark') {
+            document.body.classList.add(`theme-${activeTheme}`);
+          }
+        }
+
+        // Apply Avatar & Frame
+        const avItem = this.items.find(i => i.type === 'avatar' && i.key === rw.equipped.avatar) || this.items.find(i => i.id === 'avatar_dot');
+        const pill = document.getElementById('user-pill-wrap');
+        const avEl = document.getElementById('user-avatar-badge');
+        if (pill && avItem) {
+          pill.className = `flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface/90 border text-xs transition-all ${avItem.frameClass}`;
+        }
+        if (avEl && avItem) {
+          if (avItem.key === 'dot') {
+            avEl.className = 'w-2 h-2 rounded-full bg-emerald-400 inline-flex items-center justify-center';
+            avEl.textContent = '';
+          } else {
+            avEl.className = 'text-sm leading-none inline-flex items-center justify-center';
+            avEl.textContent = avItem.icon;
+          }
+        }
+
+        // Apply Title Badge
+        const tiItem = this.items.find(i => i.type === 'title' && i.key === rw.equipped.title);
+        const tiEl = document.getElementById('user-title-badge');
+        if (tiEl) {
+          if (tiItem && tiItem.badge) {
+            tiEl.textContent = tiItem.badge;
+            tiEl.classList.remove('hidden');
+          } else {
+            tiEl.classList.add('hidden');
+          }
+        }
+
+        // Apply Octopus Dress-Up Outfit
+        {
+          OctoMascot.applyOutfit(rw.equipped.octo_hat || 'none', rw.equipped.octo_acc || 'none');
+        }
+      },
+
+      showStatus(msg, tone = 'emerald') {
+        const box = document.getElementById('shop-status');
+        if (!box) return;
+        box.className = `text-xs rounded-2xl px-4 py-3 border animate-pop ${
+          tone === 'amber'
+            ? 'bg-amber-500/15 border-amber-400/30 text-amber-200'
+            : 'bg-emerald-500/15 border-emerald-400/30 text-emerald-200'
+        }`;
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      },
+
+      redeemOrEquip(itemId) {
+        const rw = Player.data.rewards;
+        const item = this.items.find(i => i.id === itemId);
+        if (!item) return;
+
+        const isUnlocked = rw.unlocked.includes(item.id);
+        if (!isUnlocked) {
+          if (rw.points < item.cost) {
+            SoundEngine.playWrong();
+            this.showStatus(`เหรียญยังไม่พอ! ต้องใช้ ${item.cost.toLocaleString()} เหรียญ (ขาดอีก ${(item.cost - rw.points).toLocaleString()} เหรียญ) — เล่นมินิเกมเพิ่มเพื่อสะสมเหรียญได้เลย`, 'amber');
+            return;
+          }
+          rw.points -= item.cost;
+          rw.unlocked.push(item.id);
+          rw.equipped[item.type] = item.key;
+          Player.persist();
+          SoundEngine.playWin();
+          this.showStatus(`🎉 แลก "${item.name}" สำเร็จและเปิดใช้งานให้ทันทีแล้ว!`, 'emerald');
+          if (item.type === 'octo_hat' || item.type === 'octo_acc') {
+            OctoMascot.showBubble(`ว้าว! น้องหมึกได้ "${item.name}" ใหม่แล้ว น่ารักขึ้นเลยใช่ไหมครับ 🐙💖`, 4800);
+          }
+        } else {
+          rw.equipped[item.type] = item.key;
+          Player.persist();
+          SoundEngine.playClick();
+          this.showStatus(`✓ เปลี่ยนไปใช้งาน "${item.name}" เรียบร้อยแล้ว`, 'emerald');
+          if (item.type === 'octo_hat' || item.type === 'octo_acc') {
+            OctoMascot.hop();
+          }
+        }
+        this.applyEquipped();
+        this.render();
+      },
+
+      render() {
+        const rw = Player.data.rewards;
+        this.applyEquipped();
+
+        // Update ID Level-Up Card
+        const nextCost = this.getLevelCost(rw.level);
+        const pct = Math.min(100, Math.round((rw.points / nextCost) * 100));
+        const lvPill = document.getElementById('shop-level-pill');
+        const rankLbl = document.getElementById('shop-rank-label');
+        const nextLv = document.getElementById('shop-next-lv');
+        const progTxt = document.getElementById('shop-lv-progress-text');
+        const lvBar = document.getElementById('shop-lv-bar');
+        const lvBtn = document.getElementById('btn-level-up');
+        if (lvPill) lvPill.textContent = `Lv.${rw.level}`;
+        if (rankLbl) rankLbl.textContent = this.getRankName(rw.level);
+        if (nextLv) nextLv.textContent = rw.level + 1;
+        if (progTxt) progTxt.textContent = `${rw.points.toLocaleString()} / ${nextCost.toLocaleString()}`;
+        if (lvBar) lvBar.style.width = `${pct}%`;
+        if (lvBtn) {
+          if (rw.points >= nextCost) {
+            lvBtn.className = 'px-5 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-400 hover:to-purple-400 text-white font-bold text-xs sm:text-sm shadow-lg shadow-indigo-500/20 active:scale-95 transition-all shrink-0';
+            lvBtn.textContent = `⬆️ อัปเลเวลเป็น Lv.${rw.level + 1} (🪙 ${nextCost.toLocaleString()})`;
+          } else {
+            lvBtn.className = 'px-5 py-3.5 rounded-2xl bg-studio border border-white/10 text-zinc-400 font-semibold text-xs sm:text-sm transition-all shrink-0';
+            lvBtn.textContent = `⬆️ Lv.${rw.level + 1} • ขาดอีก ${(nextCost - rw.points).toLocaleString()} เหรียญ`;
+          }
+        }
+
+        const renderSection = (type, gridId) => {
+          const grid = document.getElementById(gridId);
+          if (!grid) return;
+          grid.innerHTML = '';
+          this.items.filter(i => i.type === type).forEach(item => {
+            const unlocked = rw.unlocked.includes(item.id);
+            const equipped = rw.equipped[item.type] === item.key;
+            const canAfford = rw.points >= item.cost;
+
+            let visual = '';
+            if (type === 'theme') {
+              visual = `<div class="w-11 h-11 rounded-xl border border-white/20 shadow-inner shrink-0" style="background:${item.preview}"></div>`;
+            } else if (type === 'avatar') {
+              visual = `<div class="w-11 h-11 rounded-xl bg-studio border flex items-center justify-center text-xl shrink-0 ${item.frameClass}">${item.icon}</div>`;
+            } else if (type === 'octo_hat' || type === 'octo_acc') {
+              visual = `<div class="w-11 h-11 rounded-xl bg-studio border border-pink-400/25 flex items-center justify-center text-xl shrink-0">${item.icon}</div>`;
+            } else {
+              visual = `<div class="px-2.5 py-1.5 rounded-xl bg-studio border border-amber-400/30 text-xs font-bold text-amber-300 shrink-0">${item.badge || 'ไม่มี'}</div>`;
+            }
+
+            const btnHtml = equipped
+              ? `<button disabled class="w-full py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold cursor-default">✓ กำลังสวมใส่</button>`
+              : unlocked
+              ? `<button onclick="RewardShop.redeemOrEquip('${item.id}')" class="w-full py-2 rounded-xl bg-surfaceLight hover:bg-zinc-700 border border-white/15 text-white text-xs font-semibold transition-colors">เลือกใช้งาน</button>`
+              : canAfford
+              ? `<button onclick="RewardShop.redeemOrEquip('${item.id}')" class="w-full py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-studio text-xs font-bold transition-all active:scale-95">🪙 ซื้อ (${item.cost.toLocaleString()} เหรียญ)</button>`
+              : `<button onclick="RewardShop.redeemOrEquip('${item.id}')" class="w-full py-2 rounded-xl bg-studio border border-white/10 text-zinc-500 text-xs font-medium">🪙 ${item.cost.toLocaleString()} (ขาด ${(item.cost - rw.points).toLocaleString()})</button>`;
+
+            const card = document.createElement('div');
+            card.className = `stat-tile rounded-2xl p-4 flex flex-col justify-between gap-3.5 transition-all ${equipped ? 'border-emerald-400/45 bg-emerald-500/[0.04]' : ''}`;
+            card.innerHTML = `
+              <div class="flex items-start gap-3">
+                ${visual}
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-white leading-snug">${item.name}</div>
+                  <p class="font-body text-xs text-zinc-400 mt-0.5 leading-relaxed">${item.desc}</p>
+                </div>
+              </div>
+              ${btnHtml}
+            `;
+            grid.appendChild(card);
+          });
+        };
+
+        renderSection('octo_hat', 'shop-octo-hats-grid');
+        renderSection('octo_acc', 'shop-octo-accs-grid');
+        renderSection('theme', 'shop-themes-grid');
+        renderSection('avatar', 'shop-avatars-grid');
+        renderSection('title', 'shop-titles-grid');
+      }
+    };
+
+    /* =====================================================================
+       4. หน้าเลือกเกมและการสลับหน้า
+       ===================================================================== */
+    const App = {
+      currentMode: 'home',
+      hubTab: 'play',
+      paused: false,
+
+      gamesCatalog: [
+        {
+          id: 'market', num: '01', emoji: '🍌',
+          title: 'คัดผลไม้สุกสดจากสวน', sub: 'Fresh Market • 8 ชนิดผลไม้', tag: '8 รอบ • 3 ระดับ',
+          badgeClass: 'text-lime-300 bg-lime-500/15 border-lime-500/30',
+          accentLine: 'rgba(163, 230, 53, 0.85)',
+          desc: 'คัดเลือกผลไม้ที่สุกกำลังดีจากแผงตลาด 8 ชนิด หลบลูกดิบกับลูกช้ำให้ทัน'
+        },
+        {
+          id: 'transit', num: '02', emoji: '🚌',
+          title: 'ขึ้นรถโดยสาร & เรือด่วนให้ถูกสาย', sub: 'Transit Line • 5 ยานพาหนะ', tag: '10 จุดจอด • 3 ระดับ',
+          badgeClass: 'text-cyan-300 bg-cyan-500/15 border-cyan-500/30',
+          accentLine: 'rgba(34, 211, 238, 0.85)',
+          desc: 'สังเกตสีตัวถัง แถบสี หรือธงเรือ แล้วกดขึ้นให้ถูกสาย'
+        },
+        {
+          id: 'traffic', num: '03', emoji: '🚦',
+          title: 'ฝ่าไฟจราจร & ไฟเบรกยามเย็น', sub: 'Twilight Traffic • สัญญาณไฟถนน', tag: '10 สถานการณ์ • 3 ระดับ',
+          badgeClass: 'text-rose-300 bg-rose-500/15 border-rose-500/30',
+          accentLine: 'rgba(251, 113, 133, 0.85)',
+          desc: 'ดูไฟจราจรกับไฟเบรกรถคันหน้า แล้วเลือกว่าจะขับต่อ ชะลอ หรือเบรก'
+        }
+      ],
+
+      init() {
+        // ในแอป: รอให้ฝั่งแอปส่งข้อมูลที่บันทึกไว้มาทาง startGame
+        if (Player.send({ type: 'ready' })) return;
+        let saved = null;
+        try { saved = localStorage.getItem(Player.STORAGE_KEY); } catch (e) {}
+        this.start(saved);
+      },
+
+      start(json) {
+        Player.load(json);
+        SoundEngine.updateIcons();
+        RewardShop.applyEquipped();
+        this.goHome();
+        document.getElementById('app-shell').classList.remove('hidden');
+        OctoMascot.showBubble('มาเล่นกัน! ได้เหรียญแล้วแวะไปแต่งตัวให้น้องหมึกในร้านด้วยนะ 🐙✨', 5500);
+      },
+
+      setPaused(paused) {
+        this.paused = paused;
+        const ctx = SoundEngine.ctx;
+        if (ctx) (paused ? ctx.suspend() : ctx.resume()).catch(() => {});
+      },
+
+      setHubTab(tab) {
+        this.hubTab = tab;
+        SoundEngine.playClick();
+        document.querySelectorAll('.hub-tab-btn').forEach(btn => {
+          const active = btn.dataset.tab === tab;
+          btn.classList.toggle('bg-amber-500', active);
+          btn.classList.toggle('text-studio', active);
+          btn.classList.toggle('shadow-sm', active);
+          btn.classList.toggle('text-zinc-300', !active);
+          btn.setAttribute('aria-pressed', active);
+        });
+        document.getElementById('hub-tab-play').classList.toggle('hidden', tab !== 'play');
+        document.getElementById('hub-tab-shop').classList.toggle('hidden', tab !== 'shop');
+        window.scrollTo(0, 0);
+        if (tab === 'shop') RewardShop.render();
+        else this.renderHub();
+      },
+
+      renderHub() {
+        const { best, plays } = Player.data;
+        document.getElementById('hub-best-total').textContent =
+          Player.GAMES.reduce((s, k) => s + best[k].score, 0).toLocaleString();
+        document.getElementById('hub-plays').textContent = plays.toLocaleString();
+
+        const grid = document.getElementById('hub-cards');
+        grid.innerHTML = '';
+        this.gamesCatalog.forEach(g => {
+          const b = best[g.id];
+          const card = document.createElement('button');
+          card.onclick = () => this.startMode(g.id);
+          card.className = 'game-card rounded-3xl p-5 text-left flex flex-col justify-between group focus:outline-none';
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-3">
+                  <span class="neon-ring-icon w-12 h-12 shrink-0"><span class="text-xl">${g.emoji}</span></span>
+                  <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-full border ${g.badgeClass}">#${g.num}</span>
+                </div>
+                <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-studio/80 text-zinc-300 border border-white/10">${g.tag}</span>
+              </div>
+              <h3 class="text-lg font-bold text-white leading-snug">${g.title}</h3>
+              <p class="text-xs font-mono text-zinc-500 mt-0.5 mb-2">${g.sub}</p>
+              <p class="text-sm text-zinc-300/90 leading-relaxed">${g.desc}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-sm">
+              <span class="text-zinc-400">${b.played ? `สถิติ <strong class="text-white">${b.score.toLocaleString()}</strong> (แม่น ${b.acc}%)` : 'ยังไม่เคยเล่น'}</span>
+              <span class="text-amber-300 font-semibold">เริ่มเล่น →</span>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      },
+
+      hideAllViews() {
+        MarketGame.stop();
+        TransitGame.stop();
+        TrafficGame.stop();
+        ['home', 'market', 'transit', 'traffic'].forEach(v => document.getElementById(`view-${v}`).classList.add('hidden'));
+        window.scrollTo(0, 0);
+      },
+
+      setInGame(inGame) {
+        document.getElementById('btn-global-hub').classList.toggle('hidden', !inGame);
+        document.getElementById('user-pill-wrap').classList.toggle('hidden', inGame);
+        // ระหว่างเล่นซ่อนน้องหมึก ไม่ให้บังปุ่มในเกม
+        document.getElementById('mascot-layer').classList.toggle('hidden', inGame);
+      },
+
+      goHome() {
+        this.closeModal();
+        this.hideAllViews();
+        this.currentMode = 'home';
+        this.setInGame(false);
+        this.renderHub();
+        document.getElementById('view-home').classList.remove('hidden');
+      },
+
+      startMode(mode) {
+        SoundEngine.playClick();
+        this.closeModal();
+        this.hideAllViews();
+        this.currentMode = mode;
+        this.setInGame(true);
+        document.getElementById(`view-${mode}`).classList.remove('hidden');
+        ({ market: MarketGame, transit: TransitGame, traffic: TrafficGame })[mode].start();
+      },
+
+      showModal({ icon, subtitle, title, desc, bodyHtml, insight, onRetry }) {
+        document.getElementById('res-icon').textContent = icon;
+        document.getElementById('res-subtitle').textContent = subtitle;
+        document.getElementById('res-title').textContent = title;
+        document.getElementById('res-desc').textContent = desc;
+        document.getElementById('res-body').innerHTML = bodyHtml || '';
+        document.getElementById('res-insight').textContent = insight;
+        document.getElementById('res-btn-retry').onclick = () => {
+          SoundEngine.playClick();
+          this.closeModal();
+          onRetry();
+        };
+        document.getElementById('results-modal').classList.remove('hidden');
+      },
+
+      closeModal() {
+        document.getElementById('results-modal').classList.add('hidden');
+      }
+    };
+
+    /* =====================================================================
+       GAME 1: FRESH MARKET
+       ===================================================================== */
+    const MarketGame = {
+      canvas: null, ctx: null, W: 520, H: 390, rafId: null, running: false,
+      difficulty: 'normal',
+      round: 1, maxRounds: 8, score: 0, combo: 0, maxCombo: 0,
+      hearts: 3, correctHits: 0, totalTaps: 0,
+      timeLeft: 20.0, maxTime: 20.0, lastTick: 0, items: [], popups: [], particles: [], rings: [], shakeAmt: 0, needed: 4, picked: 0,
+
+      diffConfig: {
+        normal: { time: 20.0, colsBase: 3, colsLate: 4, rows: 3, shadeTight: false, mult: 1.0, label: 'ปกติ' },
+        hard:   { time: 16.0, colsBase: 4, colsLate: 4, rows: 3, shadeTight: true,  mult: 1.3, label: 'ท้าทาย' },
+        pro:    { time: 14.0, colsBase: 4, colsLate: 4, rows: 4, shadeTight: true,  mult: 1.6, label: 'มือโปร' }
+      },
+
+      fruitTypes: [
+        { name: 'กล้วยหอมทองสุกพอดี', shape: 'banana', ripe: '#FACC15', unripe: '#A3E635', bruised: '#A16207', unripeTight: '#D9E021', bruisedTight: '#CA8A04' },
+        { name: 'มะม่วงน้ำดอกไม้สุก', shape: 'mango', ripe: '#FBBF24', unripe: '#65A30D', bruised: '#92400E', unripeTight: '#A3C818', bruisedTight: '#B45309' },
+        { name: 'อะโวคาโดพร้อมทาน', shape: 'avocado', ripe: '#3F6212', unripe: '#84CC16', bruised: '#27272A', unripeTight: '#5E8C14', bruisedTight: '#293518' },
+        { name: 'มะเขือเทศแดงสด', shape: 'tomato', ripe: '#EF4444', unripe: '#84CC16', bruised: '#7F1D1D', unripeTight: '#C87828', bruisedTight: '#991B1B' },
+        { name: 'ส้มสายน้ำผึ้งหวานฉ่ำ', shape: 'orange', ripe: '#F97316', unripe: '#65A30D', bruised: '#9A3412', unripeTight: '#C49A18', bruisedTight: '#B44012' },
+        { name: 'แอปเปิลแดงกรอบ', shape: 'apple', ripe: '#DC2626', unripe: '#65A30D', bruised: '#78350F', unripeTight: '#B85C24', bruisedTight: '#8C2318' },
+        { name: 'สตรอว์เบอร์รีแดงฉ่ำ', shape: 'strawberry', ripe: '#E11D48', unripe: '#A3E635', bruised: '#6B1228', unripeTight: '#E07A5F', bruisedTight: '#881337' },
+        { name: 'มะละกอสุกหวาน', shape: 'papaya', ripe: '#FB923C', unripe: '#4D7C0F', bruised: '#7C2D12', unripeTight: '#B59E28', bruisedTight: '#B45309' }
+      ],
+
+      setDifficulty(diff) {
+        this.difficulty = diff;
+        SoundEngine.playClick();
+        document.querySelectorAll('.mkt-diff-btn').forEach(btn => {
+          const active = btn.dataset.diff === diff;
+          btn.classList.toggle('bg-lime-400', active);
+          btn.classList.toggle('text-studio', active);
+          btn.classList.toggle('text-zinc-400', !active);
+        });
+        this.start();
+      },
+
+      start() {
+        this.stop();
+        this.canvas = document.getElementById('mkt-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        // วาดละเอียด 2 เท่า ภาพจึงคมบนจอมือถือ (พิกัดในเกมยังเป็น W x H)
+        this.canvas.width = this.W * 2; this.canvas.height = this.H * 2;
+        this.ctx.scale(2, 2);
+        this.round = 1; this.score = 0; this.combo = 0; this.maxCombo = 0;
+        this.hearts = 3; this.correctHits = 0; this.totalTaps = 0;
+        this.popups = []; this.particles = []; this.rings = []; this.shakeAmt = 0; this.running = true;
+
+        this.canvas.onpointerdown = (e) => {
+          if (!this.running) return;
+          const rect = this.canvas.getBoundingClientRect();
+          const x = (e.clientX - rect.left) * (this.W / rect.width);
+          const y = (e.clientY - rect.top) * (this.H / rect.height);
+          this.handleTap(x, y);
+        };
+
+        this.setupRound();
+        this.lastTick = performance.now();
+        this.loop();
+      },
+
+      stop() {
+        this.running = false;
+        clearTimeout(this.pending);
+        if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+        if (this.canvas) this.canvas.onpointerdown = null;
+      },
+
+      updateHearts() {
+        document.getElementById('mkt-hearts').textContent = '❤️'.repeat(this.hearts) + '🖤'.repeat(Math.max(0, 3 - this.hearts));
+      },
+
+      setupRound() {
+        clearTimeout(this.pending);
+        const cfg = this.diffConfig[this.difficulty];
+        const fType = this.fruitTypes[(this.round - 1) % this.fruitTypes.length];
+        const cols = this.round <= 3 ? cfg.colsBase : cfg.colsLate;
+        const rows = cfg.rows;
+        const total = cols * rows;
+        this.needed = Math.min(Math.floor(total * 0.45), this.round <= 3 ? 4 : 5);
+        this.picked = 0;
+        this.maxTime = cfg.time;
+        this.timeLeft = cfg.time;
+
+        document.getElementById('mkt-round-label').textContent = `รอบที่ ${this.round} / ${this.maxRounds} (${cfg.label})`;
+        document.getElementById('mkt-fruit-title').textContent = fType.name;
+        document.getElementById('mkt-picked').textContent = '0';
+        document.getElementById('mkt-need').textContent = this.needed;
+        document.getElementById('mkt-score').textContent = this.score;
+        document.getElementById('mkt-combo').textContent = `x${this.combo}`;
+        this.updateHearts();
+
+        const states = Array(this.needed).fill('ripe');
+        while (states.length < total) states.push(states.length % 2 === 0 ? 'unripe' : 'bruised');
+        states.sort(() => Math.random() - 0.5);
+
+        const unripeCol = cfg.shadeTight ? fType.unripeTight : fType.unripe;
+        const bruisedCol = cfg.shadeTight ? fType.bruisedTight : fType.bruised;
+
+        this.items = [];
+        const cellW = this.W / cols, cellH = this.H / rows;
+        const radius = rows === 4 ? 27 : 33;
+        for (let i = 0; i < total; i++) {
+          const r = Math.floor(i / cols), c = i % cols;
+          const st = states[i];
+          const color = st === 'ripe' ? fType.ripe : (st === 'unripe' ? unripeCol : bruisedCol);
+          this.items.push({
+            x: c * cellW + cellW / 2, y: r * cellH + cellH / 2, r: radius,
+            state: st, color, shape: fType.shape, collected: false, wrongMark: false
+          });
+        }
+      },
+
+      addPopup(x, y, text, color) { this.popups.push({ x, y, text, color, alpha: 1, vy: 1.1 }); },
+
+      spawnBurst(x, y, color, isWrong = false) {
+        this.rings.push({ x, y, r: 14, maxR: isWrong ? 54 : 60, color: isWrong ? '#FB7185' : color, alpha: 0.9 });
+        const count = isWrong ? 10 : 16;
+        for (let i = 0; i < count; i++) {
+          const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+          const sp = 1.6 + Math.random() * 3.4;
+          this.particles.push({
+            x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.0,
+            r: 2.5 + Math.random() * 3.5,
+            color: isWrong ? '#FB7185' : (i % 3 === 0 ? '#FEF08A' : color),
+            alpha: 1
+          });
+        }
+      },
+
+      handleTap(x, y) {
+        if (this.hearts <= 0 || this.picked >= this.needed) return;
+        const hit = this.items.find(it => !it.collected && Math.hypot(x - it.x, y - it.y) <= it.r + 8);
+        if (!hit) return;
+
+        this.totalTaps++;
+        const cfg = this.diffConfig[this.difficulty];
+        if (hit.state === 'ripe') {
+          hit.collected = true;
+          this.picked++;
+          this.correctHits++;
+          this.combo++;
+          if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+          const pts = Math.round((50 + Math.min(50, this.combo * 8)) * cfg.mult);
+          this.score += pts;
+          SoundEngine.playPop();
+          this.spawnBurst(hit.x, hit.y, hit.color, false);
+          this.addPopup(hit.x, hit.y - 10, `+${pts}${this.combo >= 3 ? ` 🔥x${this.combo}` : ''}`, '#A3E635');
+          document.getElementById('mkt-picked').textContent = this.picked;
+          document.getElementById('mkt-score').textContent = this.score;
+          document.getElementById('mkt-combo').textContent = `x${this.combo}`;
+
+          if (this.picked >= this.needed) {
+            const timeBonus = Math.round(this.timeLeft * 6 * cfg.mult);
+            this.score += timeBonus;
+            document.getElementById('mkt-score').textContent = this.score;
+            SoundEngine.playCorrect(this.round);
+            this.addPopup(this.W / 2, this.H / 2, `ผ่านรอบ! +${timeBonus}`, '#FBBF24');
+            this.pending = setTimeout(() => { if (this.running) this.nextRound(); }, 420);
+          }
+        } else {
+          hit.wrongMark = true;
+          this.combo = 0;
+          this.hearts--;
+          this.shakeAmt = 9;
+          this.timeLeft = Math.max(0, this.timeLeft - 2.5);
+          SoundEngine.playWrong();
+          this.spawnBurst(hit.x, hit.y, '#FB7185', true);
+          this.addPopup(hit.x, hit.y - 10, hit.state === 'unripe' ? 'ยังดิบ! -2.5s' : 'ช้ำแล้ว! -2.5s', '#FB7185');
+          document.getElementById('mkt-combo').textContent = 'x0';
+          this.updateHearts();
+          if (this.hearts <= 0) this.pending = setTimeout(() => { if (this.running) this.finish(true); }, 350);
+        }
+      },
+
+      nextRound() {
+        if (this.round < this.maxRounds) { this.round++; this.setupRound(); }
+        else this.finish(false);
+      },
+
+      loop() {
+        if (!this.running) return;
+        if (App.paused) {
+          this.lastTick = performance.now();
+          this.rafId = requestAnimationFrame(() => this.loop());
+          return;
+        }
+        const now = performance.now();
+        const dt = Math.min(0.1, (now - this.lastTick) / 1000);
+        this.lastTick = now;
+
+        this.timeLeft = Math.max(0, this.timeLeft - dt);
+        document.getElementById('mkt-timer').textContent = this.timeLeft.toFixed(1);
+        if (this.timeLeft <= 0) {
+          this.combo = 0;
+          document.getElementById('mkt-combo').textContent = 'x0';
+          this.nextRound();
+        }
+        this.render();
+        this.rafId = requestAnimationFrame(() => this.loop());
+      },
+
+      shadeColor(hex, pct) {
+        const num = parseInt(hex.replace('#', ''), 16);
+        const r = Math.min(255, Math.max(0, Math.round(((num >> 16) & 255) + 255 * pct)));
+        const g = Math.min(255, Math.max(0, Math.round(((num >> 8) & 255) + 255 * pct)));
+        const b = Math.min(255, Math.max(0, Math.round((num & 255) + 255 * pct)));
+        return `rgb(${r},${g},${b})`;
+      },
+
+      drawFruitModel(ctx, it) {
+        const base = it.color;
+        const hi = this.shadeColor(base, 0.17);
+        const sh = this.shadeColor(base, -0.22);
+        const deep = this.shadeColor(base, -0.34);
+
+        // Soft ambient drop shadow on wooden crate
+        ctx.fillStyle = 'rgba(0,0,0,0.42)';
+        ctx.beginPath();
+        ctx.ellipse(3, 21, 26, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (it.shape === 'banana') {
+          // Realistic curved banana crescent
+          ctx.save();
+          ctx.rotate(-0.18);
+          const grad = ctx.createLinearGradient(-26, -24, 24, 22);
+          grad.addColorStop(0, hi);
+          grad.addColorStop(0.5, base);
+          grad.addColorStop(1, sh);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(18, -24);
+          ctx.bezierCurveTo(28, -4, 18, 22, -16, 26);
+          ctx.bezierCurveTo(-24, 27, -28, 22, -23, 17);
+          ctx.bezierCurveTo(-2, 12, 8, -4, 10, -22);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = deep;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          // Longitudinal peel ridge
+          ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(14, -18);
+          ctx.bezierCurveTo(18, 0, 8, 15, -18, 21);
+          ctx.stroke();
+
+          // Woody stem cap & dark bottom tip
+          ctx.fillStyle = '#4A3728';
+          ctx.beginPath();
+          ctx.roundRect(10, -28, 8, 7, 2);
+          ctx.fill();
+          ctx.fillStyle = '#2B1F16';
+          ctx.beginPath();
+          ctx.arc(-23, 21, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else if (it.shape === 'mango') {
+          // Authentic Thai Nam Dok Mai mango silhouette (curved beak at bottom)
+          const grad = ctx.createRadialGradient(-9, -11, 4, 2, 2, 36);
+          grad.addColorStop(0, hi);
+          grad.addColorStop(0.58, base);
+          grad.addColorStop(1, sh);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(-2, -28);
+          ctx.bezierCurveTo(18, -26, 26, -6, 20, 12);
+          ctx.bezierCurveTo(16, 24, 6, 30, -4, 29);
+          ctx.bezierCurveTo(-14, 28, -11, 21, -17, 13);
+          ctx.bezierCurveTo(-25, 2, -22, -25, -2, -28);
+          ctx.closePath();
+          ctx.fill();
+
+          // Subtle natural skin lenticels
+          ctx.fillStyle = 'rgba(0,0,0,0.09)';
+          [[-6, -4], [6, 4], [10, -8], [-4, 14], [4, 18], [-11, 4]].forEach(([px, py]) => {
+            ctx.beginPath(); ctx.arc(px, py, 1.1, 0, Math.PI * 2); ctx.fill();
+          });
+
+          // Glossy curved highlight
+          ctx.fillStyle = 'rgba(255,255,255,0.22)';
+          ctx.beginPath();
+          ctx.ellipse(-9, -10, 5, 11, 0.35, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Stem & slender mango leaf
+          ctx.strokeStyle = '#5C4033'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(-2, -27); ctx.quadraticCurveTo(0, -33, 3, -34); ctx.stroke();
+          ctx.fillStyle = '#3F6212';
+          ctx.beginPath();
+          ctx.moveTo(1, -29);
+          ctx.quadraticCurveTo(14, -36, 21, -25);
+          ctx.quadraticCurveTo(11, -22, 1, -29);
+          ctx.fill();
+        } else if (it.shape === 'avocado') {
+          // Pear-shaped bumpy avocado
+          const grad = ctx.createRadialGradient(-7, -8, 3, 2, 4, 34);
+          grad.addColorStop(0, hi);
+          grad.addColorStop(0.55, base);
+          grad.addColorStop(1, sh);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(0, -29);
+          ctx.bezierCurveTo(12, -29, 15, -15, 19, -4);
+          ctx.bezierCurveTo(25, 10, 19, 28, 0, 29);
+          ctx.bezierCurveTo(-19, 28, -25, 10, -19, -4);
+          ctx.bezierCurveTo(-15, -15, -12, -29, 0, -29);
+          ctx.closePath();
+          ctx.fill();
+
+          // Subtle pebbled skin dimples
+          ctx.fillStyle = 'rgba(0,0,0,0.14)';
+          [[-9, 4], [-2, 10], [8, 6], [11, 16], [-10, 16], [2, 20], [-5, -8], [5, -6], [0, 1]].forEach(([px, py]) => {
+            ctx.beginPath(); ctx.arc(px, py, 1.3, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.fillStyle = 'rgba(255,255,255,0.12)';
+          [[-8, 3], [-1, 9], [9, 5], [-4, -9]].forEach(([px, py]) => {
+            ctx.beginPath(); ctx.arc(px, py, 1, 0, Math.PI * 2); ctx.fill();
+          });
+
+          // Woody stem button
+          ctx.fillStyle = '#5C4033';
+          ctx.beginPath(); ctx.ellipse(0, -29, 4.5, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (it.shape === 'tomato') {
+          // Plump oblate tomato with 5-point green star calyx
+          const grad = ctx.createRadialGradient(-9, -8, 3, 0, 2, 32);
+          grad.addColorStop(0, hi);
+          grad.addColorStop(0.55, base);
+          grad.addColorStop(1, sh);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(0, -20);
+          ctx.bezierCurveTo(22, -23, 30, -6, 27, 10);
+          ctx.bezierCurveTo(24, 24, 10, 27, 0, 26);
+          ctx.bezierCurveTo(-10, 27, -24, 24, -27, 10);
+          ctx.bezierCurveTo(-30, -6, -22, -23, 0, -20);
+          ctx.closePath();
+          ctx.fill();
+
+          // Glossy curved shine
+          ctx.fillStyle = 'rgba(255,255,255,0.28)';
+          ctx.beginPath();
+          ctx.ellipse(-11, -6, 5, 9, 0.45, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 5-point green star calyx
+          ctx.fillStyle = '#2E6B1E';
+          ctx.beginPath();
+          for (let k = 0; k < 5; k++) {
+            const a = (k * Math.PI * 2) / 5 - Math.PI / 2;
+            const aMid = a + Math.PI / 5;
+            const ox = Math.cos(a) * 14, oy = -19 + Math.sin(a) * 6.5;
+            const ix = Math.cos(aMid) * 4, iy = -19 + Math.sin(aMid) * 2.5;
+            if (k === 0) ctx.moveTo(ox, oy); else ctx.lineTo(ox, oy);
+            ctx.lineTo(ix, iy);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#3F7D20'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(0, -20); ctx.quadraticCurveTo(2, -27, 5, -29); ctx.stroke();
+        } else if (it.shape === 'orange') {
+          // Textured round citrus orange
+          const grad = ctx.createRadialGradient(-9, -9, 4, 0, 2, 32);
+          grad.addColorStop(0, hi);
+          grad.addColorStop(0.58, base);
+          grad.addColorStop(1, sh);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.ellipse(0, 2, 27, 25.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Subtle citrus oil-gland pores
+          ctx.fillStyle = 'rgba(0,0,0,0.12)';
+          [[-12, -4], [-4, -10], [8, -8], [14, 2], [9, 13], [-3, 16], [-13, 9], [0, 3], [6, 5], [-7, 5]].forEach(([px, py]) => {
+            ctx.beginPath(); ctx.arc(px, py, 1.0, 0, Math.PI * 2); ctx.fill();
+          });
+
+          // Soft highlight
+          ctx.fillStyle = 'rgba(255,255,255,0.2)';
+          ctx.beginPath(); ctx.ellipse(-10, -8, 7, 4.5, -0.5, 0, Math.PI * 2); ctx.fill();
+
+          // Calyx button & leaf
+          ctx.fillStyle = '#365314';
+          ctx.beginPath(); ctx.arc(0, -22, 3.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#4D7C0F';
+          ctx.beginPath();
+          ctx.moveTo(2, -23);
+          ctx.quadraticCurveTo(13, -32, 19, -22);
+          ctx.quadraticCurveTo(10, -18, 2, -23);
+          ctx.fill();
+        } else if (it.shape === 'apple') {
+          // Classic double-lobed apple silhouette
+          const grad = ctx.createRadialGradient(-10, -9, 4, 0, 2, 34);
+          grad.addColorStop(0, hi);
+          grad.addColorStop(0.58, base);
+          grad.addColorStop(1, sh);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(0, -19);
+          ctx.bezierCurveTo(14, -29, 29, -14, 26, 5);
+          ctx.bezierCurveTo(23, 22, 11, 29, 0, 24);
+          ctx.bezierCurveTo(-11, 29, -23, 22, -26, 5);
+          ctx.bezierCurveTo(-29, -14, -14, -29, 0, -19);
+          ctx.closePath();
+          ctx.fill();
+
+          // Top stem dimple shadow
+          ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(0, -18, 7, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
+
+          // Specular highlight
+          ctx.fillStyle = 'rgba(255,255,255,0.26)';
+          ctx.beginPath(); ctx.ellipse(-12, -6, 4.5, 9, 0.25, 0, Math.PI * 2); ctx.fill();
+
+          // Curved woody stem & veined leaf
+          ctx.strokeStyle = '#5C3A21'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(0, -18); ctx.quadraticCurveTo(-1, -28, 4, -32); ctx.stroke();
+          ctx.fillStyle = '#3F7D20';
+          ctx.beginPath();
+          ctx.moveTo(2, -25);
+          ctx.quadraticCurveTo(14, -34, 20, -23);
+          ctx.quadraticCurveTo(11, -19, 2, -25);
+          ctx.fill();
+        } else if (it.shape === 'strawberry') {
+          // Plump tapered strawberry with natural recessed seeds & leafy crown
+          const grad = ctx.createRadialGradient(-7, -8, 3, 0, 2, 34);
+          grad.addColorStop(0, hi);
+          grad.addColorStop(0.58, base);
+          grad.addColorStop(1, sh);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(0, 28);
+          ctx.bezierCurveTo(18, 22, 26, 2, 22, -13);
+          ctx.bezierCurveTo(18, -22, 7, -21, 0, -19);
+          ctx.bezierCurveTo(-7, -21, -18, -22, -22, -13);
+          ctx.bezierCurveTo(-26, 2, -18, 22, 0, 28);
+          ctx.closePath();
+          ctx.fill();
+
+          // Glossy highlight
+          ctx.fillStyle = 'rgba(255,255,255,0.22)';
+          ctx.beginPath(); ctx.ellipse(-9, -6, 4, 8, 0.3, 0, Math.PI * 2); ctx.fill();
+
+          // Golden-tan strawberry seeds (achenes)
+          ctx.fillStyle = 'rgba(254, 240, 138, 0.72)';
+          [[-11, -8], [-3, -9], [5, -9], [12, -7], [-13, 1], [-5, 0], [4, 0], [12, 1], [-9, 10], [0, 9], [9, 10], [-4, 18], [4, 18]].forEach(([px, py]) => {
+            ctx.beginPath(); ctx.ellipse(px, py, 1.1, 1.8, 0.15, 0, Math.PI * 2); ctx.fill();
+          });
+
+          // Leafy green crown
+          ctx.fillStyle = '#2E6B1E';
+          ctx.beginPath();
+          ctx.moveTo(0, -16);
+          ctx.lineTo(-16, -15); ctx.lineTo(-8, -22);
+          ctx.lineTo(-11, -27); ctx.lineTo(-2, -23);
+          ctx.lineTo(0, -29); ctx.lineTo(3, -23);
+          ctx.lineTo(12, -27); ctx.lineTo(8, -22);
+          ctx.lineTo(16, -15);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          // Papaya: elongated oblong-pear with gentle vertical ribs
+          const grad = ctx.createRadialGradient(-8, -10, 4, 0, 2, 36);
+          grad.addColorStop(0, hi);
+          grad.addColorStop(0.58, base);
+          grad.addColorStop(1, sh);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(0, -30);
+          ctx.bezierCurveTo(14, -29, 19, -14, 22, 4);
+          ctx.bezierCurveTo(23, 20, 14, 30, 0, 30);
+          ctx.bezierCurveTo(-14, 30, -23, 20, -22, 4);
+          ctx.bezierCurveTo(-19, -14, -14, -29, 0, -30);
+          ctx.closePath();
+          ctx.fill();
+
+          // Subtle papaya longitudinal rib curves
+          ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(-3, -27); ctx.bezierCurveTo(-11, -8, -12, 12, -4, 27);
+          ctx.moveTo(3, -27); ctx.bezierCurveTo(11, -8, 12, 12, 4, 27);
+          ctx.stroke();
+
+          // Specular highlight
+          ctx.fillStyle = 'rgba(255,255,255,0.22)';
+          ctx.beginPath(); ctx.ellipse(-9, -8, 4.5, 11, 0.2, 0, Math.PI * 2); ctx.fill();
+
+          // Sturdy top stem & bottom blossom point
+          ctx.fillStyle = '#4D5D2B';
+          ctx.beginPath(); ctx.roundRect(-3.5, -34, 7, 6, 2); ctx.fill();
+          ctx.fillStyle = '#3B281E';
+          ctx.beginPath(); ctx.arc(0, 28, 2, 0, Math.PI * 2); ctx.fill();
+        }
+      },
+
+      render() {
+        const ctx = this.ctx;
+        ctx.save();
+        if (this.shakeAmt > 0.3) {
+          ctx.translate((Math.random() - 0.5) * this.shakeAmt, (Math.random() - 0.5) * this.shakeAmt);
+          this.shakeAmt *= 0.84;
+        } else { this.shakeAmt = 0; }
+
+        // Rich wooden market crate planks
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, this.H);
+        bgGrad.addColorStop(0, '#2B1E16');
+        bgGrad.addColorStop(0.5, '#241913');
+        bgGrad.addColorStop(1, '#1D140F');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(-12, -12, this.W + 24, this.H + 24);
+
+        for (let y = 0; y <= this.H; y += 65) {
+          ctx.fillStyle = 'rgba(0,0,0,0.28)';
+          ctx.fillRect(0, y, this.W, 3);
+          ctx.fillStyle = 'rgba(255,255,255,0.03)';
+          ctx.fillRect(0, y + 3, this.W, 1.5);
+        }
+
+        // Top time progress bar
+        const pct = Math.max(0, Math.min(1, this.timeLeft / this.maxTime));
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.fillRect(0, 0, this.W, 5);
+        ctx.fillStyle = pct < 0.25 ? '#FB7185' : (pct < 0.5 ? '#FBBF24' : '#A3E635');
+        ctx.fillRect(0, 0, this.W * pct, 5);
+
+        // Golden fever glow border when combo >= 4
+        if (this.combo >= 4) {
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(2, 6, this.W - 4, this.H - 8);
+        }
+
+        this.items.forEach(it => {
+          if (it.collected) return;
+          ctx.save();
+          ctx.translate(it.x, it.y);
+          const sc = it.r / 33;
+          ctx.scale(sc, sc);
+
+          this.drawFruitModel(ctx, it);
+
+          if (it.wrongMark) {
+            ctx.strokeStyle = '#EF4444'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(-14, -14); ctx.lineTo(14, 14); ctx.moveTo(14, -14); ctx.lineTo(-14, 14); ctx.stroke();
+          }
+          ctx.restore();
+        });
+
+        // Expanding sparkle / shockwave rings
+        for (let i = this.rings.length - 1; i >= 0; i--) {
+          const rg = this.rings[i];
+          rg.r += 2.6; rg.alpha -= 0.045;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, rg.alpha);
+          ctx.strokeStyle = rg.color; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+          if (rg.alpha <= 0 || rg.r >= rg.maxR) this.rings.splice(i, 1);
+        }
+
+        // Juicy particle burst
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const pt = this.particles[i];
+          pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.14; pt.alpha -= 0.032;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.alpha);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          if (pt.alpha <= 0) this.particles.splice(i, 1);
+        }
+
+        for (let i = this.popups.length - 1; i >= 0; i--) {
+          const p = this.popups[i];
+          p.y -= p.vy; p.alpha -= 0.024;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.font = '700 20px GameThai, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#000'; ctx.fillText(p.text, p.x + 1, p.y + 1);
+          ctx.fillStyle = p.color; ctx.fillText(p.text, p.x, p.y);
+          ctx.restore();
+          if (p.alpha <= 0) this.popups.splice(i, 1);
+        }
+        ctx.restore();
+      },
+
+      finish(outOfHearts) {
+        this.stop();
+        SoundEngine.playWin();
+        const acc = this.totalTaps > 0 ? Math.round((this.correctHits / this.totalTaps) * 100) : 0;
+        Player.recordRun({
+          gameId: 'market',
+          gameName: 'คัดผลไม้สุกสด',
+          difficulty: this.diffConfig[this.difficulty].label,
+          score: this.score,
+          accuracy: acc,
+          maxCombo: this.maxCombo
+        });
+
+        App.showModal({
+          icon: '🍌',
+          subtitle: 'จบเกม',
+          title: `${this.score.toLocaleString()} คะแนน`,
+          desc: outOfHearts ? 'หัวใจหมดแล้ว ลองใหม่อีกรอบได้เลย' : 'เล่นครบทั้ง 8 รอบแล้ว เก่งมาก!',
+          insight: 'ตอนเลือกผลไม้จริง ลองดูหลายอย่างประกอบกัน เช่น กลิ่น ความนิ่ม และจุดบนผิว ไม่ต้องดูสีอย่างเดียว',
+          bodyHtml: `<div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="stat-tile rounded-2xl p-3"><div class="text-xs text-zinc-400">ความแม่นยำ</div><div class="font-mono text-lg font-bold text-lime-400 mt-0.5">${acc}%</div></div>
+            <div class="stat-tile rounded-2xl p-3"><div class="text-xs text-zinc-400">คอมโบสูงสุด</div><div class="font-mono text-lg font-bold text-amber-400 mt-0.5">x${this.maxCombo}</div></div>
+            <div class="stat-tile rounded-2xl p-3"><div class="text-xs text-zinc-400">เหรียญที่ได้</div><div class="font-mono text-lg font-bold text-amber-300 mt-0.5">🪙 ${this.score.toLocaleString()}</div></div>
+          </div>`,
+          onRetry: () => this.start()
+        });
+      }
+    };
+
+    /* =====================================================================
+       GAME 2: TRANSIT LINE
+       ===================================================================== */
+    const TransitGame = {
+      canvas: null, ctx: null, W: 520, H: 292, rafId: null, running: false,
+      difficulty: 'normal',
+      round: 1, maxRounds: 10, score: 0, combo: 0, maxCombo: 0,
+      hearts: 3, correctCount: 0, attempts: 0,
+      vehicles: [], targetLine: null, currentVehicleType: 'bus', locked: false,
+      feedbackBanner: null, wheelAngle: 0, shakeAmt: 0, sparks: [], boardAnim: null, stopResults: [],
+
+      diffConfig: {
+        normal: { speedBase: 2.3, speedStep: 0.2, mult: 1.0, label: 'ปกติ', closeDecoys: false },
+        hard:   { speedBase: 3.1, speedStep: 0.25, mult: 1.35, label: 'เร่งด่วน', closeDecoys: true },
+        pro:    { speedBase: 3.8, speedStep: 0.3, mult: 1.7, label: 'มือโปร', closeDecoys: true }
+      },
+
+      busLines: [
+        { name: 'รถเมล์สายสีส้ม (ปอ. เชื่อมต่อเมือง)', short: 'ส้ม • ปอ.511', hex: '#F97316', group: 'warm' },
+        { name: 'รถเมล์สายสีแดง (รถครีม-แดง ขสมก.)', short: 'แดง • สาย 8', hex: '#DC2626', group: 'warm' },
+        { name: 'รถเมล์สายสีเหลือง (รถปรับอากาศ)', short: 'เหลือง • ปอ.140', hex: '#EAB308', group: 'yellow' },
+        { name: 'รถเมล์สายสีน้ำเงิน (EV สมาร์ทบัส)', short: 'น้ำเงิน • EV-38', hex: '#2563EB', group: 'cool' },
+        { name: 'รถเมล์สายสีฟ้าอ่อน (สายด่วนชานเมือง)', short: 'ฟ้าอ่อน • EV-150', hex: '#38BDF8', group: 'cool' },
+        { name: 'รถเมล์สายสีเขียว (สายวงเวียนใหญ่)', short: 'เขียว • สาย 84', hex: '#16A34A', group: 'green' },
+        { name: 'รถเมล์สายสีชมพู (รถมินิบัสชุมชน)', short: 'ชมพู • มินิ 40', hex: '#EC4899', group: 'pink' },
+        { name: 'รถเมล์สายสีม่วง (รถด่วนพิเศษ)', short: 'ม่วง • EV-515', hex: '#7E22CE', group: 'cool' }
+      ],
+
+      trainLines: [
+        { name: 'รถไฟฟ้าสายสีเขียวอ่อน (สุขุมวิท)', short: 'เขียวอ่อน • BTS-N', hex: '#84CC16', group: 'green' },
+        { name: 'รถไฟฟ้าสายสีเขียวเข้ม (สีลม)', short: 'เขียวเข้ม • BTS-S', hex: '#15803D', group: 'green' },
+        { name: 'รถไฟฟ้าสายสีน้ำเงิน (เฉลิมรัชมงคล)', short: 'น้ำเงิน • MRT-BL', hex: '#2563EB', group: 'cool' },
+        { name: 'รถไฟฟ้าสายสีม่วง (ฉลองรัชธรรม)', short: 'ม่วง • MRT-PP', hex: '#7E22CE', group: 'cool' },
+        { name: 'รถไฟฟ้าสายสีชมพู (แคราย-มีนบุรี)', short: 'ชมพู • MRT-PK', hex: '#EC4899', group: 'pink' },
+        { name: 'รถไฟฟ้าสายสีส้ม (ศูนย์วัฒนธรรมฯ)', short: 'ส้ม • MRT-OR', hex: '#F97316', group: 'warm' },
+        { name: 'รถไฟฟ้าสายสีเหลือง (ลาดพร้าว-สำโรง)', short: 'เหลือง • MRT-YL', hex: '#EAB308', group: 'yellow' },
+        { name: 'รถไฟฟ้าสายสีแดง (ชานเมือง)', short: 'แดง • SRT-RD', hex: '#DC2626', group: 'warm' }
+      ],
+
+      taxiLines: [
+        { name: 'แท็กซี่มิเตอร์สีชมพู (สหกรณ์)', short: 'ชมพู • TAXI', hex: '#EC4899', group: 'pink' },
+        { name: 'แท็กซี่มิเตอร์สีเขียวสด (บุคคล)', short: 'เขียวสด • TAXI', hex: '#16A34A', group: 'green' },
+        { name: 'แท็กซี่มิเตอร์สีเหลือง (รถส่วนบุคคล)', short: 'เหลือง • TAXI', hex: '#EAB308', group: 'yellow' },
+        { name: 'แท็กซี่มิเตอร์สีส้ม (แท็กซี่เมือง)', short: 'ส้ม • TAXI', hex: '#F97316', group: 'warm' },
+        { name: 'แท็กซี่มิเตอร์สีฟ้า (VIP แอร์พอร์ต)', short: 'ฟ้า • TAXI', hex: '#38BDF8', group: 'cool' },
+        { name: 'แท็กซี่มิเตอร์สีน้ำเงิน (EV แท็กซี่)', short: 'น้ำเงิน • TAXI', hex: '#2563EB', group: 'cool' },
+        { name: 'แท็กซี่มิเตอร์สีแดง (สายด่วน)', short: 'แดง • TAXI', hex: '#DC2626', group: 'warm' },
+        { name: 'แท็กซี่มิเตอร์สีม่วง (พรีเมียม)', short: 'ม่วง • TAXI', hex: '#7E22CE', group: 'cool' }
+      ],
+
+      boatLines: [
+        { name: 'เรือด่วนเจ้าพระยา ธงส้ม', short: 'ธงส้ม • เรือด่วน', hex: '#F97316', group: 'warm' },
+        { name: 'เรือด่วนเจ้าพระยา ธงเหลือง', short: 'ธงเหลือง • เรือด่วน', hex: '#EAB308', group: 'yellow' },
+        { name: 'เรือด่วนเจ้าพระยา ธงเขียว', short: 'ธงเขียว • เรือด่วน', hex: '#16A34A', group: 'green' },
+        { name: 'เรือด่วนเจ้าพระยา ธงแดง', short: 'ธงแดง • เรือด่วน', hex: '#DC2626', group: 'warm' },
+        { name: 'เรือด่วนเจ้าพระยา ธงฟ้า (ท่องเที่ยว)', short: 'ธงฟ้า • เรือด่วน', hex: '#38BDF8', group: 'cool' },
+        { name: 'เรือด่วนไฟฟ้า ธงน้ำเงิน', short: 'ธงน้ำเงิน • EV Boat', hex: '#2563EB', group: 'cool' },
+        { name: 'เรือด่วนสายพิเศษ ธงม่วง', short: 'ธงม่วง • เรือด่วน', hex: '#7E22CE', group: 'cool' },
+        { name: 'เรือด่วนข้ามฟาก ธงชมพู', short: 'ธงชมพู • เรือด่วน', hex: '#EC4899', group: 'pink' }
+      ],
+
+      vanLines: [
+        { name: 'รถตู้โดยสาร สายสีส้ม (อนุสาวรีย์ฯ)', short: 'ส้ม • รถตู้ ต.81', hex: '#F97316', group: 'warm' },
+        { name: 'รถตู้โดยสาร สายสีน้ำเงิน (รังสิต)', short: 'น้ำเงิน • รถตู้ ต.83', hex: '#2563EB', group: 'cool' },
+        { name: 'รถตู้โดยสาร สายสีเขียว (มีนบุรี)', short: 'เขียว • รถตู้ ต.22', hex: '#16A34A', group: 'green' },
+        { name: 'รถตู้โดยสาร สายสีแดง (บางนา)', short: 'แดง • รถตู้ ต.63', hex: '#DC2626', group: 'warm' },
+        { name: 'รถตู้โดยสาร สายสีเหลือง (พระราม 2)', short: 'เหลือง • รถตู้ ต.15', hex: '#EAB308', group: 'yellow' },
+        { name: 'รถตู้โดยสาร สายสีชมพู (งามวงศ์วาน)', short: 'ชมพู • รถตู้ ต.44', hex: '#EC4899', group: 'pink' },
+        { name: 'รถตู้โดยสาร สายสีม่วง (บางใหญ่)', short: 'ม่วง • รถตู้ ต.37', hex: '#7E22CE', group: 'cool' },
+        { name: 'รถตู้โดยสาร สายสีฟ้าอ่อน (สุวรรณภูมิ)', short: 'ฟ้าอ่อน • รถตู้ ต.55', hex: '#38BDF8', group: 'cool' }
+      ],
+
+      vehicleMeta: {
+        bus:   { badge: '🚌 ป้ายรถเมล์', btn: '🚌 ก้าวขึ้นรถเมล์คันนี้!', gate: 'จุดขึ้นรถเมล์', sign: 'BUS', w: 196 },
+        train: { badge: '🚆 ชานชาลา', btn: '🚆 ก้าวขึ้นรถไฟฟ้าขบวนนี้!', gate: 'ประตูขึ้นรถไฟ', sign: 'BTS', w: 212 },
+        taxi:  { badge: '🚕 จุดเรียกแท็กซี่', btn: '🚕 โบกขึ้นแท็กซี่คันนี้!', gate: 'จุดเรียกแท็กซี่', sign: 'TAXI', w: 172 },
+        boat:  { badge: '⛴️ ท่าเรือด่วน', btn: '⛴️ ก้าวลงเรือด่วนลำนี้!', gate: 'ท่าลงเรือด่วน', sign: 'PIER', w: 204 },
+        van:   { badge: '🚐 วินรถตู้', btn: '🚐 ก้าวขึ้นรถตู้คันนี้!', gate: 'จุดขึ้นรถตู้', sign: 'VAN', w: 184 }
+      },
+
+      setDifficulty(diff) {
+        this.difficulty = diff;
+        SoundEngine.playClick();
+        document.querySelectorAll('.trn-diff-btn').forEach(btn => {
+          const active = btn.dataset.diff === diff;
+          btn.classList.toggle('bg-cyan-400', active);
+          btn.classList.toggle('text-studio', active);
+          btn.classList.toggle('text-zinc-400', !active);
+        });
+        this.start();
+      },
+
+      start() {
+        this.stop();
+        this.canvas = document.getElementById('trn-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        // วาดละเอียด 2 เท่า ภาพจึงคมบนจอมือถือ (พิกัดในเกมยังเป็น W x H)
+        this.canvas.width = this.W * 2; this.canvas.height = this.H * 2;
+        this.ctx.scale(2, 2);
+        this.round = 1; this.score = 0; this.combo = 0; this.maxCombo = 0;
+        this.hearts = 3; this.correctCount = 0; this.attempts = 0;
+        this.feedbackBanner = null; this.wheelAngle = 0; this.shakeAmt = 0;
+        this.sparks = []; this.boardAnim = null; this.stopResults = [];
+        this.running = true;
+
+        this.canvas.onpointerdown = () => this.boardNow();
+        this.boundKey = (e) => {
+          if (e.code === 'Space' && App.currentMode === 'transit') { e.preventDefault(); this.boardNow(); }
+        };
+        window.addEventListener('keydown', this.boundKey);
+
+        this.setupStation();
+        this.lastTick = performance.now();
+        this.loop();
+      },
+
+      stop() {
+        this.running = false;
+        clearTimeout(this.pending);
+        if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+        if (this.boundKey) window.removeEventListener('keydown', this.boundKey);
+        if (this.canvas) this.canvas.onpointerdown = null;
+      },
+
+      updateHearts() {
+        document.getElementById('trn-hearts').textContent = '❤️'.repeat(this.hearts) + '🖤'.repeat(Math.max(0, 3 - this.hearts));
+      },
+
+      setupStation() {
+        this.locked = false;
+        this.feedbackBanner = null;
+        this.boardAnim = null;
+        const cfg = this.diffConfig[this.difficulty];
+        const types = ['bus', 'train', 'taxi', 'boat', 'van'];
+        this.currentVehicleType = types[(this.round - 1) % types.length];
+        const poolMap = { bus: this.busLines, train: this.trainLines, taxi: this.taxiLines, boat: this.boatLines, van: this.vanLines };
+        const pool = poolMap[this.currentVehicleType];
+        const meta = this.vehicleMeta[this.currentVehicleType];
+        this.targetLine = pool[Math.floor(Math.random() * pool.length)];
+
+        document.getElementById('trn-step').textContent = this.round;
+        document.getElementById('trn-mode-badge').textContent = meta.badge;
+        document.getElementById('trn-round-label').textContent = `จุดจอดที่ ${this.round} / ${this.maxRounds} (${cfg.label})`;
+        document.getElementById('trn-ticket-name').textContent = this.targetLine.name;
+        document.getElementById('trn-score').textContent = this.score;
+        document.getElementById('trn-combo').textContent = `x${this.combo}`;
+        document.getElementById('trn-board-btn').textContent = meta.btn;
+        this.updateHearts();
+
+        const others = pool.filter(l => l.name !== this.targetLine.name);
+        let decoys;
+        if (cfg.closeDecoys) {
+          const sameGrp = others.filter(l => l.group === this.targetLine.group);
+          const diffGrp = others.filter(l => l.group !== this.targetLine.group).sort(() => Math.random() - 0.5);
+          decoys = [...sameGrp, ...diffGrp].slice(0, 3);
+        } else {
+          decoys = others.sort(() => Math.random() - 0.5).slice(0, 3);
+        }
+
+        const seq = [this.targetLine, ...decoys].sort(() => Math.random() - 0.5);
+        this.vehicles = seq.map((line, i) => ({
+          x: -230 - i * 265,
+          w: meta.w,
+          line
+        }));
+      },
+
+      boardNow() {
+        if (!this.running || this.locked) return;
+        const gateX = this.W / 2;
+        const hit = this.vehicles.find(v => gateX >= v.x && gateX <= v.x + v.w);
+        if (!hit) return;
+
+        this.locked = true;
+        this.attempts++;
+        const cfg = this.diffConfig[this.difficulty];
+        if (hit.line.name === this.targetLine.name) {
+          this.combo++;
+          this.correctCount++;
+          this.stopResults.push('ok');
+          if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+          const pts = Math.round((120 + Math.min(80, this.combo * 15)) * cfg.mult);
+          this.score += pts;
+          SoundEngine.playChime();
+          this.boardAnim = { type: 'ok', t: 0 };
+          for (let i = 0; i < 18; i++) {
+            const a = (Math.PI * 2 * i) / 18;
+            this.sparks.push({ x: this.W / 2, y: 165, vx: Math.cos(a) * (2 + Math.random() * 2.5), vy: Math.sin(a) * (2 + Math.random() * 2.5) - 1, r: 3, col: i % 2 === 0 ? '#34D399' : '#38BDF8', alpha: 1 });
+          }
+          this.feedbackBanner = { text: `✓ ขึ้นถูกสาย! +${pts}`, color: '#34D399' };
+        } else {
+          this.combo = 0;
+          this.hearts--;
+          this.stopResults.push('err');
+          this.shakeAmt = 12;
+          this.boardAnim = { type: 'err', t: 0 };
+          SoundEngine.playTrafficBeep();
+          this.feedbackBanner = { text: `✗ ผิดสาย! คันนี้คือ ${hit.line.name}`, color: '#FB7185' };
+          this.updateHearts();
+        }
+
+        document.getElementById('trn-score').textContent = this.score;
+        document.getElementById('trn-combo').textContent = `x${this.combo}`;
+
+        this.pending = setTimeout(() => {
+          if (!this.running) return;
+          if (this.hearts <= 0) this.finish(true);
+          else if (this.round < this.maxRounds) { this.round++; this.setupStation(); }
+          else this.finish(false);
+        }, 700);
+      },
+
+      shadeHex(hex, pct) {
+        const num = parseInt(hex.replace('#', ''), 16);
+        const r = Math.min(255, Math.max(0, Math.round(((num >> 16) & 255) + 255 * pct)));
+        const g = Math.min(255, Math.max(0, Math.round(((num >> 8) & 255) + 255 * pct)));
+        const b = Math.min(255, Math.max(0, Math.round((num & 255) + 255 * pct)));
+        return `rgb(${r},${g},${b})`;
+      },
+
+      drawBus(ctx, v) {
+        const x = v.x, y = 90, w = v.w, h = 104;
+        const base = v.line.hex;
+        const hi = this.shadeHex(base, 0.16);
+        const sh = this.shadeHex(base, -0.2);
+
+        // Ground shadow under bus
+        ctx.fillStyle = 'rgba(0,0,0,0.48)';
+        ctx.beginPath(); ctx.ellipse(x + w / 2, y + h + 10, w * 0.48, 8, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Warm headlight beam cone ahead
+        const beam = ctx.createLinearGradient(x + w, y + 78, x + w + 55, y + 92);
+        beam.addColorStop(0, 'rgba(254, 240, 138, 0.34)');
+        beam.addColorStop(1, 'rgba(254, 240, 138, 0)');
+        ctx.fillStyle = beam;
+        ctx.beginPath();
+        ctx.moveTo(x + w - 2, y + 74); ctx.lineTo(x + w + 56, y + 66);
+        ctx.lineTo(x + w + 56, y + 104); ctx.lineTo(x + w - 2, y + 88);
+        ctx.closePath(); ctx.fill();
+
+        // Roof AC unit with vents
+        const acGrad = ctx.createLinearGradient(0, y - 12, 0, y);
+        acGrad.addColorStop(0, '#F4F4F5'); acGrad.addColorStop(1, '#A1A1AA');
+        ctx.fillStyle = acGrad;
+        ctx.beginPath(); ctx.roundRect(x + 42, y - 11, 96, 12, [6, 6, 1, 1]); ctx.fill();
+        ctx.fillStyle = '#52525B';
+        for (let vx = x + 54; vx < x + 126; vx += 14) ctx.fillRect(vx, y - 7, 8, 3);
+
+        // Main 3D sculpted bus body
+        const bodyGrad = ctx.createLinearGradient(0, y, 0, y + h);
+        bodyGrad.addColorStop(0, hi);
+        bodyGrad.addColorStop(0.5, base);
+        bodyGrad.addColorStop(1, sh);
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath(); ctx.roundRect(x, y, w, h, [14, 18, 8, 8]); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1.2; ctx.stroke();
+
+        // Glossy metallic roof edge highlight
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.fillRect(x + 12, y + 3, w - 26, 4);
+
+        // Clean silver-white body trim band
+        ctx.fillStyle = 'rgba(255,255,255,0.88)';
+        ctx.fillRect(x + 3, y + 63, w - 6, 7);
+        ctx.fillStyle = 'rgba(0,0,0,0.18)';
+        ctx.fillRect(x + 3, y + 70, w - 6, 2);
+
+        // Tinted passenger windows with diagonal sky reflections
+        const drawGlass = (gx, gy, gw, gh) => {
+          const gGrad = ctx.createLinearGradient(gx, gy, gx, gy + gh);
+          gGrad.addColorStop(0, '#1E293B'); gGrad.addColorStop(1, '#0B1120');
+          ctx.fillStyle = gGrad;
+          ctx.beginPath(); ctx.roundRect(gx, gy, gw, gh, 5); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1; ctx.stroke();
+          // Glass reflection streak
+          ctx.fillStyle = 'rgba(255,255,255,0.12)';
+          ctx.beginPath();
+          ctx.moveTo(gx + 6, gy + 2); ctx.lineTo(gx + 16, gy + 2);
+          ctx.lineTo(gx + 8, gy + gh - 2); ctx.lineTo(gx + 2, gy + gh - 2);
+          ctx.closePath(); ctx.fill();
+        };
+        drawGlass(x + 12, y + 15, 38, 36);
+        drawGlass(x + 56, y + 15, 40, 36);
+        drawGlass(x + 102, y + 15, 40, 36);
+
+        // Folding passenger door panel
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+        ctx.beginPath(); ctx.roundRect(x + 147, y + 15, 20, 74, 4); ctx.fill();
+        drawGlass(x + 149, y + 17, 16, 36);
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x + 157, y + 16); ctx.lineTo(x + 157, y + 88); ctx.stroke();
+
+        // Panoramic front windshield & side mirror
+        drawGlass(x + w - 24, y + 14, 21, 43);
+        ctx.fillStyle = '#18181B';
+        ctx.beginPath(); ctx.roundRect(x + w - 3, y + 26, 6, 14, 2); ctx.fill();
+
+        // Front bumper, glowing headlight & rear tail reflector
+        ctx.fillStyle = '#18181B';
+        ctx.beginPath(); ctx.roundRect(x + w - 18, y + h - 14, 20, 11, 4); ctx.fill();
+        ctx.fillStyle = '#FEF08A';
+        ctx.shadowColor = '#FEF08A'; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.roundRect(x + w - 11, y + 75, 10, 10, 3); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#EF4444';
+        ctx.fillRect(x + 2, y + 76, 5, 12);
+
+        // Wheel wells & detailed alloy wheels
+        [x + 44, x + w - 42].forEach(wx => {
+          ctx.fillStyle = '#09090B';
+          ctx.beginPath(); ctx.arc(wx, y + h, 18.5, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = '#18181B';
+          ctx.beginPath(); ctx.arc(wx, y + h, 15.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#3F3F46'; ctx.lineWidth = 2; ctx.stroke();
+          // Alloy rim with spinning spokes
+          const rimGrad = ctx.createRadialGradient(wx - 2, y + h - 2, 1, wx, y + h, 9);
+          rimGrad.addColorStop(0, '#E4E4E7'); rimGrad.addColorStop(1, '#71717A');
+          ctx.fillStyle = rimGrad;
+          ctx.beginPath(); ctx.arc(wx, y + h, 8.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#3F3F46'; ctx.lineWidth = 1.4;
+          for (let s = 0; s < 4; s++) {
+            const ang = this.wheelAngle + (s * Math.PI) / 2;
+            ctx.beginPath();
+            ctx.moveTo(wx + Math.cos(ang) * 2.5, y + h + Math.sin(ang) * 2.5);
+            ctx.lineTo(wx + Math.cos(ang) * 8, y + h + Math.sin(ang) * 8);
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#27272A';
+          ctx.beginPath(); ctx.arc(wx, y + h, 3, 0, Math.PI * 2); ctx.fill();
+        });
+      },
+
+      drawTrain(ctx, v) {
+        const x = v.x, y = 74, w = v.w, h = 130;
+        const base = v.line.hex;
+        const hi = this.shadeHex(base, 0.14);
+        const sh = this.shadeHex(base, -0.18);
+
+        // Underbody shadow & rail bogies
+        ctx.fillStyle = 'rgba(0,0,0,0.5)';
+        ctx.fillRect(x + 6, y + h - 4, w - 12, 10);
+        ctx.fillStyle = '#18181B';
+        ctx.beginPath(); ctx.roundRect(x + 24, y + h - 8, 52, 12, 4); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(x + w - 76, y + h - 8, 52, 12, 4); ctx.fill();
+
+        // Roof HVAC pods
+        ctx.fillStyle = '#94A3B8';
+        ctx.beginPath(); ctx.roundRect(x + 30, y - 7, 56, 8, [4, 4, 0, 0]); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(x + 124, y - 7, 56, 8, [4, 4, 0, 0]); ctx.fill();
+
+        // Sleek brushed-aluminum train body
+        const metalGrad = ctx.createLinearGradient(0, y, 0, y + h);
+        metalGrad.addColorStop(0, '#F8FAFC');
+        metalGrad.addColorStop(0.35, '#E2E8F0');
+        metalGrad.addColorStop(0.8, '#CBD5E1');
+        metalGrad.addColorStop(1, '#94A3B8');
+        ctx.fillStyle = metalGrad;
+        ctx.beginPath(); ctx.roundRect(x, y, w, h, [16, 22, 8, 8]); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.2; ctx.stroke();
+
+        // Bold glossy route-color stripe (exact hue preserved!)
+        const stripeGrad = ctx.createLinearGradient(0, y + 68, 0, y + 96);
+        stripeGrad.addColorStop(0, hi);
+        stripeGrad.addColorStop(0.5, base);
+        stripeGrad.addColorStop(1, sh);
+        ctx.fillStyle = stripeGrad;
+        ctx.fillRect(x, y + 68, w, 28);
+        // Subtle specular sheen along stripe
+        ctx.fillStyle = 'rgba(255,255,255,0.18)';
+        ctx.fillRect(x, y + 69, w, 4);
+
+        // Dark upper window band
+        ctx.fillStyle = '#0F172A';
+        ctx.beginPath(); ctx.roundRect(x + 10, y + 14, w - 20, 44, 8); ctx.fill();
+
+        // Realistic windows & twin sliding glass doors
+        const drawWindow = (wx, wy, ww, wh) => {
+          const g = ctx.createLinearGradient(wx, wy, wx, wy + wh);
+          g.addColorStop(0, '#334155'); g.addColorStop(1, '#0F172A');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.roundRect(wx, wy, ww, wh, 5); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.14)';
+          ctx.beginPath();
+          ctx.moveTo(wx + 6, wy + 2); ctx.lineTo(wx + 16, wy + 2);
+          ctx.lineTo(wx + 8, wy + wh - 2); ctx.lineTo(wx + 2, wy + wh - 2);
+          ctx.closePath(); ctx.fill();
+        };
+        drawWindow(x + 16, y + 19, 36, 34);
+        drawWindow(x + 108, y + 19, 36, 34);
+        drawWindow(x + w - 42, y + 19, 28, 34);
+
+        // Twin sliding passenger doors (left & right)
+        [x + 60, x + 150].forEach(dx => {
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)'; ctx.lineWidth = 1.6;
+          ctx.strokeRect(dx, y + 15, 38, 108);
+          drawWindow(dx + 3, y + 19, 15, 34);
+          drawWindow(dx + 20, y + 19, 15, 34);
+          ctx.beginPath(); ctx.moveTo(dx + 19, y + 15); ctx.lineTo(dx + 19, y + 123); ctx.stroke();
+        });
+
+        // Glowing LED front headlight bar
+        ctx.fillStyle = '#F8FAFC';
+        ctx.shadowColor = '#38BDF8'; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.roundRect(x + w - 10, y + 102, 8, 10, 3); ctx.fill();
+        ctx.shadowBlur = 0;
+      },
+
+      drawTaxi(ctx, v) {
+        const x = v.x, y = 132, w = v.w, h = 64;
+        const base = v.line.hex;
+        const hi = this.shadeHex(base, 0.16);
+        const sh = this.shadeHex(base, -0.2);
+
+        // Ground shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.48)';
+        ctx.beginPath(); ctx.ellipse(x + w / 2, y + h + 8, w * 0.46, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Headlight beam cone
+        const beam = ctx.createLinearGradient(x + w, y + 36, x + w + 52, y + 48);
+        beam.addColorStop(0, 'rgba(254, 240, 138, 0.34)'); beam.addColorStop(1, 'rgba(254, 240, 138, 0)');
+        ctx.fillStyle = beam;
+        ctx.beginPath();
+        ctx.moveTo(x + w - 2, y + 32); ctx.lineTo(x + w + 54, y + 24);
+        ctx.lineTo(x + w + 54, y + 58); ctx.lineTo(x + w - 2, y + 46);
+        ctx.closePath(); ctx.fill();
+
+        // Glowing Roof TAXI Sign
+        ctx.fillStyle = '#FEF08A';
+        ctx.shadowColor = '#FACC15'; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.roundRect(x + 68, y - 14, 34, 13, 4); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#18181B'; ctx.font = '700 8px GameThai, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('TAXI', x + 85, y - 5);
+
+        // Sculpted Sedan Cabin + Lower Body
+        const bodyGrad = ctx.createLinearGradient(0, y, 0, y + h);
+        bodyGrad.addColorStop(0, hi); bodyGrad.addColorStop(0.5, base); bodyGrad.addColorStop(1, sh);
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.moveTo(x + 8, y + 28);
+        ctx.lineTo(x + 34, y + 24);
+        ctx.lineTo(x + 54, y);
+        ctx.lineTo(x + 114, y);
+        ctx.lineTo(x + 138, y + 24);
+        ctx.lineTo(x + w - 6, y + 28);
+        ctx.quadraticCurveTo(x + w, y + 32, x + w, y + 48);
+        ctx.lineTo(x + w, y + h - 4);
+        ctx.lineTo(x + 4, y + h - 4);
+        ctx.quadraticCurveTo(x, y + h - 4, x, y + 40);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1.2; ctx.stroke();
+
+        // Tinted Side Windows
+        ctx.fillStyle = '#0F172A';
+        ctx.beginPath();
+        ctx.moveTo(x + 44, y + 24); ctx.lineTo(x + 58, y + 5); ctx.lineTo(x + 84, y + 5); ctx.lineTo(x + 84, y + 24);
+        ctx.closePath(); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(x + 89, y + 5); ctx.lineTo(x + 111, y + 5); ctx.lineTo(x + 130, y + 24); ctx.lineTo(x + 89, y + 24);
+        ctx.closePath(); ctx.fill();
+
+        // Side door line & glowing headlight / taillight
+        ctx.strokeStyle = 'rgba(0,0,0,0.24)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(x + 86, y + 26); ctx.lineTo(x + 86, y + h - 8); ctx.stroke();
+        ctx.fillStyle = '#FEF08A'; ctx.fillRect(x + w - 9, y + 35, 8, 9);
+        ctx.fillStyle = '#EF4444'; ctx.fillRect(x + 1, y + 35, 6, 10);
+
+        // Spinning Alloy Wheels
+        [x + 38, x + w - 36].forEach(wx => {
+          ctx.fillStyle = '#09090B';
+          ctx.beginPath(); ctx.arc(wx, y + h - 2, 16, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = '#18181B';
+          ctx.beginPath(); ctx.arc(wx, y + h - 2, 13.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#CBD5E1';
+          ctx.beginPath(); ctx.arc(wx, y + h - 2, 7.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#3F3F46'; ctx.lineWidth = 1.3;
+          for (let s = 0; s < 4; s++) {
+            const ang = this.wheelAngle + (s * Math.PI) / 2;
+            ctx.beginPath();
+            ctx.moveTo(wx + Math.cos(ang) * 2, y + h - 2 + Math.sin(ang) * 2);
+            ctx.lineTo(wx + Math.cos(ang) * 7, y + h - 2 + Math.sin(ang) * 7);
+            ctx.stroke();
+          }
+        });
+      },
+
+      drawBoat(ctx, v) {
+        const x = v.x, bob = Math.sin(this.wheelAngle * 0.45 + x * 0.02) * 2.5;
+        const y = 120 + bob, w = v.w, h = 76;
+        const base = v.line.hex;
+        const hi = this.shadeHex(base, 0.16);
+        const sh = this.shadeHex(base, -0.2);
+
+        // Water wake ripples trailing behind stern
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.35)'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x - 24, y + h - 6); ctx.quadraticCurveTo(x - 10, y + h - 10, x + 6, y + h - 5);
+        ctx.moveTo(x - 36, y + h + 2); ctx.quadraticCurveTo(x - 16, y + h - 2, x + 2, y + h + 2);
+        ctx.stroke();
+
+        // Express Boat Flagpole & Colored Route Flag (Chao Phraya Express Boat!)
+        ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(x + 28, y + 6); ctx.lineTo(x + 28, y - 30); ctx.stroke();
+        ctx.fillStyle = base;
+        ctx.beginPath();
+        ctx.moveTo(x + 28, y - 30);
+        ctx.quadraticCurveTo(x + 48, y - 28 + Math.sin(this.wheelAngle * 0.8) * 3, x + 68, y - 22);
+        ctx.lineTo(x + 62, y - 10);
+        ctx.quadraticCurveTo(x + 46, y - 14 + Math.sin(this.wheelAngle * 0.8) * 2, x + 28, y - 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1; ctx.stroke();
+
+        // Canopy Roof
+        const roofGrad = ctx.createLinearGradient(0, y, 0, y + 12);
+        roofGrad.addColorStop(0, hi); roofGrad.addColorStop(1, base);
+        ctx.fillStyle = roofGrad;
+        ctx.beginPath(); ctx.roundRect(x + 18, y + 4, w - 48, 12, [6, 8, 2, 2]); ctx.fill();
+
+        // Open-air Passenger Cabin Pillars & Seats
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        ctx.fillRect(x + 22, y + 16, w - 58, 24);
+        ctx.fillStyle = '#CBD5E1';
+        for (let px = x + 24; px <= x + w - 40; px += 26) ctx.fillRect(px, y + 15, 4, 26);
+
+        // Sleek White Upper Hull
+        ctx.fillStyle = '#F8FAFC';
+        ctx.beginPath();
+        ctx.moveTo(x + 6, y + 40);
+        ctx.lineTo(x + w - 18, y + 40);
+        ctx.lineTo(x + w, y + 32);
+        ctx.lineTo(x + w - 16, y + h);
+        ctx.lineTo(x + 14, y + h);
+        ctx.closePath();
+        ctx.fill();
+
+        // Bold Colored Hull Trim Stripe (exact hue!)
+        const hullGrad = ctx.createLinearGradient(0, y + 44, 0, y + 66);
+        hullGrad.addColorStop(0, hi); hullGrad.addColorStop(0.5, base); hullGrad.addColorStop(1, sh);
+        ctx.fillStyle = hullGrad;
+        ctx.beginPath();
+        ctx.moveTo(x + 9, y + 46);
+        ctx.lineTo(x + w - 9, y + 46);
+        ctx.lineTo(x + w - 14, y + 66);
+        ctx.lineTo(x + 12, y + 66);
+        ctx.closePath();
+        ctx.fill();
+
+        // Bow spotlight
+        ctx.fillStyle = '#FEF08A';
+        ctx.beginPath(); ctx.arc(x + w - 16, y + 41, 3.5, 0, Math.PI * 2); ctx.fill();
+      },
+
+      drawVan(ctx, v) {
+        const x = v.x, y = 104, w = v.w, h = 90;
+        const base = v.line.hex;
+        const hi = this.shadeHex(base, 0.16);
+        const sh = this.shadeHex(base, -0.2);
+
+        // Ground shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.48)';
+        ctx.beginPath(); ctx.ellipse(x + w / 2, y + h + 8, w * 0.46, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Headlight beam
+        const beam = ctx.createLinearGradient(x + w, y + 64, x + w + 50, y + 78);
+        beam.addColorStop(0, 'rgba(254, 240, 138, 0.34)'); beam.addColorStop(1, 'rgba(254, 240, 138, 0)');
+        ctx.fillStyle = beam;
+        ctx.beginPath();
+        ctx.moveTo(x + w - 2, y + 58); ctx.lineTo(x + w + 50, y + 50);
+        ctx.lineTo(x + w + 50, y + 86); ctx.lineTo(x + w - 2, y + 74);
+        ctx.closePath(); ctx.fill();
+
+        // Tall Aerodynamic Van Body (Silver-White Upper + Bold Colored Lower & Stripe)
+        const bodyGrad = ctx.createLinearGradient(0, y, 0, y + h);
+        bodyGrad.addColorStop(0, hi); bodyGrad.addColorStop(0.5, base); bodyGrad.addColorStop(1, sh);
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.moveTo(x + 10, y);
+        ctx.lineTo(x + w - 34, y);
+        ctx.quadraticCurveTo(x + w - 16, y + 2, x + w - 4, y + 36);
+        ctx.lineTo(x + w, y + 56);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - 10, y + h);
+        ctx.lineTo(x + 10, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - 10);
+        ctx.lineTo(x, y + 10);
+        ctx.quadraticCurveTo(x, y, x + 10, y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1.2; ctx.stroke();
+
+        // White trim accent band
+        ctx.fillStyle = 'rgba(255,255,255,0.88)';
+        ctx.fillRect(x + 2, y + 52, w - 4, 6);
+
+        // Wide tinted passenger windows & sloped front cab glass
+        ctx.fillStyle = '#0F172A';
+        ctx.beginPath(); ctx.roundRect(x + 12, y + 12, 46, 32, 5); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(x + 64, y + 12, 54, 32, 5); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(x + 124, y + 12); ctx.lineTo(x + w - 30, y + 12);
+        ctx.lineTo(x + w - 10, y + 44); ctx.lineTo(x + 124, y + 44);
+        ctx.closePath(); ctx.fill();
+
+        // Sliding door track line
+        ctx.strokeStyle = 'rgba(0,0,0,0.32)'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(x + 62, y + 48); ctx.lineTo(x + 120, y + 48); ctx.stroke();
+
+        // Headlight & tail lamp
+        ctx.fillStyle = '#FEF08A'; ctx.fillRect(x + w - 10, y + 60, 9, 10);
+        ctx.fillStyle = '#EF4444'; ctx.fillRect(x + 1, y + 60, 5, 12);
+
+        // Spinning Alloy Wheels
+        [x + 40, x + w - 38].forEach(wx => {
+          ctx.fillStyle = '#09090B';
+          ctx.beginPath(); ctx.arc(wx, y + h, 16.5, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = '#18181B';
+          ctx.beginPath(); ctx.arc(wx, y + h, 14, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#CBD5E1';
+          ctx.beginPath(); ctx.arc(wx, y + h, 7.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#3F3F46'; ctx.lineWidth = 1.3;
+          for (let s = 0; s < 4; s++) {
+            const ang = this.wheelAngle + (s * Math.PI) / 2;
+            ctx.beginPath();
+            ctx.moveTo(wx + Math.cos(ang) * 2, y + h + Math.sin(ang) * 2);
+            ctx.lineTo(wx + Math.cos(ang) * 7, y + h + Math.sin(ang) * 7);
+            ctx.stroke();
+          }
+        });
+      },
+
+      loop() {
+        if (!this.running) return;
+        if (App.paused) {
+          this.lastTick = performance.now();
+          this.rafId = requestAnimationFrame(() => this.loop());
+          return;
+        }
+        // ความเร็วคิดตามเวลาจริง (หน่วยเดิมคือพิกเซลต่อเฟรมที่ 60 Hz) จอ 120 Hz จึงไม่เร็วขึ้น
+        const now = performance.now();
+        const frames = Math.min(6, (now - this.lastTick) * 0.06);
+        this.lastTick = now;
+
+        const ctx = this.ctx;
+        const cfg = this.diffConfig[this.difficulty];
+        const meta = this.vehicleMeta[this.currentVehicleType];
+
+        if (this.currentVehicleType === 'boat') {
+          // Chao Phraya River Pier Backdrop
+          const sky = ctx.createLinearGradient(0, 0, 0, 155);
+          sky.addColorStop(0, '#0C192C'); sky.addColorStop(1, '#1E3A5F');
+          ctx.fillStyle = sky; ctx.fillRect(0, 0, this.W, 155);
+
+          // Distant riverside skyline
+          ctx.fillStyle = '#102136';
+          [[10, 96, 60, 59], [78, 76, 54, 79], [140, 108, 48, 47], [310, 82, 64, 73], [384, 68, 56, 87], [448, 98, 72, 57]].forEach(([bx, by, bw, bh]) => {
+            ctx.fillRect(bx, by, bw, bh);
+          });
+
+          // Animated Shimmering River Water
+          const water = ctx.createLinearGradient(0, 155, 0, this.H);
+          water.addColorStop(0, '#0E4D64'); water.addColorStop(0.55, '#0A364B'); water.addColorStop(1, '#072434');
+          ctx.fillStyle = water; ctx.fillRect(0, 155, this.W, this.H - 155);
+
+          ctx.strokeStyle = 'rgba(125, 211, 252, 0.22)'; ctx.lineWidth = 2;
+          const waveShift = (this.wheelAngle * 6) % 64;
+          for (let wy = 172; wy < 252; wy += 24) {
+            for (let wx = -64; wx < this.W + 64; wx += 64) {
+              ctx.beginPath();
+              ctx.moveTo(wx - waveShift, wy);
+              ctx.quadraticCurveTo(wx + 16 - waveShift, wy - 4, wx + 32 - waveShift, wy);
+              ctx.stroke();
+            }
+          }
+
+          // Wooden Floating Pier Deck in Foreground
+          ctx.fillStyle = '#4A3423'; ctx.fillRect(0, 232, this.W, 60);
+          ctx.fillStyle = '#362417';
+          for (let px = 0; px < this.W; px += 38) ctx.fillRect(px, 232, 3, 60);
+          ctx.fillStyle = '#FACC15'; ctx.fillRect(0, 232, this.W, 5);
+        } else if (this.currentVehicleType === 'train') {
+          // Modern BTS/MRT Station backdrop
+          const wall = ctx.createLinearGradient(0, 0, 0, 208);
+          wall.addColorStop(0, '#111827'); wall.addColorStop(1, '#1F2937');
+          ctx.fillStyle = wall; ctx.fillRect(0, 0, this.W, 208);
+          ctx.fillStyle = 'rgba(224, 242, 254, 0.25)';
+          for (let lx = 34; lx < this.W; lx += 120) ctx.fillRect(lx, 12, 72, 4);
+          ctx.fillStyle = 'rgba(255,255,255,0.03)';
+          for (let px = 0; px < this.W; px += 90) ctx.fillRect(px, 28, 22, 180);
+
+          const floor = ctx.createLinearGradient(0, 208, 0, this.H);
+          floor.addColorStop(0, '#334155'); floor.addColorStop(1, '#1E293B');
+          ctx.fillStyle = floor; ctx.fillRect(0, 208, this.W, 84);
+          ctx.fillStyle = '#FACC15'; ctx.fillRect(0, 214, this.W, 7);
+          ctx.fillStyle = 'rgba(0,0,0,0.22)';
+          for (let tx = 8; tx < this.W; tx += 14) ctx.fillRect(tx, 215, 4, 5);
+        } else {
+          // Urban Street Backdrop (Bus, Taxi, Van)
+          const sky = ctx.createLinearGradient(0, 0, 0, 198);
+          sky.addColorStop(0, '#0F172A'); sky.addColorStop(1, '#1E293B');
+          ctx.fillStyle = sky; ctx.fillRect(0, 0, this.W, 198);
+
+          ctx.fillStyle = '#141B2D';
+          [[15, 85, 58, 113], [80, 62, 64, 136], [154, 96, 52, 102], [298, 72, 68, 126], [376, 54, 60, 144], [444, 88, 66, 110]].forEach(([bx, by, bw, bh]) => {
+            ctx.fillRect(bx, by, bw, bh);
+          });
+          ctx.fillStyle = 'rgba(253, 224, 71, 0.16)';
+          [[26, 98], [46, 98], [26, 118], [94, 78], [116, 78], [94, 100], [316, 88], [340, 88], [392, 72], [412, 72], [392, 94]].forEach(([wx, wy]) => {
+            ctx.fillRect(wx, wy, 10, 8);
+          });
+
+          ctx.fillStyle = '#334155'; ctx.fillRect(0, 188, this.W, 12);
+          ctx.fillStyle = '#475569'; ctx.fillRect(0, 198, this.W, 4);
+
+          const road = ctx.createLinearGradient(0, 202, 0, this.H);
+          road.addColorStop(0, '#27272A'); road.addColorStop(1, '#18181B');
+          ctx.fillStyle = road; ctx.fillRect(0, 202, this.W, 90);
+          ctx.strokeStyle = '#A1A1AA'; ctx.lineWidth = 3; ctx.setLineDash([22, 16]);
+          ctx.beginPath(); ctx.moveTo(0, 248); ctx.lineTo(this.W, 248); ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Stop Sign Post (BUS / TAXI / VAN)
+          ctx.fillStyle = '#475569'; ctx.fillRect(this.W/2 + 54, 108, 5, 92);
+          ctx.fillStyle = this.currentVehicleType === 'taxi' ? '#D97706' : (this.currentVehicleType === 'van' ? '#0D9488' : '#0284C7');
+          ctx.beginPath(); ctx.roundRect(this.W/2 + 37, 92, 38, 24, 6); ctx.fill();
+          ctx.strokeStyle = '#E0F2FE'; ctx.lineWidth = 1.2; ctx.stroke();
+          ctx.fillStyle = '#FFF'; ctx.font = '700 9px GameThai, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(meta.sign, this.W/2 + 56, 108);
+        }
+
+        const speed = cfg.speedBase + this.round * cfg.speedStep;
+        if (!this.locked) {
+          this.wheelAngle += speed * 0.08 * frames;
+          this.vehicles.forEach(v => { v.x += speed * frames; });
+          if (this.vehicles[this.vehicles.length - 1].x > this.W + 40) {
+            this.vehicles.forEach((v, i) => { v.x = -230 - i * 265; });
+          }
+        }
+
+        ctx.save();
+        if (this.shakeAmt > 0.3) {
+          ctx.translate((Math.random() - 0.5) * this.shakeAmt, (Math.random() - 0.5) * this.shakeAmt);
+          this.shakeAmt *= 0.85;
+        } else { this.shakeAmt = 0; }
+
+        this.vehicles.forEach(v => {
+          if (this.currentVehicleType === 'bus') this.drawBus(ctx, v);
+          else if (this.currentVehicleType === 'train') this.drawTrain(ctx, v);
+          else if (this.currentVehicleType === 'taxi') this.drawTaxi(ctx, v);
+          else if (this.currentVehicleType === 'boat') this.drawBoat(ctx, v);
+          else this.drawVan(ctx, v);
+        });
+
+        // Boarding Zone Marker with live OK/ERR pulse
+        const gateCol = this.boardAnim ? (this.boardAnim.type === 'ok' ? '#34D399' : '#FB7185') : '#38BDF8';
+        ctx.strokeStyle = gateCol; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]);
+        ctx.strokeRect(this.W/2 - 38, 56, 76, 158);
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.beginPath(); ctx.roundRect(this.W/2 - 68, 27, 136, 26, 8); ctx.fill();
+        ctx.fillStyle = gateCol; ctx.font = '700 16px GameThai, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(meta.gate, this.W/2, 46);
+
+        // Boarding animation (passenger hop-in ring or red flash)
+        if (this.boardAnim) {
+          this.boardAnim.t += 0.05;
+          if (this.boardAnim.type === 'ok' && this.boardAnim.t < 1.2) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, 1 - this.boardAnim.t);
+            ctx.strokeStyle = '#34D399'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.arc(this.W / 2, 165, 18 + this.boardAnim.t * 48, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          } else if (this.boardAnim.type === 'err' && this.boardAnim.t < 0.7) {
+            ctx.fillStyle = `rgba(244, 63, 94, ${Math.max(0, 0.28 - this.boardAnim.t * 0.4)})`;
+            ctx.fillRect(0, 0, this.W, this.H);
+          }
+        }
+
+        // Boarding sparkle particles
+        for (let i = this.sparks.length - 1; i >= 0; i--) {
+          const sp = this.sparks[i];
+          sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.1; sp.alpha -= 0.032;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sp.alpha);
+          ctx.fillStyle = sp.col;
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          if (sp.alpha <= 0) this.sparks.splice(i, 1);
+        }
+
+        // Live 10-stop progress dots at bottom
+        for (let s = 0; s < this.maxRounds; s++) {
+          const dx = this.W / 2 - (this.maxRounds - 1) * 9 + s * 18;
+          const res = this.stopResults[s];
+          ctx.fillStyle = res === 'ok' ? '#34D399' : (res === 'err' ? '#FB7185' : (s === this.round - 1 ? '#FBBF24' : 'rgba(255,255,255,0.22)'));
+          ctx.beginPath(); ctx.arc(dx, this.H - 14, s === this.round - 1 ? 4.5 : 3.5, 0, Math.PI * 2); ctx.fill();
+        }
+
+        if (this.feedbackBanner) {
+          ctx.fillStyle = 'rgba(17, 19, 23, 0.9)';
+          ctx.beginPath(); ctx.roundRect(18, 10, this.W - 36, 34, 10); ctx.fill();
+          ctx.fillStyle = this.feedbackBanner.color;
+          ctx.font = '700 18px GameThai, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(this.feedbackBanner.text, this.W / 2, 33, this.W - 56);
+        }
+        ctx.restore();
+
+        this.rafId = requestAnimationFrame(() => this.loop());
+      },
+
+      finish(outOfHearts) {
+        this.stop();
+        SoundEngine.playWin();
+        const acc = this.attempts > 0 ? Math.round((this.correctCount / this.attempts) * 100) : 0;
+        Player.recordRun({
+          gameId: 'transit',
+          gameName: 'ขึ้นรถเมล์ & รถไฟฟ้า',
+          difficulty: this.diffConfig[this.difficulty].label,
+          score: this.score,
+          accuracy: acc,
+          maxCombo: this.maxCombo
+        });
+
+        App.showModal({
+          icon: '🚌',
+          subtitle: 'จบเกม',
+          title: `${this.score.toLocaleString()} คะแนน`,
+          desc: outOfHearts ? 'ขึ้นผิดสายครบ 3 ครั้งแล้ว ลองใหม่อีกรอบได้เลย' : 'เดินทางครบทั้ง 10 จุดจอดแล้ว เก่งมาก!',
+          insight: 'ตอนเดินทางจริง ดูชื่อสายหรือเลขสายควบคู่กับสีเสมอ เพราะบางสีใกล้กันมาก เช่น เขียวอ่อนกับเขียวเข้ม',
+          bodyHtml: `<div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="stat-tile rounded-2xl p-3"><div class="text-xs text-zinc-400">ความแม่นยำ</div><div class="font-mono text-lg font-bold text-cyan-400 mt-0.5">${acc}%</div></div>
+            <div class="stat-tile rounded-2xl p-3"><div class="text-xs text-zinc-400">คอมโบสูงสุด</div><div class="font-mono text-lg font-bold text-amber-400 mt-0.5">x${this.maxCombo}</div></div>
+            <div class="stat-tile rounded-2xl p-3"><div class="text-xs text-zinc-400">เหรียญที่ได้</div><div class="font-mono text-lg font-bold text-amber-300 mt-0.5">🪙 ${this.score.toLocaleString()}</div></div>
+          </div>`,
+          onRetry: () => this.start()
+        });
+      }
+    };
+
+    /* =====================================================================
+       GAME 3: TWILIGHT TRAFFIC
+       ===================================================================== */
+    const TrafficGame = {
+      canvas: null, ctx: null, W: 520, H: 292, rafId: null, running: false,
+      difficulty: 'normal',
+      round: 1, maxRounds: 10, score: 0, combo: 0, maxCombo: 0,
+      hearts: 3, correctCount: 0, attempts: 0,
+      timeLeft: 3.6, maxTime: 3.6, lastTick: 0,
+      currentScene: null, shuffled: [], locked: false, feedbackBanner: null,
+      roadOffset: 0, anim: null, shakeAmt: 0, crashSparks: [], boundKey: null,
+
+      diffConfig: {
+        normal: { baseTime: 3.8, minTime: 2.5, mult: 1.0, label: 'ปกติ' },
+        hard:   { baseTime: 3.0, minTime: 2.0, mult: 1.35, label: 'เร่งด่วน' },
+        pro:    { baseTime: 2.4, minTime: 1.6, mult: 1.7, label: 'มือโปร' }
+      },
+
+      scenes: [
+        { light: 'green', carBrake: false, answer: 'go', label: 'ไฟเขียว & รถคันหน้าวิ่งปกติ' },
+        { light: 'red', carBrake: true, answer: 'brake', label: 'ไฟแดง & รถคันหน้าเหยียบเบรก!' },
+        { light: 'amber', carBrake: false, answer: 'slow', label: 'ไฟเหลืองอำพันเตรียมเปลี่ยนสี' },
+        { light: 'green', carBrake: true, answer: 'brake', label: 'ไฟเขียว แต่รถคันหน้าไฟเบรกสว่างจ้า!' },
+        { light: 'red', carBrake: false, answer: 'brake', label: 'ไฟแดงสี่แยกด้านหน้า' },
+        { light: 'green', carBrake: false, answer: 'go', label: 'ไฟหรี่ท้ายรถปกติ & ไฟจราจรเขียว' },
+        { light: 'amber', carBrake: true, answer: 'brake', label: 'ไฟเหลืองพร้อมรถคันหน้าเบรกกะทันหัน!' },
+        { light: 'amber', carBrake: false, answer: 'slow', label: 'ไฟเหลืองอำพันช่วงโพล้เพล้' },
+        { light: 'green', carBrake: false, answer: 'go', label: 'ทางโล่ง ไฟเขียวผ่านได้' },
+        { light: 'red', carBrake: true, answer: 'brake', label: 'ไฟแดงยามค่ำคืน หยุดรถทันที!' }
+      ],
+
+      setDifficulty(diff) {
+        this.difficulty = diff;
+        SoundEngine.playClick();
+        document.querySelectorAll('.trf-diff-btn').forEach(btn => {
+          const active = btn.dataset.diff === diff;
+          btn.classList.toggle('bg-rose-400', active);
+          btn.classList.toggle('text-studio', active);
+          btn.classList.toggle('text-zinc-400', !active);
+        });
+        this.start();
+      },
+
+      start() {
+        this.stop();
+        this.canvas = document.getElementById('trf-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        // วาดละเอียด 2 เท่า ภาพจึงคมบนจอมือถือ (พิกัดในเกมยังเป็น W x H)
+        this.canvas.width = this.W * 2; this.canvas.height = this.H * 2;
+        this.ctx.scale(2, 2);
+        this.round = 1; this.score = 0; this.combo = 0; this.maxCombo = 0;
+        this.hearts = 3; this.correctCount = 0; this.attempts = 0;
+        this.feedbackBanner = null; this.anim = null; this.shakeAmt = 0;
+        this.crashSparks = []; this.roadOffset = 0; this.running = true;
+        this.shuffled = [...this.scenes].sort(() => Math.random() - 0.5);
+
+        this.boundKey = (e) => {
+          if (!this.running || App.currentMode !== 'traffic') return;
+          if (e.key === 'ArrowUp' || e.key === '1') { e.preventDefault(); this.act('go'); }
+          else if (e.key === 'ArrowLeft' || e.key === '2') { e.preventDefault(); this.act('slow'); }
+          else if (e.code === 'Space' || e.key === 'ArrowDown' || e.key === '3') { e.preventDefault(); this.act('brake'); }
+        };
+        window.addEventListener('keydown', this.boundKey);
+
+        this.loadRound();
+        this.lastTick = performance.now();
+        this.loop();
+      },
+
+      stop() {
+        this.running = false;
+        clearTimeout(this.pending);
+        if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+        if (this.boundKey) { window.removeEventListener('keydown', this.boundKey); this.boundKey = null; }
+      },
+
+      updateHearts() {
+        document.getElementById('trf-hearts').textContent = '❤️'.repeat(this.hearts) + '🖤'.repeat(Math.max(0, 3 - this.hearts));
+      },
+
+      loadRound() {
+        this.locked = false;
+        this.feedbackBanner = null;
+        this.anim = null;
+        this.crashSparks = [];
+        const cfg = this.diffConfig[this.difficulty];
+        this.maxTime = Math.max(cfg.minTime, cfg.baseTime - (this.round - 1) * 0.11);
+        this.timeLeft = this.maxTime;
+        this.currentScene = this.shuffled[this.round - 1];
+        document.getElementById('trf-step').textContent = this.round;
+        document.getElementById('trf-round-label').textContent = `สถานการณ์ที่ ${this.round} / ${this.maxRounds} (${cfg.label})`;
+        document.getElementById('trf-score').textContent = this.score;
+        document.getElementById('trf-combo').textContent = `x${this.combo}`;
+        this.updateHearts();
+      },
+
+      triggerCrash(reasonText) {
+        this.combo = 0;
+        this.hearts--;
+        this.shakeAmt = 18;
+        this.anim = { type: 'crash', t: 0 };
+        SoundEngine.playCrash();
+        this.crashSparks = [];
+        for (let i = 0; i < 34; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 2.5 + Math.random() * 6.5;
+          this.crashSparks.push({
+            x: 260 + (Math.random() - 0.5) * 80,
+            y: 175 + (Math.random() - 0.5) * 40,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp - 2.2,
+            r: 2 + Math.random() * 4,
+            col: i % 3 === 0 ? '#FEF08A' : (i % 3 === 1 ? '#FB923C' : '#F8FAFC'),
+            alpha: 1
+          });
+        }
+        this.feedbackBanner = { text: `💥 โครม! ชนเข้าเต็มๆ — ${reasonText}`, color: '#FB7185' };
+        document.getElementById('trf-combo').textContent = 'x0';
+        this.updateHearts();
+      },
+
+      act(choice) {
+        if (!this.running || this.locked) return;
+        this.locked = true;
+        this.attempts++;
+        const cfg = this.diffConfig[this.difficulty];
+        let delay = 680;
+
+        if (choice === this.currentScene.answer) {
+          this.combo++;
+          this.correctCount++;
+          if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+          const pts = Math.round((100 + this.timeLeft * 25 + Math.min(60, this.combo * 10)) * cfg.mult);
+          this.score += pts;
+          this.anim = { type: choice, t: 0 };
+          SoundEngine.playCorrect(this.combo);
+          const okMsg = choice === 'go' ? 'ผ่านฉลุย!' : (choice === 'slow' ? 'ชะลอปลอดภัย!' : 'เบรกหยุดทัน!');
+          this.feedbackBanner = { text: `✓ ${okMsg} +${pts}`, color: '#34D399' };
+        } else {
+          delay = 1120;
+          this.triggerCrash(this.currentScene.label);
+        }
+
+        document.getElementById('trf-score').textContent = this.score;
+        document.getElementById('trf-combo').textContent = `x${this.combo}`;
+
+        this.pending = setTimeout(() => {
+          if (!this.running) return;
+          if (this.hearts <= 0) this.finish(true);
+          else if (this.round < this.maxRounds) { this.round++; this.loadRound(); }
+          else this.finish(false);
+        }, delay);
+      },
+
+      drawCrackedWindshield(ctx, progress) {
+        const cx = 260, cy = 166;
+        ctx.save();
+        ctx.globalAlpha = Math.min(0.92, progress * 3.5);
+        // Main jagged crack rays
+        const rays = [
+          [0, 0, -140, -110], [0, 0, -190, -15], [0, 0, -135, 95],
+          [0, 0, -35, 118], [0, 0, 88, 108], [0, 0, 175, 42],
+          [0, 0, 165, -72], [0, 0, 58, -125], [0, 0, -52, -120]
+        ];
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.lineWidth = 2.2;
+        rays.forEach(([x1, y1, x2, y2]) => {
+          const mx = cx + x2 * 0.45 + (y2 * 0.08);
+          const my = cy + y2 * 0.45 - (x2 * 0.08);
+          ctx.beginPath();
+          ctx.moveTo(cx + x1, cy + y1);
+          ctx.lineTo(mx, my);
+          ctx.lineTo(cx + x2, cy + y2);
+          ctx.stroke();
+        });
+        // Concentric spiderweb fracture rings
+        ctx.lineWidth = 1.3;
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.65)';
+        [28, 56, 92].forEach(rad => {
+          ctx.beginPath();
+          for (let k = 0; k <= 9; k++) {
+            const a = (k / 9) * Math.PI * 2;
+            const rr = rad * (0.88 + (k % 2) * 0.2);
+            const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr * 0.82;
+            if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.stroke();
+        });
+        // Center impact shatter star
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      },
+
+      loop() {
+        if (!this.running) return;
+        if (App.paused) {
+          this.lastTick = performance.now();
+          this.rafId = requestAnimationFrame(() => this.loop());
+          return;
+        }
+        const now = performance.now();
+        const dt = Math.min(0.05, (now - this.lastTick) / 1000);
+        this.lastTick = now;
+
+        if (!this.locked) {
+          this.roadOffset = (this.roadOffset + dt * 110) % 26;
+          this.timeLeft = Math.max(0, this.timeLeft - dt);
+          document.getElementById('trf-timebar').style.width = `${(this.timeLeft / this.maxTime) * 100}%`;
+          if (this.timeLeft <= 0) {
+            this.locked = true;
+            this.attempts++;
+            this.triggerCrash(`หมดเวลา! ${this.currentScene.label}`);
+            this.pending = setTimeout(() => {
+              if (!this.running) return;
+              if (this.hearts <= 0) this.finish(true);
+              else if (this.round < this.maxRounds) { this.round++; this.loadRound(); }
+              else this.finish(false);
+            }, 1120);
+          }
+        } else if (this.anim) {
+          this.anim.t += dt;
+          if (this.anim.type === 'go') this.roadOffset = (this.roadOffset + dt * 260) % 26;
+          else if (this.anim.type === 'slow') this.roadOffset = (this.roadOffset + dt * 45) % 26;
+        }
+
+        const ctx = this.ctx, sc = this.currentScene;
+        ctx.save();
+        if (this.shakeAmt > 0.3) {
+          ctx.translate((Math.random() - 0.5) * this.shakeAmt, (Math.random() - 0.5) * this.shakeAmt);
+          this.shakeAmt *= 0.88;
+        } else { this.shakeAmt = 0; }
+
+        // 1. Rich Twilight Sunset-to-Dusk Sky
+        const sky = ctx.createLinearGradient(0, 0, 0, 175);
+        sky.addColorStop(0, '#0F172A');
+        sky.addColorStop(0.45, '#312E81');
+        sky.addColorStop(0.82, '#9A3412');
+        sky.addColorStop(1, '#EA580C');
+        ctx.fillStyle = sky; ctx.fillRect(-20, -20, this.W + 40, 195);
+
+        const sunGlow = ctx.createRadialGradient(260, 175, 10, 260, 175, 165);
+        sunGlow.addColorStop(0, 'rgba(253, 186, 116, 0.42)');
+        sunGlow.addColorStop(1, 'rgba(253, 186, 116, 0)');
+        ctx.fillStyle = sunGlow; ctx.fillRect(0, 40, this.W, 135);
+
+        ctx.fillStyle = '#181828';
+        [[0, 132, 48, 43], [52, 116, 44, 59], [100, 140, 38, 35], [142, 124, 34, 51], [344, 122, 46, 53], [394, 108, 52, 67], [452, 128, 68, 47]].forEach(([bx, by, bw, bh]) => {
+          ctx.fillRect(bx, by, bw, bh);
+        });
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.22)';
+        [[60, 126], [76, 126], [60, 142], [404, 120], [422, 120], [404, 138], [466, 140], [486, 140]].forEach(([wx, wy]) => {
+          ctx.fillRect(wx, wy, 8, 6);
+        });
+
+        // 2. Animated Perspective Asphalt Highway
+        const roadGrad = ctx.createLinearGradient(0, 175, 0, this.H);
+        roadGrad.addColorStop(0, '#27272A'); roadGrad.addColorStop(1, '#111317');
+        ctx.fillStyle = roadGrad; ctx.fillRect(-20, 175, this.W + 40, 137);
+
+        ctx.fillStyle = '#18181B';
+        ctx.beginPath(); ctx.moveTo(0, 175); ctx.lineTo(155, 175); ctx.lineTo(20, 292); ctx.lineTo(0, 292); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(365, 175); ctx.lineTo(520, 175); ctx.lineTo(520, 292); ctx.lineTo(500, 292); ctx.closePath(); ctx.fill();
+
+        ctx.strokeStyle = 'rgba(244, 244, 245, 0.65)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(155, 175); ctx.lineTo(24, 292); ctx.moveTo(365, 175); ctx.lineTo(496, 292); ctx.stroke();
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.5)'; ctx.lineWidth = 2.5; ctx.setLineDash([12, 14]);
+        ctx.lineDashOffset = -this.roadOffset;
+        ctx.beginPath(); ctx.moveTo(260, 175); ctx.lineTo(260, 292); ctx.stroke();
+        ctx.setLineDash([]); ctx.lineDashOffset = 0;
+
+        // 3. Detailed Steel Traffic Light Pole & Hooded Signal Housing
+        const poleGrad = ctx.createLinearGradient(422, 0, 434, 0);
+        poleGrad.addColorStop(0, '#52525B'); poleGrad.addColorStop(0.5, '#A1A1AA'); poleGrad.addColorStop(1, '#27272A');
+        ctx.fillStyle = poleGrad;
+        ctx.fillRect(425, 35, 9, 152);
+        ctx.fillRect(408, 46, 22, 5);
+        ctx.fillRect(408, 92, 22, 5);
+
+        ctx.fillStyle = '#09090B';
+        ctx.beginPath(); ctx.roundRect(404, 20, 44, 96, 10); ctx.fill();
+        ctx.strokeStyle = '#3F3F46'; ctx.lineWidth = 1.6; ctx.stroke();
+
+        const drawLamp = (y, active, col, halo) => {
+          ctx.fillStyle = '#18181B';
+          ctx.beginPath(); ctx.arc(426, y - 2, 12.5, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = active ? col : '#22242A';
+          if (active) { ctx.shadowColor = col; ctx.shadowBlur = 24; }
+          ctx.beginPath(); ctx.arc(426, y, 10.5, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0;
+          if (active) {
+            const bloom = ctx.createRadialGradient(426, y, 2, 426, y, 26);
+            bloom.addColorStop(0, halo); bloom.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = bloom;
+            ctx.beginPath(); ctx.arc(426, y, 26, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.45)';
+            ctx.beginPath(); ctx.arc(423, y - 3, 3, 0, Math.PI * 2); ctx.fill();
+          } else {
+            ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.arc(426, y, 10, 0, Math.PI * 2); ctx.stroke();
+          }
+        };
+        drawLamp(40, sc.light === 'red', '#EF4444', 'rgba(239, 68, 68, 0.35)');
+        drawLamp(68, sc.light === 'amber', '#F59E0B', 'rgba(245, 158, 11, 0.35)');
+        drawLamp(96, sc.light === 'green', '#22C55E', 'rgba(34, 197, 94, 0.35)');
+
+        // 4. Sculpted Rear-View Sedan Ahead (Zooms into camera on CRASH!)
+        let carScale = 1.0;
+        let carBobY = Math.sin(now * 0.012) * 1.4;
+        if (this.anim) {
+          if (this.anim.type === 'crash') {
+            const p = Math.min(1, this.anim.t / 0.24);
+            carScale = 1.0 + p * 0.72;
+            carBobY = p * 26;
+          } else if (this.anim.type === 'brake') {
+            const p = Math.min(1, this.anim.t / 0.28);
+            carScale = 1.0 + Math.sin(p * Math.PI) * 0.09;
+            carBobY = Math.sin(p * Math.PI) * 4;
+          } else if (this.anim.type === 'go') {
+            carScale = Math.max(0.86, 1.0 - this.anim.t * 0.18);
+          }
+        }
+
+        ctx.save();
+        ctx.translate(260, 188 + carBobY);
+        ctx.scale(carScale, carScale);
+        ctx.translate(-260, -188);
+
+        ctx.fillStyle = 'rgba(0,0,0,0.65)';
+        ctx.beginPath(); ctx.ellipse(260, 232, 86, 12, 0, 0, Math.PI * 2); ctx.fill();
+        if (sc.carBrake) {
+          const spill = ctx.createRadialGradient(260, 224, 12, 260, 228, 95);
+          spill.addColorStop(0, 'rgba(255, 30, 30, 0.36)'); spill.addColorStop(1, 'rgba(255, 30, 30, 0)');
+          ctx.fillStyle = spill;
+          ctx.beginPath(); ctx.ellipse(260, 230, 96, 22, 0, 0, Math.PI * 2); ctx.fill();
+        }
+
+        ctx.fillStyle = '#09090B';
+        ctx.beginPath(); ctx.roundRect(190, 206, 26, 28, 6); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(304, 206, 26, 28, 6); ctx.fill();
+        ctx.fillStyle = '#3F3F46';
+        ctx.beginPath(); ctx.roundRect(184, 146, 14, 9, 4); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(322, 146, 14, 9, 4); ctx.fill();
+
+        const cabinGrad = ctx.createLinearGradient(0, 122, 0, 160);
+        cabinGrad.addColorStop(0, '#52525B'); cabinGrad.addColorStop(1, '#27272A');
+        ctx.fillStyle = cabinGrad;
+        ctx.beginPath();
+        ctx.moveTo(212, 124); ctx.lineTo(308, 124); ctx.lineTo(328, 158); ctx.lineTo(192, 158);
+        ctx.closePath(); ctx.fill();
+
+        const glassGrad = ctx.createLinearGradient(0, 129, 0, 155);
+        glassGrad.addColorStop(0, '#1E293B'); glassGrad.addColorStop(1, '#090D16');
+        ctx.fillStyle = glassGrad;
+        ctx.beginPath();
+        ctx.moveTo(218, 130); ctx.lineTo(302, 130); ctx.lineTo(316, 154); ctx.lineTo(204, 154);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.09)';
+        ctx.beginPath();
+        ctx.moveTo(226, 130); ctx.lineTo(246, 130); ctx.lineTo(234, 154); ctx.lineTo(214, 154);
+        ctx.closePath(); ctx.fill();
+
+        ctx.fillStyle = sc.carBrake ? '#FF2424' : '#3F1D1D';
+        if (sc.carBrake) { ctx.shadowColor = '#FF1E1E'; ctx.shadowBlur = 16; }
+        ctx.beginPath(); ctx.roundRect(244, 132, 32, 4.5, 2); ctx.fill();
+        ctx.shadowBlur = 0;
+
+        const trunkGrad = ctx.createLinearGradient(0, 156, 0, 218);
+        trunkGrad.addColorStop(0, '#4B5563'); trunkGrad.addColorStop(0.45, '#27272A'); trunkGrad.addColorStop(1, '#18181B');
+        ctx.fillStyle = trunkGrad;
+        ctx.beginPath(); ctx.roundRect(184, 156, 152, 62, [14, 14, 10, 10]); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1.2; ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 1.2;
+        ctx.strokeRect(216, 166, 88, 30);
+        ctx.fillStyle = '#E4E4E7';
+        ctx.beginPath(); ctx.roundRect(242, 180, 36, 15, 3); ctx.fill();
+        ctx.fillStyle = '#3F3F46'; ctx.fillRect(247, 186, 26, 3);
+
+        ctx.fillStyle = '#09090B';
+        ctx.beginPath(); ctx.roundRect(194, 204, 132, 14, [4, 4, 8, 8]); ctx.fill();
+        ctx.strokeStyle = '#A1A1AA'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(212, 211, 4.5, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(308, 211, 4.5, 0, Math.PI * 2); ctx.stroke();
+
+        const tailCol = sc.carBrake ? '#FF1E1E' : '#7F1D1D';
+        if (sc.carBrake) { ctx.shadowColor = '#FF1E1E'; ctx.shadowBlur = 24; }
+        ctx.fillStyle = tailCol;
+        ctx.beginPath(); ctx.roundRect(191, 168, 34, 14, [5, 3, 3, 5]); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(295, 168, 34, 14, [3, 5, 5, 3]); ctx.fill();
+        if (sc.carBrake) {
+          ctx.fillStyle = 'rgba(255, 220, 220, 0.75)';
+          ctx.beginPath(); ctx.roundRect(196, 172, 24, 5, 2); ctx.fill();
+          ctx.beginPath(); ctx.roundRect(300, 172, 24, 5, 2); ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+        ctx.restore();
+
+        // 5. Action Animations (Speed Warp / Brake Pulse / DRAMATIC CAR CRASH!)
+        if (this.anim) {
+          if (this.anim.type === 'go') {
+            ctx.strokeStyle = `rgba(52, 211, 153, ${Math.max(0, 0.55 - this.anim.t * 0.9)})`;
+            ctx.lineWidth = 3;
+            [[25, 260, 110, 185], [495, 260, 410, 185], [15, 180, 95, 155], [505, 180, 425, 155]].forEach(([x1, y1, x2, y2]) => {
+              ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+            });
+          } else if (this.anim.type === 'brake') {
+            ctx.fillStyle = `rgba(56, 189, 248, ${Math.max(0, 0.16 - this.anim.t * 0.3)})`;
+            ctx.fillRect(0, 0, this.W, this.H);
+          } else if (this.anim.type === 'crash') {
+            // Red impact flash
+            const flashAlpha = Math.max(0, 0.52 - this.anim.t * 0.9);
+            ctx.fillStyle = `rgba(239, 68, 68, ${flashAlpha})`;
+            ctx.fillRect(-20, -20, this.W + 40, this.H + 40);
+
+            // Spiderweb cracked windshield after impact moment
+            if (this.anim.t > 0.14) {
+              this.drawCrackedWindshield(ctx, this.anim.t - 0.14);
+            }
+
+            // Exploding collision sparks & glass shards
+            for (let i = this.crashSparks.length - 1; i >= 0; i--) {
+              const sp = this.crashSparks[i];
+              sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.22; sp.alpha -= 0.018;
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, sp.alpha);
+              ctx.fillStyle = sp.col;
+              ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); ctx.fill();
+              ctx.restore();
+              if (sp.alpha <= 0) this.crashSparks.splice(i, 1);
+            }
+          }
+        }
+
+        if (this.feedbackBanner) {
+          ctx.fillStyle = 'rgba(17, 19, 23, 0.92)';
+          ctx.beginPath(); ctx.roundRect(18, 12, this.W - 36, 34, 10); ctx.fill();
+          ctx.strokeStyle = this.feedbackBanner.color; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.fillStyle = this.feedbackBanner.color;
+          ctx.font = '700 18px GameThai, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(this.feedbackBanner.text, this.W / 2, 35, this.W - 56);
+        }
+
+        ctx.restore();
+        this.rafId = requestAnimationFrame(() => this.loop());
+      },
+
+      finish(outOfHearts) {
+        this.stop();
+        SoundEngine.playWin();
+        const acc = this.attempts > 0 ? Math.round((this.correctCount / this.attempts) * 100) : 0;
+        Player.recordRun({
+          gameId: 'traffic',
+          gameName: 'ฝ่าไฟจราจร & ไฟเบรก',
+          difficulty: this.diffConfig[this.difficulty].label,
+          score: this.score,
+          accuracy: acc,
+          maxCombo: this.maxCombo
+        });
+
+        App.showModal({
+          icon: '🚦',
+          subtitle: 'จบเกม',
+          title: `${this.score.toLocaleString()} คะแนน`,
+          desc: outOfHearts ? 'พลาดครบ 3 ครั้งแล้ว ลองใหม่อีกรอบได้เลย' : 'ผ่านครบทั้ง 10 สถานการณ์แล้ว เก่งมาก!',
+          insight: 'จำตำแหน่งดวงไฟช่วยได้ บนแดง กลางเหลือง ล่างเขียว เวลาอยู่บนถนนจริงอย่าพึ่งเกมหรือแอปอย่างเดียว ให้มองรถและคนรอบตัวเสมอ',
+          bodyHtml: `<div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="stat-tile rounded-2xl p-3"><div class="text-xs text-zinc-400">ความแม่นยำ</div><div class="font-mono text-lg font-bold text-rose-400 mt-0.5">${acc}%</div></div>
+            <div class="stat-tile rounded-2xl p-3"><div class="text-xs text-zinc-400">คอมโบสูงสุด</div><div class="font-mono text-lg font-bold text-amber-400 mt-0.5">x${this.maxCombo}</div></div>
+            <div class="stat-tile rounded-2xl p-3"><div class="text-xs text-zinc-400">เหรียญที่ได้</div><div class="font-mono text-lg font-bold text-amber-300 mt-0.5">🪙 ${this.score.toLocaleString()}</div></div>
+          </div>`,
+          onRetry: () => this.start()
+        });
+      }
+    };
+
+    /* =====================================================================
+       น้องหมึก (แต่งตัวได้จากร้านค้า)
+       ===================================================================== */
+    const OctoMascot = {
+      bubbleTimer: null,
+
+      cheers: [
+        'เก่งมากเลยครับ! 8 หนวดของน้องหมึกขอปรบมือให้รัวๆ เลย 🐙✨',
+        'ไม่ต้องรีบนะ ค่อยๆ สังเกตทีละนิด เดี๋ยวก็คล่องขึ้นเอง 💪🌈',
+        'พลาดบ้างไม่เป็นไรเลยครับ แค่ลองเล่นต่อก็สุดยอดแล้ว สู้ๆ น้า! 🌟',
+        'สะสมเหรียญไปเรื่อยๆ แล้วแวะไปแลกหมวกกับแว่นในร้านด้วยนะ 🪙🎁',
+        '🍌 ทริคคัดผลไม้: มองภาพรวมทั้งแผงก่อนกด จะเห็นลูกที่ต่างจากเพื่อนชัดขึ้น',
+        '🚌 ทริครถโดยสาร: กดตอนที่รถเข้ากรอบตรงกลางพอดี',
+        '🚦 ทริคไฟจราจร: จำตำแหน่งไฟช่วยได้เยอะ บนแดง กลางเหลือง ล่างเขียว'
+      ],
+
+      hatSVGs: {
+        none: '',
+        crown: `<g transform="translate(70, 17)">
+          <path d="M-20 4 L-22 -14 L-9 -4 L0 -18 L9 -4 L22 -14 L20 4 Z" fill="#FACC15" stroke="#B45309" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="-20" y="2" width="40" height="5" rx="2.5" fill="#F59E0B" stroke="#B45309" stroke-width="1.5"/>
+          <circle cx="0" cy="-5" r="2.8" fill="#F43F5E"/>
+          <circle cx="-11" cy="-2" r="2.1" fill="#38BDF8"/>
+          <circle cx="11" cy="-2" r="2.1" fill="#34D399"/>
+        </g>`,
+        cap: `<g transform="translate(68, 22) rotate(-8)">
+          <path d="M-24 2 C-24 -16, 22 -16, 24 2 Z" fill="#0284C7" stroke="#0369A1" stroke-width="2"/>
+          <path d="M-12 -10 Q0 -14 12 -10" fill="none" stroke="#FACC15" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M-25 1 Q6 0 34 6 Q18 11 -24 5 Z" fill="#F59E0B" stroke="#B45309" stroke-width="1.5"/>
+          <circle cx="0" cy="-12" r="2.5" fill="#FACC15"/>
+        </g>`,
+        ribbon: `<g transform="translate(88, 22) rotate(18)">
+          <path d="M0 0 L-16 -10 C-22 -6, -22 6, -16 10 Z" fill="#F472B6" stroke="#BE185D" stroke-width="1.8"/>
+          <path d="M0 0 L16 -10 C22 -6, 22 6, 16 10 Z" fill="#F472B6" stroke="#BE185D" stroke-width="1.8"/>
+          <circle cx="0" cy="0" r="5" fill="#FBCFE8" stroke="#BE185D" stroke-width="1.8"/>
+        </g>`,
+        wizard: `<g transform="translate(70, 18) rotate(-4)">
+          <ellipse cx="0" cy="4" rx="30" ry="7" fill="#581C87" stroke="#3B0764" stroke-width="2"/>
+          <path d="M-20 2 L-4 -32 L18 2 Z" fill="#7E22CE" stroke="#3B0764" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M-16 -1 Q0 3 16 -1" fill="none" stroke="#FACC15" stroke-width="3.5"/>
+          <circle cx="-4" cy="-16" r="2.4" fill="#FEF08A"/>
+          <circle cx="5" cy="-9" r="1.8" fill="#FEF08A"/>
+        </g>`,
+        halo: `<g transform="translate(70, 4)">
+          <ellipse cx="0" cy="0" rx="22" ry="6" fill="none" stroke="#FEF08A" stroke-width="4.5" opacity="0.95"/>
+          <ellipse cx="0" cy="0" rx="22" ry="6" fill="none" stroke="#F59E0B" stroke-width="1.5"/>
+        </g>`
+      },
+
+      accSVGs: {
+        none: '',
+        shades: `<g>
+          <rect x="40" y="48" width="26" height="15" rx="6" fill="#09090B" stroke="#E2E8F0" stroke-width="2"/>
+          <rect x="74" y="48" width="26" height="15" rx="6" fill="#09090B" stroke="#E2E8F0" stroke-width="2"/>
+          <line x1="66" y1="53" x2="74" y2="53" stroke="#E2E8F0" stroke-width="2.5"/>
+          <line x1="45" y1="59" x2="54" y2="50" stroke="rgba(255,255,255,0.45)" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="79" y1="59" x2="88" y2="50" stroke="rgba(255,255,255,0.45)" stroke-width="2.2" stroke-linecap="round"/>
+        </g>`,
+        glasses: `<g>
+          <circle cx="55" cy="56" r="11" fill="rgba(255,255,255,0.12)" stroke="#FBBF24" stroke-width="2.6"/>
+          <circle cx="85" cy="56" r="11" fill="rgba(255,255,255,0.12)" stroke="#FBBF24" stroke-width="2.6"/>
+          <line x1="66" y1="56" x2="74" y2="56" stroke="#FBBF24" stroke-width="2.6"/>
+        </g>`,
+        bowtie: `<g transform="translate(70, 82)">
+          <path d="M0 0 L-13 -7 L-13 7 Z" fill="#E11D48" stroke="#881337" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M0 0 L13 -7 L13 7 Z" fill="#E11D48" stroke="#881337" stroke-width="1.5" stroke-linejoin="round"/>
+          <circle cx="0" cy="0" r="3.6" fill="#FACC15" stroke="#881337" stroke-width="1.3"/>
+        </g>`,
+        headphones: `<g>
+          <path d="M31 54 C31 12, 109 12, 109 54" fill="none" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>
+          <path d="M31 54 C31 12, 109 12, 109 54" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
+          <rect x="24" y="45" width="11" height="22" rx="5" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+          <rect x="105" y="45" width="11" height="22" rx="5" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+        </g>`
+      },
+
+      applyOutfit(hatKey, accKey) {
+        const hatSlot = document.getElementById('octo-hat-slot');
+        const accSlot = document.getElementById('octo-acc-slot');
+        if (hatSlot) hatSlot.innerHTML = this.hatSVGs[hatKey] || '';
+        if (accSlot) accSlot.innerHTML = this.accSVGs[accKey] || '';
+      },
+
+      hop() {
+        const wrap = document.getElementById('octo-anim-wrap');
+        if (!wrap) return;
+        wrap.classList.remove('octo-hop');
+        void wrap.offsetWidth;
+        wrap.classList.add('octo-hop');
+        setTimeout(() => wrap.classList.remove('octo-hop'), 620);
+      },
+
+      showBubble(text, duration = 4500) {
+        const b = document.getElementById('octo-bubble');
+        document.getElementById('octo-bubble-text').textContent = text;
+        b.classList.remove('hidden');
+        this.hop();
+        clearTimeout(this.bubbleTimer);
+        this.bubbleTimer = setTimeout(() => b.classList.add('hidden'), duration);
+      },
+
+      onMascotClick() {
+        SoundEngine.playPop();
+        this.showBubble(this.cheers[Math.floor(Math.random() * this.cheers.length)]);
+      }
+    };
+
+    // WebView เก่าไม่มี roundRect: วาดมุมเหลี่ยมแทน ไม่ให้เกมหยุด
+    if (!CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+    }
+
+    // ฝั่งแอปเรียกสองตัวนี้ (ดู lib/features/game/data/game_engine.dart)
+    window.startGame = (json) => App.start(json);
+    window.setGamePaused = (paused) => App.setPaused(paused);
+
+    window.addEventListener('DOMContentLoaded', () => App.init());
+  </script>
+</body>
+</html>

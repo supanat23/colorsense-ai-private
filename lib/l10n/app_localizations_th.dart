@@ -2195,7 +2195,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'ในห้องสมุดมีหนังสือสั้น ๆ สอนอ่านสัญลักษณ์สี ColorSym จำแค่ 3 ตัวก่อน ที่เหลือก็ผสมเอา มีเกมให้ลองทายด้วยนะ';
 
   @override
-  String get dashboardGroupLearn => 'เรียนรู้';
+  String get dashboardGroupLearn => 'เรียนรู้และเล่นเกม';
 
   @override
   String get libraryWelcome =>
@@ -2339,4 +2339,46 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get libraryQuizAgain => 'เล่นอีกรอบ';
+
+  @override
+  String get screenGame => 'โหมดเกม';
+
+  @override
+  String get subtitleGame => '3 มินิเกม เก็บเหรียญแลกของแต่ง';
+
+  @override
+  String get chatGuideGame =>
+      'โหมดเกมมี 3 เกม คัดผลไม้ ขึ้นรถให้ถูกสาย และดูไฟจราจร เล่นจบได้เหรียญไปแลกธีมกับชุดแต่งตัวของเราด้วยนะ';
+
+  @override
+  String get gameEnterTitle => 'เข้าโหมดเกมไหม';
+
+  @override
+  String get gameEnterBody =>
+      'จะเปิดเป็นหน้าเกมเต็มจอ อยากกลับเมื่อไหร่กดปุ่มออกจากเกมมุมขวาบนได้เลย';
+
+  @override
+  String get gameEnterConfirm => 'เข้าเล่นเลย';
+
+  @override
+  String get gameEnterCancel => 'ยังก่อน';
+
+  @override
+  String get gameExitButton => 'ออกจากเกม';
+
+  @override
+  String get gameExitTitle => 'ออกจากโหมดเกมไหม';
+
+  @override
+  String get gameExitBody =>
+      'เหรียญและของที่แลกไว้ยังอยู่ครบ แต่รอบที่กำลังเล่นอยู่จะไม่ถูกบันทึก';
+
+  @override
+  String get gameExitConfirm => 'ออกจากเกม';
+
+  @override
+  String get gameExitCancel => 'เล่นต่อ';
+
+  @override
+  String get gameFailed => 'เปิดเกมไม่ได้ ลองออกแล้วเข้าใหม่อีกครั้งนะ';
 }

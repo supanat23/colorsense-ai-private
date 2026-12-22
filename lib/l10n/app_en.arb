@@ -1103,7 +1103,7 @@
   "screenLibrary": "Color library",
   "subtitleLibrary": "Learn the ColorSym symbols",
   "chatGuideLibrary": "The library has short books on reading ColorSym color symbols. Start with just 3, then mix them for the rest. There is a small game too.",
-  "dashboardGroupLearn": "Learn",
+  "dashboardGroupLearn": "Learn and play",
   "libraryWelcome": "Make yourself comfortable and pick any book. They are all short.",
   "libraryBookNumber": "Book {number}",
   "@libraryBookNumber": {"placeholders": {"number": {"type": "int"}}},
@@ -1150,5 +1150,18 @@
   "libraryQuizDone": "All done, well played!",
   "libraryQuizScore": "Right on the first try: {right} of {total}",
   "@libraryQuizScore": {"placeholders": {"right": {"type": "int"}, "total": {"type": "int"}}},
-  "libraryQuizAgain": "Play again"
+  "libraryQuizAgain": "Play again",
+  "screenGame": "Game mode",
+  "subtitleGame": "3 mini games, earn coins for goodies",
+  "chatGuideGame": "Game mode has 3 games: pick ripe fruit, catch the right ride and read the traffic lights. Finish a round to earn coins for themes and outfits for me!",
+  "gameEnterTitle": "Enter game mode?",
+  "gameEnterBody": "This opens full-screen games (in Thai). Tap Exit game at the top right whenever you want to come back.",
+  "gameEnterConfirm": "Let's play",
+  "gameEnterCancel": "Not now",
+  "gameExitButton": "Exit game",
+  "gameExitTitle": "Leave game mode?",
+  "gameExitBody": "Your coins and unlocked items are safe, but the round you are playing will not be saved.",
+  "gameExitConfirm": "Exit game",
+  "gameExitCancel": "Keep playing",
+  "gameFailed": "The game could not be opened. Please leave and try again."
 }

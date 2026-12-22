@@ -3836,7 +3836,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardGroupLearn.
   ///
   /// In en, this message translates to:
-  /// **'Learn'**
+  /// **'Learn and play'**
   String get dashboardGroupLearn;
 
   /// No description provided for @libraryWelcome.
@@ -4090,6 +4090,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Play again'**
   String get libraryQuizAgain;
+
+  /// No description provided for @screenGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Game mode'**
+  String get screenGame;
+
+  /// No description provided for @subtitleGame.
+  ///
+  /// In en, this message translates to:
+  /// **'3 mini games, earn coins for goodies'**
+  String get subtitleGame;
+
+  /// No description provided for @chatGuideGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Game mode has 3 games: pick ripe fruit, catch the right ride and read the traffic lights. Finish a round to earn coins for themes and outfits for me!'**
+  String get chatGuideGame;
+
+  /// No description provided for @gameEnterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter game mode?'**
+  String get gameEnterTitle;
+
+  /// No description provided for @gameEnterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This opens full-screen games (in Thai). Tap Exit game at the top right whenever you want to come back.'**
+  String get gameEnterBody;
+
+  /// No description provided for @gameEnterConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s play'**
+  String get gameEnterConfirm;
+
+  /// No description provided for @gameEnterCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get gameEnterCancel;
+
+  /// No description provided for @gameExitButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit game'**
+  String get gameExitButton;
+
+  /// No description provided for @gameExitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave game mode?'**
+  String get gameExitTitle;
+
+  /// No description provided for @gameExitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coins and unlocked items are safe, but the round you are playing will not be saved.'**
+  String get gameExitBody;
+
+  /// No description provided for @gameExitConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit game'**
+  String get gameExitConfirm;
+
+  /// No description provided for @gameExitCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep playing'**
+  String get gameExitCancel;
+
+  /// No description provided for @gameFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The game could not be opened. Please leave and try again.'**
+  String get gameFailed;
 }
 
 class _AppLocalizationsDelegate
