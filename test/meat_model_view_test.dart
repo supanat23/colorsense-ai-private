@@ -41,6 +41,7 @@ Future<Harness> openMeat(
   FakeMeatModel? beef,
   FakeMeatModel? chickenPork,
   String language = 'en',
+  String? kind = 'beef',
   Map<String, Object> prefs = const {},
 }) async {
   final h = await openCapture(
@@ -51,7 +52,8 @@ Future<Harness> openMeat(
     language: language,
     autoSpeak: false,
     galleryImage: () => img.encodePng(skinImage(const [(_pink, 1)])),
-    prefs: prefs,
+    // null = ไม่มีตัวเลือกที่บันทึกไว้ (ใช้ค่าเริ่มต้นของแอป)
+    prefs: {'settings.meatModelKind': ?kind, ...prefs},
   );
   await tester.tap(find.byKey(const Key('galleryButton')));
   await tester.pumpAndSettle();
@@ -78,18 +80,18 @@ String semanticsOf(WidgetTester tester) =>
 void main() {
   group('การ์ดประเมินความสดเนื้อสัตว์ (ทดลอง)', () {
     testWidgets(
-      'ค่าเริ่มต้นใช้โมเดลเนื้อวัว: ดิบ = ประเมินเบื้องต้น ไม่มีป้ายเตือน',
+      'ค่าเริ่มต้นใช้โมเดลเนื้อไก่/หมู: ดิบ = ประเมินเบื้องต้น ไม่มีป้ายเตือน',
       (tester) async {
         final beef = FakeMeatModel([0.9, 0.05, 0.05]);
-        final chicken = FakeMeatModel([0.1, 0.1, 0.7, 0.1]);
-        await openMeat(tester, beef: beef, chickenPork: chicken);
+        final chicken = FakeMeatModel([0.05, 0.05, 0.9, 0.0]);
+        await openMeat(tester, beef: beef, chickenPork: chicken, kind: null);
         // ผลหลัก (สีที่วัดได้ + รายการตรวจเอง) ยังอยู่
         expect(find.byKey(const Key('meatResult')), findsOneWidget);
         await showCard(tester);
 
-        expect(beef.calls, 1);
-        expect(beef.lastInputLength, 224 * 224 * 3);
-        expect(chicken.calls, 0, reason: 'รันเฉพาะโมเดลที่เลือก');
+        expect(chicken.calls, 1);
+        expect(chicken.lastInputLength, 224 * 224 * 3);
+        expect(beef.calls, 0, reason: 'รันเฉพาะโมเดลที่เลือก');
         expect(
           find.text('Preliminary meat freshness estimate (experimental)'),
           findsOneWidget,
@@ -110,9 +112,9 @@ void main() {
                 find.byKey(const Key('meatModelKindSwitch')),
               )
               .selected,
-          {MeatModelKind.beef},
+          {MeatModelKind.chickenPork},
         );
-        expect(semanticsOf(tester), contains('Beef'));
+        expect(semanticsOf(tester), contains('Chicken/Pork'));
         expect(semanticsOf(tester), contains('Confidence 90%'));
       },
     );
@@ -161,7 +163,7 @@ void main() {
       await openMeat(
         tester,
         language: 'th',
-        prefs: const {'settings.meatModelKind': 'chickenPork'},
+        kind: 'chickenPork',
         chickenPork: FakeMeatModel([0.55, 0.25, 0.1, 0.1]),
       );
       await showCard(tester);
@@ -310,27 +312,27 @@ void main() {
   });
 
   group('ตั้งค่า: ฟีเจอร์ทดลอง ประเมินความสดเนื้อสัตว์', () {
-    test('ค่าเริ่มต้นเปิด เลือกเนื้อวัว และบันทึก/อ่านกลับได้', () async {
+    test('ค่าเริ่มต้นเปิด เลือกเนื้อไก่/หมู และบันทึก/อ่านกลับได้', () async {
       expect(const AppSettings().meatFreshnessModel, isTrue);
-      expect(const AppSettings().meatModelKind, MeatModelKind.beef);
+      expect(const AppSettings().meatModelKind, MeatModelKind.chickenPork);
       final store = await makeSettingsStore();
       await store.save(
         const AppSettings(
           meatFreshnessModel: false,
-          meatModelKind: MeatModelKind.chickenPork,
+          meatModelKind: MeatModelKind.beef,
         ),
       );
       final reopened = await makeSettingsStore(reset: false)
           .then((s) => s.load());
       expect(reopened.meatFreshnessModel, isFalse);
-      expect(reopened.meatModelKind, MeatModelKind.chickenPork);
+      expect(reopened.meatModelKind, MeatModelKind.beef);
     });
 
-    test('ค่าที่บันทึกผิดรูปแบบ = กลับเป็นเนื้อวัว', () async {
+    test('ค่าที่บันทึกผิดรูปแบบ = กลับเป็นเนื้อไก่/หมู', () async {
       final store = await makeSettingsStore(
         initial: {'settings.meatModelKind': 'lamb'},
       );
-      expect(store.load().meatModelKind, MeatModelKind.beef);
+      expect(store.load().meatModelKind, MeatModelKind.chickenPork);
     });
 
     testWidgets('หน้าตั้งค่ามีสวิตช์ + ป้ายทดลอง กดแล้วปิดได้', (tester) async {

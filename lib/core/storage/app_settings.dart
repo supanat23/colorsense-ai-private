@@ -28,7 +28,7 @@ class AppSettings {
     this.liveTrafficLockVoice = true,
     this.mangoRipenessModel = true,
     this.meatFreshnessModel = true,
-    this.meatModelKind = MeatModelKind.beef,
+    this.meatModelKind = MeatModelKind.chickenPork,
     this.aiMode = AiMode.offline,
     this.metricsEnabled = false,
     this.metricsConsentAsked = false,
@@ -73,7 +73,8 @@ class AppSettings {
   /// (ค่าเริ่มต้นเปิด เหมือนการ์ดมะม่วง)
   final bool meatFreshnessModel;
 
-  /// โมเดลที่เลือกล่าสุดในการ์ดเนื้อสัตว์ (เนื้อวัว หรือ ไก่/หมู)
+  /// โมเดลที่เลือกล่าสุดในการ์ดเนื้อสัตว์ (เนื้อวัว หรือ เนื้อไก่/หมู)
+  /// ค่าเริ่มต้น เนื้อไก่/หมู เพราะหน้าผลเนื้อสัตว์ตอนนี้มีเฉพาะเนื้อหมู
   final MeatModelKind meatModelKind;
   final AiMode aiMode;
   final bool metricsEnabled;
