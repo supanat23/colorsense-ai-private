@@ -255,4 +255,19 @@ void main() {
       expect(guides, contains('        $game: {\n          title: '));
     }
   });
+
+  test('เกมไฟจราจร: ไฟเหลืองจะชะลอหรือเบรกก็ถูก และนับตั้งแต่นิ้วแตะ', () {
+    final html = File(WebViewGameEngine.assetPath).readAsStringSync();
+    expect(html, contains("if (carBrake) return { ok: ['brake']"));
+    expect(html, contains("ok: ['slow', 'brake']"));
+    for (final choice in ['go', 'slow', 'brake']) {
+      expect(
+        html,
+        contains(
+          'data-trf="$choice" onpointerdown="TrafficGame.press(event)" '
+          'onclick="TrafficGame.click(event)"',
+        ),
+      );
+    }
+  });
 }

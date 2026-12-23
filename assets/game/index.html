@@ -372,6 +372,9 @@
     .tent-a { transform-origin: 70px 76px; animation: tentWaveA 2.6s ease-in-out infinite; }
     .tent-b { transform-origin: 70px 76px; animation: tentWaveB 2.9s ease-in-out infinite; }
 
+    /* แป้นเกมไฟจราจรนับตั้งแต่นิ้วแตะ จึงไม่ให้การแตะกลายเป็นการเลื่อนหน้า */
+    [data-trf] { touch-action: none; }
+
     /* น้องหมึกผู้ช่วย: การ์ดสีเข้มเหมือนกันทุกธีม ตัวหนังสือจึงอ่านชัดเสมอ */
     #helper { position: fixed; inset: 0; z-index: 60; overflow: hidden; }
     #helper[hidden] { display: none; }
@@ -689,20 +692,20 @@
 
         <!-- 3 Driving Action Pedals (No color swatch emojis so players judge real signal colors!) -->
         <div class="w-full max-w-2xl grid grid-cols-3 gap-3">
-          <button onclick="TrafficGame.act('go')" class="panel hover:bg-surfaceLight active:scale-95 rounded-2xl py-3.5 px-3 flex flex-col items-center gap-1 border-white/10 hover:border-white/25 transition-all">
+          <button data-trf="go" onpointerdown="TrafficGame.press(event)" onclick="TrafficGame.click(event)" class="panel hover:bg-surfaceLight active:scale-95 rounded-2xl py-3.5 px-3 flex flex-col items-center gap-1 border-white/10 hover:border-white/25 transition-all">
             <span class="text-lg font-bold text-white">▶</span>
             <span class="text-sm font-bold text-white">ขับต่อไป (Go)</span>
-            <span class="text-xs text-zinc-400">ไฟเขียว / รถวิ่งปกติ</span>
+            <span class="text-xs text-zinc-400">ไฟเขียว ทางโล่ง</span>
           </button>
-          <button onclick="TrafficGame.act('slow')" class="panel hover:bg-surfaceLight active:scale-95 rounded-2xl py-3.5 px-3 flex flex-col items-center gap-1 border-white/10 hover:border-white/25 transition-all">
+          <button data-trf="slow" onpointerdown="TrafficGame.press(event)" onclick="TrafficGame.click(event)" class="panel hover:bg-surfaceLight active:scale-95 rounded-2xl py-3.5 px-3 flex flex-col items-center gap-1 border-white/10 hover:border-white/25 transition-all">
             <span class="text-lg font-bold text-white">⚠</span>
             <span class="text-sm font-bold text-white">ชะลอเตรียมหยุด</span>
-            <span class="text-xs text-zinc-400">ไฟเหลืองอำพัน</span>
+            <span class="text-xs text-zinc-400">ไฟเหลือง</span>
           </button>
-          <button onclick="TrafficGame.act('brake')" class="panel hover:bg-surfaceLight active:scale-95 rounded-2xl py-3.5 px-3 flex flex-col items-center gap-1 border-white/10 hover:border-white/25 transition-all">
+          <button data-trf="brake" onpointerdown="TrafficGame.press(event)" onclick="TrafficGame.click(event)" class="panel hover:bg-surfaceLight active:scale-95 rounded-2xl py-3.5 px-3 flex flex-col items-center gap-1 border-white/10 hover:border-white/25 transition-all">
             <span class="text-lg font-bold text-white">⏹</span>
             <span class="text-sm font-bold text-white">เบรกหยุดรถทันที!</span>
-            <span class="text-xs text-zinc-400">ไฟแดง / ไฟเบรกจ้า</span>
+            <span class="text-xs text-zinc-400">ไฟแดง / คันหน้าเบรก</span>
           </button>
         </div>
       </section>
@@ -2930,17 +2933,23 @@
       },
 
       scenes: [
-        { light: 'green', carBrake: false, answer: 'go', label: 'ไฟเขียว & รถคันหน้าวิ่งปกติ' },
-        { light: 'red', carBrake: true, answer: 'brake', label: 'ไฟแดง & รถคันหน้าเหยียบเบรก!' },
-        { light: 'amber', carBrake: false, answer: 'slow', label: 'ไฟเหลืองอำพันเตรียมเปลี่ยนสี' },
-        { light: 'green', carBrake: true, answer: 'brake', label: 'ไฟเขียว แต่รถคันหน้าไฟเบรกสว่างจ้า!' },
-        { light: 'red', carBrake: false, answer: 'brake', label: 'ไฟแดงสี่แยกด้านหน้า' },
-        { light: 'green', carBrake: false, answer: 'go', label: 'ไฟหรี่ท้ายรถปกติ & ไฟจราจรเขียว' },
-        { light: 'amber', carBrake: true, answer: 'brake', label: 'ไฟเหลืองพร้อมรถคันหน้าเบรกกะทันหัน!' },
-        { light: 'amber', carBrake: false, answer: 'slow', label: 'ไฟเหลืองอำพันช่วงโพล้เพล้' },
-        { light: 'green', carBrake: false, answer: 'go', label: 'ทางโล่ง ไฟเขียวผ่านได้' },
-        { light: 'red', carBrake: true, answer: 'brake', label: 'ไฟแดงยามค่ำคืน หยุดรถทันที!' }
+        { light: 'green', carBrake: false }, { light: 'green', carBrake: false }, { light: 'green', carBrake: false },
+        { light: 'amber', carBrake: false }, { light: 'amber', carBrake: false },
+        { light: 'red', carBrake: false }, { light: 'red', carBrake: true }, { light: 'red', carBrake: true },
+        { light: 'green', carBrake: true }, { light: 'amber', carBrake: true }
       ],
+
+      /** กติกาเดียวของเกม: ปุ่มที่ถูก (ไฟเหลืองจะชะลอหรือเบรกก็ปลอดภัย) และเหตุผลที่บอกเมื่อพลาด */
+      judge({ light, carBrake }) {
+        if (carBrake) return { ok: ['brake'], why: 'รถคันหน้าเบรกอยู่ ต้องเบรก' };
+        if (light === 'red') return { ok: ['brake'], why: 'ไฟแดง ต้องเบรก' };
+        if (light === 'amber') return { ok: ['slow', 'brake'], why: 'ไฟเหลือง ต้องชะลอหรือเบรก' };
+        return { ok: ['go'], why: 'ไฟเขียว ทางโล่ง ขับต่อได้' };
+      },
+
+      // เวลาตอบสนองเร็วสุดของคนราว 0.25 วินาที: แตะเร็วกว่านี้หลังภาพใหม่ขึ้น คือแตะค้างมาจากข้อก่อน
+      // และแตะช้ากว่าเวลาหมดไม่เกินนี้ ยังนับให้
+      reaction: 0.25,
 
       setDifficulty(diff) {
         this.difficulty = diff;
@@ -2993,6 +3002,7 @@
 
       loadRound() {
         this.locked = false;
+        this.shownAt = 0;
         this.feedbackBanner = null;
         this.anim = null;
         this.crashSparks = [];
@@ -3027,31 +3037,47 @@
             alpha: 1
           });
         }
-        this.feedbackBanner = { text: `💥 โครม! ชนเข้าเต็มๆ — ${reasonText}`, color: '#FB7185' };
+        this.feedbackBanner = { text: `✗ ${reasonText}`, color: '#FB7185' };
         document.getElementById('trf-combo').textContent = 'x0';
         this.updateHearts();
       },
 
+      /** นับตั้งแต่นิ้วแตะ ไม่รอยกนิ้ว คำตอบจึงเป็นของภาพที่เห็นตอนแตะเสมอ */
+      press(e) {
+        if (e.button) return;
+        this.pressed = true;
+        this.act(e.currentTarget.dataset.trf);
+      },
+
+      /** คีย์บอร์ดและโปรแกรมอ่านหน้าจอส่งมาแค่ click ส่วน click ที่ตามหลังนิ้วแตะนับไปแล้ว */
+      click(e) {
+        const counted = this.pressed && e.detail > 0;
+        this.pressed = false;
+        if (!counted) this.act(e.currentTarget.dataset.trf);
+      },
+
       act(choice) {
-        if (!this.running || this.locked) return;
+        if (!this.running || this.locked || App.paused) return;
+        if (!this.shownAt || performance.now() - this.shownAt < this.reaction * 1000) return;
         this.locked = true;
         this.attempts++;
         const cfg = this.diffConfig[this.difficulty];
+        const verdict = this.judge(this.currentScene);
         let delay = 680;
 
-        if (choice === this.currentScene.answer) {
+        if (verdict.ok.includes(choice)) {
           this.combo++;
           this.correctCount++;
           if (this.combo > this.maxCombo) this.maxCombo = this.combo;
-          const pts = Math.round((100 + this.timeLeft * 25 + Math.min(60, this.combo * 10)) * cfg.mult);
+          const pts = Math.round((100 + Math.max(0, this.timeLeft) * 25 + Math.min(60, this.combo * 10)) * cfg.mult);
           this.score += pts;
           this.anim = { type: choice, t: 0 };
           SoundEngine.playCorrect(this.combo);
           const okMsg = choice === 'go' ? 'ผ่านฉลุย!' : (choice === 'slow' ? 'ชะลอปลอดภัย!' : 'เบรกหยุดทัน!');
           this.feedbackBanner = { text: `✓ ${okMsg} +${pts}`, color: '#34D399' };
         } else {
-          delay = 1120;
-          this.triggerCrash(this.currentScene.label);
+          delay = 1800; // นานพอให้อ่านเหตุผลทัน
+          this.triggerCrash(verdict.why);
         }
 
         document.getElementById('trf-score').textContent = this.score;
@@ -3119,18 +3145,19 @@
 
         if (!this.locked) {
           this.roadOffset = (this.roadOffset + dt * 110) % 26;
-          this.timeLeft = Math.max(0, this.timeLeft - dt);
-          document.getElementById('trf-timebar').style.width = `${(this.timeLeft / this.maxTime) * 100}%`;
-          if (this.timeLeft <= 0) {
+          this.shownAt = this.shownAt || now; // ภาพของข้อนี้ขึ้นจอเฟรมแรก
+          this.timeLeft -= dt;
+          document.getElementById('trf-timebar').style.width = `${(Math.max(0, this.timeLeft) / this.maxTime) * 100}%`;
+          if (this.timeLeft <= -this.reaction) {
             this.locked = true;
             this.attempts++;
-            this.triggerCrash(`หมดเวลา! ${this.currentScene.label}`);
+            this.triggerCrash(`หมดเวลา! ${this.judge(this.currentScene).why}`);
             this.pending = setTimeout(() => {
               if (!this.running) return;
               if (this.hearts <= 0) this.finish(true);
               else if (this.round < this.maxRounds) { this.round++; this.loadRound(); }
               else this.finish(false);
-            }, 1120);
+            }, 1800);
           }
         } else if (this.anim) {
           this.anim.t += dt;
@@ -3511,7 +3538,7 @@
         },
         traffic: {
           title: 'วิธีเล่น: ดูไฟจราจร',
-          text: '🚦 ไฟเขียวขับต่อ ไฟเหลืองชะลอ ไฟแดงเบรก\n🚗 ถ้าไฟเบรกรถคันหน้าสว่าง ให้เบรกเสมอ\n💔 กดผิดหรือหมดเวลา เสียหัวใจ 1 ดวง\n💡 จำตำแหน่งไฟไว้ บนแดง กลางเหลือง ล่างเขียว'
+          text: '🚦 ไฟเขียวขับต่อ ไฟเหลืองชะลอหรือเบรก ไฟแดงเบรก\n🚗 ถ้าไฟเบรกรถคันหน้าสว่าง ให้เบรกเสมอ ไม่ว่าไฟจราจรสีอะไร\n💔 กดผิดหรือหมดเวลา เสียหัวใจ 1 ดวง\n💡 จำตำแหน่งไฟไว้ บนแดง กลางเหลือง ล่างเขียว'
         }
       },
 
