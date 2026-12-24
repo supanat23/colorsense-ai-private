@@ -527,7 +527,7 @@ class _SignalResult extends ConsumerWidget {
                     Row(
                       children: [
                         if (colorRef != null) ...[
-                          ColorSymSymbol(code: colorRef.colorSymCode, size: 28),
+                          ColorSymSymbol(code: colorRef.colorSymCode, size: 40),
                           const SizedBox(width: 8),
                         ],
                         Flexible(
@@ -834,7 +834,7 @@ class _ModelOpinion extends ConsumerWidget {
                 Icon(icon, size: 28, color: t.textPrimary),
                 const SizedBox(width: 8),
                 if (colorRef != null) ...[
-                  ColorSymSymbol(code: colorRef.colorSymCode, size: 24),
+                  ColorSymSymbol(code: colorRef.colorSymCode, size: 36),
                   const SizedBox(width: 8),
                 ],
                 Expanded(

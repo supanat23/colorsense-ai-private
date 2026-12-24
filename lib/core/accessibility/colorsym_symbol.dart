@@ -41,8 +41,14 @@ Set<String> get warnedColorSymCodes => Set.unmodifiable(_warnedCodes);
 @visibleForTesting
 void resetColorSymWarnings() => _warnedCodes.clear();
 
-/// สัญลักษณ์ ColorSym ของ [code] ขนาด [size] x [size]
+/// รูปในไฟล์ต้นฉบับกินที่แค่ครึ่งกลางของภาพ จึงขยายทั้งภาพเท่ากันทุกด้าน
+/// ให้เส้นใหญ่ขึ้นโดยรูปทรงและตำแหน่งในกรอบไม่เปลี่ยน
+const double colorSymArtScale = 1.35;
+
+/// สัญลักษณ์ ColorSym ของ [code] ในกรอบสี่เหลี่ยมมน ขนาด [size] x [size]
 ///
+/// กรอบช่วยให้รู้ว่าเป็นสัญลักษณ์ ไม่ใช่เครื่องหมายหรือไอคอนปุ่ม
+/// และช่วยให้เห็นว่าจุดหรือขีดอยู่บน กลาง หรือล่าง
 /// เส้นใช้ `textPrimary` ของธีมเพื่อให้ contrast ผ่าน
 /// ถ้าไม่มี code นี้ จะคืนช่องว่างขนาดเท่าเดิม (ไม่เดารูป) และ log เตือน
 class ColorSymSymbol extends StatelessWidget {
@@ -64,15 +70,34 @@ class ColorSymSymbol extends StatelessWidget {
         height: size,
       );
     }
+    final t = context.tokens;
+    final art = size * colorSymArtScale;
     return ExcludeSemantics(
-      child: SvgPicture.asset(
-        asset,
-        key: ValueKey('colorSym_$code'),
+      child: Container(
+        key: ValueKey('colorSymFrame_$code'),
         width: size,
         height: size,
-        colorFilter: ColorFilter.mode(
-          context.tokens.textPrimary,
-          BlendMode.srcIn,
+        decoration: BoxDecoration(
+          color: t.surface,
+          borderRadius: BorderRadius.circular(size * 0.22),
+        ),
+        foregroundDecoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(size * 0.22),
+          border: Border.all(
+            color: t.textPrimary,
+            width: (size * 0.05).clamp(1.5, 3.0),
+          ),
+        ),
+        child: OverflowBox(
+          maxWidth: art,
+          maxHeight: art,
+          child: SvgPicture.asset(
+            asset,
+            key: ValueKey('colorSym_$code'),
+            width: art,
+            height: art,
+            colorFilter: ColorFilter.mode(t.textPrimary, BlendMode.srcIn),
+          ),
         ),
       ),
     );

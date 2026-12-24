@@ -45,7 +45,7 @@ class AboutPage extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      ColorSymSymbol(code: code, size: 32),
+                      ColorSymSymbol(code: code, size: 40),
                       const SizedBox(width: 6),
                       Text(code, style: text.titleMedium),
                     ],

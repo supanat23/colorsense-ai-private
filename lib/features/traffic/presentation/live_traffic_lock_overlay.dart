@@ -365,7 +365,7 @@ class _LiveTrafficLockOverlayState extends ConsumerState<LiveTrafficLockOverlay>
               Row(
                 children: [
                   if (colorRef != null) ...[
-                    ColorSymSymbol(code: colorRef.colorSymCode, size: 24),
+                    ColorSymSymbol(code: colorRef.colorSymCode, size: 32),
                     const SizedBox(width: 6),
                   ],
                   Flexible(
@@ -647,7 +647,7 @@ class _Highlight extends StatelessWidget {
             ),
             const SizedBox(width: 6),
             if (ref != null) ...[
-              ColorSymSymbol(code: ref.colorSymCode, size: 20),
+              ColorSymSymbol(code: ref.colorSymCode, size: 28),
               const SizedBox(width: 6),
             ],
             Flexible(

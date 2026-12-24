@@ -138,6 +138,35 @@ void main() {
     });
   });
 
+  group('กรอบสัญลักษณ์', () {
+    testWidgets('ทุกตัวมีกรอบขนาดตรงตามที่ขอ และรูปอยู่กลางกรอบ', (
+      tester,
+    ) async {
+      await pumpInApp(
+        tester,
+        Column(
+          children: [
+            for (final code in colorSymSymbols.keys)
+              ColorSymSymbol(code: code, size: 40),
+          ],
+        ),
+      );
+      for (final code in colorSymSymbols.keys) {
+        final frame = find.byKey(ValueKey('colorSymFrame_$code'));
+        final art = find.byKey(ValueKey('colorSym_$code'));
+        expect(tester.getSize(frame), const Size(40, 40));
+        expect(tester.getCenter(art), tester.getCenter(frame));
+        final border =
+            (tester.widget<Container>(frame).foregroundDecoration!
+                    as BoxDecoration)
+                .border!
+                .top;
+        expect(border.width, greaterThanOrEqualTo(1.5));
+        expect(border.color, tester.element(frame).tokens.textPrimary);
+      }
+    });
+  });
+
   group('ColorNameLabel', () {
     for (final lang in ['en', 'th']) {
       testWidgets('แสดงสัญลักษณ์คู่กับชื่อสีทุกสีอ้างอิง ($lang)', (

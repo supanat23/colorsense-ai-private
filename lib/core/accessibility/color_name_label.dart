@@ -32,7 +32,7 @@ class ColorNameLabel extends StatelessWidget {
   final bool approximate;
   final TextStyle? style;
 
-  /// ขนาดสัญลักษณ์ ค่าเริ่มต้นคือ 1.4 เท่าของขนาดตัวอักษร
+  /// ขนาดสัญลักษณ์ ค่าเริ่มต้นคือ 1.8 เท่าของขนาดตัวอักษร
   final double? symbolSize;
 
   /// key ของข้อความชื่อสี (ใช้ในเทสต์)
@@ -54,12 +54,12 @@ class ColorNameLabel extends StatelessWidget {
     final effective = DefaultTextStyle.of(context).style.merge(style);
     final textScaler = MediaQuery.textScalerOf(context);
     final size =
-        symbolSize ?? textScaler.scale((effective.fontSize ?? 14) * 1.4);
+        symbolSize ?? textScaler.scale((effective.fontSize ?? 14) * 1.8);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         ColorSymSymbol(code: reference.colorSymCode, size: size),
-        const SizedBox(width: 8),
+        const SizedBox(width: 10),
         Flexible(
           child: Text(
             nameOf(l10n, reference, approximate: approximate),
