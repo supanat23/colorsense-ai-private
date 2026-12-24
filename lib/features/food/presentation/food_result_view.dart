@@ -309,7 +309,13 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
     super.didUpdateWidget(old);
     if (!identical(old.image, widget.image)) {
       _point = const Offset(0.5, 0.5);
-      _changed();
+      // ผลโมเดลเป็นของภาพเก่า แม้จุดเดิมก็ต้องประเมินใหม่
+      _modelResult = null;
+      _meatResult = null;
+      _bananaResult = null;
+      _refresh();
+      // แก้ provider ระหว่าง build ไม่ได้ จึงแจ้งผลหลังเฟรมนี้
+      WidgetsBinding.instance.addPostFrameCallback((_) => _publish());
     }
   }
 
@@ -347,11 +353,16 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
   }
 
   void _changed() {
+    _refresh();
+    _publish();
+  }
+
+  /// วิเคราะห์ภาพ/จุดปัจจุบันใหม่
+  void _refresh() {
     setState(() {
       _analyze();
       _saved = false;
     });
-    _publish();
     if (_mangoModelOn) _scheduleModel();
     if (_meatModelOn) _scheduleMeatModel();
     if (_bananaModelOn) _scheduleBananaModel();

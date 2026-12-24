@@ -221,6 +221,9 @@ Future<Harness> openCapture(
   TmClassifier? bananaModel,
   TmClassifier? beefModel,
   TmClassifier? chickenPorkModel,
+  FakePermissions? fakePermissions,
+  FakeGallery? fakeGallery,
+  FakeCamera Function()? newCamera,
 }) async {
   tester.view.physicalSize = const Size(1080, 2220);
   tester.view.devicePixelRatio = 3;
@@ -239,10 +242,12 @@ Future<Harness> openCapture(
       ...prefs,
     },
   );
-  final permissions = FakePermissions(permission, afterRequest: afterRequest);
-  final gallery = galleryImage == null
-      ? FakeGallery()
-      : FakeGallery(galleryImage);
+  final permissions =
+      fakePermissions ??
+      FakePermissions(permission, afterRequest: afterRequest);
+  final gallery =
+      fakeGallery ??
+      (galleryImage == null ? FakeGallery() : FakeGallery(galleryImage));
   final cameras = <FakeCamera>[];
   final fakeTts = tts ?? FakeTts();
   final db = await makeTestDatabase();
@@ -285,11 +290,13 @@ Future<Harness> openCapture(
       permissionServiceProvider.overrideWithValue(permissions),
       galleryPickerProvider.overrideWithValue(gallery),
       cameraServiceFactoryProvider.overrideWithValue(() {
-        final cam = FakeCamera(
-          available: cameraAvailable,
-          liveSupported: liveSupported,
-          liveStartThrows: liveStartThrows,
-        );
+        final cam =
+            newCamera?.call() ??
+            FakeCamera(
+              available: cameraAvailable,
+              liveSupported: liveSupported,
+              liveStartThrows: liveStartThrows,
+            );
         cameras.add(cam);
         return cam;
       }),

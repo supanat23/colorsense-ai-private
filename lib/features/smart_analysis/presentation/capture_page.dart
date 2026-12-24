@@ -93,6 +93,18 @@ class _CapturePageState extends ConsumerState<CapturePage>
     with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   CameraService? _camera;
   _CameraStage _stage = _CameraStage.checking;
+
+  /// เลขรอบของการเปิดกล้อง รอบเก่าที่เปิดเสร็จทีหลังต้องปิดกล้องของตัวเอง
+  int _cameraRun = 0;
+
+  /// งานเปิด/ปิดกล้องทำทีละงาน ไม่ให้เปิดซ้อนกับตัวที่ยังปิดไม่เสร็จ
+  Future<void> _cameraWork = Future.value();
+
+  /// แอปไม่ได้อยู่หน้าจอ (กลับมาแล้วค่อยเปิดกล้อง)
+  bool _away = false;
+
+  /// กล่องขอสิทธิ์ของระบบเปิดอยู่ (ทำให้แอป inactive แล้ว resumed เช่นกัน)
+  bool _requesting = false;
   bool _busy = false;
   bool _decodeFailed = false;
 
@@ -226,34 +238,61 @@ class _CapturePageState extends ConsumerState<CapturePage>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused) {
+      _away = true;
       _releaseCamera();
-    } else if (state == AppLifecycleState.resumed && _photo == null) {
+    } else if (state == AppLifecycleState.resumed) {
+      _away = false;
       // ผู้ใช้อาจกลับมาจากหน้าตั้งค่าของระบบหลังเปิดสิทธิ์แล้ว
-      _startCamera();
+      // (ถ้ากำลังขอสิทธิ์อยู่ รอบที่ขอจะเปิดกล้องต่อเอง)
+      if (_photo == null && !_requesting) _startCamera();
     }
   }
 
+  /// ต่อคิวงานเปิด/ปิดกล้อง
+  Future<void> _queueCamera(Future<void> Function() work) =>
+      _cameraWork = _cameraWork.then((_) => work()).catchError((Object _) {});
+
   Future<void> _releaseCamera() async {
+    // รอบที่กำลังเปิดอยู่จะเห็นว่าเลขรอบเปลี่ยน แล้วปิดกล้องของตัวเอง
+    _cameraRun++;
     final c = _camera;
     _camera = null;
+    // เปลี่ยนสถานะทันที ไม่รอปิดเสร็จ เพราะรอบใหม่อาจเปิดพร้อมแล้วตอนนั้น
+    if (mounted && _stage == _CameraStage.ready) {
+      setState(() => _stage = _CameraStage.checking);
+    }
     _autoZoom.stop();
     _zoomTarget = null;
     _pendingZoom = null;
     _live?.zoom = 1;
-    // หยุดสตรีมเฟรมก่อนปิดกล้องเสมอ
-    await _stopStreams();
-    await c?.dispose();
-    if (mounted && _stage == _CameraStage.ready) {
-      setState(() => _stage = _CameraStage.checking);
-    }
+    await _queueCamera(() async {
+      // หยุดสตรีมเฟรมก่อนปิดกล้องเสมอ
+      try {
+        await _stopStreams();
+      } finally {
+        await c?.dispose();
+      }
+    });
   }
 
   Future<void> _startCamera({bool request = false}) async {
     final permissions = ref.read(permissionServiceProvider);
-    final status = request
-        ? await permissions.requestCamera()
-        : await permissions.cameraStatus();
-    if (!mounted) return;
+    var run = ++_cameraRun;
+    final CameraPermission status;
+    if (request) {
+      if (_requesting) return;
+      _requesting = true;
+      try {
+        status = await permissions.requestCamera();
+      } finally {
+        _requesting = false;
+      }
+      // กล่องขอสิทธิ์ทำให้แอป inactive ชั่วครู่ คำตอบของผู้ใช้ยังใช้ได้
+      run = ++_cameraRun;
+    } else {
+      status = await permissions.cameraStatus();
+    }
+    if (!mounted || run != _cameraRun) return;
     if (status != CameraPermission.granted) {
       setState(() {
         _stage = status == CameraPermission.denied
@@ -262,27 +301,32 @@ class _CapturePageState extends ConsumerState<CapturePage>
       });
       return;
     }
+    // ยังไม่กลับมาที่แอป: resumed จะเปิดกล้องให้
+    if (_away) return;
+    await _queueCamera(() => _openCamera(run));
+    if (mounted && run == _cameraRun) await _syncLive();
+  }
+
+  Future<void> _openCamera(int run) async {
+    bool current() => mounted && run == _cameraRun;
+    if (!current()) return;
     if (_camera?.isReady ?? false) {
       setState(() => _stage = _CameraStage.ready);
-      await _syncLive();
       return;
     }
     final camera = ref.read(cameraServiceFactoryProvider)();
+    var ok = false;
     try {
-      final ok = await camera.initialize();
-      if (!mounted) {
-        await camera.dispose();
-        return;
-      }
-      _camera = camera;
-      setState(
-        () => _stage = ok ? _CameraStage.ready : _CameraStage.unavailable,
-      );
-      await _syncLive();
+      ok = await camera.initialize();
     } on Object {
-      await camera.dispose();
-      if (mounted) setState(() => _stage = _CameraStage.unavailable);
+      ok = false;
     }
+    if (!ok || !current()) await camera.dispose();
+    if (!current()) return;
+    setState(() {
+      _camera = ok ? camera : null;
+      _stage = ok ? _CameraStage.ready : _CameraStage.unavailable;
+    });
   }
 
   Future<void> _usePhoto(Uint8List bytes) async {

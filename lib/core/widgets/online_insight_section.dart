@@ -89,6 +89,7 @@ class _OnlineInsightSectionState extends ConsumerState<OnlineInsightSection> {
 
   Future<void> _start() async {
     if (!mounted) return;
+    final image = widget.image;
     final language = AppLocalizations.of(context).localeName;
     var decision = await ref.read(aiModeSelectorProvider).decide();
     if (!mounted) return;
@@ -121,9 +122,11 @@ class _OnlineInsightSectionState extends ConsumerState<OnlineInsightSection> {
             .read(onlineAnalysisServiceProvider)
             .run(
               featureId: widget.featureId,
-              image: widget.image,
+              image: image,
               language: language,
             );
+        // ผู้ใช้เลือกภาพอื่นไปแล้ว ผลนี้เป็นของภาพเก่า
+        if (!mounted || !identical(image, widget.image)) return;
         _set(switch (outcome) {
           OnlineSucceeded(:final result) => _Online(result),
           OnlineFailed(:final error) => _Offline(

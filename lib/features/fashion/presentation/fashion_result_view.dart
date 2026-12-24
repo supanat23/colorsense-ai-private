@@ -109,17 +109,25 @@ class _FashionResultViewState extends ConsumerState<FashionResultView> {
   @override
   void didUpdateWidget(FashionResultView old) {
     super.didUpdateWidget(old);
-    if (!identical(old.image, widget.image)) _update(null);
+    if (!identical(old.image, widget.image)) {
+      _refresh(null);
+      // แก้ provider ระหว่าง build ไม่ได้ จึงแจ้งผลหลังเฟรมนี้
+      WidgetsBinding.instance.addPostFrameCallback((_) => _publish());
+    }
   }
 
   void _update(Offset? point) {
+    _refresh(point);
+    _publish();
+  }
+
+  void _refresh(Offset? point) {
     setState(() {
       _point = point;
       _result = _analyze();
       _suggestions = _suggest();
       _saved = false;
     });
-    _publish();
   }
 
   Future<void> _save() async {

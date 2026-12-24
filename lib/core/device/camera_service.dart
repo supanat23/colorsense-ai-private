@@ -83,8 +83,14 @@ class DeviceCameraService implements CameraService {
           ? ImageFormatGroup.bgra8888
           : ImageFormatGroup.yuv420,
     );
-    await controller.initialize();
-    await controller.setFlashMode(FlashMode.off);
+    try {
+      await controller.initialize();
+      await controller.setFlashMode(FlashMode.off);
+    } on Object {
+      // เปิดไม่สำเร็จ: คืนกล้องให้เครื่อง ไม่ค้างไว้
+      await controller.dispose();
+      rethrow;
+    }
     try {
       _minZoom = await controller.getMinZoomLevel();
       _maxZoom = await controller.getMaxZoomLevel();

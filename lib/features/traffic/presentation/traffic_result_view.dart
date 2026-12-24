@@ -179,6 +179,8 @@ class _TrafficResultViewState extends ConsumerState<TrafficResultView> {
     super.didUpdateWidget(old);
     if (!identical(old.image, widget.image)) {
       _point = const Offset(0.5, 0.5);
+      // ผลโมเดลเป็นของภาพเก่า แม้จุดเดิมก็ต้องประเมินใหม่
+      _modelResult = null;
       _changed();
     }
   }
