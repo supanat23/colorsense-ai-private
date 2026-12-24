@@ -348,6 +348,19 @@ class _CapturePageState extends ConsumerState<CapturePage>
     if (decoded != null) {
       await _releaseCamera();
     } else {
+      // หน้าข้อความ (เช่น ยังไม่ได้สิทธิ์กล้อง) แสดงข้อผิดพลาดในหน้าอยู่แล้ว
+      final shownInPage =
+          _photo == null &&
+          _stage != _CameraStage.ready &&
+          _stage != _CameraStage.checking;
+      if (!shownInPage) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            key: const Key('photoDecodeError'),
+            content: Text(AppLocalizations.of(context).photoDecodeError),
+          ),
+        );
+      }
       await _syncLive();
     }
   }
@@ -728,11 +741,31 @@ class _CameraViewState extends State<_CameraView> {
   void initState() {
     super.initState();
     widget.live?.controller.addListener(_onLiveChanged);
+    _watchPreview();
+  }
+
+  /// สัดส่วนภาพสดเปลี่ยนเมื่อหมุนเครื่อง (แนวตั้ง ↔ แนวนอน)
+  Listenable? _preview;
+  double? _aspect;
+
+  void _watchPreview() {
+    _preview?.removeListener(_onPreviewChanged);
+    _preview = widget.camera.previewChanges..addListener(_onPreviewChanged);
+    _aspect = widget.camera.previewAspectRatio;
+  }
+
+  void _onPreviewChanged() {
+    final aspect = widget.camera.previewAspectRatio;
+    if (!mounted || aspect == _aspect) return;
+    // หมุนแล้วจุดเดิมไม่ใช่ของชิ้นเดิม และอาจหลุดขอบจอ: กลับไปวัดกลางจอ
+    widget.live?.controller.resetPoint();
+    setState(() => _aspect = aspect);
   }
 
   @override
   void didUpdateWidget(_CameraView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.camera, widget.camera)) _watchPreview();
     if (oldWidget.zoom != widget.zoom) _revealZoom();
     final before = oldWidget.live?.controller;
     final after = widget.live?.controller;
@@ -745,6 +778,7 @@ class _CameraViewState extends State<_CameraView> {
   @override
   void dispose() {
     widget.live?.controller.removeListener(_onLiveChanged);
+    _preview?.removeListener(_onPreviewChanged);
     _zoomIndicatorTimer?.cancel();
     super.dispose();
   }
@@ -976,6 +1010,125 @@ class _CameraViewState extends State<_CameraView> {
     double zoom,
     Size viewport,
   ) {
+    // มือถือแนวนอนจอเตี้ย: ย้ายปุ่มไปสองข้าง ไม่ให้บังเป้าเล็งกลางจอ
+    final sideways = viewport.width > viewport.height && viewport.height < 480;
+    final sideWidth = math.min(300.0, (viewport.width - 120) / 2);
+    final topControls = SafeArea(
+      right: !sideways,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                _RoundIconButton(
+                  icon: Icons.arrow_back,
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
+                const Spacer(),
+                if (_liveTargeting && !busy) ...[
+                  _RoundIconButton(
+                    key: const Key('sampleSizeButton'),
+                    icon: Icons.crop_free,
+                    tooltip: l10n.captureSampleSizeButton,
+                    selected: _showSampleSizes,
+                    onPressed: () =>
+                        setState(() => _showSampleSizes = !_showSampleSizes),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                _RoundIconButton(
+                  key: const Key('gridButton'),
+                  icon: widget.grid ? Icons.grid_on : Icons.grid_off,
+                  tooltip: widget.grid
+                      ? l10n.captureGridOn
+                      : l10n.captureGridOff,
+                  selected: widget.grid,
+                  onPressed: widget.onGrid,
+                ),
+                const SizedBox(width: 8),
+                _RoundIconButton(
+                  key: const Key('torchButton'),
+                  icon: camera.torchOn ? Icons.flash_on : Icons.flash_off,
+                  tooltip: camera.torchOn
+                      ? l10n.captureTorchOn
+                      : l10n.captureTorchOff,
+                  selected: camera.torchOn,
+                  onPressed: busy ? null : widget.onTorch,
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            // แตะทะลุไปที่ภาพได้ (ย้ายกรอบวัดสี)
+            IgnorePointer(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: t.surface.withValues(alpha: 0.8),
+                  borderRadius: BorderRadius.circular(
+                    context.appStyle.panelRadius,
+                  ),
+                ),
+                child: Text(
+                  widget.hint,
+                  textAlign: TextAlign.center,
+                  style: text.bodyMedium,
+                ),
+              ),
+            ),
+            if (widget.live case final live?) ...[
+              _LiveUnavailableSlot(live: live),
+              if (_liveTargeting && !busy)
+                _LiveTargetControls(
+                  live: live,
+                  showSizes: _showSampleSizes,
+                  onReset: () => _resetPoint(viewport),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+    final bottomControls = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (widget.live case final live?)
+          _LiveColorBannerSlot(live: live, busy: busy),
+        if (_canZoom) _zoomBar(context, l10n, zoom),
+        Container(
+          color: t.surface.withValues(alpha: 0.92),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _LabeledIconButton(
+                      key: const Key('galleryButton'),
+                      icon: Icons.photo_library_outlined,
+                      label: l10n.captureGallery,
+                      onPressed: busy ? null : widget.onGallery,
+                    ),
+                  ),
+                  _ShutterButton(onTap: busy ? null : _shutter),
+                  Expanded(
+                    child: widget.live == null
+                        ? const SizedBox.shrink()
+                        : _LiveToggle(live: widget.live!, busy: busy),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Stack(
@@ -1037,130 +1190,39 @@ class _CameraViewState extends State<_CameraView> {
                 ),
               ),
             ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    children: [
-                      _RoundIconButton(
-                        icon: Icons.arrow_back,
-                        tooltip: MaterialLocalizations.of(context)
-                            .backButtonTooltip,
-                        onPressed: () => Navigator.of(context).maybePop(),
-                      ),
-                      const Spacer(),
-                      if (_liveTargeting && !busy) ...[
-                        _RoundIconButton(
-                          key: const Key('sampleSizeButton'),
-                          icon: Icons.crop_free,
-                          tooltip: l10n.captureSampleSizeButton,
-                          selected: _showSampleSizes,
-                          onPressed: () => setState(
-                            () => _showSampleSizes = !_showSampleSizes,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                      ],
-                      _RoundIconButton(
-                        key: const Key('gridButton'),
-                        icon: widget.grid ? Icons.grid_on : Icons.grid_off,
-                        tooltip: widget.grid
-                            ? l10n.captureGridOn
-                            : l10n.captureGridOff,
-                        selected: widget.grid,
-                        onPressed: widget.onGrid,
-                      ),
-                      const SizedBox(width: 8),
-                      _RoundIconButton(
-                        key: const Key('torchButton'),
-                        icon: camera.torchOn ? Icons.flash_on : Icons.flash_off,
-                        tooltip: camera.torchOn
-                            ? l10n.captureTorchOn
-                            : l10n.captureTorchOff,
-                        selected: camera.torchOn,
-                        onPressed: busy ? null : widget.onTorch,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  // แตะทะลุไปที่ภาพได้ (ย้ายกรอบวัดสี)
-                  IgnorePointer(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: t.surface.withValues(alpha: 0.8),
-                        borderRadius: BorderRadius.circular(
-                          context.appStyle.panelRadius,
-                        ),
-                      ),
-                      child: Text(
-                        widget.hint,
-                        textAlign: TextAlign.center,
-                        style: text.bodyMedium,
-                      ),
-                    ),
-                  ),
-                  if (widget.live case final live?) ...[
-                    _LiveUnavailableSlot(live: live),
-                    if (_liveTargeting && !busy)
-                      _LiveTargetControls(
-                        live: live,
-                        showSizes: _showSampleSizes,
-                        onReset: () => _resetPoint(viewport),
-                      ),
-                  ],
-                ],
+          if (sideways)
+            Positioned(
+              left: 0,
+              top: 0,
+              width: sideWidth,
+              // สูงเท่าปุ่ม ที่ว่างข้างล่างยังแตะเลือกจุดบนภาพได้
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: viewport.height),
+                child: SingleChildScrollView(child: topControls),
               ),
-            ),
-          ),
+            )
+          else
+            topControls,
           if (_canZoom) _zoomIndicator(context, l10n, zoom),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (widget.live case final live?)
-                  _LiveColorBannerSlot(live: live, busy: busy),
-                if (_canZoom) _zoomBar(context, l10n, zoom),
-                Container(
-                  color: t.surface.withValues(alpha: 0.92),
-                  child: SafeArea(
-                    top: false,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 12,
-                        horizontal: 8,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: _LabeledIconButton(
-                              key: const Key('galleryButton'),
-                              icon: Icons.photo_library_outlined,
-                              label: l10n.captureGallery,
-                              onPressed: busy ? null : widget.onGallery,
-                            ),
-                          ),
-                          _ShutterButton(onTap: busy ? null : _shutter),
-                          Expanded(
-                            child: widget.live == null
-                                ? const SizedBox.shrink()
-                                : _LiveToggle(live: widget.live!, busy: busy),
-                          ),
-                        ],
-                      ),
-                    ),
+          if (sideways)
+            Positioned(
+              right: 0,
+              top: 0,
+              bottom: 0,
+              width: sideWidth,
+              child: SafeArea(
+                left: false,
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: SingleChildScrollView(
+                    reverse: true,
+                    child: bottomControls,
                   ),
                 ),
-              ],
-            ),
-          ),
+              ),
+            )
+          else
+            Align(alignment: Alignment.bottomCenter, child: bottomControls),
           ShutterFlash(trigger: _shots),
         ],
       ),

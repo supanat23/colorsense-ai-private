@@ -223,6 +223,32 @@ void main() {
     expect(await speaking, SpeakOutcome.spoken);
   });
 
+  test('สั่งพูดซ้อนระหว่างเตรียมเสียง: พูดแค่คำสั่งล่าสุด และไม่ค้างทั้งคู่', () async {
+    final platform = FakeTtsPlatform()..install();
+    final tts = makeService();
+    final results = await Future.wait([
+      say(tts, 'en'),
+      say(tts),
+      say(tts, 'en'),
+      say(tts),
+    ]).timeout(const Duration(seconds: 2));
+    expect(results, everyElement(SpeakOutcome.spoken));
+    expect(platform.count('speak'), 1);
+    expect(
+      platform.calls.lastWhere((c) => c.method == 'setLanguage').arguments,
+      'th-TH',
+    );
+  });
+
+  test('สั่งหยุดระหว่างเตรียมเสียง: ไม่พูดขึ้นมาทีหลัง', () async {
+    final platform = FakeTtsPlatform()..install();
+    final tts = makeService();
+    final speaking = say(tts);
+    await tts.stop();
+    expect(await speaking, SpeakOutcome.spoken);
+    expect(platform.count('speak'), 0);
+  });
+
   group('เลือกเสียงให้เป็นธรรมชาติ', () {
     Map<String, String> v(
       String name,

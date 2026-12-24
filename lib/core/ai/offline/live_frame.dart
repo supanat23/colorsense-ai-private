@@ -56,7 +56,7 @@ class LiveFrame {
   final List<LivePlane> planes;
 
   /// องศาที่ต้องหมุนตามเข็มนาฬิกาให้ภาพตั้งตรงตรงกับภาพสดบนจอ
-  /// (sensor orientation: 0, 90, 180 หรือ 270)
+  /// (0, 90, 180 หรือ 270 คิดจากทิศของเซนเซอร์และทิศที่ถือเครื่อง)
   final int rotation;
 }
 

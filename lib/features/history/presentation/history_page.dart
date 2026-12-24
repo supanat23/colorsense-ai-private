@@ -311,6 +311,19 @@ class _HistoryTile extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // อาหาร: บอกผล เช่น "กล้วย: สุก" ไม่ใช่แค่ชื่อสี
+                    if (entry.feature == 'food' && color != null) ...[
+                      Text(
+                        l10n.localeName == 'th'
+                            ? entry.summaryTh
+                            : entry.summaryEn,
+                        key: Key('historySummary_${entry.id}'),
+                        style: text.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                    ],
                     ColorNameLabel.reference(
                       reference,
                       approximate: color?.level == ConfidenceLevel.low,

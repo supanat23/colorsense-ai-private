@@ -63,6 +63,9 @@ final orbStateProvider = Provider<OrbState>((ref) {
   return resolveOrbState(activity: activity, online: online);
 });
 
+/// ลำดับคำสั่งพูดล่าสุด (คำสั่งเก่าที่ถูกแทนที่ต้องไม่ล้างสถานะของคำสั่งใหม่)
+int _speakTurn = 0;
+
 /// พูดข้อความพร้อมแสดงสถานะ "กำลังพูด" บน Orb
 Future<SpeakOutcome> orbSpeak(
   WidgetRef ref,
@@ -70,6 +73,7 @@ Future<SpeakOutcome> orbSpeak(
   required String languageCode,
 }) async {
   final orb = ref.read(orbActivityProvider.notifier);
+  final turn = ++_speakTurn;
   orb.set(OrbState.speaking);
   try {
     return await ref
@@ -80,6 +84,9 @@ Future<SpeakOutcome> orbSpeak(
           rate: ref.read(settingsProvider).speechRate,
         );
   } finally {
-    if (ref.read(orbActivityProvider).state == OrbState.speaking) orb.clear();
+    if (turn == _speakTurn &&
+        ref.read(orbActivityProvider).state == OrbState.speaking) {
+      orb.clear();
+    }
   }
 }

@@ -37,10 +37,22 @@ class HistoryImageStore {
     return file.path;
   }
 
+  /// path ปัจจุบันของภาพที่บันทึกไว้
+  ///
+  /// iOS เปลี่ยนที่อยู่ของแอปทุกครั้งที่อัปเดต path เต็มที่บันทึกไว้จึงใช้ไม่ได้อีก
+  /// ใช้แค่ชื่อไฟล์แล้วต่อกับโฟลเดอร์ปัจจุบัน
+  Future<String> resolve(String path) async {
+    try {
+      return p.join((await _directory()).path, p.basename(path));
+    } on Object {
+      return path;
+    }
+  }
+
   /// ลบไฟล์ภาพ (ไม่มีไฟล์แล้วก็ไม่ error)
   Future<void> delete(String? path) async {
     if (path == null) return;
-    final file = File(path);
+    final file = File(await resolve(path));
     if (file.existsSync()) await file.delete();
   }
 

@@ -54,6 +54,16 @@ class HistoryEntry {
   final String summaryEn;
   final DateTime createdAt;
   final SavedColor? color;
+
+  HistoryEntry withImagePath(String path) => HistoryEntry(
+    id: id,
+    feature: feature,
+    imagePath: path,
+    summaryTh: summaryTh,
+    summaryEn: summaryEn,
+    createdAt: createdAt,
+    color: color,
+  );
 }
 
 /// บันทึก ค้นหา และลบประวัติการวิเคราะห์
@@ -245,13 +255,29 @@ class AnalysisHistoryRepository {
     String query = '',
     Set<String> features = const {},
     String? feature,
-  }) => _query(query: query, features: features, feature: feature).watch();
+  }) => _query(
+    query: query,
+    features: features,
+    feature: feature,
+  ).watch().asyncMap(_resolveImages);
 
   Future<List<HistoryEntry>> search({
     String query = '',
     Set<String> features = const {},
     String? feature,
-  }) => _query(query: query, features: features, feature: feature).get();
+  }) async => _resolveImages(
+    await _query(query: query, features: features, feature: feature).get(),
+  );
+
+  /// เปลี่ยน path ภาพที่บันทึกไว้เป็นที่อยู่ปัจจุบันของไฟล์
+  Future<List<HistoryEntry>> _resolveImages(List<HistoryEntry> entries) async =>
+      [
+        for (final e in entries)
+          if (e.imagePath case final path?)
+            e.withImagePath(await _images.resolve(path))
+          else
+            e,
+      ];
 
   Selectable<HistoryEntry> _query({
     required String query,

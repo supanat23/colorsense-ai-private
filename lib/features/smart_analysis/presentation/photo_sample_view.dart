@@ -64,7 +64,7 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
   /// จุดที่แตะล่าสุดไม่น่าใช่สีขาว
   bool _whiteRejected = false;
 
-  late final TtsService _tts = ref.read(ttsServiceProvider);
+  late final TtsService _tts;
   SpeakOutcome? _voiceProblem;
 
   /// บันทึกภาพด้วยหรือไม่ (ค่าเริ่มต้นปิด เพื่อความเป็นส่วนตัว)
@@ -110,6 +110,8 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
   @override
   void initState() {
     super.initState();
+    // อ่านไว้ตั้งแต่ต้น: dispose ใช้ ref ไม่ได้
+    _tts = ref.read(ttsServiceProvider);
     WidgetsBinding.instance.addPostFrameCallback((_) => _autoSpeak());
   }
 

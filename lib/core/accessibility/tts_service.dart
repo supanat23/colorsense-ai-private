@@ -229,13 +229,23 @@ class DeviceTtsService implements TtsService {
     required double rate,
   }) async {
     final locale = ttsLocaleFor(languageCode);
-    await stop();
+    // stop() เพิ่มลำดับทันที จึงจำลำดับของคำสั่งนี้ไว้ก่อนรอเครื่อง
+    final stopping = stop();
+    final turn = _turn;
+    // มีคำสั่งใหม่หรือสั่งหยุดระหว่างเตรียมเสียง: เลิกเงียบ ๆ ไม่พูดซ้อน
+    bool replaced() => turn != _turn;
+    await stopping;
+    if (replaced()) return SpeakOutcome.spoken;
     await _setUp();
+    if (replaced()) return SpeakOutcome.spoken;
 
     final problem = await _checkVoice(locale);
+    if (replaced()) return SpeakOutcome.spoken;
     if (problem != null) return problem;
 
     if (_currentLocale != locale) {
+      // ระหว่างรอ ถือว่าไม่รู้ภาษาปัจจุบัน คำสั่งที่ซ้อนเข้ามาจะตั้งภาษาเอง
+      _currentLocale = null;
       final set = await _call(() => _tts.setLanguage(locale));
       // Android คืน 1 เมื่อสำเร็จ iOS คืน 1 หรือ null
       if (set == 0) {
@@ -244,29 +254,35 @@ class DeviceTtsService implements TtsService {
       }
       _currentLocale = locale;
       _currentVoice = null;
+      if (replaced()) return SpeakOutcome.spoken;
     }
     final available = await voices(languageCode);
     final wanted = preferredVoice?.call(languageCode);
     final best = TtsVoice.bestOffline(available);
     final voice = available.where((v) => v.name == wanted).firstOrNull ?? best;
+    if (replaced()) return SpeakOutcome.spoken;
     await _useVoice(voice);
+    if (replaced()) return SpeakOutcome.spoken;
     await _call(() => _tts.setPitch(pitch?.call() ?? 1.0));
     await _call(() => _tts.setSpeechRate(rate.clamp(0.0, 1.0)));
     // ตั้งเสียงดังสุดทุกครั้ง เผื่อ engine ถูกสร้างใหม่ (เช่น หลังสลับ engine)
     await _call(() => _tts.setVolume(1.0));
 
-    final turn = ++_turn;
+    if (replaced()) return SpeakOutcome.spoken;
     var outcome = await _utter(text, rate);
     // เสียงที่ใช้เน็ตพูดไม่ออก (เช่น ไม่มีสัญญาณ): เปลี่ยนไปใช้เสียงในเครื่อง
     if (outcome == SpeakOutcome.failed &&
-        turn == _turn &&
+        !replaced() &&
         voice != null &&
         voice.needsNetwork &&
         best != null) {
       await _call(_tts.stop);
       await _useVoice(best);
+      if (replaced()) return SpeakOutcome.spoken;
       outcome = await _utter(text, rate);
     }
+    // ถูกแทนที่แล้ว: สถานะและเสียงเป็นของคำสั่งใหม่
+    if (replaced()) return SpeakOutcome.spoken;
     if (outcome == SpeakOutcome.failed) {
       // ให้ตรวจเครื่องใหม่ครั้งหน้า และไม่ให้คำสั่งที่ค้างพูดขึ้นมาทีหลัง
       _ready.remove(locale);
@@ -296,6 +312,7 @@ class DeviceTtsService implements TtsService {
 
   Future<void> _useVoice(TtsVoice? voice) async {
     if (voice == null || voice.name == _currentVoice) return;
+    _currentVoice = null;
     await _call(
       () => _tts.setVoice({
         'name': voice.name,
@@ -314,12 +331,15 @@ class DeviceTtsService implements TtsService {
     final utterance = _utterance = Completer<SpeakOutcome>();
     _started = false;
     final queued = await _call(() => _tts.speak(text));
-    if (queued != 1) {
-      // engine ไม่รับคำสั่ง หรือคำสั่งค้างอยู่ใน plugin
-      _finish(SpeakOutcome.failed);
+    // จบเฉพาะคำสั่งนี้ ไม่ใช่คำสั่งใหม่ที่อาจเข้ามาแทนแล้ว
+    void fail() {
+      if (!utterance.isCompleted) utterance.complete(SpeakOutcome.failed);
     }
+
+    // engine ไม่รับคำสั่ง หรือคำสั่งค้างอยู่ใน plugin
+    if (queued != 1) fail();
     final startTimer = Timer(startTimeout, () {
-      if (!_started) _finish(SpeakOutcome.failed);
+      if (!_started) fail();
     });
     final outcome = await utterance.future.timeout(
       _maxDuration(text, rate),

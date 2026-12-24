@@ -141,7 +141,13 @@ class FakeCamera implements CameraService {
   Widget buildPreview() => const SizedBox.expand(key: Key('fakePreview'));
 
   @override
-  double get previewAspectRatio => 3 / 4;
+  double get previewAspectRatio => aspect.value;
+
+  /// สัดส่วนภาพสด (เปลี่ยนเพื่อจำลองการหมุนเครื่อง)
+  final ValueNotifier<double> aspect = ValueNotifier(3 / 4);
+
+  @override
+  Listenable get previewChanges => aspect;
 
   @override
   bool get torchOn => _torch;

@@ -43,7 +43,22 @@ img.Image? decodeOriented(Uint8List bytes) {
     return null; // ไฟล์เสียหรือไม่ใช่ภาพ
   }
   if (decoded == null) return null;
-  return applyExifOrientation(decoded);
+  return _grayToRgb(applyExifOrientation(decoded));
+}
+
+/// ภาพขาวดำที่เก็บช่องเดียว (หรือช่องเทา + alpha) อ่าน g/b ได้ผิด
+/// จึงกระจายค่าเทาเดิมไปครบ R, G, B (ค่าไม่เปลี่ยน ไฟล์ต้นฉบับไม่ถูกแตะ)
+img.Image _grayToRgb(img.Image image) {
+  if (image.numChannels > 2) return image;
+  final out = img.Image(
+    width: image.width,
+    height: image.height,
+    format: image.palette?.format ?? image.format,
+  );
+  for (final p in image) {
+    out.setPixelRgb(p.x, p.y, p.r, p.r, p.r);
+  }
+  return out;
 }
 
 /// หมุน/กลับภาพตาม EXIF orientation แล้วล้างค่า orientation (คืนภาพใหม่)

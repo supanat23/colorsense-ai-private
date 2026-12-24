@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
+import 'package:flutter/services.dart' show DeviceOrientation;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,8 +22,11 @@ abstract class CameraService {
   /// widget แสดงภาพสดจากกล้อง (เรียกหลัง [initialize] สำเร็จ)
   Widget buildPreview();
 
-  /// อัตราส่วนกว้าง/สูงของภาพสดในแนวตั้ง
+  /// อัตราส่วนกว้าง/สูงของภาพสดตามที่แสดงอยู่ (ถือแนวนอนจะมากกว่า 1)
   double get previewAspectRatio;
+
+  /// แจ้งเมื่อภาพสดเปลี่ยน เช่น หมุนเครื่องแล้ว [previewAspectRatio] เปลี่ยน
+  Listenable get previewChanges;
 
   bool get torchOn;
 
@@ -114,10 +118,18 @@ class DeviceCameraService implements CameraService {
 
   @override
   double get previewAspectRatio {
-    final ratio = _controller?.value.aspectRatio ?? 3 / 4;
-    // ค่าจาก camera เป็นแนวนอน (กว้าง/สูง) จึงกลับเป็นแนวตั้ง
-    return ratio > 1 ? 1 / ratio : ratio;
+    final value = _controller?.value;
+    if (value == null) return 3 / 4;
+    return previewAspectFor(value.aspectRatio, _orientationOf(value));
   }
+
+  @override
+  Listenable get previewChanges =>
+      _controller ?? const AlwaysStoppedAnimation<double>(0);
+
+  /// ทิศเดียวกับที่ [CameraPreview] ใช้วาดภาพสด
+  static DeviceOrientation _orientationOf(CameraValue v) =>
+      v.lockedCaptureOrientation ?? v.deviceOrientation;
 
   @override
   bool get torchOn => _torch;
@@ -175,8 +187,14 @@ class DeviceCameraService implements CameraService {
       throw StateError('กล้องยังไม่พร้อม');
     }
     if (c.value.isStreamingImages) await c.stopImageStream();
-    final rotation = c.description.sensorOrientation;
+    final sensor = c.description.sensorOrientation;
     await c.startImageStream((image) {
+      // คิดทุกเฟรม เพราะผู้ใช้หมุนเครื่องระหว่างสตรีมได้
+      final rotation = liveFrameRotation(
+        platform: defaultTargetPlatform,
+        sensorOrientation: sensor,
+        orientation: _orientationOf(c.value),
+      );
       final frame = liveFrameFromCameraImage(image, rotation);
       if (frame != null) onFrame(frame);
     });
@@ -206,6 +224,37 @@ class DeviceCameraService implements CameraService {
     _maxZoom = 1;
     await c?.dispose();
   }
+}
+
+bool _isLandscape(DeviceOrientation o) =>
+    o == DeviceOrientation.landscapeLeft ||
+    o == DeviceOrientation.landscapeRight;
+
+/// กว้าง/สูงของภาพสดบนจอ จากสัดส่วนของกล้อง [cameraAspect] และทิศที่ถือเครื่อง
+double previewAspectFor(double cameraAspect, DeviceOrientation orientation) {
+  final wide = cameraAspect > 1 ? cameraAspect : 1 / cameraAspect;
+  return _isLandscape(orientation) ? wide : 1 / wide;
+}
+
+/// องศาที่ต้องหมุนเฟรมตามเข็มนาฬิกาให้ตรงกับภาพสดบนจอ (กล้องหลัง)
+///
+/// iOS: ปลั๊กอินหมุนเฟรมให้ตรงกับทิศที่ถือเครื่องแล้ว จึงไม่ต้องหมุนอีก
+/// Android: เฟรมอยู่ในทิศของเซนเซอร์เสมอ ต้องหักมุมที่จอหมุนไป
+int liveFrameRotation({
+  required TargetPlatform platform,
+  required int sensorOrientation,
+  required DeviceOrientation orientation,
+}) {
+  if (platform == TargetPlatform.iOS) return 0;
+  // เซนเซอร์ 0/180 = เครื่องที่ท่าปกติเป็นแนวนอน (แท็บเล็ตบางรุ่น)
+  final naturalLandscape = sensorOrientation % 180 == 0;
+  final display = switch (orientation) {
+    DeviceOrientation.portraitUp => naturalLandscape ? 90 : 0,
+    DeviceOrientation.landscapeLeft => naturalLandscape ? 0 : 90,
+    DeviceOrientation.portraitDown => naturalLandscape ? 270 : 180,
+    DeviceOrientation.landscapeRight => naturalLandscape ? 180 : 270,
+  };
+  return (sensorOrientation - display + 360) % 360;
 }
 
 /// แปลง [CameraImage] ของแพ็กเกจกล้องเป็น [LiveFrame] (ไม่คัดลอกไบต์)

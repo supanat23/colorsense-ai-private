@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/history/data/history_image_store.dart';
+import '../../features/smart_analysis/application/last_result.dart';
 import '../accessibility/tts_service.dart';
 import '../ai/offline/color_classifier.dart';
 import '../theme/theme_providers.dart';
@@ -20,6 +21,8 @@ class DataWipeService {
 
   Future<void> wipeEverything() async {
     await _ref.read(ttsServiceProvider).stop();
+    // ปุ่ม "อ่านสีล่าสุด" ต้องไม่เหลือผลเก่า
+    _ref.invalidate(lastAnalysisProvider);
     await _ref.read(historyImageStoreProvider).deleteAll();
 
     final db = _ref.read(appDatabaseProvider);
