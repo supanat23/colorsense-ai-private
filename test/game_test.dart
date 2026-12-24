@@ -5,6 +5,7 @@ import 'package:colorsense_ai/core/orb/voice_command_router.dart';
 import 'package:colorsense_ai/core/storage/data_wipe_service.dart';
 import 'package:colorsense_ai/features/game/data/game_engine.dart';
 import 'package:colorsense_ai/features/game/data/game_save_store.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -298,5 +299,46 @@ void main() {
     expect(html, contains('id="mkt-fruit-title" class="ask-main'));
     expect(html, contains('id="trn-ticket-name" class="ask-main'));
     expect(html, contains('.ask-main { font-size: 28px'));
+  });
+
+  testWidgets('โหมดเกมล็อกแนวตั้ง และคืนการหมุนจอเมื่อออก', (tester) async {
+    final calls = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'SystemChrome.setPreferredOrientations') {
+          calls.add(call.arguments);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await open(tester);
+    await tapCard(tester);
+    await tester.tap(yes);
+    await tester.pumpAndSettle();
+    expect(game, findsOneWidget);
+    expect(calls, [
+      ['DeviceOrientation.portraitUp'],
+    ]);
+    await tester.tap(exitButton);
+    await tester.pumpAndSettle();
+    await tester.tap(yes);
+    await tester.pumpAndSettle();
+    expect(home, findsOneWidget);
+    expect(calls.last, isEmpty);
+  });
+
+  test('ถามก่อนทิ้งรอบที่เล่นค้าง และก่อนใช้เหรียญ', () {
+    final html = File(WebViewGameEngine.assetPath).readAsStringSync();
+    expect(html, contains('id="btn-global-hub" onclick="App.leaveGame()"'));
+    expect(html, isNot(contains('onclick="MarketGame.setDifficulty')));
+    expect(html, contains('redeemOrEquip(itemId, confirmed = false)'));
+    expect(html, contains('levelUp(confirmed = false)'));
   });
 }

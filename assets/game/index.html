@@ -381,6 +381,20 @@
     .pedal-main { font-size: 22px; font-weight: 700; line-height: 1.3; }
     .pedal-sub { font-size: 14px; line-height: 1.35; }
 
+    /* จอเตี้ยหรือตัวอักษรใหญ่: ตัดส่วนที่ไม่จำเป็นต่อการเล่นก่อน แล้วค่อยย่อภาพ (ดู App.fitStage) */
+    .tight h2, .tight .pedal-icon { display: none; }
+    .tight > * { margin-bottom: 8px !important; }
+    .tight > :last-child { margin-bottom: 0 !important; }
+    .tight .hud-pill { padding: 4px 6px; }
+    .tight .ask { padding: 6px 14px; }
+    .tight .ask-main { font-size: 24px; }
+    .tight [data-trf] { padding: 10px 6px; }
+    .tight #trn-board-btn { padding: 10px 8px; }
+    /* ขนาดต้องเปลี่ยนทันที ไม่ค่อย ๆ เปลี่ยน ไม่งั้น fitStage วัดได้ค่าเก่า */
+    [data-trf], #trn-board-btn { transition-property: transform, background-color, border-color !important; }
+    /* ยังไม่พออีก: เกมขึ้นรถซ่อนแถวคะแนน (จุดด้านล่างภาพบอกด่านอยู่แล้ว) เกมไฟจราจรซ่อนคำอธิบายใต้ปุ่ม */
+    .tighter [id$="-round-label"], .tighter .pedal-sub, #view-transit.tighter .grid { display: none; }
+
     #shop-status { position: fixed; left: 12px; right: 12px; z-index: 45; max-width: 460px; margin: 0 auto; padding: 12px 16px; border-radius: 16px; font-size: 15px; line-height: 1.5; background: #22262F; color: #F8FAFC; border: 2px solid #34D399; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4); }
     #shop-status.warn { border-color: #FBBF24; }
     #shop-status[hidden] { display: none; }
@@ -415,7 +429,7 @@
     <!-- แถบบน: เลเวล เหรียญ เสียง (ปุ่มออกจากเกมอยู่ในแถบของแอปด้านบน) -->
     <header class="sticky top-0 z-40 glass-bar">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
-        <button id="btn-global-hub" onclick="App.goHome()" class="hidden px-3.5 py-2.5 rounded-xl bg-surfaceLight/90 text-sm font-medium text-white border border-white/10 transition-all active:scale-95">
+        <button id="btn-global-hub" onclick="App.leaveGame()" class="hidden px-3.5 py-2.5 rounded-xl bg-surfaceLight/90 text-sm font-medium text-white border border-white/10 transition-all active:scale-95">
           ← เลือกเกมอื่น
         </button>
         <div id="user-pill-wrap" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface/90 border border-white/10 text-xs transition-all">
@@ -565,9 +579,9 @@
             <p id="mkt-round-label" class="text-xs text-zinc-400 mt-0.5">รอบที่ 1 / 8 • หยิบเฉพาะผลไม้ที่ "สุกกำลังดี"</p>
           </div>
           <div class="flex items-center gap-1.5 bg-surface/90 p-1 rounded-xl border border-white/10">
-            <button data-diff="normal" onclick="MarketGame.setDifficulty('normal')" class="mkt-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-lime-400 text-studio">ปกติ</button>
-            <button data-diff="hard" onclick="MarketGame.setDifficulty('hard')" class="mkt-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white">ท้าทาย</button>
-            <button data-diff="pro" onclick="MarketGame.setDifficulty('pro')" class="mkt-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white">มือโปร</button>
+            <button data-diff="normal" onclick="App.changeLevel('market', 'normal')" class="mkt-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-lime-400 text-studio">ปกติ</button>
+            <button data-diff="hard" onclick="App.changeLevel('market', 'hard')" class="mkt-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white">ท้าทาย</button>
+            <button data-diff="pro" onclick="App.changeLevel('market', 'pro')" class="mkt-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white">มือโปร</button>
           </div>
         </div>
 
@@ -612,9 +626,9 @@
             <p id="trn-round-label" class="text-xs text-zinc-400 mt-0.5">จุดจอดที่ 1 / 10 • สลับ 5 ยานพาหนะ (รถเมล์ รถไฟฟ้า แท็กซี่ เรือด่วน รถตู้) ขึ้นให้ตรงสีสาย!</p>
           </div>
           <div class="flex items-center gap-1.5 bg-surface/90 p-1 rounded-xl border border-white/10">
-            <button data-diff="normal" onclick="TransitGame.setDifficulty('normal')" class="trn-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-cyan-400 text-studio">ปกติ</button>
-            <button data-diff="hard" onclick="TransitGame.setDifficulty('hard')" class="trn-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white">เร่งด่วน</button>
-            <button data-diff="pro" onclick="TransitGame.setDifficulty('pro')" class="trn-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white">มือโปร</button>
+            <button data-diff="normal" onclick="App.changeLevel('transit', 'normal')" class="trn-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-cyan-400 text-studio">ปกติ</button>
+            <button data-diff="hard" onclick="App.changeLevel('transit', 'hard')" class="trn-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white">เร่งด่วน</button>
+            <button data-diff="pro" onclick="App.changeLevel('transit', 'pro')" class="trn-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white">มือโปร</button>
           </div>
         </div>
 
@@ -662,9 +676,9 @@
             <p id="trf-round-label" class="text-xs text-zinc-400 mt-0.5">สถานการณ์ที่ 1 / 10 • สังเกตสีไฟจราจรและไฟเบรกรถคันหน้าให้ทัน!</p>
           </div>
           <div class="flex items-center gap-1.5 bg-surface/90 p-1 rounded-xl border border-white/10">
-            <button data-diff="normal" onclick="TrafficGame.setDifficulty('normal')" class="trf-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-rose-400 text-studio">ปกติ</button>
-            <button data-diff="hard" onclick="TrafficGame.setDifficulty('hard')" class="trf-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white">เร่งด่วน</button>
-            <button data-diff="pro" onclick="TrafficGame.setDifficulty('pro')" class="trf-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white">มือโปร</button>
+            <button data-diff="normal" onclick="App.changeLevel('traffic', 'normal')" class="trf-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-rose-400 text-studio">ปกติ</button>
+            <button data-diff="hard" onclick="App.changeLevel('traffic', 'hard')" class="trf-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white">เร่งด่วน</button>
+            <button data-diff="pro" onclick="App.changeLevel('traffic', 'pro')" class="trf-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white">มือโปร</button>
           </div>
         </div>
 
@@ -699,17 +713,17 @@
         <!-- 3 Driving Action Pedals (No color swatch emojis so players judge real signal colors!) -->
         <div class="w-full max-w-2xl grid grid-cols-3 gap-3">
           <button data-trf="go" onpointerdown="TrafficGame.press(event)" onclick="TrafficGame.click(event)" class="panel hover:bg-surfaceLight active:scale-95 rounded-2xl py-3.5 px-3 flex flex-col items-center gap-1 border-white/10 hover:border-white/25 transition-all">
-            <span class="text-lg font-bold text-white">▶</span>
+            <span class="pedal-icon text-lg font-bold text-white">▶</span>
             <span class="pedal-main text-white">ขับต่อ</span>
             <span class="pedal-sub text-zinc-300">ไฟเขียว ทางโล่ง</span>
           </button>
           <button data-trf="slow" onpointerdown="TrafficGame.press(event)" onclick="TrafficGame.click(event)" class="panel hover:bg-surfaceLight active:scale-95 rounded-2xl py-3.5 px-3 flex flex-col items-center gap-1 border-white/10 hover:border-white/25 transition-all">
-            <span class="text-lg font-bold text-white">⚠</span>
+            <span class="pedal-icon text-lg font-bold text-white">⚠</span>
             <span class="pedal-main text-white">ชะลอ</span>
             <span class="pedal-sub text-zinc-300">ไฟเหลือง</span>
           </button>
           <button data-trf="brake" onpointerdown="TrafficGame.press(event)" onclick="TrafficGame.click(event)" class="panel hover:bg-surfaceLight active:scale-95 rounded-2xl py-3.5 px-3 flex flex-col items-center gap-1 border-white/10 hover:border-white/25 transition-all">
-            <span class="text-lg font-bold text-white">⏹</span>
+            <span class="pedal-icon text-lg font-bold text-white">⏹</span>
             <span class="pedal-main text-white">เบรก</span>
             <span class="pedal-sub text-zinc-300">ไฟแดง หรือคันหน้าเบรก</span>
           </button>
@@ -1090,12 +1104,16 @@
         return 'ผู้เริ่มต้น (Beginner)';
       },
 
-      levelUp() {
+      levelUp(confirmed = false) {
         const rw = Player.data.rewards;
         const cost = this.getLevelCost(rw.level);
         if (rw.points < cost) {
           SoundEngine.playWrong();
           this.showStatus(`เหรียญยังไม่พออัปเลเวล! ต้องใช้ ${cost.toLocaleString()} เหรียญ (ขาดอีก ${(cost - rw.points).toLocaleString()} เหรียญ)`, 'amber');
+          return;
+        }
+        if (!confirmed) {
+          this.askSpend(`อัปเป็น Lv.${rw.level + 1}`, cost, 'อัปเลย', () => this.levelUp(true));
           return;
         }
         rw.points -= cost;
@@ -1182,7 +1200,16 @@
         document.getElementById('shop-status').hidden = true;
       },
 
-      redeemOrEquip(itemId) {
+      askSpend(title, cost, yes, run) {
+        const { points } = Player.data.rewards;
+        Helper.show({
+          title,
+          text: `ใช้ ${cost.toLocaleString()} เหรียญ จะเหลือ ${(points - cost).toLocaleString()} เหรียญ`,
+          actions: [['ยังก่อน', () => Helper.close()], [yes, () => { Helper.close(); run(); }, true]]
+        });
+      },
+
+      redeemOrEquip(itemId, confirmed = false) {
         const rw = Player.data.rewards;
         const item = this.items.find(i => i.id === itemId);
         if (!item) return;
@@ -1192,6 +1219,10 @@
           if (rw.points < item.cost) {
             SoundEngine.playWrong();
             this.showStatus(`เหรียญยังไม่พอ! ต้องใช้ ${item.cost.toLocaleString()} เหรียญ (ขาดอีก ${(item.cost - rw.points).toLocaleString()} เหรียญ) — เล่นมินิเกมเพิ่มเพื่อสะสมเหรียญได้เลย`, 'amber');
+            return;
+          }
+          if (!confirmed) {
+            this.askSpend(item.name, item.cost, 'ซื้อเลย', () => this.redeemOrEquip(itemId, true));
             return;
           }
           rw.points -= item.cost;
@@ -1329,6 +1360,7 @@
       ],
 
       init() {
+        window.addEventListener('resize', () => this.fitStage());
         // ในแอป: รอให้ฝั่งแอปส่งข้อมูลที่บันทึกไว้มาทาง startGame
         if (Player.send({ type: 'ready' })) return;
         let saved = null;
@@ -1409,6 +1441,28 @@
         });
       },
 
+      /** ย่อภาพในเกมให้ปุ่มทุกปุ่มอยู่ในจอโดยไม่ต้องเลื่อน (เรียกทุกข้อ เพราะความยาวโจทย์ต่างกัน) */
+      fitStage() {
+        const view = document.getElementById(`view-${this.currentMode}`);
+        const stage = view.querySelector('.stage-frame');
+        if (!stage) return;
+        view.classList.remove('tight', 'tighter');
+        stage.style.width = '';
+        const room = innerHeight - document.querySelector('header').offsetHeight
+          - parseFloat(getComputedStyle(view.parentElement).paddingTop) - 8;
+        const over = () => [...view.children].reduce((sum, el) => {
+          const m = getComputedStyle(el);
+          return sum + el.offsetHeight + parseFloat(m.marginTop) + parseFloat(m.marginBottom);
+        }, -room);
+        if (over() <= 0) return;
+        view.classList.add('tight');
+        if (stage.offsetHeight - over() < 150) view.classList.add('tighter');
+        const extra = over();
+        if (extra <= 0) return;
+        const ratio = stage.offsetWidth / stage.offsetHeight;
+        stage.style.width = `${Math.max(110, stage.offsetHeight - extra) * ratio}px`;
+      },
+
       hideAllViews() {
         RewardShop.hideStatus();
         MarketGame.stop();
@@ -1427,6 +1481,32 @@
         document.getElementById('mascot-layer').classList.toggle('hidden', inGame);
       },
 
+      game(mode) {
+        return { market: MarketGame, transit: TransitGame, traffic: TrafficGame }[mode];
+      },
+
+      /** รอบที่เล่นค้างอยู่ยังไม่ได้เหรียญ ถ้าทำต่อแล้วคะแนนหาย ให้ถามก่อน */
+      askDropRun(title, yes, run) {
+        const { running, score } = this.game(this.currentMode);
+        if (!running || score === 0) { run(); return; }
+        Helper.show({
+          title,
+          text: `รอบนี้ได้ ${score.toLocaleString()} คะแนนแล้ว ถ้าไม่เล่นให้จบจะไม่ได้เหรียญนะ`,
+          actions: [[yes, () => { Helper.close(); run(); }], ['เล่นต่อ', () => Helper.close(), true]]
+        });
+      },
+
+      changeLevel(mode, diff) {
+        this.askDropRun('เริ่มใหม่เลยไหม', 'เริ่มใหม่', () => {
+          this.closeModal();
+          this.game(mode).setDifficulty(diff);
+        });
+      },
+
+      leaveGame() {
+        this.askDropRun('ออกจากเกมนี้เลยไหม', 'ออก', () => this.goHome());
+      },
+
       goHome() {
         this.closeModal();
         this.hideAllViews();
@@ -1443,7 +1523,7 @@
         this.currentMode = mode;
         this.setInGame(true);
         document.getElementById(`view-${mode}`).classList.remove('hidden');
-        ({ market: MarketGame, transit: TransitGame, traffic: TrafficGame })[mode].start();
+        this.game(mode).start();
         if (!Player.data.seen[mode]) Helper.howTo(mode);
       },
 
@@ -1459,7 +1539,13 @@
           this.closeModal();
           onRetry();
         };
-        document.getElementById('results-modal').classList.remove('hidden');
+        const modal = document.getElementById('results-modal');
+        modal.classList.remove('hidden');
+        // นิ้วที่ยังกดรัวจากในเกมต้องไม่โดนปุ่มของหน้านี้
+        const panel = modal.firstElementChild;
+        panel.style.pointerEvents = 'none';
+        clearTimeout(this.modalTimer);
+        this.modalTimer = setTimeout(() => { panel.style.pointerEvents = ''; }, 800);
       },
 
       closeModal() {
@@ -1514,7 +1600,7 @@
         this.canvas.width = this.W * 2; this.canvas.height = this.H * 2;
         this.ctx.scale(2, 2);
         this.round = 1; this.score = 0; this.combo = 0; this.maxCombo = 0;
-        this.hearts = 3; this.correctHits = 0; this.totalTaps = 0;
+        this.hearts = 3; this.correctHits = 0; this.totalTaps = 0; this.cleared = 0;
         this.popups = []; this.particles = []; this.rings = []; this.shakeAmt = 0; this.running = true;
 
         this.canvas.onpointerdown = (e) => {
@@ -1562,6 +1648,7 @@
         document.getElementById('mkt-score').textContent = this.score;
         document.getElementById('mkt-combo').textContent = `x${this.combo}`;
         this.updateHearts();
+        App.fitStage();
 
         const states = Array(this.needed).fill('ripe');
         while (states.length < total) states.push(states.length % 2 === 0 ? 'unripe' : 'bruised');
@@ -1634,6 +1721,7 @@
           document.getElementById('mkt-combo').textContent = `x${this.combo}`;
 
           if (this.picked >= this.needed) {
+            this.cleared++;
             const timeBonus = Math.round(this.timeLeft * 6 * cfg.mult);
             this.score += timeBonus;
             document.getElementById('mkt-score').textContent = this.score;
@@ -2108,7 +2196,13 @@
           icon: '🍌',
           subtitle: 'จบเกม',
           title: `${this.score.toLocaleString()} คะแนน`,
-          desc: outOfHearts ? 'หัวใจหมดแล้ว ลองใหม่อีกรอบได้เลย' : 'เล่นครบทั้ง 8 รอบแล้ว เก่งมาก!',
+          desc: outOfHearts
+            ? 'หัวใจหมดแล้ว ลองใหม่อีกรอบได้เลย'
+            : this.cleared === this.maxRounds
+            ? 'เก็บครบทันเวลาทั้ง 8 รอบ เก่งมาก!'
+            : this.cleared > 0
+            ? `เก็บครบทันเวลา ${this.cleared} จาก 8 รอบ รอบหน้าลองให้ได้มากกว่านี้นะ`
+            : 'ยังเก็บไม่ทันเวลาเลยสักรอบ ไม่เป็นไร ลองใหม่ได้เลย',
           insight: 'ตอนเลือกผลไม้จริง ลองดูหลายอย่างประกอบกัน เช่น กลิ่น ความนิ่ม และจุดบนผิว ไม่ต้องดูสีอย่างเดียว',
           bodyHtml: `<div class="grid grid-cols-3 gap-2.5 text-center">
             <div class="stat-tile rounded-2xl p-3"><div class="text-xs text-zinc-400">ความแม่นยำ</div><div class="font-mono text-lg font-bold text-lime-400 mt-0.5">${acc}%</div></div>
@@ -2269,6 +2363,7 @@
         document.getElementById('trn-combo').textContent = `x${this.combo}`;
         document.getElementById('trn-board-btn').textContent = meta.btn;
         this.updateHearts();
+        App.fitStage();
 
         const others = pool.filter(l => l.name !== this.targetLine.name);
         let decoys;
@@ -3097,6 +3192,7 @@
         document.getElementById('trf-score').textContent = this.score;
         document.getElementById('trf-combo').textContent = `x${this.combo}`;
         this.updateHearts();
+        App.fitStage();
       },
 
       triggerCrash(reasonText) {

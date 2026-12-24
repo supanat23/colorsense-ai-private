@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,6 +31,10 @@ class _GamePageState extends ConsumerState<GamePage> {
   @override
   void initState() {
     super.initState();
+    // ภาพกับปุ่มของเกมวางซ้อนกันในแนวตั้ง แนวนอนจะเตี้ยเกินกว่าจะเห็นครบ
+    unawaited(
+      SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]),
+    );
     _engine = ref.read(gameEngineFactoryProvider)()
       ..start(
         onFailed: () {
@@ -46,6 +51,7 @@ class _GamePageState extends ConsumerState<GamePage> {
   void dispose() {
     _lifecycle.dispose();
     _engine.dispose();
+    unawaited(SystemChrome.setPreferredOrientations([]));
     super.dispose();
   }
 
