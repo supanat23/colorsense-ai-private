@@ -374,6 +374,13 @@
     /* แป้นเกมไฟจราจรและปุ่มขึ้นรถนับตั้งแต่นิ้วแตะ จึงไม่ให้การแตะกลายเป็นการเลื่อนหน้า */
     [data-trf], #trn-board-btn { touch-action: none; }
 
+    /* ข้อความที่ต้องอ่านเพื่อเล่น: โจทย์ตัวใหญ่ และคำบนแป้นขับรถ */
+    .ask { width: 100%; max-width: 42rem; margin-bottom: 12px; padding: 10px 16px 12px; border-radius: 16px; }
+    .ask-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; }
+    .ask-main { font-size: 28px; font-weight: 700; line-height: 1.35; }
+    .pedal-main { font-size: 22px; font-weight: 700; line-height: 1.3; }
+    .pedal-sub { font-size: 14px; line-height: 1.35; }
+
     #shop-status { position: fixed; left: 12px; right: 12px; z-index: 45; max-width: 460px; margin: 0 auto; padding: 12px 16px; border-radius: 16px; font-size: 15px; line-height: 1.5; background: #22262F; color: #F8FAFC; border: 2px solid #34D399; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4); }
     #shop-status.warn { border-color: #FBBF24; }
     #shop-status[hidden] { display: none; }
@@ -583,12 +590,13 @@
           </div>
         </div>
 
-        <div class="w-full max-w-2xl panel rounded-2xl p-3.5 mb-3.5 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div id="mkt-fruit-title" class="text-sm sm:text-base font-bold text-white">กล้วยหอมทองสุกพอดี</div>
-            <div id="mkt-fruit-hint" class="font-body text-xs text-zinc-400">หลีกเลี่ยงลูกดิบอมเขียวและลูกช้ำคล้ำ (กดผิดหักเวลา -2.5 วิ)</div>
+        <div class="ask panel">
+          <div class="ask-top text-zinc-300">
+            <span>แตะเฉพาะ</span>
+            <span id="mkt-hearts" aria-label="หัวใจคงเหลือ">❤️❤️❤️</span>
           </div>
-          <div id="mkt-hearts" class="text-sm tracking-wider" aria-label="หัวใจคงเหลือ">❤️❤️❤️</div>
+          <div id="mkt-fruit-title" class="ask-main text-white">กล้วยที่สุกพอดี</div>
+          <div class="pedal-sub text-zinc-300">ไม่เอาลูกดิบกับลูกช้ำ</div>
         </div>
 
         <div class="w-full max-w-2xl aspect-[4/3] stage-frame rounded-3xl overflow-hidden relative">
@@ -629,15 +637,12 @@
           </div>
         </div>
 
-        <div class="w-full max-w-2xl panel rounded-2xl p-4 mb-3.5 flex flex-wrap items-center justify-between gap-3 border-cyan-500/30">
-          <div>
-            <div class="text-xs text-zinc-400">ภารกิจการเดินทางของคุณ:</div>
-            <div id="trn-ticket-name" class="text-sm sm:text-base font-bold text-white">รถเมล์สายสีส้ม (ปอ. เชื่อมต่อเมือง)</div>
+        <div class="ask panel">
+          <div class="ask-top text-zinc-300">
+            <span>คันที่ต้องขึ้นคือ</span>
+            <span id="trn-hearts" aria-label="หัวใจคงเหลือ">❤️❤️❤️</span>
           </div>
-          <div class="flex items-center gap-3">
-            <div id="trn-hearts" class="text-sm tracking-wider" aria-label="หัวใจคงเหลือ">❤️❤️❤️</div>
-            <span class="text-xs font-mono text-amber-300 animate-pulse">● รถกำลังเข้าจอด</span>
-          </div>
+          <div id="trn-ticket-name" class="ask-main text-white">รถเมล์สีส้ม</div>
         </div>
 
         <div class="w-full max-w-2xl aspect-[16/9] stage-frame rounded-3xl overflow-hidden relative mb-4">
@@ -695,18 +700,18 @@
         <div class="w-full max-w-2xl grid grid-cols-3 gap-3">
           <button data-trf="go" onpointerdown="TrafficGame.press(event)" onclick="TrafficGame.click(event)" class="panel hover:bg-surfaceLight active:scale-95 rounded-2xl py-3.5 px-3 flex flex-col items-center gap-1 border-white/10 hover:border-white/25 transition-all">
             <span class="text-lg font-bold text-white">▶</span>
-            <span class="text-sm font-bold text-white">ขับต่อไป (Go)</span>
-            <span class="text-xs text-zinc-400">ไฟเขียว ทางโล่ง</span>
+            <span class="pedal-main text-white">ขับต่อ</span>
+            <span class="pedal-sub text-zinc-300">ไฟเขียว ทางโล่ง</span>
           </button>
           <button data-trf="slow" onpointerdown="TrafficGame.press(event)" onclick="TrafficGame.click(event)" class="panel hover:bg-surfaceLight active:scale-95 rounded-2xl py-3.5 px-3 flex flex-col items-center gap-1 border-white/10 hover:border-white/25 transition-all">
             <span class="text-lg font-bold text-white">⚠</span>
-            <span class="text-sm font-bold text-white">ชะลอเตรียมหยุด</span>
-            <span class="text-xs text-zinc-400">ไฟเหลือง</span>
+            <span class="pedal-main text-white">ชะลอ</span>
+            <span class="pedal-sub text-zinc-300">ไฟเหลือง</span>
           </button>
           <button data-trf="brake" onpointerdown="TrafficGame.press(event)" onclick="TrafficGame.click(event)" class="panel hover:bg-surfaceLight active:scale-95 rounded-2xl py-3.5 px-3 flex flex-col items-center gap-1 border-white/10 hover:border-white/25 transition-all">
             <span class="text-lg font-bold text-white">⏹</span>
-            <span class="text-sm font-bold text-white">เบรกหยุดรถทันที!</span>
-            <span class="text-xs text-zinc-400">ไฟแดง / คันหน้าเบรก</span>
+            <span class="pedal-main text-white">เบรก</span>
+            <span class="pedal-sub text-zinc-300">ไฟแดง หรือคันหน้าเบรก</span>
           </button>
         </div>
       </section>
@@ -1479,14 +1484,14 @@
       },
 
       fruitTypes: [
-        { name: 'กล้วยหอมทองสุกพอดี', shape: 'banana', ripe: '#FACC15', unripe: '#A3E635', bruised: '#A16207', unripeTight: '#D9E021', bruisedTight: '#CA8A04' },
-        { name: 'มะม่วงน้ำดอกไม้สุก', shape: 'mango', ripe: '#FBBF24', unripe: '#65A30D', bruised: '#92400E', unripeTight: '#A3C818', bruisedTight: '#B45309' },
-        { name: 'อะโวคาโดพร้อมทาน', shape: 'avocado', ripe: '#3F6212', unripe: '#84CC16', bruised: '#27272A', unripeTight: '#5E8C14', bruisedTight: '#293518' },
-        { name: 'มะเขือเทศแดงสด', shape: 'tomato', ripe: '#EF4444', unripe: '#84CC16', bruised: '#7F1D1D', unripeTight: '#C87828', bruisedTight: '#991B1B' },
-        { name: 'ส้มสายน้ำผึ้งหวานฉ่ำ', shape: 'orange', ripe: '#F97316', unripe: '#65A30D', bruised: '#9A3412', unripeTight: '#C49A18', bruisedTight: '#B44012' },
-        { name: 'แอปเปิลแดงกรอบ', shape: 'apple', ripe: '#DC2626', unripe: '#65A30D', bruised: '#78350F', unripeTight: '#B85C24', bruisedTight: '#8C2318' },
-        { name: 'สตรอว์เบอร์รีแดงฉ่ำ', shape: 'strawberry', ripe: '#E11D48', unripe: '#A3E635', bruised: '#6B1228', unripeTight: '#E07A5F', bruisedTight: '#881337' },
-        { name: 'มะละกอสุกหวาน', shape: 'papaya', ripe: '#FB923C', unripe: '#4D7C0F', bruised: '#7C2D12', unripeTight: '#B59E28', bruisedTight: '#B45309' }
+        { name: 'กล้วย', shape: 'banana', ripe: '#FACC15', unripe: '#A3E635', bruised: '#A16207', unripeTight: '#D9E021', bruisedTight: '#CA8A04' },
+        { name: 'มะม่วง', shape: 'mango', ripe: '#FBBF24', unripe: '#65A30D', bruised: '#92400E', unripeTight: '#A3C818', bruisedTight: '#B45309' },
+        { name: 'อะโวคาโด', shape: 'avocado', ripe: '#3F6212', unripe: '#84CC16', bruised: '#27272A', unripeTight: '#5E8C14', bruisedTight: '#293518' },
+        { name: 'มะเขือเทศ', shape: 'tomato', ripe: '#EF4444', unripe: '#84CC16', bruised: '#7F1D1D', unripeTight: '#C87828', bruisedTight: '#991B1B' },
+        { name: 'ส้ม', shape: 'orange', ripe: '#F97316', unripe: '#65A30D', bruised: '#9A3412', unripeTight: '#C49A18', bruisedTight: '#B44012' },
+        { name: 'แอปเปิล', shape: 'apple', ripe: '#DC2626', unripe: '#65A30D', bruised: '#78350F', unripeTight: '#B85C24', bruisedTight: '#8C2318' },
+        { name: 'สตรอว์เบอร์รี', shape: 'strawberry', ripe: '#E11D48', unripe: '#A3E635', bruised: '#6B1228', unripeTight: '#E07A5F', bruisedTight: '#881337' },
+        { name: 'มะละกอ', shape: 'papaya', ripe: '#FB923C', unripe: '#4D7C0F', bruised: '#7C2D12', unripeTight: '#B59E28', bruisedTight: '#B45309' }
       ],
 
       setDifficulty(diff) {
@@ -1551,7 +1556,7 @@
         this.timeLeft = cfg.time;
 
         document.getElementById('mkt-round-label').textContent = `รอบที่ ${this.round} / ${this.maxRounds} (${cfg.label})`;
-        document.getElementById('mkt-fruit-title').textContent = fType.name;
+        document.getElementById('mkt-fruit-title').textContent = `${fType.name}ที่สุกพอดี`;
         document.getElementById('mkt-picked').textContent = '0';
         document.getElementById('mkt-need').textContent = this.needed;
         document.getElementById('mkt-score').textContent = this.score;
@@ -1579,7 +1584,13 @@
         }
       },
 
-      addPopup(x, y, text, color) { this.popups.push({ x, y, text, color, alpha: 1, vy: 1.1 }); },
+      addPopup(x, y, text, color) {
+        // แตะลูกริมแผง ข้อความต้องไม่ล้นขอบ
+        this.ctx.font = '700 28px GameThai, sans-serif';
+        const half = this.ctx.measureText(text).width / 2 + 8;
+        x = Math.max(half, Math.min(this.W - half, x));
+        this.popups.push({ x, y: Math.max(y, 60), text, color, alpha: 1, vy: 1.1 });
+      },
 
       spawnBurst(x, y, color, isWrong = false) {
         this.rings.push({ x, y, r: 14, maxR: isWrong ? 54 : 60, color: isWrong ? '#FB7185' : color, alpha: 0.9 });
@@ -2060,7 +2071,7 @@
           p.y -= p.vy; p.alpha -= 0.024;
           ctx.save();
           ctx.globalAlpha = Math.max(0, p.alpha);
-          ctx.font = '700 20px GameThai, sans-serif';
+          ctx.font = '700 28px GameThai, sans-serif';
           ctx.textAlign = 'center';
           ctx.fillStyle = '#000'; ctx.fillText(p.text, p.x + 1, p.y + 1);
           ctx.fillStyle = p.color; ctx.fillText(p.text, p.x, p.y);
@@ -2071,11 +2082,11 @@
         if (this.timeUp) {
           const y = this.H / this.diffConfig[this.difficulty].rows; // ร่องระหว่างแถวแรกกับแถวสอง ไม่บังผลไม้
           ctx.fillStyle = 'rgba(17, 19, 23, 0.92)';
-          ctx.beginPath(); ctx.roundRect(40, y - 17, this.W - 80, 34, 10); ctx.fill();
+          ctx.beginPath(); ctx.roundRect(16, y - 21, this.W - 32, 42, 10); ctx.fill();
           ctx.fillStyle = '#FEF08A';
-          ctx.font = '700 22px GameThai, sans-serif';
+          ctx.font = '700 28px GameThai, sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText('⏱ หมดเวลา! ลูกที่สุกคือลูกที่มีวง', this.W / 2, y + 8, this.W - 110);
+          ctx.fillText('⏱ หมดเวลา! ลูกที่สุกคือลูกที่มีวง', this.W / 2, y + 10, this.W - 56);
         }
         ctx.restore();
       },
@@ -2183,11 +2194,11 @@
       ],
 
       vehicleMeta: {
-        bus:   { badge: '🚌 ป้ายรถเมล์', btn: '🚌 ก้าวขึ้นรถเมล์คันนี้!', gate: 'จุดขึ้นรถเมล์', sign: 'BUS', w: 196 },
-        train: { badge: '🚆 ชานชาลา', btn: '🚆 ก้าวขึ้นรถไฟฟ้าขบวนนี้!', gate: 'ประตูขึ้นรถไฟ', sign: 'BTS', w: 212 },
-        taxi:  { badge: '🚕 จุดเรียกแท็กซี่', btn: '🚕 โบกขึ้นแท็กซี่คันนี้!', gate: 'จุดเรียกแท็กซี่', sign: 'TAXI', w: 172 },
-        boat:  { badge: '⛴️ ท่าเรือด่วน', btn: '⛴️ ก้าวลงเรือด่วนลำนี้!', gate: 'ท่าลงเรือด่วน', sign: 'PIER', w: 204 },
-        van:   { badge: '🚐 วินรถตู้', btn: '🚐 ก้าวขึ้นรถตู้คันนี้!', gate: 'จุดขึ้นรถตู้', sign: 'VAN', w: 184 }
+        bus:   { noun: 'รถเมล์', badge: '🚌 ป้ายรถเมล์', btn: '🚌 ก้าวขึ้นรถเมล์คันนี้!', gate: 'จุดขึ้นรถเมล์', sign: 'BUS', w: 196 },
+        train: { noun: 'รถไฟฟ้า', badge: '🚆 ชานชาลา', btn: '🚆 ก้าวขึ้นรถไฟฟ้าขบวนนี้!', gate: 'ประตูขึ้นรถไฟ', sign: 'BTS', w: 212 },
+        taxi:  { noun: 'แท็กซี่', badge: '🚕 จุดเรียกแท็กซี่', btn: '🚕 โบกขึ้นแท็กซี่คันนี้!', gate: 'จุดเรียกแท็กซี่', sign: 'TAXI', w: 172 },
+        boat:  { noun: 'เรือ', badge: '⛴️ ท่าเรือด่วน', btn: '⛴️ ก้าวลงเรือด่วนลำนี้!', gate: 'ท่าลงเรือด่วน', sign: 'PIER', w: 204 },
+        van:   { noun: 'รถตู้', badge: '🚐 วินรถตู้', btn: '🚐 ก้าวขึ้นรถตู้คันนี้!', gate: 'จุดขึ้นรถตู้', sign: 'VAN', w: 184 }
       },
 
       setDifficulty(diff) {
@@ -2253,7 +2264,7 @@
         document.getElementById('trn-step').textContent = this.round;
         document.getElementById('trn-mode-badge').textContent = meta.badge;
         document.getElementById('trn-round-label').textContent = `จุดจอดที่ ${this.round} / ${this.maxRounds} (${cfg.label})`;
-        document.getElementById('trn-ticket-name').textContent = this.targetLine.name;
+        document.getElementById('trn-ticket-name').textContent = meta.noun + this.colorOf(this.targetLine);
         document.getElementById('trn-score').textContent = this.score;
         document.getElementById('trn-combo').textContent = `x${this.combo}`;
         document.getElementById('trn-board-btn').textContent = meta.btn;
@@ -2903,9 +2914,9 @@
         ctx.strokeRect(this.W / 2 - this.gateHalf, 56, this.gateHalf * 2, 158);
         ctx.setLineDash([]);
         ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-        ctx.beginPath(); ctx.roundRect(this.W/2 - 68, 27, 136, 26, 8); ctx.fill();
-        ctx.fillStyle = gateCol; ctx.font = '700 16px GameThai, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(meta.gate, this.W/2, 46);
+        ctx.beginPath(); ctx.roundRect(this.W/2 - 92, 18, 184, 34, 8); ctx.fill();
+        ctx.fillStyle = gateCol; ctx.font = '700 22px GameThai, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(meta.gate, this.W/2, 43);
 
         // Boarding animation (passenger hop-in ring or red flash)
         if (this.boardAnim) {
@@ -2944,11 +2955,11 @@
 
         if (this.feedbackBanner) {
           ctx.fillStyle = 'rgba(17, 19, 23, 0.9)';
-          ctx.beginPath(); ctx.roundRect(18, 10, this.W - 36, 34, 10); ctx.fill();
+          ctx.beginPath(); ctx.roundRect(10, 6, this.W - 20, 48, 12); ctx.fill();
           ctx.fillStyle = this.feedbackBanner.color;
-          ctx.font = '700 18px GameThai, sans-serif';
+          ctx.font = '700 28px GameThai, sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(this.feedbackBanner.text, this.W / 2, 33, this.W - 56);
+          ctx.fillText(this.feedbackBanner.text, this.W / 2, 40, this.W - 44);
         }
         ctx.restore();
 
@@ -3446,12 +3457,12 @@
 
         if (this.feedbackBanner) {
           ctx.fillStyle = 'rgba(17, 19, 23, 0.92)';
-          ctx.beginPath(); ctx.roundRect(18, 12, this.W - 36, 34, 10); ctx.fill();
+          ctx.beginPath(); ctx.roundRect(10, this.H - 56, this.W - 20, 48, 12); ctx.fill();
           ctx.strokeStyle = this.feedbackBanner.color; ctx.lineWidth = 1.5; ctx.stroke();
           ctx.fillStyle = this.feedbackBanner.color;
-          ctx.font = '700 18px GameThai, sans-serif';
+          ctx.font = '700 28px GameThai, sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(this.feedbackBanner.text, this.W / 2, 35, this.W - 56);
+          ctx.fillText(this.feedbackBanner.text, this.W / 2, this.H - 22, this.W - 44);
         }
 
         ctx.restore();

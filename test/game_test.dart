@@ -292,4 +292,11 @@ void main() {
     expect(html, contains('if (!this.playing || !this.shownAt'));
     expect(html, contains('!it.collected && !it.wrongMark'));
   });
+
+  test('โจทย์ของเกมคัดผลไม้และเกมขึ้นรถเป็นตัวใหญ่', () {
+    final html = File(WebViewGameEngine.assetPath).readAsStringSync();
+    expect(html, contains('id="mkt-fruit-title" class="ask-main'));
+    expect(html, contains('id="trn-ticket-name" class="ask-main'));
+    expect(html, contains('.ask-main { font-size: 28px'));
+  });
 }
