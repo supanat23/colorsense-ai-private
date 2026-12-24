@@ -28,22 +28,6 @@
       "colorsym_code": "R"
     },
     {
-      "id": "brick_red",
-      "name_th": "แดงอิฐ",
-      "name_en": "Brick red",
-      "hex": "#A8402E",
-      "family": "red",
-      "colorsym_code": "R"
-    },
-    {
-      "id": "orange_red",
-      "name_th": "แดงอมส้ม",
-      "name_en": "Orange red",
-      "hex": "#F0452A",
-      "family": "red",
-      "colorsym_code": "R"
-    },
-    {
       "id": "pink",
       "name_th": "ชมพู",
       "name_en": "Pink",
@@ -69,31 +53,6 @@
       "family": "pink",
       "colorsym_code": "P",
       "samples": ["#FFE1E6"]
-    },
-    {
-      "id": "magenta",
-      "name_th": "ชมพูบานเย็น",
-      "name_en": "Magenta",
-      "hex": "#D4148C",
-      "family": "pink",
-      "colorsym_code": "P",
-      "samples": ["#FF00C8"]
-    },
-    {
-      "id": "coral_pink",
-      "name_th": "ชมพูอมส้ม",
-      "name_en": "Coral pink",
-      "hex": "#FA8072",
-      "family": "pink",
-      "colorsym_code": "P"
-    },
-    {
-      "id": "dusty_pink",
-      "name_th": "ชมพูหม่น",
-      "name_en": "Dusty pink",
-      "hex": "#BC8088",
-      "family": "pink",
-      "colorsym_code": "P"
     },
     {
       "id": "orange",
@@ -204,14 +163,6 @@
       "samples": ["#2E1509", "#5C2C10"]
     },
     {
-      "id": "red_brown",
-      "name_th": "น้ำตาลแดง",
-      "name_en": "Reddish brown",
-      "hex": "#7B3F24",
-      "family": "brown",
-      "colorsym_code": "N"
-    },
-    {
       "id": "light_brown",
       "name_th": "น้ำตาลอ่อน",
       "name_en": "Light brown",
@@ -226,14 +177,6 @@
       "name_en": "Green",
       "hex": "#2E9E44",
       "family": "green",
-      "colorsym_code": "G"
-    },
-    {
-      "id": "vivid_green",
-      "name_th": "เขียวสด",
-      "name_en": "Bright green",
-      "hex": "#14D21E",
-      "family": "green",
       "colorsym_code": "G",
       "samples": ["#00FF00"]
     },
@@ -245,14 +188,6 @@
       "family": "green",
       "colorsym_code": "G",
       "samples": ["#C0E8A0"]
-    },
-    {
-      "id": "lime_green",
-      "name_th": "เขียวตองอ่อน",
-      "name_en": "Yellow green",
-      "hex": "#A6D22E",
-      "family": "green",
-      "colorsym_code": "G"
     },
     {
       "id": "dark_green",
@@ -340,22 +275,6 @@
       "samples": ["#040273"]
     },
     {
-      "id": "denim",
-      "name_th": "น้ำเงินยีนส์",
-      "name_en": "Denim blue",
-      "hex": "#48658A",
-      "family": "blue",
-      "colorsym_code": "B"
-    },
-    {
-      "id": "violet_blue",
-      "name_th": "น้ำเงินอมม่วง",
-      "name_en": "Violet blue",
-      "hex": "#4A48D8",
-      "family": "blue",
-      "colorsym_code": "B"
-    },
-    {
       "id": "purple",
       "name_th": "ม่วง",
       "name_en": "Purple",
@@ -378,22 +297,6 @@
       "name_th": "ม่วงเข้ม",
       "name_en": "Dark purple",
       "hex": "#4A1B6B",
-      "family": "purple",
-      "colorsym_code": "V"
-    },
-    {
-      "id": "pink_purple",
-      "name_th": "ม่วงอมชมพู",
-      "name_en": "Pinkish purple",
-      "hex": "#C04CC0",
-      "family": "purple",
-      "colorsym_code": "V"
-    },
-    {
-      "id": "red_purple",
-      "name_th": "ม่วงแดง",
-      "name_en": "Reddish purple",
-      "hex": "#8A1C56",
       "family": "purple",
       "colorsym_code": "V"
     },
@@ -431,22 +334,6 @@
       "colorsym_code": "A"
     },
     {
-      "id": "blue_grey",
-      "name_th": "เทาอมฟ้า",
-      "name_en": "Blue grey",
-      "hex": "#8F9AA5",
-      "family": "grey",
-      "colorsym_code": "A"
-    },
-    {
-      "id": "brown_grey",
-      "name_th": "เทาอมน้ำตาล",
-      "name_en": "Brownish grey",
-      "hex": "#8C8279",
-      "family": "grey",
-      "colorsym_code": "A"
-    },
-    {
       "id": "silver",
       "name_th": "เงิน",
       "name_en": "Silver",
@@ -461,6 +348,22 @@
       "hex": "#FAFAFA",
       "family": "white",
       "colorsym_code": "W"
+    },
+    {
+      "id": "coral_pink",
+      "name_th": "ชมพูอมส้ม",
+      "name_en": "Coral pink",
+      "hex": "#FA8072",
+      "family": "pink",
+      "colorsym_code": "P"
+    },
+    {
+      "id": "red_purple",
+      "name_th": "ม่วงแดง",
+      "name_en": "Reddish purple",
+      "hex": "#8A1C56",
+      "family": "purple",
+      "colorsym_code": "V"
     }
   ]
 }

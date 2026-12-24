@@ -23,8 +23,8 @@ void main() {
     ) as Map<String, dynamic>;
     final colors = (json['colors'] as List).cast<Map<String, dynamic>>();
 
-    test('มี 50–60 สี ทุกสีมีข้อมูลครบและไม่ซ้ำ', () {
-      expect(colors.length, inInclusiveRange(50, 60));
+    test('มี 38–45 สี ทุกสีมีข้อมูลครบและไม่ซ้ำ', () {
+      expect(colors.length, inInclusiveRange(38, 45));
       final hexPattern = RegExp(r'^#[0-9A-Fa-f]{6}$');
       // รหัส ColorSym ตัวอักษรเดียว: R Y B K W O G N V P A
       final codePattern = RegExp(r'^[RYBKWOGNVPA]$');
