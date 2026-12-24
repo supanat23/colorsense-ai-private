@@ -17,8 +17,10 @@ class ColorReference {
     required this.hex,
     required this.family,
     required this.colorSymCode,
+    List<String> samples = const [],
   }) : rgb = _parseHex(hex),
-       lab = _labOfHex(hex);
+       lab = _labOfHex(hex),
+       sampleLabs = List.unmodifiable(samples.map(_labOfHex));
 
   factory ColorReference.fromJson(Map<String, dynamic> json) => ColorReference(
     id: json['id'] as String,
@@ -27,6 +29,7 @@ class ColorReference {
     hex: (json['hex'] as String).toUpperCase(),
     family: json['family'] as String,
     colorSymCode: json['colorsym_code'] as String,
+    samples: ((json['samples'] as List?) ?? const []).cast<String>(),
   );
 
   final String id;
@@ -41,6 +44,20 @@ class ColorReference {
   final String colorSymCode;
   final RgbSample rgb;
   final Lab lab;
+
+  /// เฉดอื่นที่เรียกด้วยชื่อเดียวกัน (เช่น น้ำเงินสดกับน้ำเงินหม่น)
+  /// ใช้จับคู่เท่านั้น สีที่ใช้แสดงยังเป็น [hex]
+  final List<Lab> sampleLabs;
+
+  /// ΔE00 จาก [measured] ถึงเฉดที่ใกล้ที่สุดของสีนี้
+  double distanceTo(Lab measured) {
+    var best = ciede2000(measured, lab);
+    for (final s in sampleLabs) {
+      final d = ciede2000(measured, s);
+      if (d < best) best = d;
+    }
+    return best;
+  }
 
   /// ชื่อสีตามภาษา ('th' ได้ชื่อไทย ภาษาอื่นได้ชื่ออังกฤษ)
   String nameFor(String languageCode) => languageCode == 'th' ? nameTh : nameEn;
@@ -88,7 +105,7 @@ class ColorMatch {
   final RgbSample rgb;
   final Lab lab;
 
-  /// ΔE00 ระหว่างสีที่วัดได้กับ [reference]
+  /// ΔE00 ระหว่างสีที่วัดได้กับเฉดที่ใกล้ที่สุดของ [reference]
   final double deltaE;
 
   /// ความมั่นใจ 0..1 (ยิ่ง ΔE น้อยยิ่งสูง)
@@ -156,8 +173,7 @@ class ColorClassifier {
   ColorMatch classify(RgbSample rgb) {
     final lab = rgbToLab(rgb.r, rgb.g, rgb.b);
     final ranked = [
-      for (final ref in references)
-        ReferenceDistance(ref, ciede2000(lab, ref.lab)),
+      for (final ref in references) ReferenceDistance(ref, ref.distanceTo(lab)),
     ]..sort((x, y) => x.deltaE.compareTo(y.deltaE));
     final best = ranked.first;
     return ColorMatch(

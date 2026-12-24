@@ -136,32 +136,26 @@ class LiveBoxSample {
 /// จำนวนจุดสูงสุดที่อ่านต่อเฟรม (กรอบใหญ่ข้ามพิกเซลแบบเว้นระยะ)
 const int liveMaxBoxPoints = 4096;
 
-/// จำนวนช่องต่อสีในฮิสโทแกรม (3 บิต = 8 ช่อง → 512 ช่องรวม)
-const int _binBits = 3;
-const int _bins = 1 << _binBits;
-const int _shift = 8 - _binBits;
-
 /// วัดสีเด่นในกรอบสี่เหลี่ยมรอบจุดที่ผู้ใช้เลือกบนเฟรมภาพสด
 ///
 /// - อ่านเฉพาะพิกเซลในกรอบ (ไม่เกิน [liveMaxBoxPoints] จุด) บนเฟรมเดิม ไม่แปลงทั้งเฟรม
 /// - บัฟเฟอร์ทุกตัวจองครั้งเดียวแล้วใช้ซ้ำ (ขยายเฉพาะเมื่อกรอบใหญ่ขึ้น)
-/// - สีเด่น = ช่องฮิสโทแกรม RGB แบบหยาบที่มีพิกเซลมากที่สุด รวมช่องติดกัน
-///   แล้วเฉลี่ยเฉพาะพิกเซลในกลุ่มนั้น พื้นหลังที่ล้นเข้ามาตามขอบกรอบ
-///   หรือจุดสะท้อนแสงจึงไม่ถูกนำมาเฉลี่ยรวม (ต่างจากค่าเฉลี่ยธรรมดา)
+/// - หาสีเด่นด้วย [DominantPatchFinder] โดยให้น้ำหนักพิกเซลใกล้กากบาทมากกว่า
+///   วัตถุเล็กที่กินพื้นที่ไม่ถึงครึ่งกรอบจึงยังชนะพื้นหลัง
 /// - อ่านเฟรมอย่างเดียว ไม่แก้ไขพิกเซลของเฟรม
 class LiveBoxSampler {
   Int32List _xs = Int32List(0);
   Int32List _ys = Int32List(0);
   Uint8List _rgb = Uint8List(0);
-  Uint16List _binOf = Uint16List(0);
-  final Int32List _hist = Int32List(_bins * _bins * _bins);
+  Int32List _weights = Int32List(0);
+  final DominantPatchFinder _finder = DominantPatchFinder();
 
   void _ensure(int n) {
     if (_xs.length >= n) return;
     _xs = Int32List(n);
     _ys = Int32List(n);
     _rgb = Uint8List(n * 3);
-    _binOf = Uint16List(n);
+    _weights = Int32List(n);
   }
 
   /// วัดกรอบที่จุด ([fx], [fy]) บนภาพตั้งตรง (สัดส่วน) ด้าน [fraction] ของด้านสั้น
@@ -200,12 +194,16 @@ class LiveBoxSampler {
     final ny = (spanY + step - 1) ~/ step;
     final n = nx * ny;
     _ensure(n);
-    final xs = _xs, ys = _ys, rgb = _rgb;
+    final xs = _xs, ys = _ys, rgb = _rgb, weights = _weights;
     var i = 0;
     for (var y = y0; y <= y1; y += step) {
       for (var x = x0; x <= x1; x += step, i++) {
         xs[i] = x;
         ys[i] = y;
+        weights[i] = centerWeight(
+          math.max((x - cx).abs(), (y - cy).abs()),
+          half,
+        );
       }
     }
     if (!readLivePixels(frame, xs, ys, n, rgb)) return null;
@@ -213,55 +211,17 @@ class LiveBoxSampler {
   }
 
   LiveBoxSample _dominant(int n) {
-    final rgb = _rgb, binOf = _binOf, hist = _hist;
-    hist.fillRange(0, hist.length, 0);
+    final rgb = _rgb;
     var mr = 0, mg = 0, mb = 0;
     for (var k = 0, o = 0; k < n; k++, o += 3) {
-      final r = rgb[o], g = rgb[o + 1], b = rgb[o + 2];
-      mr += r;
-      mg += g;
-      mb += b;
-      final bin =
-          ((r >> _shift) << (2 * _binBits)) |
-          ((g >> _shift) << _binBits) |
-          (b >> _shift);
-      binOf[k] = bin;
-      hist[bin]++;
+      mr += rgb[o];
+      mg += rgb[o + 1];
+      mb += rgb[o + 2];
     }
-    // ช่องที่ (รวมช่องติดกัน 3x3x3) มีพิกเซลมากที่สุด: สีที่แบ่งคร่อมขอบช่องไม่ถูกแยกกลุ่ม
-    var best = 0, bestCount = -1;
-    for (var bin = 0; bin < hist.length; bin++) {
-      if (hist[bin] == 0) continue;
-      final c = _neighbourhood(bin);
-      if (c > bestCount || (c == bestCount && hist[bin] > hist[best])) {
-        best = bin;
-        bestCount = c;
-      }
-    }
-    final br = best >> (2 * _binBits);
-    final bg = (best >> _binBits) & (_bins - 1);
-    final bb = best & (_bins - 1);
-    var sr = 0, sg = 0, sb = 0, kept = 0;
-    for (var k = 0, o = 0; k < n; k++, o += 3) {
-      final bin = binOf[k];
-      if (((bin >> (2 * _binBits)) - br).abs() > 1 ||
-          (((bin >> _binBits) & (_bins - 1)) - bg).abs() > 1 ||
-          ((bin & (_bins - 1)) - bb).abs() > 1) {
-        continue;
-      }
-      sr += rgb[o];
-      sg += rgb[o + 1];
-      sb += rgb[o + 2];
-      kept++;
-    }
+    final dominant = _finder.find(rgb, _weights, n);
     return LiveBoxSample(
-      RgbSample(
-        (sr / kept).round(),
-        (sg / kept).round(),
-        (sb / kept).round(),
-        pixelCount: kept,
-      ),
-      kept / n,
+      dominant,
+      dominant.pixelCount / n,
       RgbSample(
         (mr / n).round(),
         (mg / n).round(),
@@ -269,28 +229,6 @@ class LiveBoxSampler {
         pixelCount: n,
       ),
     );
-  }
-
-  int _neighbourhood(int bin) {
-    final r = bin >> (2 * _binBits);
-    final g = (bin >> _binBits) & (_bins - 1);
-    final b = bin & (_bins - 1);
-    var sum = 0;
-    for (var dr = -1; dr <= 1; dr++) {
-      final rr = r + dr;
-      if (rr < 0 || rr >= _bins) continue;
-      for (var dg = -1; dg <= 1; dg++) {
-        final gg = g + dg;
-        if (gg < 0 || gg >= _bins) continue;
-        final base = (rr << (2 * _binBits)) | (gg << _binBits);
-        for (var db = -1; db <= 1; db++) {
-          final bb = b + db;
-          if (bb < 0 || bb >= _bins) continue;
-          sum += _hist[base | bb];
-        }
-      }
-    }
-    return sum;
   }
 }
 
