@@ -70,6 +70,7 @@ class AnalysisResultPanel extends StatelessWidget {
         l10n.resultHex(match.hex),
         l10n.photoRgb(rgb.r, rgb.g, rgb.b),
         confidence,
+        if (match.lightAdjusted) l10n.whiteRefApplied,
         if (alternatives.isNotEmpty)
           '${l10n.resultAlternativesTitle}: ${alternatives.map((a) => ColorNameLabel.nameOf(l10n, a.reference)).join(', ')}',
       ].join(', '),
@@ -145,6 +146,29 @@ class AnalysisResultPanel extends StatelessWidget {
               label: confidence,
             ),
           ),
+          if (match.lightAdjusted) ...[
+            const SizedBox(height: 8),
+            ExcludeSemantics(
+              child: Row(
+                key: const Key('lightAdjustedNote'),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.wb_sunny_outlined,
+                    color: t.textSecondary,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.whiteRefApplied,
+                      style: text.bodyMedium?.copyWith(color: t.textSecondary),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           if (match.isApproximate) ...[
             const SizedBox(height: 8),
             Row(

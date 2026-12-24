@@ -1073,6 +1073,48 @@ abstract class AppLocalizations {
   /// **'Saved'**
   String get resultSaved;
 
+  /// No description provided for @whiteRefStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange or dim light? Compare with white'**
+  String get whiteRefStart;
+
+  /// No description provided for @whiteRefHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this when the photo has something you know is white, such as paper.'**
+  String get whiteRefHint;
+
+  /// No description provided for @whiteRefPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap something white in the photo, such as paper.'**
+  String get whiteRefPick;
+
+  /// No description provided for @whiteRefCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get whiteRefCancel;
+
+  /// No description provided for @whiteRefClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop comparing with white'**
+  String get whiteRefClear;
+
+  /// No description provided for @whiteRefApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'The color name allows for the lighting. HEX and RGB are the real values from the photo.'**
+  String get whiteRefApplied;
+
+  /// No description provided for @whiteRefRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'This spot is too dark or too colorful. Try another white spot.'**
+  String get whiteRefRejected;
+
   /// No description provided for @resultSaveImage.
   ///
   /// In en, this message translates to:

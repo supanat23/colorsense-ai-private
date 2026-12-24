@@ -9,10 +9,13 @@ import '../../../core/accessibility/thai_voice_help.dart';
 import '../../../core/accessibility/tts_service.dart';
 import '../../../core/ai/ai_mode.dart';
 import '../../../core/ai/analysis_pipeline.dart';
+import '../../../core/ai/offline/pixel_sampler.dart';
+import '../../../core/ai/offline/white_reference.dart';
 import '../../../core/metrics/metrics_service.dart';
 import '../../../core/storage/settings_store.dart';
 import '../../history/data/analysis_history_repository.dart';
 import '../../../core/theme/color_tokens.dart';
+import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/result_action_bar.dart';
 import '../../../core/widgets/zoomable_photo.dart';
 import '../../../l10n/app_localizations.dart';
@@ -51,6 +54,16 @@ class PhotoSampleView extends ConsumerStatefulWidget {
 class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
   Offset _point = const Offset(0.5, 0.5);
   late AnalysisResult _result = _analyze(_point);
+
+  /// ของสีขาวในภาพที่ใช้เทียบแสง (null = ไม่ชดเชย)
+  WhiteReference? _white;
+
+  /// กำลังรอให้แตะของสีขาว (การแตะครั้งถัดไปไม่ใช่การเลือกจุดวัด)
+  bool _pickingWhite = false;
+
+  /// จุดที่แตะล่าสุดไม่น่าใช่สีขาว
+  bool _whiteRejected = false;
+
   late final TtsService _tts = ref.read(ttsServiceProvider);
   SpeakOutcome? _voiceProblem;
 
@@ -91,7 +104,7 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
         AiMode.offline.name,
         () => ref
             .read(analysisPipelineProvider)
-            .analyze(widget.image, p.dx, p.dy),
+            .analyze(widget.image, p.dx, p.dy, white: _white),
       );
 
   @override
@@ -133,13 +146,50 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.image, widget.image)) {
       _point = const Offset(0.5, 0.5);
+      _white = null;
+      _pickingWhite = false;
+      _whiteRejected = false;
       _result = _analyze(_point);
       _saved = false;
       WidgetsBinding.instance.addPostFrameCallback((_) => _autoSpeak());
     }
   }
 
+  void _startWhite() => setState(() {
+    _pickingWhite = true;
+    _whiteRejected = false;
+  });
+
+  void _cancelWhite() => setState(() {
+    _pickingWhite = false;
+    _whiteRejected = false;
+  });
+
+  /// เปลี่ยนตัวเทียบแสงแล้วเรียกชื่อสีของจุดเดิมใหม่
+  void _applyWhite(WhiteReference? white) {
+    setState(() {
+      _white = white;
+      _pickingWhite = false;
+      _whiteRejected = false;
+      _result = _analyze(_point);
+      _saved = false;
+    });
+    _autoSpeak();
+  }
+
+  void _pickWhite(Offset p) {
+    final white = WhiteReference.tryFrom(
+      sampleDominantAt(widget.image, p.dx, p.dy),
+    );
+    if (white == null) {
+      setState(() => _whiteRejected = true);
+    } else {
+      _applyWhite(white);
+    }
+  }
+
   void _select(Offset fraction) {
+    if (_pickingWhite) return _pickWhite(fraction);
     setState(() {
       _point = fraction;
       _result = _analyze(fraction);
@@ -175,7 +225,9 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
               tapAreaKey: const Key('photoTapArea'),
               bytes: widget.bytes,
               imageSize: imageSize,
-              semanticLabel: l10n.photoTapHint,
+              semanticLabel: _pickingWhite
+                  ? l10n.whiteRefPick
+                  : l10n.photoTapHint,
               onSelect: _select,
               overlayBuilder: (context, viewport) {
                 // วาดนอกภาพที่ซูม: วงกลมขนาดคงที่ อยู่บนพิกเซลเดิมของภาพเสมอ
@@ -223,13 +275,18 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
                       Row(
                         children: [
                           Icon(
-                            Icons.touch_app_outlined,
+                            _pickingWhite
+                                ? Icons.wb_sunny_outlined
+                                : Icons.touch_app_outlined,
                             color: t.textSecondary,
                           ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              l10n.photoTapHint,
+                              _pickingWhite
+                                  ? l10n.whiteRefPick
+                                  : l10n.photoTapHint,
+                              key: const Key('photoHintText'),
                               style: text.bodyMedium?.copyWith(
                                 color: t.textSecondary,
                               ),
@@ -244,6 +301,66 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
                         key: ValueKey(_point),
                         child: AnalysisResultPanel(result: _result),
                       ),
+                      const SizedBox(height: 12),
+                      if (_whiteRejected) ...[
+                        Semantics(
+                          liveRegion: true,
+                          child: Row(
+                            key: const Key('whiteRefRejected'),
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(Icons.info_outline, color: t.textPrimary),
+                              const SizedBox(width: 8),
+                              Expanded(child: Text(l10n.whiteRefRejected)),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                      ],
+                      if (_pickingWhite) ...[
+                        Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            l10n.whiteRefPick,
+                            key: const Key('whiteRefPickText'),
+                            style: text.titleMedium,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        AppButton(
+                          key: const Key('whiteRefCancel'),
+                          label: l10n.whiteRefCancel,
+                          icon: Icons.close,
+                          variant: AppButtonVariant.secondary,
+                          expand: true,
+                          onPressed: _cancelWhite,
+                        ),
+                      ] else if (_white != null)
+                        AppButton(
+                          key: const Key('whiteRefClear'),
+                          label: l10n.whiteRefClear,
+                          icon: Icons.undo,
+                          variant: AppButtonVariant.secondary,
+                          expand: true,
+                          onPressed: () => _applyWhite(null),
+                        )
+                      else ...[
+                        AppButton(
+                          key: const Key('whiteRefStart'),
+                          label: l10n.whiteRefStart,
+                          icon: Icons.wb_sunny_outlined,
+                          variant: AppButtonVariant.secondary,
+                          expand: true,
+                          onPressed: _startWhite,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          l10n.whiteRefHint,
+                          style: text.bodySmall?.copyWith(
+                            color: t.textSecondary,
+                          ),
+                        ),
+                      ],
                       if (_voiceProblem case final problem?) ...[
                         const SizedBox(height: 12),
                         VoiceHelp(

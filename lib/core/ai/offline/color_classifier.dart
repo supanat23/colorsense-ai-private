@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart' show immutable;
 
 import 'color_math.dart';
 import 'pixel_sampler.dart';
+import 'white_reference.dart';
 
 /// สีอ้างอิงหนึ่งสีจาก `assets/data/color_references.json`
 @immutable
@@ -96,6 +97,7 @@ class ColorMatch {
     required this.confidence,
     required this.level,
     required this.alternatives,
+    this.lightAdjusted = false,
   });
 
   /// สีอ้างอิงที่ใกล้ที่สุด
@@ -114,6 +116,9 @@ class ColorMatch {
 
   /// สีอ้างอิงที่ใกล้รองลงมา 3 อันดับ
   final List<ReferenceDistance> alternatives;
+
+  /// ชื่อสีมาจากค่าที่ชดเชยแสงแล้ว (ส่วน [rgb] และ [lab] ยังเป็นค่าจริงจากภาพ)
+  final bool lightAdjusted;
 
   String get hex => rgb.hex;
   String get family => reference.family;
@@ -170,10 +175,14 @@ class ColorClassifier {
 
   final List<ColorReference> references;
 
-  ColorMatch classify(RgbSample rgb) {
+  /// [white] ของสีขาวในภาพเดียวกัน ใช้ชดเชยแสงก่อนหาชื่อสี (ไม่เปลี่ยนค่าที่วัดได้)
+  ColorMatch classify(RgbSample rgb, {WhiteReference? white}) {
     final lab = rgbToLab(rgb.r, rgb.g, rgb.b);
+    final seen = white?.apply(rgb);
+    final target = seen == null ? lab : rgbToLab(seen.r, seen.g, seen.b);
     final ranked = [
-      for (final ref in references) ReferenceDistance(ref, ref.distanceTo(lab)),
+      for (final ref in references)
+        ReferenceDistance(ref, ref.distanceTo(target)),
     ]..sort((x, y) => x.deltaE.compareTo(y.deltaE));
     final best = ranked.first;
     return ColorMatch(
@@ -184,6 +193,7 @@ class ColorClassifier {
       confidence: confidenceFor(best.deltaE),
       level: confidenceLevelFor(best.deltaE),
       alternatives: List.unmodifiable(ranked.skip(1).take(3)),
+      lightAdjusted: white != null,
     );
   }
 }

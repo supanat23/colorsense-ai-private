@@ -562,6 +562,29 @@ class AppLocalizationsTh extends AppLocalizations {
   String get resultSaved => 'บันทึกแล้ว';
 
   @override
+  String get whiteRefStart => 'แสงส้มหรือมืด? เทียบกับของสีขาว';
+
+  @override
+  String get whiteRefHint => 'ใช้เมื่อในภาพมีของที่รู้ว่าเป็นสีขาว เช่น กระดาษ';
+
+  @override
+  String get whiteRefPick => 'แตะของสีขาวในภาพ เช่น กระดาษ';
+
+  @override
+  String get whiteRefCancel => 'ยกเลิก';
+
+  @override
+  String get whiteRefClear => 'เลิกเทียบกับสีขาว';
+
+  @override
+  String get whiteRefApplied =>
+      'ชื่อสีคิดเผื่อแสงแล้ว ส่วนค่า HEX และ RGB เป็นค่าจริงจากภาพ';
+
+  @override
+  String get whiteRefRejected =>
+      'จุดนี้มืดหรือสีจัดเกินไป ลองแตะของสีขาวจุดอื่น';
+
+  @override
   String get resultSaveImage => 'บันทึกภาพด้วย';
 
   @override

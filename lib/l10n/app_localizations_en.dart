@@ -569,6 +569,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultSaved => 'Saved';
 
   @override
+  String get whiteRefStart => 'Orange or dim light? Compare with white';
+
+  @override
+  String get whiteRefHint =>
+      'Use this when the photo has something you know is white, such as paper.';
+
+  @override
+  String get whiteRefPick => 'Tap something white in the photo, such as paper.';
+
+  @override
+  String get whiteRefCancel => 'Cancel';
+
+  @override
+  String get whiteRefClear => 'Stop comparing with white';
+
+  @override
+  String get whiteRefApplied =>
+      'The color name allows for the lighting. HEX and RGB are the real values from the photo.';
+
+  @override
+  String get whiteRefRejected =>
+      'This spot is too dark or too colorful. Try another white spot.';
+
+  @override
   String get resultSaveImage => 'Also save the photo';
 
   @override
