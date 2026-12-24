@@ -2934,17 +2934,18 @@
 
       scenes: [
         { light: 'green', carBrake: false }, { light: 'green', carBrake: false }, { light: 'green', carBrake: false },
-        { light: 'amber', carBrake: false }, { light: 'amber', carBrake: false },
+        // ไฟเหลืองไม่มาคู่กับรถคันหน้าเบรก คำตอบของไฟเหลืองจึงเป็นชะลอเสมอ
+        { light: 'amber', carBrake: false }, { light: 'amber', carBrake: false }, { light: 'amber', carBrake: false },
         { light: 'red', carBrake: false }, { light: 'red', carBrake: true }, { light: 'red', carBrake: true },
-        { light: 'green', carBrake: true }, { light: 'amber', carBrake: true }
+        { light: 'green', carBrake: true }
       ],
 
-      /** กติกาเดียวของเกม: ปุ่มที่ถูก (ไฟเหลืองจะชะลอหรือเบรกก็ปลอดภัย) และเหตุผลที่บอกเมื่อพลาด */
+      /** กติกาเดียวของเกม: ปุ่มที่ถูก และเหตุผลที่บอกเมื่อพลาด */
       judge({ light, carBrake }) {
-        if (carBrake) return { ok: ['brake'], why: 'รถคันหน้าเบรกอยู่ ต้องเบรก' };
-        if (light === 'red') return { ok: ['brake'], why: 'ไฟแดง ต้องเบรก' };
-        if (light === 'amber') return { ok: ['slow', 'brake'], why: 'ไฟเหลือง ต้องชะลอหรือเบรก' };
-        return { ok: ['go'], why: 'ไฟเขียว ทางโล่ง ขับต่อได้' };
+        if (light === 'amber') return { ok: 'slow', why: 'ไฟเหลือง ต้องชะลอ' };
+        if (carBrake) return { ok: 'brake', why: 'รถคันหน้าเบรกอยู่ ต้องเบรก' };
+        if (light === 'red') return { ok: 'brake', why: 'ไฟแดง ต้องเบรก' };
+        return { ok: 'go', why: 'ไฟเขียว ทางโล่ง ขับต่อได้' };
       },
 
       // เวลาตอบสนองเร็วสุดของคนราว 0.25 วินาที: แตะเร็วกว่านี้หลังภาพใหม่ขึ้น คือแตะค้างมาจากข้อก่อน
@@ -3065,7 +3066,7 @@
         const verdict = this.judge(this.currentScene);
         let delay = 680;
 
-        if (verdict.ok.includes(choice)) {
+        if (choice === verdict.ok) {
           this.combo++;
           this.correctCount++;
           if (this.combo > this.maxCombo) this.maxCombo = this.combo;
@@ -3538,7 +3539,7 @@
         },
         traffic: {
           title: 'วิธีเล่น: ดูไฟจราจร',
-          text: '🚦 ไฟเขียวขับต่อ ไฟเหลืองชะลอหรือเบรก ไฟแดงเบรก\n🚗 ถ้าไฟเบรกรถคันหน้าสว่าง ให้เบรกเสมอ ไม่ว่าไฟจราจรสีอะไร\n💔 กดผิดหรือหมดเวลา เสียหัวใจ 1 ดวง\n💡 จำตำแหน่งไฟไว้ บนแดง กลางเหลือง ล่างเขียว'
+          text: '🚦 ไฟเขียวขับต่อ ไฟเหลืองชะลอ ไฟแดงเบรก\n🚗 ถ้าไฟเบรกรถคันหน้าสว่าง ให้เบรก แม้ไฟจะเขียว\n💔 กดผิดหรือหมดเวลา เสียหัวใจ 1 ดวง\n💡 จำตำแหน่งไฟไว้ บนแดง กลางเหลือง ล่างเขียว'
         }
       },
 

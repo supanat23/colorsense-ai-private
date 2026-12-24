@@ -256,10 +256,10 @@ void main() {
     }
   });
 
-  test('เกมไฟจราจร: ไฟเหลืองจะชะลอหรือเบรกก็ถูก และนับตั้งแต่นิ้วแตะ', () {
+  test('เกมไฟจราจร: ไฟเหลืองต้องชะลอเสมอ และนับตั้งแต่นิ้วแตะ', () {
     final html = File(WebViewGameEngine.assetPath).readAsStringSync();
-    expect(html, contains("if (carBrake) return { ok: ['brake']"));
-    expect(html, contains("ok: ['slow', 'brake']"));
+    expect(html, contains("if (light === 'amber') return { ok: 'slow'"));
+    expect(html, isNot(contains("light: 'amber', carBrake: true")));
     for (final choice in ['go', 'slow', 'brake']) {
       expect(
         html,
