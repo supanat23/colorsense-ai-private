@@ -372,8 +372,8 @@
     .tent-a { transform-origin: 70px 76px; animation: tentWaveA 2.6s ease-in-out infinite; }
     .tent-b { transform-origin: 70px 76px; animation: tentWaveB 2.9s ease-in-out infinite; }
 
-    /* แป้นเกมไฟจราจรนับตั้งแต่นิ้วแตะ จึงไม่ให้การแตะกลายเป็นการเลื่อนหน้า */
-    [data-trf] { touch-action: none; }
+    /* แป้นเกมไฟจราจรและปุ่มขึ้นรถนับตั้งแต่นิ้วแตะ จึงไม่ให้การแตะกลายเป็นการเลื่อนหน้า */
+    [data-trf], #trn-board-btn { touch-action: none; }
 
     /* น้องหมึกผู้ช่วย: การ์ดสีเข้มเหมือนกันทุกธีม ตัวหนังสือจึงอ่านชัดเสมอ */
     #helper { position: fixed; inset: 0; z-index: 60; overflow: hidden; }
@@ -643,7 +643,7 @@
           <canvas id="trn-canvas" class="w-full h-full block cursor-pointer touch-none"></canvas>
         </div>
 
-        <button id="trn-board-btn" onclick="TransitGame.boardNow()" class="w-full max-w-sm py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-base shadow-lg shadow-cyan-500/20 active:scale-95 transition-all">
+        <button id="trn-board-btn" onpointerdown="TransitGame.press(event)" onclick="TransitGame.click(event)" class="w-full max-w-sm py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-base shadow-lg shadow-cyan-500/20 active:scale-95 transition-all">
           🚌 ก้าวขึ้นรถคันนี้!
         </button>
       </section>
@@ -2082,6 +2082,7 @@
       difficulty: 'normal',
       round: 1, maxRounds: 10, score: 0, combo: 0, maxCombo: 0,
       hearts: 3, correctCount: 0, attempts: 0,
+      gateHalf: 38, // ครึ่งความกว้างของกรอบขึ้นรถ
       vehicles: [], targetLine: null, currentVehicleType: 'bus', locked: false,
       feedbackBanner: null, wheelAngle: 0, shakeAmt: 0, sparks: [], boardAnim: null, stopResults: [],
 
@@ -2179,7 +2180,7 @@
         this.sparks = []; this.boardAnim = null; this.stopResults = [];
         this.running = true;
 
-        this.canvas.onpointerdown = () => this.boardNow();
+        this.canvas.onpointerdown = (e) => this.tapVehicle(e);
         this.boundKey = (e) => {
           if (e.code === 'Space' && App.currentMode === 'transit') { e.preventDefault(); this.boardNow(); }
         };
@@ -2241,16 +2242,50 @@
         }));
       },
 
+      /** แตะที่รถคันไหนบนภาพ คือเลือกคันนั้น ไม่ว่าอยู่ในกรอบหรือยัง (เผื่อปลายนิ้วพลาดขอบรถเล็กน้อย) */
+      tapVehicle(e) {
+        const r = this.canvas.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width * this.W;
+        const away = v => Math.max(v.x - x, x - v.x - v.w, 0);
+        const near = this.vehicles.reduce((a, b) => (away(b) < away(a) ? b : a));
+        if (away(near) <= 20) this.board(near);
+      },
+
+      /** ปุ่มนับตั้งแต่นิ้วแตะ ไม่รอยกนิ้ว รถจึงไม่เลื่อนไปเป็นคันถัดไประหว่างกด */
+      press(e) {
+        if (e.button) return;
+        this.pressed = true;
+        this.boardNow();
+      },
+
+      /** คีย์บอร์ดและโปรแกรมอ่านหน้าจอส่งมาแค่ click ส่วน click ที่ตามหลังนิ้วแตะนับไปแล้ว */
+      click(e) {
+        const counted = this.pressed && e.detail > 0;
+        this.pressed = false;
+        if (!counted) this.boardNow();
+      },
+
+      /** ปุ่มขึ้นรถ: เลือกคันที่กินพื้นที่ในกรอบตรงกลางมากที่สุด */
       boardNow() {
-        if (!this.running || this.locked) return;
-        const gateX = this.W / 2;
-        const hit = this.vehicles.find(v => gateX >= v.x && gateX <= v.x + v.w);
-        if (!hit) return;
+        const left = this.W / 2 - this.gateHalf, right = this.W / 2 + this.gateHalf;
+        const inGate = v => Math.min(right, v.x + v.w) - Math.max(left, v.x);
+        const best = this.vehicles.reduce((a, b) => (inGate(b) > inGate(a) ? b : a));
+        if (inGate(best) > 0) this.board(best);
+      },
+
+      colorOf(line) {
+        const color = line.short.split(' • ')[0];
+        return color.startsWith('ธง') ? color : `สี${color}`;
+      },
+
+      board(hit) {
+        if (!this.running || this.locked || App.paused) return;
 
         this.locked = true;
         this.attempts++;
         const cfg = this.diffConfig[this.difficulty];
-        if (hit.line.name === this.targetLine.name) {
+        let delay = 700;
+        if (hit.line === this.targetLine) {
           this.combo++;
           this.correctCount++;
           this.stopResults.push('ok');
@@ -2270,8 +2305,9 @@
           this.stopResults.push('err');
           this.shakeAmt = 12;
           this.boardAnim = { type: 'err', t: 0 };
+          delay = 1800; // นานพอให้อ่านเหตุผลทัน
           SoundEngine.playTrafficBeep();
-          this.feedbackBanner = { text: `✗ ผิดสาย! คันนี้คือ ${hit.line.name}`, color: '#FB7185' };
+          this.feedbackBanner = { text: `✗ ที่ขึ้นคือ${this.colorOf(hit.line)} ต้องขึ้น${this.colorOf(this.targetLine)}`, color: '#FB7185' };
           this.updateHearts();
         }
 
@@ -2283,15 +2319,14 @@
           if (this.hearts <= 0) this.finish(true);
           else if (this.round < this.maxRounds) { this.round++; this.setupStation(); }
           else this.finish(false);
-        }, 700);
+        }, delay);
       },
 
+      /** ผสมขาวหรือลดแสงตามสัดส่วน เฉดจึงไม่เพี้ยน (เงาของสีส้มต้องไม่กลายเป็นแดง) */
       shadeHex(hex, pct) {
-        const num = parseInt(hex.replace('#', ''), 16);
-        const r = Math.min(255, Math.max(0, Math.round(((num >> 16) & 255) + 255 * pct)));
-        const g = Math.min(255, Math.max(0, Math.round(((num >> 8) & 255) + 255 * pct)));
-        const b = Math.min(255, Math.max(0, Math.round((num & 255) + 255 * pct)));
-        return `rgb(${r},${g},${b})`;
+        const num = parseInt(hex.slice(1), 16);
+        const mix = c => Math.round(pct < 0 ? c * (1 + pct) : c + (255 - c) * pct);
+        return `rgb(${mix((num >> 16) & 255)},${mix((num >> 8) & 255)},${mix(num & 255)})`;
       },
 
       drawBus(ctx, v) {
@@ -2830,7 +2865,7 @@
         // Boarding Zone Marker with live OK/ERR pulse
         const gateCol = this.boardAnim ? (this.boardAnim.type === 'ok' ? '#34D399' : '#FB7185') : '#38BDF8';
         ctx.strokeStyle = gateCol; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]);
-        ctx.strokeRect(this.W/2 - 38, 56, 76, 158);
+        ctx.strokeRect(this.W / 2 - this.gateHalf, 56, this.gateHalf * 2, 158);
         ctx.setLineDash([]);
         ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
         ctx.beginPath(); ctx.roundRect(this.W/2 - 68, 27, 136, 26, 8); ctx.fill();
@@ -3535,7 +3570,7 @@
         },
         transit: {
           title: 'วิธีเล่น: ขึ้นรถให้ถูกสาย',
-          text: '🎫 ดูก่อนว่าต้องขึ้นสายสีอะไร\n🚌 พอคันที่ใช่เข้ากรอบตรงกลาง ให้กดปุ่มขึ้นรถ\n💔 ขึ้นผิดคันเสียหัวใจ 1 ดวง ถ้าพลาดจังหวะ รอให้วนมาใหม่ได้'
+          text: '🎫 ดูก่อนว่าต้องขึ้นสายสีอะไร\n🚌 พอคันที่ใช่เข้ากรอบตรงกลาง ให้กดปุ่มขึ้นรถ หรือแตะที่รถคันนั้นเลยก็ได้\n💔 ขึ้นผิดคันเสียหัวใจ 1 ดวง ถ้าพลาดจังหวะ รอให้วนมาใหม่ได้'
         },
         traffic: {
           title: 'วิธีเล่น: ดูไฟจราจร',

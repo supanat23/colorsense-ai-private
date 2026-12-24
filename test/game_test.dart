@@ -270,4 +270,19 @@ void main() {
       );
     }
   });
+
+  test('เกมขึ้นรถ: แตะรถคันไหนนับคันนั้น และปุ่มนับตั้งแต่นิ้วแตะ', () {
+    final html = File(WebViewGameEngine.assetPath).readAsStringSync();
+    expect(
+      html,
+      contains('this.canvas.onpointerdown = (e) => this.tapVehicle(e);'),
+    );
+    expect(
+      html,
+      contains(
+        'onpointerdown="TransitGame.press(event)" '
+        'onclick="TransitGame.click(event)"',
+      ),
+    );
+  });
 }
