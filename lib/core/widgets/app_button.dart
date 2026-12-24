@@ -22,6 +22,7 @@ class AppButton extends StatefulWidget {
     this.selected = false,
     this.large = false,
     this.expand = false,
+    this.stacked = false,
     this.semanticLabel,
   });
 
@@ -36,6 +37,9 @@ class AppButton extends StatefulWidget {
 
   /// ขยายเต็มความกว้าง
   final bool expand;
+
+  /// ไอคอนอยู่เหนือชื่อ สำหรับแถบปุ่มที่แบ่งช่องเท่ากัน (ดู ResultActionBar)
+  final bool stacked;
   final String? semanticLabel;
 
   static const double minTouchSize = 48;
@@ -55,10 +59,10 @@ class _AppButtonState extends State<AppButton> {
     final enabled = widget.onPressed != null;
     final primary = widget.variant == AppButtonVariant.primary;
     // ธีมทดลอง: ปุ่มหลักพื้นไล่สีโทนเข้ม ปุ่มรองขอบไล่สีบนพื้นการ์ด
-    final fillGradient =
-        enabled && primary ? style.buttonGradient : null;
-    final outlineGradient =
-        enabled && !primary && !widget.selected ? style.accentGradient : null;
+    final fillGradient = enabled && primary ? style.buttonGradient : null;
+    final outlineGradient = enabled && !primary && !widget.selected
+        ? style.accentGradient
+        : null;
 
     final Color background;
     final Color foreground;
@@ -89,36 +93,56 @@ class _AppButtonState extends State<AppButton> {
     final IconData? leading = !enabled
         ? (widget.icon ?? Icons.block)
         : widget.selected
-            ? Icons.check
-            : widget.icon;
+        ? Icons.check
+        : widget.icon;
 
-    final radiusValue =
-        widget.large ? style.largeButtonRadius : style.buttonRadius;
+    final radiusValue = widget.large
+        ? style.largeButtonRadius
+        : style.buttonRadius;
     final radius = BorderRadius.circular(radiusValue);
     final label = Text(
       widget.label,
       textAlign: TextAlign.center,
-      style: (widget.large ? text.titleLarge : text.labelLarge)
-          ?.copyWith(color: foreground, fontWeight: FontWeight.w600),
+      style: (widget.large ? text.titleLarge : text.labelLarge)?.copyWith(
+        color: foreground,
+        fontWeight: FontWeight.w600,
+      ),
     );
 
-    final content = Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: 20,
-        vertical: widget.large ? 20 : 12,
-      ),
-      child: Row(
-        mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          if (leading != null) ...[
-            Icon(leading, color: foreground, size: widget.large ? 32 : 20),
-            const SizedBox(width: 10),
-          ],
-          Flexible(child: label),
-        ],
-      ),
-    );
+    final content = widget.stacked
+        ? Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (leading != null) Icon(leading, color: foreground, size: 24),
+                const SizedBox(height: 4),
+                label,
+              ],
+            ),
+          )
+        : Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: widget.large ? 20 : 12,
+            ),
+            child: Row(
+              mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (leading != null) ...[
+                  Icon(
+                    leading,
+                    color: foreground,
+                    size: widget.large ? 32 : 20,
+                  ),
+                  const SizedBox(width: 10),
+                ],
+                Flexible(child: label),
+              ],
+            ),
+          );
 
     final sized = ConstrainedBox(
       constraints: BoxConstraints(
@@ -160,18 +184,33 @@ class _AppButtonState extends State<AppButton> {
       selected: widget.selected,
       label: widget.semanticLabel,
       excludeSemantics: widget.semanticLabel != null,
-      child: Container(
-        padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(radiusValue + 3),
-          border: Border.all(
-            color: _focused ? t.focus : t.focus.withValues(alpha: 0),
-            width: 3,
+      // วงแหวน focus วาดนอกขอบปุ่ม ปุ่มจึงตรงแนวกับการ์ดในหน้าเดียวกัน
+      child: Stack(
+        clipBehavior: Clip.none,
+        // ปุ่มในแถวเดียวกันสูงเท่ากันได้ (รับขนาดจากแถว)
+        fit: StackFit.passthrough,
+        children: [
+          widget.expand
+              ? SizedBox(width: double.infinity, child: button)
+              : button,
+          Positioned(
+            left: -6,
+            top: -6,
+            right: -6,
+            bottom: -6,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(radiusValue + 6),
+                  border: Border.all(
+                    color: _focused ? t.focus : t.focus.withValues(alpha: 0),
+                    width: 3,
+                  ),
+                ),
+              ),
+            ),
           ),
-        ),
-        child: widget.expand
-            ? SizedBox(width: double.infinity, child: button)
-            : button,
+        ],
       ),
     );
   }

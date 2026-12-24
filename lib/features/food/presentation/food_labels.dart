@@ -19,6 +19,13 @@ IconData stageIcon(RipenessStage s) => switch (s) {
   RipenessStage.unknown => Icons.help_outline,
 };
 
+/// ภาพของอาหารบนการ์ดเลือกชนิด (ตกแต่ง มีชื่อกำกับเสมอ)
+String foodEmoji(FoodType f) => switch (f.id) {
+  'pork' => '🥩',
+  'banana' => '🍌',
+  _ => '🥭',
+};
+
 IconData foodIcon(FoodType f) => switch (f.id) {
   'pork' => Icons.set_meal_outlined,
   'banana' => Icons.spa_outlined,

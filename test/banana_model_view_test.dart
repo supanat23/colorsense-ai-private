@@ -204,6 +204,16 @@ void main() {
       await openBanana(tester);
       expect(find.byKey(const Key('ripenessResult')), findsOneWidget);
       expect(find.byKey(const Key('bananaModelResult')), findsNothing);
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('bananaModelUnavailable')),
+        120,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const Key('foodResultList')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       expect(
         find.byKey(const Key('bananaModelUnavailable'), skipOffstage: false),
         findsOneWidget,

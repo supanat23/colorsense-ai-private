@@ -44,25 +44,99 @@ IconData orbStateIcon(OrbState s) => switch (s) {
   OrbState.error => Icons.error_outline,
 };
 
-/// หน้าหลักที่มี CS Orb มุมขวาล่าง (ใช้เป็น builder ของ ShellRoute)
-class OrbShell extends StatelessWidget {
+/// ตำแหน่งของน้องหมึกที่ผู้ใช้ลากไปวาง (จำไว้ตลอดที่เปิดแอป)
+@immutable
+class OrbPlace {
+  const OrbPlace({this.left = false, this.lift = 0});
+
+  /// true = เกาะขอบซ้าย
+  final bool left;
+
+  /// ความสูงจากตำแหน่งปกติ (dp)
+  final double lift;
+}
+
+class OrbPlaceNotifier extends Notifier<OrbPlace> {
+  @override
+  OrbPlace build() => const OrbPlace();
+
+  void set(OrbPlace place) => state = place;
+}
+
+final orbPlaceProvider = NotifierProvider<OrbPlaceNotifier, OrbPlace>(
+  OrbPlaceNotifier.new,
+);
+
+/// หน้าที่มี CS Orb ลอยอยู่ (ใช้เป็น builder ของ ShellRoute)
+///
+/// เริ่มที่มุมขวาล่าง ลากไปวางที่อื่นได้เมื่อบังปุ่ม ปล่อยแล้วเกาะขอบซ้ายหรือขวา
+class OrbShell extends ConsumerStatefulWidget {
   const OrbShell({super.key, required this.child});
 
   final Widget child;
 
   @override
+  ConsumerState<OrbShell> createState() => _OrbShellState();
+}
+
+class _OrbShellState extends ConsumerState<OrbShell> {
+  static const double _margin = 16;
+
+  /// ระยะที่ลากอยู่ตอนนี้ (null = ไม่ได้ลาก)
+  Offset? _drag;
+
+  void _drop(OrbPlace place, Size size, double maxLift) {
+    final drag = _drag;
+    if (drag == null) return;
+    final travel = size.width - orbSize - _margin * 2;
+    final fromLeft = (place.left ? 0 : travel) + drag.dx;
+    ref
+        .read(orbPlaceProvider.notifier)
+        .set(
+          OrbPlace(
+            left: fromLeft < travel / 2,
+            lift: (place.lift - drag.dy).clamp(0.0, maxLift),
+          ),
+        );
+    setState(() => _drag = null);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final padding = MediaQuery.paddingOf(context);
+    final place = ref.watch(orbPlaceProvider);
+    final drag = _drag ?? Offset.zero;
     return HomeOnBack(
-      child: Stack(
-        children: [
-          Positioned.fill(child: child),
-          Positioned(
-            right: 16 + padding.right,
-            bottom: 16 + padding.bottom,
-            child: const CsOrb(),
-          ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final size = box.biggest;
+          // ไม่ให้ลอยไปทับแถบหัวของหน้า
+          final maxLift = math.max(
+            0.0,
+            size.height - padding.vertical - kToolbarHeight - 160,
+          );
+          final lift = (place.lift - drag.dy).clamp(0.0, maxLift);
+          return Stack(
+            children: [
+              Positioned.fill(child: widget.child),
+              Positioned(
+                left: place.left ? _margin + padding.left + drag.dx : null,
+                right: place.left ? null : _margin + padding.right - drag.dx,
+                bottom: _margin + padding.bottom + lift,
+                child: GestureDetector(
+                  key: const Key('orbDrag'),
+                  excludeFromSemantics: true,
+                  onPanStart: (_) => setState(() => _drag = Offset.zero),
+                  onPanUpdate: (d) =>
+                      setState(() => _drag = (_drag ?? Offset.zero) + d.delta),
+                  onPanEnd: (_) => _drop(place, size, maxLift),
+                  onPanCancel: () => setState(() => _drag = null),
+                  child: CsOrb(alignStart: place.left),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -70,7 +144,10 @@ class OrbShell extends StatelessWidget {
 
 /// CS Orb: แตะ = แผงปุ่มลัด 2x2, กดค้าง = ฟังคำสั่งเสียง
 class CsOrb extends ConsumerStatefulWidget {
-  const CsOrb({super.key});
+  const CsOrb({super.key, this.alignStart = false});
+
+  /// true = อยู่ขอบซ้าย ข้อความจึงชิดซ้าย
+  final bool alignStart;
 
   @override
   ConsumerState<CsOrb> createState() => _CsOrbState();
@@ -264,7 +341,9 @@ class _CsOrbState extends ConsumerState<CsOrb> {
 
     return Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
+      crossAxisAlignment: widget.alignStart
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.end,
       children: [
         if (bubble != null) ...[
           _OrbBubble(

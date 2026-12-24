@@ -722,7 +722,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoPickAnother.
   ///
   /// In en, this message translates to:
-  /// **'Pick another photo'**
+  /// **'Gallery'**
   String get photoPickAnother;
 
   /// No description provided for @photoProcessing.
@@ -878,7 +878,7 @@ abstract class AppLocalizations {
   /// No description provided for @resultSpeakAgain.
   ///
   /// In en, this message translates to:
-  /// **'Read again'**
+  /// **'Listen'**
   String get resultSpeakAgain;
 
   /// No description provided for @ttsThaiMissingTitle.
@@ -1748,7 +1748,7 @@ abstract class AppLocalizations {
   /// No description provided for @orbShortcutVoice.
   ///
   /// In en, this message translates to:
-  /// **'Long-press Inky to give a voice command'**
+  /// **'Long-press Inky to give a voice command. Drag Inky elsewhere if it covers a button.'**
   String get orbShortcutVoice;
 
   /// No description provided for @orbNoResult.
@@ -3836,7 +3836,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardGroupLearn.
   ///
   /// In en, this message translates to:
-  /// **'Learn and play'**
+  /// **'Learn, play and chat'**
   String get dashboardGroupLearn;
 
   /// No description provided for @libraryWelcome.

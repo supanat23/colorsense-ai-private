@@ -12,7 +12,7 @@ import '../../../core/ai/analysis_pipeline.dart';
 import '../../../core/metrics/metrics_service.dart';
 import '../../../core/ai/offline/color_classifier.dart';
 import '../../../core/theme/color_tokens.dart';
-import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/result_action_bar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../history/data/analysis_history_repository.dart';
 import '../../smart_analysis/application/last_result.dart';
@@ -168,10 +168,17 @@ class _FashionResultViewState extends ConsumerState<FashionResultView> {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.fashionTitle)),
+      bottomNavigationBar: ResultActionBar(
+        saved: _saved,
+        saving: _saving,
+        onSave: _save,
+        onRetake: widget.onRetake,
+        onPickAnother: widget.onPickAnother,
+      ),
       body: Column(
         children: [
           Expanded(
-            flex: 2,
+            flex: 5,
             child: ZoomablePhoto(
               tapAreaKey: const Key('fashionTapArea'),
               bytes: widget.bytes,
@@ -237,7 +244,7 @@ class _FashionResultViewState extends ConsumerState<FashionResultView> {
             ),
           ),
           Expanded(
-            flex: 3,
+            flex: 6,
             child: Material(
               color: t.surface,
               child: SafeArea(
@@ -353,32 +360,6 @@ class _FashionResultViewState extends ConsumerState<FashionResultView> {
                       subtitle: Text(l10n.resultSaveImageHint),
                       value: _saveImage,
                       onChanged: (v) => setState(() => _saveImage = v),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 12,
-                      children: [
-                        AppButton(
-                          key: const Key('saveButton'),
-                          label: _saved ? l10n.resultSaved : l10n.resultSave,
-                          icon: _saved ? Icons.check : Icons.save_outlined,
-                          onPressed: _saved || _saving ? null : _save,
-                        ),
-                        AppButton(
-                          key: const Key('retakeButton'),
-                          label: l10n.photoRetake,
-                          icon: Icons.photo_camera_outlined,
-                          onPressed: widget.onRetake,
-                        ),
-                        AppButton(
-                          key: const Key('pickAnotherButton'),
-                          label: l10n.photoPickAnother,
-                          icon: Icons.photo_library_outlined,
-                          variant: AppButtonVariant.secondary,
-                          onPressed: widget.onPickAnother,
-                        ),
-                      ],
                     ),
                   ],
                 ),

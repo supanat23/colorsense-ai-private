@@ -82,6 +82,9 @@ Uint8List exifRotatedJpeg() {
 }
 
 void main() {
+  // ความสูงของแถบปุ่มขึ้นกับความกว้างตัวอักษร จึงใช้ฟอนต์จริงของแอป
+  setUpAll(loadAppFonts);
+
   group('การแปลงพิกัดขณะซูม', () {
     const box = Size(300, 400);
     const image = Size(90, 60);

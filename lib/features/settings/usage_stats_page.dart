@@ -20,7 +20,13 @@ String metricsFeatureName(
   String id,
 ) {
   if (id == 'traffic_curb') return l10n.statsFeatureCurb;
-  return registry.byId(id)?.title(l10n) ?? id;
+  final module = registry.byId(id);
+  if (module != null) return module.title(l10n);
+  // สถิติบางรายการเก็บเป็นชื่อเส้นทาง เช่น analyze
+  for (final m in registry.modules) {
+    if (m.location == '/$id') return m.title(l10n);
+  }
+  return id;
 }
 
 String metricsModeName(AppLocalizations l10n, String mode) => switch (mode) {

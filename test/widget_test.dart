@@ -18,13 +18,13 @@ void useTallView(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('หน้าแรกแสดงชื่อแอป ColorSense AI', (tester) async {
+  testWidgets('เปิดแอปแล้วเจอหน้าหลัก', (tester) async {
     final c = await makeContainer(prefs: {'settings.language': 'en'});
     addTearDown(c.dispose);
     await tester.pumpWidget(buildApp(c));
     await tester.pumpAndSettle();
 
-    expect(find.text('ColorSense AI'), findsOneWidget);
+    expect(find.byKey(const Key('homeTitle')), findsOneWidget);
   });
 
   testWidgets('ค่าเริ่มต้นเป็น normal + ตามระบบ', (tester) async {

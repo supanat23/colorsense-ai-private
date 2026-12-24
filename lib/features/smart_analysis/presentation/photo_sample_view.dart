@@ -13,7 +13,7 @@ import '../../../core/metrics/metrics_service.dart';
 import '../../../core/storage/settings_store.dart';
 import '../../history/data/analysis_history_repository.dart';
 import '../../../core/theme/color_tokens.dart';
-import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/result_action_bar.dart';
 import '../../../core/widgets/zoomable_photo.dart';
 import '../../../l10n/app_localizations.dart';
 import 'analysis_result_panel.dart';
@@ -160,6 +160,14 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.photoTitle)),
+      bottomNavigationBar: ResultActionBar(
+        saved: _saved,
+        saving: _saving,
+        onSave: _save,
+        onRetake: widget.onRetake,
+        onPickAnother: widget.onPickAnother,
+        onSpeak: _speak,
+      ),
       body: Column(
         children: [
           Expanded(
@@ -200,7 +208,7 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
           ),
           ConstrainedBox(
             constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(context).height * 0.5,
+              maxHeight: MediaQuery.sizeOf(context).height * 0.45,
             ),
             child: Material(
               color: t.surface,
@@ -257,40 +265,6 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
                         subtitle: Text(l10n.resultSaveImageHint),
                         value: _saveImage,
                         onChanged: (v) => setState(() => _saveImage = v),
-                      ),
-                      const SizedBox(height: 8),
-                      const SizedBox(height: 16),
-                      Wrap(
-                        spacing: 12,
-                        runSpacing: 12,
-                        children: [
-                          AppButton(
-                            key: const Key('saveButton'),
-                            label: _saved ? l10n.resultSaved : l10n.resultSave,
-                            icon: _saved ? Icons.check : Icons.save_outlined,
-                            onPressed: _saved || _saving ? null : _save,
-                          ),
-                          AppButton(
-                            key: const Key('speakAgainButton'),
-                            label: l10n.resultSpeakAgain,
-                            icon: Icons.volume_up_outlined,
-                            variant: AppButtonVariant.secondary,
-                            onPressed: _speak,
-                          ),
-                          AppButton(
-                            key: const Key('retakeButton'),
-                            label: l10n.photoRetake,
-                            icon: Icons.photo_camera_outlined,
-                            onPressed: widget.onRetake,
-                          ),
-                          AppButton(
-                            key: const Key('pickAnotherButton'),
-                            label: l10n.photoPickAnother,
-                            icon: Icons.photo_library_outlined,
-                            variant: AppButtonVariant.secondary,
-                            onPressed: widget.onPickAnother,
-                          ),
-                        ],
                       ),
                     ],
                   ),

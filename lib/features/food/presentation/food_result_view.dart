@@ -16,7 +16,7 @@ import '../../../core/ai/offline/color_classifier.dart';
 import '../../../core/storage/settings_store.dart';
 import '../../../core/theme/color_tokens.dart';
 import '../../../core/theme/style_tokens.dart';
-import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/result_action_bar.dart';
 import '../../../core/widgets/app_progress_bar.dart';
 import '../../../core/widgets/disclaimer_banner.dart';
 import '../../../l10n/app_localizations.dart';
@@ -493,6 +493,14 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.foodResultTitle(foodName))),
+      bottomNavigationBar: ResultActionBar(
+        saved: _saved,
+        saving: _saving,
+        onSave: _save,
+        onRetake: widget.onRetake,
+        onPickAnother: widget.onPickAnother,
+        onSpeak: _speak,
+      ),
       body: Column(
         children: [
           Padding(
@@ -504,7 +512,7 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
             ),
           ),
           Expanded(
-            flex: 2,
+            flex: 5,
             child: ZoomablePhoto(
               tapAreaKey: const Key('foodTapArea'),
               bytes: widget.bytes,
@@ -544,7 +552,7 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
             ),
           ),
           Expanded(
-            flex: 3,
+            flex: 6,
             child: Material(
               color: t.surface,
               child: SafeArea(
@@ -630,39 +638,6 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
                       subtitle: Text(l10n.resultSaveImageHint),
                       value: _saveImage,
                       onChanged: (v) => setState(() => _saveImage = v),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 12,
-                      children: [
-                        AppButton(
-                          key: const Key('speakAgainButton'),
-                          label: l10n.resultSpeakAgain,
-                          icon: Icons.volume_up_outlined,
-                          onPressed: _speak,
-                        ),
-                        AppButton(
-                          key: const Key('saveButton'),
-                          label: _saved ? l10n.resultSaved : l10n.resultSave,
-                          icon: _saved ? Icons.check : Icons.save_outlined,
-                          variant: AppButtonVariant.secondary,
-                          onPressed: _saved || _saving ? null : _save,
-                        ),
-                        AppButton(
-                          key: const Key('retakeButton'),
-                          label: l10n.photoRetake,
-                          icon: Icons.photo_camera_outlined,
-                          onPressed: widget.onRetake,
-                        ),
-                        AppButton(
-                          key: const Key('pickAnotherButton'),
-                          label: l10n.photoPickAnother,
-                          icon: Icons.photo_library_outlined,
-                          variant: AppButtonVariant.secondary,
-                          onPressed: widget.onPickAnother,
-                        ),
-                      ],
                     ),
                   ],
                 ),

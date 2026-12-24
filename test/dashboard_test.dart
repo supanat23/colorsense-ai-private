@@ -1,5 +1,4 @@
 import 'package:colorsense_ai/core/navigation/feature_registry.dart';
-import 'package:colorsense_ai/core/widgets/app_button.dart';
 import 'package:colorsense_ai/features/dashboard/dashboard_page.dart';
 import 'package:colorsense_ai/core/device/permission_service.dart';
 import 'package:colorsense_ai/features/smart_analysis/presentation/capture_page.dart';
@@ -134,19 +133,22 @@ void main() {
     double y(Finder f) => tester.getTopLeft(f).dy;
     final daily = y(find.text(l10n.dashboardGroupDaily));
     final mine = y(find.text(l10n.dashboardGroupMine));
-    final app = y(find.text(l10n.dashboardGroupApp));
+    final learn = y(find.text(l10n.dashboardGroupLearn));
     double card(String id) => y(find.byKey(Key('dashboardCard_$id')));
     expect(daily, lessThan(mine));
-    expect(mine, lessThan(app));
+    expect(mine, lessThan(learn));
     for (final id in ['traffic', 'food', 'fashion']) {
       expect(card(id), inExclusiveRange(daily, mine), reason: id);
     }
     for (final id in ['history', 'vision_profile', 'screening']) {
-      expect(card(id), inExclusiveRange(mine, app), reason: id);
+      expect(card(id), inExclusiveRange(mine, learn), reason: id);
     }
-    for (final id in ['chat', 'settings']) {
-      expect(card(id), greaterThan(app), reason: id);
+    for (final id in ['library', 'game', 'chat']) {
+      expect(card(id), greaterThan(learn), reason: id);
     }
+    // ตั้งค่าอยู่บนแถบหัว
+    expect(card('settings'), lessThan(daily));
+    expect(find.text(l10n.dashboardGroupApp), findsNothing);
     for (final m in c.read(featureRegistryProvider).dashboardModules) {
       expect(find.byKey(Key('dashboardCard_${m.id}')), findsOneWidget);
     }
@@ -255,7 +257,9 @@ void main() {
     addTearDown(c.dispose);
     await tester.pumpWidget(buildApp(c));
     await tester.pumpAndSettle();
-    final size = tester.getSize(find.byType(AppButton));
+    final size = tester.getSize(
+      find.byKey(const Key('primaryActionButton')),
+    );
     expect(size.height, greaterThanOrEqualTo(48));
     expect(size.width, greaterThanOrEqualTo(48));
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));

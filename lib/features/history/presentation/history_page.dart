@@ -50,7 +50,9 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
     final key = '${l10n.localeName}|$_query|$_feature';
     if (_stream == null || key != _streamKey) {
       _streamKey = key;
-      _stream = ref.read(analysisHistoryRepositoryProvider).watch(
+      _stream = ref
+          .read(analysisHistoryRepositoryProvider)
+          .watch(
             query: _query,
             features: _featuresMatching(l10n, _query),
             feature: _feature,
@@ -113,7 +115,10 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
 
   Future<void> _deleteAll() async {
     final l10n = AppLocalizations.of(context);
-    if (!await _confirm(l10n.historyDeleteAllTitle, l10n.historyDeleteAllBody)) {
+    if (!await _confirm(
+      l10n.historyDeleteAllTitle,
+      l10n.historyDeleteAllBody,
+    )) {
       return;
     }
     await ref.read(analysisHistoryRepositoryProvider).deleteAll();
@@ -237,7 +242,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
                     onDeletePressed: () => _deleteWithConfirm(entries[i]),
                   ),
                 ),
-                const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                const SliverToBoxAdapter(child: SizedBox(height: 128)),
               ],
             );
           },
@@ -293,47 +298,50 @@ class _HistoryTile extends ConsumerWidget {
           ],
         ),
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        child: Row(
-          key: Key('historyItem_${entry.id}'),
-          children: [
-            _Thumbnail(entry: entry),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ColorNameLabel.reference(
-                    reference,
-                    approximate: color?.level == ConfidenceLevel.low,
-                    style: text.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+      child: Card(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+          child: Row(
+            key: Key('historyItem_${entry.id}'),
+            children: [
+              _Thumbnail(entry: entry),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ColorNameLabel.reference(
+                      reference,
+                      approximate: color?.level == ConfidenceLevel.low,
+                      style: text.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    [
-                      if (module != null) module.title(l10n),
-                      formatHistoryDate(entry.createdAt),
-                    ].join(' · '),
-                    style: text.bodyMedium?.copyWith(color: t.textSecondary),
-                  ),
-                  if (color != null)
+                    const SizedBox(height: 2),
                     Text(
-                      '${l10n.resultHex(color.hex)}  ${l10n.photoRgb(color.r, color.g, color.b)}',
-                      style: text.bodySmall?.copyWith(color: t.textSecondary),
+                      [
+                        if (module != null) module.title(l10n),
+                        formatHistoryDate(entry.createdAt),
+                      ].join(' · '),
+                      style: text.bodyMedium?.copyWith(color: t.textSecondary),
                     ),
-                ],
+                    if (color != null)
+                      Text(
+                        '${l10n.resultHex(color.hex)}  ${l10n.photoRgb(color.r, color.g, color.b)}',
+                        style: text.bodySmall?.copyWith(color: t.textSecondary),
+                      ),
+                  ],
+                ),
               ),
-            ),
-            IconButton(
-              key: Key('deleteEntry_${entry.id}'),
-              tooltip: l10n.historyDeleteOne,
-              icon: const Icon(Icons.delete_outline),
-              onPressed: onDeletePressed,
-            ),
-          ],
+              IconButton(
+                key: Key('deleteEntry_${entry.id}'),
+                tooltip: l10n.historyDeleteOne,
+                icon: const Icon(Icons.delete_outline),
+                onPressed: onDeletePressed,
+              ),
+            ],
+          ),
         ),
       ),
     );

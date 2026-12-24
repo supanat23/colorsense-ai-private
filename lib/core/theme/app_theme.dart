@@ -121,6 +121,27 @@ ThemeData buildAppTheme(
       ),
       trackOutlineColor: WidgetStatePropertyAll(t.border),
     ),
+    // ตัวเลือกที่เลือกอยู่ใช้สีเดียวกับปุ่มหลักทั้งแอป (คู่สี button/buttonText)
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
+        side: WidgetStatePropertyAll(BorderSide(color: t.border)),
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? t.button : t.surface,
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.disabled)
+              ? t.disabled
+              : s.contains(WidgetState.selected)
+              ? t.buttonText
+              : t.textPrimary,
+        ),
+        iconColor: WidgetStateProperty.resolveWith(
+          (s) =>
+              s.contains(WidgetState.selected) ? t.buttonText : t.textPrimary,
+        ),
+      ),
+    ),
     iconTheme: IconThemeData(color: t.textPrimary),
   );
 
@@ -136,7 +157,25 @@ ThemeData buildAppTheme(
       displayColor: t.textPrimary,
     ),
   );
-  return style.isGradient ? _applyGradientStyle(themed, t, style) : themed;
+  final text = themed.textTheme;
+  final classic = themed.copyWith(
+    appBarTheme: themed.appBarTheme.copyWith(
+      titleTextStyle: text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+    ),
+    chipTheme: themed.chipTheme.copyWith(
+      backgroundColor: t.surface,
+      selectedColor: t.button,
+      checkmarkColor: t.buttonText,
+      side: BorderSide(color: t.border),
+      labelStyle: (text.labelLarge ?? const TextStyle()).copyWith(
+        color: WidgetStateColor.resolveWith(
+          (s) =>
+              s.contains(WidgetState.selected) ? t.buttonText : t.textPrimary,
+        ),
+      ),
+    ),
+  );
+  return style.isGradient ? _applyGradientStyle(themed, t, style) : classic;
 }
 
 /// ส่วนที่ต่างไปของธีมทดลองไล่สี: มุมโค้งใหญ่ เงานุ่ม ปุ่ม/แท็บไล่สี
@@ -153,7 +192,11 @@ ThemeData _applyGradientStyle(ThemeData base, ColorTokens t, StyleTokens s) {
   bool selected(Set<WidgetState> st) => st.contains(WidgetState.selected);
   bool disabled(Set<WidgetState> st) => st.contains(WidgetState.disabled);
 
-  Widget gradientFill(Set<WidgetState> st, Widget? child, {bool always = true}) {
+  Widget gradientFill(
+    Set<WidgetState> st,
+    Widget? child, {
+    bool always = true,
+  }) {
     if (disabled(st) || (!always && !selected(st))) return child!;
     return DecoratedBox(
       decoration: ShapeDecoration(gradient: buttonGradient, shape: pill),
@@ -243,8 +286,8 @@ ThemeData _applyGradientStyle(ThemeData base, ColorTokens t, StyleTokens s) {
           (st) => disabled(st)
               ? t.disabled
               : selected(st)
-                  ? onGradient
-                  : t.textPrimary,
+              ? onGradient
+              : t.textPrimary,
         ),
         iconColor: WidgetStateProperty.resolveWith(
           (st) => selected(st) ? onGradient : t.textPrimary,

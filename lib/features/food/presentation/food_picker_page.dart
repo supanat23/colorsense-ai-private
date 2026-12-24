@@ -43,9 +43,27 @@ class FoodPickerPage extends ConsumerWidget {
               margin: const EdgeInsets.symmetric(vertical: 6),
               child: ListTile(
                 key: Key('foodType_${f.id}'),
-                minVerticalPadding: 16,
-                leading: Icon(foodIcon(f), size: 32, color: t.textPrimary),
-                title: Text(f.name(l10n.localeName), style: text.titleMedium),
+                minVerticalPadding: 18,
+                leading: Container(
+                  width: 56,
+                  height: 56,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: t.surfaceVariant,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: ExcludeSemantics(
+                    child: Text(
+                      foodEmoji(f),
+                      textScaler: TextScaler.noScaling,
+                      style: const TextStyle(fontSize: 32),
+                    ),
+                  ),
+                ),
+                title: Text(
+                  f.name(l10n.localeName),
+                  style: text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push('/food/${f.id}'),
               ),

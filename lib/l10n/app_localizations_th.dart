@@ -343,7 +343,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get photoRetake => 'ถ่ายใหม่';
 
   @override
-  String get photoPickAnother => 'เลือกภาพอื่น';
+  String get photoPickAnother => 'ภาพอื่น';
 
   @override
   String get photoProcessing => 'กำลังเปิดภาพ…';
@@ -444,7 +444,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'แต่ยังไม่ค่อยชัวร์ ลองถ่ายในที่สว่างกว่านี้ดูนะ';
 
   @override
-  String get resultSpeakAgain => 'อ่านอีกครั้ง';
+  String get resultSpeakAgain => 'ฟังเสียง';
 
   @override
   String get ttsThaiMissingTitle => 'เครื่องนี้ยังไม่มีเสียงอ่านภาษาไทย';
@@ -943,7 +943,8 @@ class AppLocalizationsTh extends AppLocalizations {
   String get orbShortcutSettings => 'ตั้งค่า';
 
   @override
-  String get orbShortcutVoice => 'กดน้องหมึกค้างไว้ เพื่อสั่งด้วยเสียง';
+  String get orbShortcutVoice =>
+      'กดน้องหมึกค้างไว้ เพื่อสั่งด้วยเสียง หรือลากไปวางที่อื่นได้ถ้าบังปุ่ม';
 
   @override
   String get orbNoResult => 'ยังไม่มีสีให้อ่านเลย ลองถ่ายดูสีก่อนนะ';
@@ -2195,7 +2196,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'ในห้องสมุดมีหนังสือสั้น ๆ สอนอ่านสัญลักษณ์สี ColorSym จำแค่ 3 ตัวก่อน ที่เหลือก็ผสมเอา มีเกมให้ลองทายด้วยนะ';
 
   @override
-  String get dashboardGroupLearn => 'เรียนรู้และเล่นเกม';
+  String get dashboardGroupLearn => 'เรียนรู้ เล่นเกม และคุย';
 
   @override
   String get libraryWelcome =>
