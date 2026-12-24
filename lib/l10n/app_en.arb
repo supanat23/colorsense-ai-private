@@ -1207,9 +1207,15 @@
   "guideOrbTitle": "What the octopus can do",
   "guideOrb1": "Tap the octopus to open shortcuts.",
   "guideOrb2": "Press and hold to use your voice, for example \"analyze color\".",
-  "guideOrb3": "If it covers a button, drag it somewhere else.",
+  "guideOrb3": "In the way? Drag it elsewhere, or tap it and choose Hide. Turn it back on in Settings.",
   "guideLearnTitle": "Library and games",
   "guideLearn1": "The color library teaches ColorSym symbols step by step.",
   "guideLearn2": "Game mode has 3 games. Earn coins to trade for decorations.",
-  "guidePrivacyTitle": "Your photos and data"
+  "guidePrivacyTitle": "Your photos and data",
+  "orbHide": "Hide the octopus",
+  "orbHiddenNote": "Octopus hidden. Turn it back on in Settings.",
+  "orbShowAgain": "Bring back",
+  "settingsSectionOrb": "Inky the octopus",
+  "settingsOrbVisible": "Show Inky on screen",
+  "settingsOrbVisibleHint": "When off, you can still chat from the home page, but not use voice commands."
 }

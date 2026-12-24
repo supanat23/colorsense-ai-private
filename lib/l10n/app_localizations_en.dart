@@ -2542,7 +2542,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Press and hold to use your voice, for example \"analyze color\".';
 
   @override
-  String get guideOrb3 => 'If it covers a button, drag it somewhere else.';
+  String get guideOrb3 =>
+      'In the way? Drag it elsewhere, or tap it and choose Hide. Turn it back on in Settings.';
 
   @override
   String get guideLearnTitle => 'Library and games';
@@ -2557,4 +2558,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guidePrivacyTitle => 'Your photos and data';
+
+  @override
+  String get orbHide => 'Hide the octopus';
+
+  @override
+  String get orbHiddenNote => 'Octopus hidden. Turn it back on in Settings.';
+
+  @override
+  String get orbShowAgain => 'Bring back';
+
+  @override
+  String get settingsSectionOrb => 'Inky the octopus';
+
+  @override
+  String get settingsOrbVisible => 'Show Inky on screen';
+
+  @override
+  String get settingsOrbVisibleHint =>
+      'When off, you can still chat from the home page, but not use voice commands.';
 }

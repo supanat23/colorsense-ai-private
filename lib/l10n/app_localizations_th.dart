@@ -2498,7 +2498,8 @@ class AppLocalizationsTh extends AppLocalizations {
   String get guideOrb2 => 'กดค้างไว้เพื่อสั่งด้วยเสียง เช่น \"วิเคราะห์สี\"';
 
   @override
-  String get guideOrb3 => 'ถ้าบังปุ่ม ลากไปวางที่อื่นได้';
+  String get guideOrb3 =>
+      'ถ้าเกะกะ ลากไปวางที่อื่น หรือแตะแล้วกดซ่อนได้ เปิดคืนได้ในตั้งค่า';
 
   @override
   String get guideLearnTitle => 'ห้องสมุดและเกม';
@@ -2511,4 +2512,23 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get guidePrivacyTitle => 'รูปและข้อมูลของคุณ';
+
+  @override
+  String get orbHide => 'ซ่อนน้องหมึก';
+
+  @override
+  String get orbHiddenNote => 'ซ่อนน้องหมึกแล้ว เปิดคืนได้ในตั้งค่า';
+
+  @override
+  String get orbShowAgain => 'เรียกกลับ';
+
+  @override
+  String get settingsSectionOrb => 'น้องหมึก';
+
+  @override
+  String get settingsOrbVisible => 'แสดงน้องหมึกบนหน้าจอ';
+
+  @override
+  String get settingsOrbVisibleHint =>
+      'ปิดแล้วยังคุยได้จากหน้าหลัก แต่จะสั่งด้วยเสียงไม่ได้';
 }

@@ -1,5 +1,6 @@
 // การจัดวางปุ่ม: หน้าหลักเห็นครบโดยแทบไม่ต้องเลื่อน แถบปุ่มหน้าผล และการลากน้องหมึก
 import 'package:colorsense_ai/core/orb/cs_orb.dart';
+import 'package:colorsense_ai/core/storage/settings_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -80,5 +81,61 @@ void main() {
     await tester.tap(orb);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('orbShortcutPanel')), findsOneWidget);
+  });
+
+  testWidgets('ซ่อนน้องหมึก: เรียกกลับทันที หรือเปิดคืนในตั้งค่า', (
+    tester,
+  ) async {
+    usePhone(tester);
+    final c = await makeContainer(prefs: {'settings.language': 'th'});
+    addTearDown(c.dispose);
+    await tester.pumpWidget(buildApp(c));
+    await tester.pumpAndSettle();
+    final orb = find.byKey(const Key('csOrb'));
+    Future<void> hide() async {
+      await tester.tap(orb);
+      await tester.pumpAndSettle();
+      final button = find.byKey(const Key('hideOrbButton'));
+      await tester.tap(button.hitTestable());
+      await tester.pumpAndSettle();
+      expect(orb, findsNothing);
+      expect(c.read(settingsStoreProvider).load().orbVisible, isFalse);
+    }
+
+    await hide();
+    expect(find.byKey(const Key('orbHiddenNote')), findsOneWidget);
+    await tester.tap(find.byType(SnackBarAction));
+    await tester.pumpAndSettle();
+    expect(orb, findsOneWidget);
+
+    await hide();
+    // ข้อความหายไปเอง ไม่ค้างบังจอ
+    await tester.pump(const Duration(seconds: 9));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('orbHiddenNote')), findsNothing);
+    await tester.tap(find.byKey(const Key('dashboardCard_settings')));
+    await tester.pumpAndSettle();
+    expect(orb, findsNothing);
+    // เห็นสวิตช์ทันทีโดยไม่ต้องเลื่อน
+    await tester.tap(find.byKey(const Key('orbVisibleSwitch')).hitTestable());
+    await tester.pumpAndSettle();
+    expect(orb.hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('ตำแหน่งที่ลากน้องหมึกไว้ยังอยู่หลังเปิดแอปใหม่', (tester) async {
+    usePhone(tester);
+    final c = await makeContainer(
+      prefs: {
+        'settings.language': 'th',
+        'settings.orbLeft': true,
+        'settings.orbLift': 200.0,
+      },
+    );
+    addTearDown(c.dispose);
+    await tester.pumpWidget(buildApp(c));
+    await tester.pumpAndSettle();
+    final p = tester.getCenter(find.byKey(const Key('csOrb')));
+    expect(p.dx, lessThan(180));
+    expect(p.dy, lessThan(540));
   });
 }

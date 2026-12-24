@@ -12,6 +12,7 @@ import '../metrics/metrics_service.dart';
 import '../navigation/feature_module.dart';
 import '../navigation/home_on_back.dart';
 import '../navigation/feature_registry.dart';
+import '../storage/settings_store.dart';
 import '../theme/color_tokens.dart';
 import '../theme/gradient_shapes.dart';
 import '../theme/style_tokens.dart';
@@ -44,7 +45,7 @@ IconData orbStateIcon(OrbState s) => switch (s) {
   OrbState.error => Icons.error_outline,
 };
 
-/// ตำแหน่งของน้องหมึกที่ผู้ใช้ลากไปวาง (จำไว้ตลอดที่เปิดแอป)
+/// ตำแหน่งของน้องหมึกที่ผู้ใช้ลากไปวาง (จำไว้ในการตั้งค่า)
 @immutable
 class OrbPlace {
   const OrbPlace({this.left = false, this.lift = 0});
@@ -56,16 +57,12 @@ class OrbPlace {
   final double lift;
 }
 
-class OrbPlaceNotifier extends Notifier<OrbPlace> {
-  @override
-  OrbPlace build() => const OrbPlace();
-
-  void set(OrbPlace place) => state = place;
-}
-
-final orbPlaceProvider = NotifierProvider<OrbPlaceNotifier, OrbPlace>(
-  OrbPlaceNotifier.new,
-);
+final orbPlaceProvider = Provider<OrbPlace>((ref) {
+  final (left, lift) = ref.watch(
+    settingsProvider.select((s) => (s.orbLeft, s.orbLift)),
+  );
+  return OrbPlace(left: left, lift: lift);
+});
 
 /// หน้าที่มี CS Orb ลอยอยู่ (ใช้เป็น builder ของ ShellRoute)
 ///
@@ -91,12 +88,10 @@ class _OrbShellState extends ConsumerState<OrbShell> {
     final travel = size.width - orbSize - _margin * 2;
     final fromLeft = (place.left ? 0 : travel) + drag.dx;
     ref
-        .read(orbPlaceProvider.notifier)
-        .set(
-          OrbPlace(
-            left: fromLeft < travel / 2,
-            lift: (place.lift - drag.dy).clamp(0.0, maxLift),
-          ),
+        .read(settingsProvider.notifier)
+        .setOrbPlace(
+          left: fromLeft < travel / 2,
+          lift: (place.lift - drag.dy).clamp(0.0, maxLift),
         );
     setState(() => _drag = null);
   }
@@ -105,6 +100,7 @@ class _OrbShellState extends ConsumerState<OrbShell> {
   Widget build(BuildContext context) {
     final padding = MediaQuery.paddingOf(context);
     final place = ref.watch(orbPlaceProvider);
+    final visible = ref.watch(settingsProvider.select((s) => s.orbVisible));
     final drag = _drag ?? Offset.zero;
     return HomeOnBack(
       child: LayoutBuilder(
@@ -119,21 +115,23 @@ class _OrbShellState extends ConsumerState<OrbShell> {
           return Stack(
             children: [
               Positioned.fill(child: widget.child),
-              Positioned(
-                left: place.left ? _margin + padding.left + drag.dx : null,
-                right: place.left ? null : _margin + padding.right - drag.dx,
-                bottom: _margin + padding.bottom + lift,
-                child: GestureDetector(
-                  key: const Key('orbDrag'),
-                  excludeFromSemantics: true,
-                  onPanStart: (_) => setState(() => _drag = Offset.zero),
-                  onPanUpdate: (d) =>
-                      setState(() => _drag = (_drag ?? Offset.zero) + d.delta),
-                  onPanEnd: (_) => _drop(place, size, maxLift),
-                  onPanCancel: () => setState(() => _drag = null),
-                  child: CsOrb(alignStart: place.left),
+              if (visible)
+                Positioned(
+                  left: place.left ? _margin + padding.left + drag.dx : null,
+                  right: place.left ? null : _margin + padding.right - drag.dx,
+                  bottom: _margin + padding.bottom + lift,
+                  child: GestureDetector(
+                    key: const Key('orbDrag'),
+                    excludeFromSemantics: true,
+                    onPanStart: (_) => setState(() => _drag = Offset.zero),
+                    onPanUpdate: (d) => setState(
+                      () => _drag = (_drag ?? Offset.zero) + d.delta,
+                    ),
+                    onPanEnd: (_) => _drop(place, size, maxLift),
+                    onPanCancel: () => setState(() => _drag = null),
+                    child: CsOrb(alignStart: place.left),
+                  ),
                 ),
-              ),
             ],
           );
         },
@@ -551,6 +549,33 @@ Future<OrbShortcut?> showOrbShortcuts(BuildContext context) =>
       builder: (_) => const OrbShortcutPanel(),
     );
 
+/// ซ่อนน้องหมึก บอกวิธีเปิดคืน และกดเรียกกลับได้ทันที
+OrbShortcut get _hideOrbShortcut => OrbShortcut(
+  id: 'hide_orb',
+  icon: Icons.visibility_off_outlined,
+  label: (l10n) => l10n.orbHide,
+  action: (context, ref) async {
+    final l10n = AppLocalizations.of(context);
+    // Orb หายไปแล้ว ref ใช้ต่อไม่ได้ จึงเก็บ notifier ไว้ก่อน
+    final settings = ref.read(settingsProvider.notifier);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          key: const Key('orbHiddenNote'),
+          duration: const Duration(seconds: 8),
+          persist: false,
+          content: Text(l10n.orbHiddenNote),
+          action: SnackBarAction(
+            label: l10n.orbShowAgain,
+            onPressed: () => settings.setOrbVisible(true),
+          ),
+        ),
+      );
+    await settings.setOrbVisible(false);
+  },
+);
+
 class OrbShortcutPanel extends ConsumerWidget {
   const OrbShortcutPanel({super.key});
 
@@ -577,11 +602,25 @@ class OrbShortcutPanel extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Semantics(
-              header: true,
-              child: Text(l10n.orbShortcutsTitle, style: text.titleMedium),
+            // ปุ่มซ่อนอยู่บนสุด เห็นทันทีไม่ต้องเลื่อนแผง
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(l10n.orbShortcutsTitle, style: text.titleMedium),
+                ),
+                TextButton.icon(
+                  key: const Key('hideOrbButton'),
+                  style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                  icon: Icon(_hideOrbShortcut.icon),
+                  label: Text(l10n.orbHide),
+                  onPressed: () => Navigator.of(context).pop(_hideOrbShortcut),
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 4),
             for (final shortcut in featured) ...[
               AppButton(
                 key: Key('orbShortcut_${shortcut.id}'),

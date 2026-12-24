@@ -29,6 +29,9 @@ class SettingsStore {
   static const _voiceTh = 'settings.voiceTh';
   static const _voiceEn = 'settings.voiceEn';
   static const _autoSpeak = 'settings.autoSpeak';
+  static const _orbVisible = 'settings.orbVisible';
+  static const _orbLeft = 'settings.orbLeft';
+  static const _orbLift = 'settings.orbLift';
   static const _liveColor = 'settings.liveColor';
   static const _liveSampleSize = 'settings.liveSampleSize';
   static const _liveTrafficLock = 'settings.liveTrafficLock';
@@ -84,6 +87,9 @@ class SettingsStore {
       voiceTh: _prefs.getString(_voiceTh),
       voiceEn: _prefs.getString(_voiceEn),
       autoSpeak: _prefs.getBool(_autoSpeak) ?? d.autoSpeak,
+      orbVisible: _prefs.getBool(_orbVisible) ?? d.orbVisible,
+      orbLeft: _prefs.getBool(_orbLeft) ?? d.orbLeft,
+      orbLift: _prefs.getDouble(_orbLift) ?? d.orbLift,
       liveColor: _prefs.getBool(_liveColor) ?? d.liveColor,
       liveSampleSize: _enum(
         LiveSampleSize.values,
@@ -138,6 +144,9 @@ class SettingsStore {
     await _setOrRemove(_voiceTh, s.voiceTh);
     await _setOrRemove(_voiceEn, s.voiceEn);
     await _prefs.setBool(_autoSpeak, s.autoSpeak);
+    await _prefs.setBool(_orbVisible, s.orbVisible);
+    await _prefs.setBool(_orbLeft, s.orbLeft);
+    await _prefs.setDouble(_orbLift, s.orbLift);
     await _prefs.setBool(_liveColor, s.liveColor);
     await _prefs.setString(_liveSampleSize, s.liveSampleSize.name);
     await _prefs.setBool(_liveTrafficLock, s.liveTrafficLock);
@@ -211,6 +220,10 @@ class SettingsNotifier extends Notifier<AppSettings> {
         : s.copyWith(voiceEn: name),
   );
   Future<void> setAutoSpeak(bool v) => update((s) => s.copyWith(autoSpeak: v));
+  Future<void> setOrbVisible(bool v) =>
+      update((s) => s.copyWith(orbVisible: v));
+  Future<void> setOrbPlace({required bool left, required double lift}) =>
+      update((s) => s.copyWith(orbLeft: left, orbLift: lift));
   Future<void> setLiveColor(bool v) => update((s) => s.copyWith(liveColor: v));
   Future<void> setLiveSampleSize(LiveSampleSize v) =>
       update((s) => s.copyWith(liveSampleSize: v));

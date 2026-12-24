@@ -71,6 +71,27 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               ],
             ),
 
+            // น้องหมึก: อยู่บน ๆ ให้เปิดคืนได้ง่ายหลังซ่อน
+            _Section(
+              icon: Icons.assistant_outlined,
+              title: l10n.settingsSectionOrb,
+              children: [
+                OnOffSwitchTile(
+                  switchKey: const Key('orbVisibleSwitch'),
+                  contentPadding: EdgeInsets.zero,
+                  secondary: Icon(
+                    s.orbVisible
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                  ),
+                  title: Text(l10n.settingsOrbVisible),
+                  subtitle: Text(l10n.settingsOrbVisibleHint),
+                  value: s.orbVisible,
+                  onChanged: _settings.setOrbVisible,
+                ),
+              ],
+            ),
+
             // การแสดงผล
             _Section(
               icon: Icons.palette_outlined,

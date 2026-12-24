@@ -4388,7 +4388,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideOrb3.
   ///
   /// In en, this message translates to:
-  /// **'If it covers a button, drag it somewhere else.'**
+  /// **'In the way? Drag it elsewhere, or tap it and choose Hide. Turn it back on in Settings.'**
   String get guideOrb3;
 
   /// No description provided for @guideLearnTitle.
@@ -4414,6 +4414,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your photos and data'**
   String get guidePrivacyTitle;
+
+  /// No description provided for @orbHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the octopus'**
+  String get orbHide;
+
+  /// No description provided for @orbHiddenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Octopus hidden. Turn it back on in Settings.'**
+  String get orbHiddenNote;
+
+  /// No description provided for @orbShowAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring back'**
+  String get orbShowAgain;
+
+  /// No description provided for @settingsSectionOrb.
+  ///
+  /// In en, this message translates to:
+  /// **'Inky the octopus'**
+  String get settingsSectionOrb;
+
+  /// No description provided for @settingsOrbVisible.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Inky on screen'**
+  String get settingsOrbVisible;
+
+  /// No description provided for @settingsOrbVisibleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When off, you can still chat from the home page, but not use voice commands.'**
+  String get settingsOrbVisibleHint;
 }
 
 class _AppLocalizationsDelegate

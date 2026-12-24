@@ -29,6 +29,9 @@ class AppSettings {
     this.voiceTh,
     this.voiceEn,
     this.autoSpeak = true,
+    this.orbVisible = true,
+    this.orbLeft = false,
+    this.orbLift = 0,
     this.liveColor = true,
     this.liveSampleSize = LiveSampleSize.medium,
     this.liveTrafficLock = false,
@@ -69,6 +72,13 @@ class AppSettings {
 
   /// อ่านผลวิเคราะห์ออกเสียงอัตโนมัติ
   final bool autoSpeak;
+
+  /// แสดงน้องหมึก (CS Orb) ลอยบนหน้าจอ
+  final bool orbVisible;
+
+  /// ตำแหน่งที่ลากน้องหมึกไปวาง: ขอบซ้าย และความสูงจากตำแหน่งปกติ (dp)
+  final bool orbLeft;
+  final double orbLift;
 
   /// โหมดสีสด: บอกชื่อสีและ ColorSym ของจุดเล็งบนหน้ากล้องโดยไม่ต้องถ่าย
   final bool liveColor;
@@ -122,6 +132,9 @@ class AppSettings {
     Object? voiceTh = _keep,
     Object? voiceEn = _keep,
     bool? autoSpeak,
+    bool? orbVisible,
+    bool? orbLeft,
+    double? orbLift,
     bool? liveColor,
     LiveSampleSize? liveSampleSize,
     bool? liveTrafficLock,
@@ -150,6 +163,9 @@ class AppSettings {
       voiceTh: identical(voiceTh, _keep) ? this.voiceTh : voiceTh as String?,
       voiceEn: identical(voiceEn, _keep) ? this.voiceEn : voiceEn as String?,
       autoSpeak: autoSpeak ?? this.autoSpeak,
+      orbVisible: orbVisible ?? this.orbVisible,
+      orbLeft: orbLeft ?? this.orbLeft,
+      orbLift: orbLift ?? this.orbLift,
       liveColor: liveColor ?? this.liveColor,
       liveSampleSize: liveSampleSize ?? this.liveSampleSize,
       liveTrafficLock: liveTrafficLock ?? this.liveTrafficLock,
@@ -180,6 +196,9 @@ class AppSettings {
       other.voiceTh == voiceTh &&
       other.voiceEn == voiceEn &&
       other.autoSpeak == autoSpeak &&
+      other.orbVisible == orbVisible &&
+      other.orbLeft == orbLeft &&
+      other.orbLift == orbLift &&
       other.liveColor == liveColor &&
       other.liveSampleSize == liveSampleSize &&
       other.liveTrafficLock == liveTrafficLock &&
@@ -207,6 +226,9 @@ class AppSettings {
     voiceTh,
     voiceEn,
     autoSpeak,
+    orbVisible,
+    orbLeft,
+    orbLift,
     liveColor,
     liveSampleSize,
     liveTrafficLock,
