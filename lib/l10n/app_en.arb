@@ -1004,9 +1004,6 @@
   "profileSampleTitle": "This is how the app will look",
   "profileTryGame": "Not sure? Play the number game",
   "dashboardGreeting": "What shall we look at today?",
-  "dashboardGroupDaily": "Everyday helpers",
-  "dashboardGroupMine": "My stuff",
-  "dashboardGroupApp": "Chat and settings",
   "dashboardBackAgain": "You're on Home. Press back again to leave the app.",
   "captureGridOn": "Grid: on",
   "captureGridOff": "Grid: off",
@@ -1103,7 +1100,6 @@
   "screenLibrary": "Color library",
   "subtitleLibrary": "Learn the ColorSym symbols",
   "chatGuideLibrary": "The library has short books on reading ColorSym color symbols. Start with just 3, then mix them for the rest. There is a small game too.",
-  "dashboardGroupLearn": "Learn, play and chat",
   "libraryWelcome": "Make yourself comfortable and pick any book. They are all short.",
   "libraryBookNumber": "Book {number}",
   "@libraryBookNumber": {"placeholders": {"number": {"type": "int"}}},
@@ -1217,5 +1213,9 @@
   "orbShowAgain": "Bring back",
   "settingsSectionOrb": "Inky the octopus",
   "settingsOrbVisible": "Show Inky on screen",
-  "settingsOrbVisibleHint": "When off, you can still chat from the home page, but not use voice commands."
+  "settingsOrbVisibleHint": "When off, you can still chat from the Learn topic, but not use voice commands.",
+  "homeTabHelpers": "Helpers",
+  "homeTabLearn": "Learn",
+  "homeTabMine": "Mine",
+  "homeBarHint": "Food, outfits, traffic lights, games and history are under the topics below."
 }

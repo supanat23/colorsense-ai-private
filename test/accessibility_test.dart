@@ -55,13 +55,16 @@ void main() {
         labelOf(tester, find.byKey(const Key('csOrb'))),
         contains('CS Orb'),
       );
-      for (final id in ['history', 'fashion', 'traffic', 'food']) {
+      await checkGuidelines(tester);
+      for (final (tab, id) in [
+        ('helpers', 'fashion'),
+        ('helpers', 'traffic'),
+        ('helpers', 'food'),
+        ('learn', 'library'),
+        ('mine', 'history'),
+      ]) {
+        await openHomeTab(tester, tab);
         final card = find.byKey(Key('dashboardCard_$id'));
-        await tester.scrollUntilVisible(
-          card,
-          200,
-          scrollable: find.byType(Scrollable).first,
-        );
         expect(labelOf(tester, card), isNotEmpty, reason: id);
       }
       await tester.scrollUntilVisible(

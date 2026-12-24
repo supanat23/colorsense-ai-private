@@ -6,18 +6,22 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/metrics/metrics_consent.dart';
 import '../../core/navigation/feature_module.dart';
 import '../../core/navigation/feature_registry.dart';
+import '../../core/navigation/home_bar.dart';
 import '../../core/theme/color_tokens.dart';
 import '../../core/theme/style_tokens.dart';
 import '../../core/theme/theme_providers.dart';
 import '../../core/theme/vision_profile_l10n.dart';
 import '../../core/widgets/collapsible_menu.dart';
-import '../../core/widgets/section_header.dart';
 import '../../l10n/app_localizations.dart';
 
 /// กดย้อนซ้ำภายในเวลานี้จึงออกจากแอป
 const Duration homeBackWindow = Duration(seconds: 3);
 
-/// Screen 04 หน้าหลัก: ปุ่มดูสีปุ่มใหญ่ แล้วฟีเจอร์จัดเป็นหมวด (จาก FeatureRegistry)
+/// หัวข้อบนแถบล่างของหน้าหลัก
+enum HomeTab { home, helpers, learn, mine }
+
+/// Screen 04 หน้าหลัก: หน้าแรกมีแค่ปุ่มดูสี ฟีเจอร์อื่นอยู่ในหัวข้อที่แถบล่าง
+/// (รายการมาจาก FeatureRegistry)
 ///
 /// ปุ่มย้อนของมือถือที่หน้านี้ไม่ออกจากแอปทันที ครั้งแรกบอกว่าอยู่หน้าหลักแล้ว
 /// กดอีกครั้งจึงออก
@@ -33,8 +37,19 @@ class DashboardPage extends ConsumerStatefulWidget {
 
 class _DashboardPageState extends ConsumerState<DashboardPage> {
   DateTime? _lastBack;
+  HomeTab _tab = HomeTab.home;
+
+  void _select(HomeTab tab) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    setState(() => _tab = tab);
+  }
 
   void _onBack() {
+    // อยู่ในหัวข้ออื่น: ย้อนมาหน้าแรกก่อน
+    if (_tab != HomeTab.home) {
+      _select(HomeTab.home);
+      return;
+    }
     final now = DateTime.now();
     final last = _lastBack;
     final messenger = ScaffoldMessenger.of(context);
@@ -65,38 +80,27 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       );
   }
 
+  String _label(AppLocalizations l10n, HomeTab tab) => switch (tab) {
+    HomeTab.home => l10n.screenDashboard,
+    HomeTab.helpers => l10n.homeTabHelpers,
+    HomeTab.learn => l10n.homeTabLearn,
+    HomeTab.mine => l10n.homeTabMine,
+  };
+
+  static (IconData, IconData) _icons(HomeTab tab) => switch (tab) {
+    HomeTab.home => (Icons.home_outlined, Icons.home),
+    HomeTab.helpers => (Icons.handyman_outlined, Icons.handyman),
+    HomeTab.learn => (Icons.school_outlined, Icons.school),
+    HomeTab.mine => (Icons.person_outline, Icons.person),
+  };
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = context.tokens;
-    final text = Theme.of(context).textTheme;
     final registry = ref.watch(featureRegistryProvider);
-    final profile = visionProfileLabel(l10n, ref.watch(visionProfileProvider));
-    final primary = registry.primaryAction;
-    final more = registry.collapsedModules;
-
-    const daily = {FeatureGroup.dailyLife};
-    const mine = {FeatureGroup.history, FeatureGroup.vision};
-    const learn = {FeatureGroup.learning, FeatureGroup.assistant};
-    // ตั้งค่าอยู่บนแถบหัว เห็นตลอดไม่ต้องเลื่อนหา
+    // ตั้งค่าอยู่บนแถบหัว เห็นตลอดทุกหัวข้อ
     final settings = registry.dashboardIn(const {FeatureGroup.settings});
-    final groups = [
-      (l10n.dashboardGroupDaily, t.primary, registry.dashboardIn(daily)),
-      (l10n.dashboardGroupMine, t.secondary, registry.dashboardIn(mine)),
-      (l10n.dashboardGroupLearn, t.accent, registry.dashboardIn(learn)),
-      // ที่เหลือทั้งหมด: ฟีเจอร์ใหม่หมวดอื่นจึงไม่หายไปจากหน้าหลัก
-      (
-        l10n.dashboardGroupApp,
-        t.primary,
-        registry.dashboardModules
-            .where(
-              (m) =>
-                  ![...daily, ...mine, ...learn].contains(m.group) &&
-                  !settings.contains(m),
-            )
-            .toList(),
-      ),
-    ];
 
     return PopScope(
       canPop: false,
@@ -106,17 +110,17 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       child: MetricsConsentGate(
         child: Scaffold(
           appBar: AppBar(
-            // หน้าหลักเท่านั้นที่มีรูปบ้านและพื้นสี หน้าอื่นมีลูกศรย้อนกลับ
+            // หน้าหลักเท่านั้นที่มีพื้นสีและไอคอนหัวข้อ หน้าอื่นมีลูกศรย้อนกลับ
             automaticallyImplyLeading: false,
             backgroundColor: t.surfaceVariant,
             title: Row(
               key: const Key('homeTitle'),
               children: [
-                Icon(Icons.home, size: 30, color: t.textPrimary),
+                Icon(_icons(_tab).$2, size: 30, color: t.textPrimary),
                 const SizedBox(width: 10),
                 Flexible(
                   child: Text(
-                    l10n.screenDashboard,
+                    _label(l10n, _tab),
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -134,93 +138,150 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
               const SizedBox(width: 4),
             ],
           ),
-          body: ListView(
-            key: const Key('dashboardList'),
-            padding: const EdgeInsets.fromLTRB(
-              16,
-              8,
-              16,
-              DashboardPage.orbSpace,
-            ),
-            children: [
-              // คู่มือเป็นปุ่มให้กดเอง ไม่เด้งขึ้นมา ตัวอักษรใหญ่จะตกลงบรรทัดถัดไป
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(
-                    l10n.dashboardGreeting,
-                    style: text.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  TextButton.icon(
-                    key: const Key('guideButton'),
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(48, 48),
-                    ),
-                    icon: const Icon(Icons.help_outline),
-                    label: Text(l10n.screenGuide),
-                    onPressed: () => context.push('/guide'),
-                  ),
-                ],
+          // key ตามหัวข้อ: เปลี่ยนหัวข้อแล้วเริ่มจากบนสุดเสมอ
+          body: KeyedSubtree(
+            key: ValueKey(_tab),
+            child: ListView(
+              key: const Key('dashboardList'),
+              padding: const EdgeInsets.fromLTRB(
+                16,
+                16,
+                16,
+                DashboardPage.orbSpace,
               ),
-              if (primary != null) ...[
-                const SizedBox(height: 8),
-                _HeroAction(
-                  title: primary.title(l10n),
-                  subtitle: primary.subtitle(l10n),
-                  icon: primary.icon,
-                  onTap: () => context.push(primary.location),
+              children: _tab == HomeTab.home
+                  ? _homeChildren(l10n, registry)
+                  : _topicChildren(l10n, registry, _tab),
+            ),
+          ),
+          bottomNavigationBar: NavigationBar(
+            key: const Key('homeBar'),
+            height: homeBarHeight(context),
+            selectedIndex: _tab.index,
+            onDestinationSelected: (i) => _select(HomeTab.values[i]),
+            destinations: [
+              for (final tab in HomeTab.values)
+                NavigationDestination(
+                  key: Key('homeTab_${tab.name}'),
+                  icon: Icon(_icons(tab).$1),
+                  selectedIcon: Icon(_icons(tab).$2),
+                  label: _label(l10n, tab),
                 ),
-              ],
-              for (final (title, color, modules) in groups)
-                if (modules.isNotEmpty) ...[
-                  SectionHeader(
-                    title,
-                    padding: const EdgeInsets.only(top: 18, bottom: 8),
-                  ),
-                  _FeatureGrid(
-                    color: color,
-                    items: [
-                      for (final m in modules)
-                        _Feature(
-                          module: m,
-                          title: m.title(l10n),
-                          subtitle: m.subtitle(l10n),
-                          status: m.location == '/vision-profile'
-                              ? profile
-                              : null,
-                        ),
-                    ],
-                  ),
-                ],
-              if (more.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                CollapsibleMenu(
-                  title: l10n.dashboardMoreMenu,
-                  children: [
-                    for (final m in more)
-                      ListTile(
-                        key: Key('moreMenu_${m.id}'),
-                        minTileHeight: 48,
-                        contentPadding: EdgeInsets.zero,
-                        leading: Icon(m.icon, color: t.primary),
-                        title: Text(m.title(l10n)),
-                        trailing: Icon(
-                          Icons.chevron_right,
-                          color: t.textSecondary,
-                        ),
-                        onTap: () => context.push(m.location),
-                      ),
-                  ],
-                ),
-              ],
             ],
           ),
         ),
       ),
     );
+  }
+
+  List<Widget> _homeChildren(AppLocalizations l10n, FeatureRegistry registry) {
+    final t = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final primary = registry.primaryAction;
+    return [
+      Text(
+        l10n.dashboardGreeting,
+        style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+      ),
+      if (primary != null) ...[
+        const SizedBox(height: 16),
+        _HeroAction(
+          title: primary.title(l10n),
+          subtitle: primary.subtitle(l10n),
+          icon: primary.icon,
+          onTap: () => context.push(primary.location),
+        ),
+      ],
+      const SizedBox(height: 12),
+      // คู่มือเป็นปุ่มให้กดเอง ไม่เด้งขึ้นมา
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: OutlinedButton.icon(
+          key: const Key('guideButton'),
+          style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+          icon: const Icon(Icons.help_outline),
+          label: Text(l10n.screenGuide),
+          onPressed: () => context.push('/guide'),
+        ),
+      ),
+      const SizedBox(height: 8),
+      Row(
+        key: const Key('homeBarHint'),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.touch_app_outlined, color: t.textSecondary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              l10n.homeBarHint,
+              style: text.bodyMedium?.copyWith(color: t.textSecondary),
+            ),
+          ),
+        ],
+      ),
+    ];
+  }
+
+  List<Widget> _topicChildren(
+    AppLocalizations l10n,
+    FeatureRegistry registry,
+    HomeTab tab,
+  ) {
+    final t = context.tokens;
+    const helpers = {FeatureGroup.dailyLife};
+    const learn = {FeatureGroup.learning, FeatureGroup.assistant};
+    final modules = switch (tab) {
+      HomeTab.home => const <FeatureModule>[],
+      HomeTab.helpers => registry.dashboardIn(helpers),
+      HomeTab.learn => registry.dashboardIn(learn),
+      // ที่เหลือทั้งหมด: ฟีเจอร์ใหม่หมวดอื่นจึงไม่หายไปจากหน้าหลัก
+      HomeTab.mine =>
+        registry.dashboardModules
+            .where(
+              (m) => !{
+                ...helpers,
+                ...learn,
+                FeatureGroup.settings,
+              }.contains(m.group),
+            )
+            .toList(),
+    };
+    final color = switch (tab) {
+      HomeTab.learn => t.accent,
+      HomeTab.mine => t.secondary,
+      _ => t.primary,
+    };
+    final profile = visionProfileLabel(l10n, ref.watch(visionProfileProvider));
+    final more = registry.collapsedModules;
+    return [
+      for (final m in modules)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: _FeatureCard(
+            module: m,
+            color: color,
+            subtitle: m.location == '/vision-profile'
+                ? profile
+                : m.subtitle(l10n),
+          ),
+        ),
+      if (tab == HomeTab.mine && more.isNotEmpty)
+        CollapsibleMenu(
+          title: l10n.dashboardMoreMenu,
+          children: [
+            for (final m in more)
+              ListTile(
+                key: Key('moreMenu_${m.id}'),
+                minTileHeight: 48,
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(m.icon, color: t.primary),
+                title: Text(m.title(l10n)),
+                trailing: Icon(Icons.chevron_right, color: t.textSecondary),
+                onTap: () => context.push(m.location),
+              ),
+          ],
+        ),
+    ];
   }
 }
 
@@ -261,39 +322,36 @@ class _HeroAction extends StatelessWidget {
               onTap: onTap,
               focusColor: on.withValues(alpha: 0.24),
               child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Row(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 32,
+                ),
+                child: Column(
                   children: [
                     Container(
-                      width: 64,
-                      height: 64,
+                      width: 104,
+                      height: 104,
                       decoration: BoxDecoration(
                         color: on,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(icon, size: 34, color: t.button),
+                      child: Icon(icon, size: 56, color: t.button),
                     ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            style: text.headlineSmall?.copyWith(
-                              color: on,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          if (subtitle != null)
-                            Text(
-                              subtitle,
-                              style: text.bodyMedium?.copyWith(color: on),
-                            ),
-                        ],
+                    const SizedBox(height: 16),
+                    Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: text.headlineMedium?.copyWith(
+                        color: on,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    Icon(Icons.arrow_forward, color: on),
+                    if (subtitle != null)
+                      Text(
+                        subtitle,
+                        textAlign: TextAlign.center,
+                        style: text.bodyLarge?.copyWith(color: on),
+                      ),
                   ],
                 ),
               ),
@@ -305,177 +363,57 @@ class _HeroAction extends StatelessWidget {
   }
 }
 
-/// ข้อมูลของฟีเจอร์หนึ่งช่อง ([status] = ค่าที่ใช้อยู่ตอนนี้ แสดงเสมอ)
-class _Feature {
-  const _Feature({
+/// การ์ดของฟีเจอร์ในหัวข้อ (รวมเป็นปุ่มเดียวสำหรับโปรแกรมอ่านหน้าจอ)
+class _FeatureCard extends StatelessWidget {
+  const _FeatureCard({
     required this.module,
-    required this.title,
-    this.subtitle,
-    this.status,
+    required this.color,
+    required this.subtitle,
   });
 
   final FeatureModule module;
-  final String title;
+
+  /// สีประจำหัวข้อ (มีชื่อกำกับ ไม่สื่อด้วยสีอย่างเดียว)
+  final Color color;
   final String? subtitle;
-  final String? status;
-}
-
-/// ฟีเจอร์ในหมวด แถวละ 3 ช่อง ตัวอักษรใหญ่จะเปลี่ยนเป็นรายการแถวเดียว
-class _FeatureGrid extends StatelessWidget {
-  const _FeatureGrid({required this.color, required this.items});
-
-  final Color color;
-  final List<_Feature> items;
-
-  static const int _columns = 3;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    final titleSize = MediaQuery.textScalerOf(context)
-        .scale(Theme.of(context).textTheme.titleSmall?.fontSize ?? 14);
-    if (titleSize > 17) {
-      return Card(
-        margin: EdgeInsets.zero,
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          children: [
-            for (final f in items) ...[
-              if (f != items.first)
-                Divider(height: 1, indent: 76, color: t.border),
-              _FeatureRow(feature: f, color: color),
-            ],
-          ],
-        ),
-      );
-    }
-    return Column(
-      children: [
-        for (var i = 0; i < items.length; i += _columns) ...[
-          if (i > 0) const SizedBox(height: 10),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var k = i; k < i + _columns; k++) ...[
-                  if (k > i) const SizedBox(width: 10),
-                  Expanded(
-                    child: k < items.length
-                        ? _FeatureTile(feature: items[k], color: color)
-                        : const SizedBox.shrink(),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// วงกลมไอคอนสีประจำหมวด (หมวดมีชื่อกำกับ ไม่สื่อด้วยสีอย่างเดียว)
-class _IconDisk extends StatelessWidget {
-  const _IconDisk({required this.icon, required this.color});
-
-  final IconData icon;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 48,
-    height: 48,
-    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-    child: Icon(icon, size: 26, color: context.tokens.surface),
-  );
-}
-
-class _FeatureTile extends StatelessWidget {
-  const _FeatureTile({required this.feature, required this.color});
-
-  final _Feature feature;
-  final Color color;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
     final text = Theme.of(context).textTheme;
-    final status = feature.status;
+    final subtitle = this.subtitle;
     return MergeSemantics(
       child: Semantics(
         button: true,
-        hint: feature.subtitle,
         child: Card(
-          key: Key('dashboardCard_${feature.module.id}'),
+          key: Key('dashboardCard_${module.id}'),
           margin: EdgeInsets.zero,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: () => context.push(feature.module.location),
+            onTap: () => context.push(module.location),
             focusColor: t.focus.withValues(alpha: 0.12),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-              child: Column(
-                children: [
-                  _IconDisk(icon: feature.module.icon, color: color),
-                  const SizedBox(height: 8),
-                  Text(
-                    feature.title,
-                    textAlign: TextAlign.center,
-                    style: text.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  if (status != null)
-                    Text(
-                      status,
-                      textAlign: TextAlign.center,
-                      style: text.bodySmall?.copyWith(color: t.textSecondary),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// แถวของฟีเจอร์ในหมวด (รวมเป็นปุ่มเดียวสำหรับโปรแกรมอ่านหน้าจอ)
-class _FeatureRow extends StatelessWidget {
-  const _FeatureRow({required this.feature, required this.color});
-
-  final _Feature feature;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    final text = Theme.of(context).textTheme;
-    final subtitle = feature.status ?? feature.subtitle;
-    return MergeSemantics(
-      child: Semantics(
-        button: true,
-        child: InkWell(
-          key: Key('dashboardCard_${feature.module.id}'),
-          onTap: () => context.push(feature.module.location),
-          focusColor: t.focus.withValues(alpha: 0.12),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 64),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
-                  _IconDisk(icon: feature.module.icon, color: color),
-                  const SizedBox(width: 12),
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(module.icon, size: 30, color: t.surface),
+                  ),
+                  const SizedBox(width: 16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          feature.title,
+                          module.title(AppLocalizations.of(context)),
                           style: text.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         if (subtitle != null)

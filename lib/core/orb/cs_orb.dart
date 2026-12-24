@@ -10,6 +10,8 @@ import '../accessibility/tts_service.dart';
 import '../device/speech_input.dart';
 import '../metrics/metrics_service.dart';
 import '../navigation/feature_module.dart';
+import '../navigation/app_router.dart' show topRoutePath;
+import '../navigation/home_bar.dart';
 import '../navigation/home_on_back.dart';
 import '../navigation/feature_registry.dart';
 import '../storage/settings_store.dart';
@@ -102,39 +104,49 @@ class _OrbShellState extends ConsumerState<OrbShell> {
     final place = ref.watch(orbPlaceProvider);
     final visible = ref.watch(settingsProvider.select((s) => s.orbVisible));
     final drag = _drag ?? Offset.zero;
+    final delegate = GoRouter.of(context).routerDelegate;
     return HomeOnBack(
-      child: LayoutBuilder(
-        builder: (context, box) {
-          final size = box.biggest;
-          // ไม่ให้ลอยไปทับแถบหัวของหน้า
-          final maxLift = math.max(
-            0.0,
-            size.height - padding.vertical - kToolbarHeight - 160,
-          );
-          final lift = (place.lift - drag.dy).clamp(0.0, maxLift);
-          return Stack(
-            children: [
-              Positioned.fill(child: widget.child),
-              if (visible)
-                Positioned(
-                  left: place.left ? _margin + padding.left + drag.dx : null,
-                  right: place.left ? null : _margin + padding.right - drag.dx,
-                  bottom: _margin + padding.bottom + lift,
-                  child: GestureDetector(
-                    key: const Key('orbDrag'),
-                    excludeFromSemantics: true,
-                    onPanStart: (_) => setState(() => _drag = Offset.zero),
-                    onPanUpdate: (d) => setState(
-                      () => _drag = (_drag ?? Offset.zero) + d.delta,
+      child: ListenableBuilder(
+        listenable: delegate,
+        builder: (context, child) => LayoutBuilder(
+          builder: (context, box) {
+            // หน้าหลักมีแถบหัวข้อด้านล่าง ให้ลอยเหนือแถบ
+            final bar = topRoutePath(delegate.currentConfiguration) == '/'
+                ? homeBarHeight(context)
+                : 0.0;
+            final size = box.biggest;
+            // ไม่ให้ลอยไปทับแถบหัวของหน้า
+            final maxLift = math.max(
+              0.0,
+              size.height - padding.vertical - kToolbarHeight - bar - 160,
+            );
+            final lift = (place.lift - drag.dy).clamp(0.0, maxLift);
+            return Stack(
+              children: [
+                Positioned.fill(child: widget.child),
+                if (visible)
+                  Positioned(
+                    left: place.left ? _margin + padding.left + drag.dx : null,
+                    right: place.left
+                        ? null
+                        : _margin + padding.right - drag.dx,
+                    bottom: _margin + padding.bottom + bar + lift,
+                    child: GestureDetector(
+                      key: const Key('orbDrag'),
+                      excludeFromSemantics: true,
+                      onPanStart: (_) => setState(() => _drag = Offset.zero),
+                      onPanUpdate: (d) => setState(
+                        () => _drag = (_drag ?? Offset.zero) + d.delta,
+                      ),
+                      onPanEnd: (_) => _drop(place, size, maxLift),
+                      onPanCancel: () => setState(() => _drag = null),
+                      child: CsOrb(alignStart: place.left),
                     ),
-                    onPanEnd: (_) => _drop(place, size, maxLift),
-                    onPanCancel: () => setState(() => _drag = null),
-                    child: CsOrb(alignStart: place.left),
                   ),
-                ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }

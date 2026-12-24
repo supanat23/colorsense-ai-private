@@ -639,9 +639,6 @@
   "profileSampleTitle": "สีในแอปจะเป็นแบบนี้",
   "profileTryGame": "ไม่แน่ใจ ลองเล่นเกมหาตัวเลข",
   "dashboardGreeting": "วันนี้ให้ช่วยดูอะไรดี",
-  "dashboardGroupDaily": "ตัวช่วยประจำวัน",
-  "dashboardGroupMine": "ของฉัน",
-  "dashboardGroupApp": "คุยและตั้งค่า",
   "dashboardBackAgain": "นี่คือหน้าหลักแล้ว กดย้อนอีกครั้งเพื่อออกจากแอป",
   "captureGridOn": "เส้นตาราง: เปิด",
   "captureGridOff": "เส้นตาราง: ปิด",
@@ -703,7 +700,6 @@
   "screenLibrary": "ห้องสมุดสี",
   "subtitleLibrary": "เรียนรู้สัญลักษณ์ ColorSym",
   "chatGuideLibrary": "ในห้องสมุดมีหนังสือสั้น ๆ สอนอ่านสัญลักษณ์สี ColorSym จำแค่ 3 ตัวก่อน ที่เหลือก็ผสมเอา มีเกมให้ลองทายด้วยนะ",
-  "dashboardGroupLearn": "เรียนรู้ เล่นเกม และคุย",
   "libraryWelcome": "นั่งสบาย ๆ แล้วหยิบเล่มที่อยากอ่านได้เลย แต่ละเล่มสั้นนิดเดียว",
   "libraryBookNumber": "เล่ม {number}",
   "@libraryBookNumber": {"placeholders": {"number": {"type": "int"}}},
@@ -810,5 +806,9 @@
   "orbShowAgain": "เรียกกลับ",
   "settingsSectionOrb": "น้องหมึก",
   "settingsOrbVisible": "แสดงน้องหมึกบนหน้าจอ",
-  "settingsOrbVisibleHint": "ปิดแล้วยังคุยได้จากหน้าหลัก แต่จะสั่งด้วยเสียงไม่ได้"
+  "settingsOrbVisibleHint": "ปิดแล้วยังคุยได้ที่หัวข้อเรียนรู้ แต่จะสั่งด้วยเสียงไม่ได้",
+  "homeTabHelpers": "ตัวช่วย",
+  "homeTabLearn": "เรียนรู้",
+  "homeTabMine": "ของฉัน",
+  "homeBarHint": "อาหาร เสื้อผ้า ไฟจราจร เกม และประวัติ อยู่ในหัวข้อที่แถบด้านล่าง"
 }

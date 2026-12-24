@@ -43,14 +43,9 @@ void main() {
     );
 
     expect(registry.dashboardModules, isNotEmpty);
-    for (final m in registry.dashboardModules) {
-      await tester.scrollUntilVisible(
-        find.byKey(Key('dashboardCard_${m.id}')),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.byKey(Key('dashboardCard_${m.id}')), findsOneWidget);
-    }
+    // หน้าแรกโล่ง: ฟีเจอร์อื่นยังไม่แสดงจนกว่าจะกดหัวข้อ
+    expect(find.byKey(const Key('dashboardCard_food')), findsNothing);
+    await openHomeTab(tester, 'mine');
 
     // เมนูพับเก็บ: ปิดอยู่ก่อน กดแล้วเห็นรายการ
     final firstMore = registry.collapsedModules.first;
@@ -105,6 +100,7 @@ void main() {
     addTearDown(c.dispose);
     await tester.pumpWidget(buildApp(c));
     await tester.pumpAndSettle();
+    await openHomeTab(tester, 'mine');
     final row = find.byKey(const Key('dashboardCard_vision_profile'));
     await tester.scrollUntilVisible(
       row,
@@ -121,37 +117,76 @@ void main() {
     );
   });
 
-  testWidgets('จัดเป็นหมวด มีหัวข้อครบ และไม่มีฟีเจอร์ไหนหาย', (tester) async {
-    tester.view.physicalSize = const Size(1080, 6000);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
+  testWidgets('หัวข้อที่แถบล่าง: กดแล้วเห็นฟีเจอร์ในหมวด ครบทุกตัว', (
+    tester,
+  ) async {
+    usePhoneView(tester);
     final c = await makeContainer(prefs: {'settings.language': 'th'});
     addTearDown(c.dispose);
     await tester.pumpWidget(buildApp(c));
     await tester.pumpAndSettle();
-    final l10n = await AppLocalizations.delegate.load(const Locale('th'));
-    double y(Finder f) => tester.getTopLeft(f).dy;
-    final daily = y(find.text(l10n.dashboardGroupDaily));
-    final mine = y(find.text(l10n.dashboardGroupMine));
-    final learn = y(find.text(l10n.dashboardGroupLearn));
-    double card(String id) => y(find.byKey(Key('dashboardCard_$id')));
-    expect(daily, lessThan(mine));
-    expect(mine, lessThan(learn));
-    for (final id in ['traffic', 'food', 'fashion']) {
-      expect(card(id), inExclusiveRange(daily, mine), reason: id);
+    const tabs = {
+      'helpers': ['food', 'fashion', 'traffic'],
+      'learn': ['library', 'game', 'chat'],
+      'mine': ['history', 'vision_profile', 'screening'],
+    };
+    final seen = <String>{'settings'};
+    for (final MapEntry(key: tab, value: ids) in tabs.entries) {
+      await openHomeTab(tester, tab);
+      for (final id in ids) {
+        // เห็นทั้งหมดโดยไม่ต้องเลื่อน
+        expect(
+          find.byKey(Key('dashboardCard_$id')).hitTestable(),
+          findsOneWidget,
+          reason: id,
+        );
+      }
+      expect(
+        find.byKey(const Key('dashboardCard_settings')).hitTestable(),
+        findsOneWidget,
+      );
+      seen.addAll(ids);
     }
-    for (final id in ['history', 'vision_profile', 'screening']) {
-      expect(card(id), inExclusiveRange(mine, learn), reason: id);
-    }
-    for (final id in ['library', 'game', 'chat']) {
-      expect(card(id), greaterThan(learn), reason: id);
-    }
-    // ตั้งค่าอยู่บนแถบหัว
-    expect(card('settings'), lessThan(daily));
-    expect(find.text(l10n.dashboardGroupApp), findsNothing);
-    for (final m in c.read(featureRegistryProvider).dashboardModules) {
-      expect(find.byKey(Key('dashboardCard_${m.id}')), findsOneWidget);
-    }
+    final all = c.read(featureRegistryProvider).dashboardModules;
+    expect(all.map((m) => m.id).toSet().difference(seen), isEmpty);
+  });
+
+  testWidgets('กลับจากฟีเจอร์แล้วยังอยู่หัวข้อเดิม ย้อนอีกทีไปหน้าแรก', (
+    tester,
+  ) async {
+    usePhoneView(tester);
+    final c = await makeContainer(prefs: {'settings.language': 'th'});
+    addTearDown(c.dispose);
+    await tester.pumpWidget(buildApp(c));
+    await tester.pumpAndSettle();
+    await openHomeTab(tester, 'learn');
+    await tester.tap(find.byKey(const Key('dashboardCard_library')));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('dashboardCard_library')), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('primaryActionButton')), findsOneWidget);
+    expect(find.byKey(const Key('homeBackHint')), findsNothing);
+  });
+
+  testWidgets('น้องหมึกลอยเหนือแถบล่าง ไม่บังหัวข้อ', (tester) async {
+    usePhoneView(tester);
+    final c = await makeContainer(prefs: {'settings.language': 'th'});
+    addTearDown(c.dispose);
+    await tester.pumpWidget(buildApp(c));
+    await tester.pumpAndSettle();
+    final bar = tester.getRect(find.byKey(const Key('homeBar')));
+    final home = tester.getRect(find.byKey(const Key('csOrb')));
+    expect(home.bottom, lessThanOrEqualTo(bar.top));
+    // หน้าอื่นไม่มีแถบ น้องหมึกกลับลงมุมล่าง
+    c.read(appRouterProvider).push('/settings');
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(find.byKey(const Key('csOrb'))).bottom,
+      greaterThan(home.bottom),
+    );
   });
 
   group('ปุ่มย้อนของมือถือ', () {
@@ -257,9 +292,7 @@ void main() {
     addTearDown(c.dispose);
     await tester.pumpWidget(buildApp(c));
     await tester.pumpAndSettle();
-    final size = tester.getSize(
-      find.byKey(const Key('primaryActionButton')),
-    );
+    final size = tester.getSize(find.byKey(const Key('primaryActionButton')));
     expect(size.height, greaterThanOrEqualTo(48));
     expect(size.width, greaterThanOrEqualTo(48));
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
@@ -286,6 +319,10 @@ void main() {
           mode,
         );
 
+        for (final tab in ['helpers', 'learn', 'mine']) {
+          await openHomeTab(tester, tab);
+          expect(tester.takeException(), isNull, reason: tab);
+        }
         await tester.scrollUntilVisible(
           find.byKey(const Key('collapsibleMenuHeader')),
           200,

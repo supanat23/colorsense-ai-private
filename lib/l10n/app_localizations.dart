@@ -3449,24 +3449,6 @@ abstract class AppLocalizations {
   /// **'What shall we look at today?'**
   String get dashboardGreeting;
 
-  /// No description provided for @dashboardGroupDaily.
-  ///
-  /// In en, this message translates to:
-  /// **'Everyday helpers'**
-  String get dashboardGroupDaily;
-
-  /// No description provided for @dashboardGroupMine.
-  ///
-  /// In en, this message translates to:
-  /// **'My stuff'**
-  String get dashboardGroupMine;
-
-  /// No description provided for @dashboardGroupApp.
-  ///
-  /// In en, this message translates to:
-  /// **'Chat and settings'**
-  String get dashboardGroupApp;
-
   /// No description provided for @dashboardBackAgain.
   ///
   /// In en, this message translates to:
@@ -3832,12 +3814,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The library has short books on reading ColorSym color symbols. Start with just 3, then mix them for the rest. There is a small game too.'**
   String get chatGuideLibrary;
-
-  /// No description provided for @dashboardGroupLearn.
-  ///
-  /// In en, this message translates to:
-  /// **'Learn, play and chat'**
-  String get dashboardGroupLearn;
 
   /// No description provided for @libraryWelcome.
   ///
@@ -4448,8 +4424,32 @@ abstract class AppLocalizations {
   /// No description provided for @settingsOrbVisibleHint.
   ///
   /// In en, this message translates to:
-  /// **'When off, you can still chat from the home page, but not use voice commands.'**
+  /// **'When off, you can still chat from the Learn topic, but not use voice commands.'**
   String get settingsOrbVisibleHint;
+
+  /// No description provided for @homeTabHelpers.
+  ///
+  /// In en, this message translates to:
+  /// **'Helpers'**
+  String get homeTabHelpers;
+
+  /// No description provided for @homeTabLearn.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn'**
+  String get homeTabLearn;
+
+  /// No description provided for @homeTabMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get homeTabMine;
+
+  /// No description provided for @homeBarHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Food, outfits, traffic lights, games and history are under the topics below.'**
+  String get homeBarHint;
 }
 
 class _AppLocalizationsDelegate

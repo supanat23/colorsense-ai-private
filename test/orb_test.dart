@@ -397,7 +397,9 @@ void main() {
         expect(tester.getSize(body), const Size(orbSize, orbSize));
         final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
         expect(orb.center.dx, greaterThan(screen.width * 0.75));
-        expect(orb.center.dy, greaterThan(screen.height * 0.8));
+        // ชิดเหนือแถบหัวข้อด้านล่าง ไม่ทับแถบ
+        final bar = tester.getTopLeft(find.byKey(const Key('homeBar'))).dy;
+        expect(bar - orb.bottom, inInclusiveRange(0, 40));
 
         h.c.read(appRouterProvider).push('/screening');
         await tester.pumpAndSettle();

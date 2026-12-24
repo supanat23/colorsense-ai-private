@@ -71,6 +71,7 @@ void main() {
   }
 
   Future<void> tapCard(WidgetTester tester) async {
+    await openHomeTab(tester, 'learn');
     final card = find.byKey(const Key('dashboardCard_game'));
     await tester.scrollUntilVisible(
       card,

@@ -17,25 +17,6 @@ void usePhone(WidgetTester tester) {
 void main() {
   setUpAll(loadAppFonts);
 
-  testWidgets('หน้าหลัก: เห็นทุกหมวดในจอเดียวโดยไม่ต้องเลื่อน', (tester) async {
-    usePhone(tester);
-    final c = await makeContainer(prefs: {'settings.language': 'th'});
-    addTearDown(c.dispose);
-    await tester.pumpWidget(buildApp(c));
-    await tester.pumpAndSettle();
-    for (final id in ['food', 'traffic', 'history', 'library', 'game']) {
-      expect(
-        find.byKey(Key('dashboardCard_$id')).hitTestable(),
-        findsOneWidget,
-        reason: id,
-      );
-    }
-    expect(
-      find.byKey(const Key('dashboardCard_settings')).hitTestable(),
-      findsOneWidget,
-    );
-  });
-
   for (final path in ['/analyze', '/fashion', '/traffic', '/food/mango']) {
     for (final scale in [1.0, 1.6]) {
       testWidgets('หน้าผล $path x$scale: ปุ่มเห็นทันทีไม่ต้องเลื่อน', (

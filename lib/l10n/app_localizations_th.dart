@@ -1965,15 +1965,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get dashboardGreeting => 'วันนี้ให้ช่วยดูอะไรดี';
 
   @override
-  String get dashboardGroupDaily => 'ตัวช่วยประจำวัน';
-
-  @override
-  String get dashboardGroupMine => 'ของฉัน';
-
-  @override
-  String get dashboardGroupApp => 'คุยและตั้งค่า';
-
-  @override
   String get dashboardBackAgain =>
       'นี่คือหน้าหลักแล้ว กดย้อนอีกครั้งเพื่อออกจากแอป';
 
@@ -2194,9 +2185,6 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get chatGuideLibrary =>
       'ในห้องสมุดมีหนังสือสั้น ๆ สอนอ่านสัญลักษณ์สี ColorSym จำแค่ 3 ตัวก่อน ที่เหลือก็ผสมเอา มีเกมให้ลองทายด้วยนะ';
-
-  @override
-  String get dashboardGroupLearn => 'เรียนรู้ เล่นเกม และคุย';
 
   @override
   String get libraryWelcome =>
@@ -2531,5 +2519,18 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get settingsOrbVisibleHint =>
-      'ปิดแล้วยังคุยได้จากหน้าหลัก แต่จะสั่งด้วยเสียงไม่ได้';
+      'ปิดแล้วยังคุยได้ที่หัวข้อเรียนรู้ แต่จะสั่งด้วยเสียงไม่ได้';
+
+  @override
+  String get homeTabHelpers => 'ตัวช่วย';
+
+  @override
+  String get homeTabLearn => 'เรียนรู้';
+
+  @override
+  String get homeTabMine => 'ของฉัน';
+
+  @override
+  String get homeBarHint =>
+      'อาหาร เสื้อผ้า ไฟจราจร เกม และประวัติ อยู่ในหัวข้อที่แถบด้านล่าง';
 }

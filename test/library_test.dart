@@ -58,6 +58,7 @@ void main() {
 
   testWidgets('เปิดห้องสมุดจากหน้าหลัก และน้องหมึกลอยอยู่', (tester) async {
     await openAt(tester, '/');
+    await openHomeTab(tester, 'learn');
     final card = find.byKey(const Key('dashboardCard_library'));
     await tester.scrollUntilVisible(
       card,

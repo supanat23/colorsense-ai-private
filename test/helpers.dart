@@ -336,6 +336,12 @@ const testOnlineConfig = OnlineAiConfig(
   seedToken: 'test-token',
 );
 
+/// เปิดหัวข้อที่แถบล่างของหน้าหลัก (home, helpers, learn, mine)
+Future<void> openHomeTab(WidgetTester tester, String tab) async {
+  await tester.tap(find.byKey(Key('homeTab_$tab')));
+  await tester.pumpAndSettle();
+}
+
 /// เปิดกลุ่ม "ฟีเจอร์ทดลอง" ที่พับไว้ในหน้าตั้งค่า
 Future<void> openExperimental(WidgetTester tester) async {
   final header = find.byKey(const Key('collapsibleMenuHeader'));

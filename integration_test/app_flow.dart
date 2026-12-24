@@ -118,7 +118,8 @@ Future<void> runOnboardingAnalyzeSaveHistory(WidgetTester tester) async {
   // 4) กลับหน้าหลักแล้วเปิดประวัติ: รายการล่าสุดเป็นสีแดงที่เพิ่งบันทึก
   final navigator = tester.state<NavigatorState>(find.byType(Navigator).first);
   navigator.maybePop();
-  await pumpUntil(tester, find.byKey(const Key('dashboardCard_history')));
+  await pumpUntil(tester, find.byKey(const Key('homeTab_mine')));
+  await tapKey(tester, 'homeTab_mine');
   await tapKey(tester, 'dashboardCard_history');
   final items = find.byWidgetPredicate(
     (w) =>

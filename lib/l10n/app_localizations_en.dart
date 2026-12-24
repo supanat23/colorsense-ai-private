@@ -1989,15 +1989,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardGreeting => 'What shall we look at today?';
 
   @override
-  String get dashboardGroupDaily => 'Everyday helpers';
-
-  @override
-  String get dashboardGroupMine => 'My stuff';
-
-  @override
-  String get dashboardGroupApp => 'Chat and settings';
-
-  @override
   String get dashboardBackAgain =>
       'You\'re on Home. Press back again to leave the app.';
 
@@ -2222,9 +2213,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chatGuideLibrary =>
       'The library has short books on reading ColorSym color symbols. Start with just 3, then mix them for the rest. There is a small game too.';
-
-  @override
-  String get dashboardGroupLearn => 'Learn, play and chat';
 
   @override
   String get libraryWelcome =>
@@ -2576,5 +2564,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsOrbVisibleHint =>
-      'When off, you can still chat from the home page, but not use voice commands.';
+      'When off, you can still chat from the Learn topic, but not use voice commands.';
+
+  @override
+  String get homeTabHelpers => 'Helpers';
+
+  @override
+  String get homeTabLearn => 'Learn';
+
+  @override
+  String get homeTabMine => 'Mine';
+
+  @override
+  String get homeBarHint =>
+      'Food, outfits, traffic lights, games and history are under the topics below.';
 }

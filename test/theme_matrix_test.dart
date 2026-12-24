@@ -54,6 +54,10 @@ void main() {
               .element(find.byKey(const Key('dashboardList')))
               .tokens;
           expect(tokens, isNotNull);
+          for (final tab in ['helpers', 'learn', 'mine']) {
+            await openHomeTab(tester, tab);
+            expect(tester.takeException(), isNull, reason: tab);
+          }
           await tester.scrollUntilVisible(
             find.byKey(const Key('collapsibleMenuHeader')),
             200,

@@ -100,7 +100,7 @@ void main() {
 
   testWidgets('ทุกปุ่ม "ไปที่" มีหน้าปลายทางจริง', (tester) async {
     await open(tester);
-    await tester.tap(find.byKey(const Key('guideButton')));
+    await tester.tap(find.byKey(const Key('guideButton')).hitTestable());
     await tester.pumpAndSettle();
     final context = tester.element(find.byType(GuidePage));
     final config = GoRouter.of(context).configuration;
@@ -123,7 +123,7 @@ void main() {
         tester,
       ) async {
         await open(tester, lang: lang, mode: mode, scale: scale);
-        await tester.tap(find.byKey(const Key('guideButton')));
+        await tester.tap(find.byKey(const Key('guideButton')).hitTestable());
         await tester.pumpAndSettle();
         await checkGuidelines(tester);
         // checkGuidelines เลื่อนลงไปแล้ว กลับขึ้นบนสุดก่อน
