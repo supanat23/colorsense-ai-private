@@ -243,7 +243,6 @@
     body:not(.dark-mode) .game-card .text-zinc-300 { color: #475061 !important; }
     body:not(.dark-mode) .game-card .text-lime-300 { color: #3F6212 !important; }
     body:not(.dark-mode) .game-card .text-rose-300 { color: #BE123C !important; }
-    body:not(.dark-mode) #shop-status { color: #1E222B !important; }
 
     /* Dark Themes Restore Full Dark Surface & Light Ink */
     body.dark-mode {
@@ -375,6 +374,10 @@
     /* แป้นเกมไฟจราจรและปุ่มขึ้นรถนับตั้งแต่นิ้วแตะ จึงไม่ให้การแตะกลายเป็นการเลื่อนหน้า */
     [data-trf], #trn-board-btn { touch-action: none; }
 
+    #shop-status { position: fixed; left: 12px; right: 12px; z-index: 45; max-width: 460px; margin: 0 auto; padding: 12px 16px; border-radius: 16px; font-size: 15px; line-height: 1.5; background: #22262F; color: #F8FAFC; border: 2px solid #34D399; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4); }
+    #shop-status.warn { border-color: #FBBF24; }
+    #shop-status[hidden] { display: none; }
+
     /* น้องหมึกผู้ช่วย: การ์ดสีเข้มเหมือนกันทุกธีม ตัวหนังสือจึงอ่านชัดเสมอ */
     #helper { position: fixed; inset: 0; z-index: 60; overflow: hidden; }
     #helper[hidden] { display: none; }
@@ -469,8 +472,6 @@
               <div class="font-mono text-2xl font-bold text-amber-400 mt-0.5">🪙 <span id="shop-points-balance">0</span></div>
             </div>
           </div>
-
-          <div id="shop-status" class="hidden text-xs rounded-2xl px-4 py-3 border"></div>
 
           <!-- Section 0: Account ID Level-Up Card -->
           <div class="panel rounded-3xl p-5 sm:p-6 border-indigo-400/30 bg-gradient-to-r from-indigo-500/[0.08] via-surface to-surface">
@@ -714,6 +715,9 @@
   </div>
 
   <!-- น้องหมึก -->
+  <!-- ข้อความจากร้านค้า ลอยใต้แถบบนเสมอ เห็นได้ไม่ว่าเลื่อนไปถึงไหน -->
+  <div id="shop-status" role="status" hidden></div>
+
   <div id="mascot-layer" class="hidden fixed right-3 bottom-3 z-40 flex flex-col items-end pointer-events-none">
     <!-- Floating Quick Speech Bubble (Auto-encouragement) -->
     <button id="octo-bubble" type="button" onclick="OctoMascot.onMascotClick()" class="hidden pointer-events-auto mb-1.5 max-w-[240px] panel rounded-2xl rounded-br-sm px-3.5 py-2 text-left text-xs font-body text-zinc-100 border-indigo-400/35 shadow-xl hover:bg-surfaceLight transition-all animate-pop">
@@ -1160,14 +1164,17 @@
 
       showStatus(msg, tone = 'emerald') {
         const box = document.getElementById('shop-status');
-        if (!box) return;
-        box.className = `text-xs rounded-2xl px-4 py-3 border animate-pop ${
-          tone === 'amber'
-            ? 'bg-amber-500/15 border-amber-400/30 text-amber-200'
-            : 'bg-emerald-500/15 border-emerald-400/30 text-emerald-200'
-        }`;
-        box.textContent = msg;
-        box.classList.remove('hidden');
+        const warn = tone === 'amber';
+        box.classList.toggle('warn', warn);
+        box.style.top = `${document.querySelector('header').getBoundingClientRect().bottom + 8}px`;
+        box.textContent = warn ? `⚠️ ${msg}` : msg;
+        box.hidden = false;
+        clearTimeout(this.statusTimer);
+        this.statusTimer = setTimeout(() => this.hideStatus(), 4500);
+      },
+
+      hideStatus() {
+        document.getElementById('shop-status').hidden = true;
       },
 
       redeemOrEquip(itemId) {
@@ -1345,6 +1352,7 @@
 
       setHubTab(tab, silent = false) {
         this.hubTab = tab;
+        RewardShop.hideStatus();
         if (!silent) SoundEngine.playClick();
         document.querySelectorAll('.hub-tab-btn').forEach(btn => {
           const active = btn.dataset.tab === tab;
@@ -1397,6 +1405,7 @@
       },
 
       hideAllViews() {
+        RewardShop.hideStatus();
         MarketGame.stop();
         TransitGame.stop();
         TrafficGame.stop();
@@ -1536,6 +1545,8 @@
         const total = cols * rows;
         this.needed = Math.min(Math.floor(total * 0.45), this.round <= 3 ? 4 : 5);
         this.picked = 0;
+        this.timeUp = false;
+        this.shownAt = 0;
         this.maxTime = cfg.time;
         this.timeLeft = cfg.time;
 
@@ -1585,9 +1596,13 @@
         }
       },
 
+      /** รอบนี้ยังเล่นอยู่ไหม: เวลาเดินและแตะได้เฉพาะตอนนี้ ไม่ใช่ช่วงรอขึ้นรอบใหม่หรือรอจบเกม */
+      get playing() { return this.hearts > 0 && this.picked < this.needed && !this.timeUp; },
+
       handleTap(x, y) {
-        if (this.hearts <= 0 || this.picked >= this.needed) return;
-        const hit = this.items.find(it => !it.collected && Math.hypot(x - it.x, y - it.y) <= it.r + 8);
+        // แตะเร็วกว่า 0.25 วินาทีหลังแผงใหม่ขึ้น คือแตะค้างมาจากรอบก่อน
+        if (!this.playing || !this.shownAt || performance.now() - this.shownAt < 250) return;
+        const hit = this.items.find(it => !it.collected && !it.wrongMark && Math.hypot(x - it.x, y - it.y) <= it.r + 8);
         if (!hit) return;
 
         this.totalTaps++;
@@ -1646,13 +1661,19 @@
         const dt = Math.min(0.1, (now - this.lastTick) / 1000);
         this.lastTick = now;
 
-        this.timeLeft = Math.max(0, this.timeLeft - dt);
-        document.getElementById('mkt-timer').textContent = this.timeLeft.toFixed(1);
-        if (this.timeLeft <= 0) {
-          this.combo = 0;
-          document.getElementById('mkt-combo').textContent = 'x0';
-          this.nextRound();
+        this.shownAt = this.shownAt || now;
+        if (this.playing) {
+          this.timeLeft = Math.max(0, this.timeLeft - dt);
+          if (this.timeLeft <= 0) {
+            // หยุดแผงเดิมไว้ให้เห็นว่าหมดเวลาและลูกไหนสุก แล้วค่อยขึ้นรอบใหม่
+            this.timeUp = true;
+            this.combo = 0;
+            document.getElementById('mkt-combo').textContent = 'x0';
+            SoundEngine.playWrong();
+            this.pending = setTimeout(() => { if (this.running) this.nextRound(); }, 1800);
+          }
         }
+        document.getElementById('mkt-timer').textContent = this.timeLeft.toFixed(1);
         this.render();
         this.rafId = requestAnimationFrame(() => this.loop());
       },
@@ -1999,6 +2020,10 @@
 
           this.drawFruitModel(ctx, it);
 
+          if (this.timeUp && it.state === 'ripe') {
+            ctx.strokeStyle = '#A3E635'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.arc(0, 0, 40, 0, Math.PI * 2); ctx.stroke();
+          }
           if (it.wrongMark) {
             ctx.strokeStyle = '#EF4444'; ctx.lineWidth = 4; ctx.lineCap = 'round';
             ctx.beginPath(); ctx.moveTo(-14, -14); ctx.lineTo(14, 14); ctx.moveTo(14, -14); ctx.lineTo(-14, 14); ctx.stroke();
@@ -2041,6 +2066,16 @@
           ctx.fillStyle = p.color; ctx.fillText(p.text, p.x, p.y);
           ctx.restore();
           if (p.alpha <= 0) this.popups.splice(i, 1);
+        }
+
+        if (this.timeUp) {
+          const y = this.H / this.diffConfig[this.difficulty].rows; // ร่องระหว่างแถวแรกกับแถวสอง ไม่บังผลไม้
+          ctx.fillStyle = 'rgba(17, 19, 23, 0.92)';
+          ctx.beginPath(); ctx.roundRect(40, y - 17, this.W - 80, 34, 10); ctx.fill();
+          ctx.fillStyle = '#FEF08A';
+          ctx.font = '700 22px GameThai, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('⏱ หมดเวลา! ลูกที่สุกคือลูกที่มีวง', this.W / 2, y + 8, this.W - 110);
         }
         ctx.restore();
       },

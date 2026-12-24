@@ -285,4 +285,11 @@ void main() {
       ),
     );
   });
+
+  test('เกมคัดผลไม้: เวลาหยุดเมื่อหัวใจหมด และแตะลูกที่ผิดซ้ำไม่นับ', () {
+    final html = File(WebViewGameEngine.assetPath).readAsStringSync();
+    expect(html, contains('get playing() { return this.hearts > 0'));
+    expect(html, contains('if (!this.playing || !this.shownAt'));
+    expect(html, contains('!it.collected && !it.wrongMark'));
+  });
 }
