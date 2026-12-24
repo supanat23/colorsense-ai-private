@@ -207,10 +207,10 @@ void main() {
       tester,
     ) async {
       final low = classifier.classify(classifier.references.first.rgb);
-      final magenta = img.Image(width: 10, height: 10)
-        ..clear(img.ColorRgb8(255, 0, 255));
+      final unusual = img.Image(width: 10, height: 10)
+        ..clear(img.ColorRgb8(0x33, 0x33, 0));
       final approx = AnalysisPipeline(classifier)
-          .analyze(magenta, 0.5, 0.5)
+          .analyze(unusual, 0.5, 0.5)
           .match;
       expect(approx.isApproximate, isTrue);
       await pumpInApp(

@@ -269,9 +269,9 @@ void main() {
       );
       addTearDown(c.dispose);
       final classifier = loadTestClassifier();
-      final magenta = img.Image(width: 20, height: 20)
-        ..clear(img.ColorRgb8(255, 0, 255));
-      final result = AnalysisPipeline(classifier).analyze(magenta, 0.5, 0.5);
+      final unusual = img.Image(width: 20, height: 20)
+        ..clear(img.ColorRgb8(0x33, 0x33, 0));
+      final result = AnalysisPipeline(classifier).analyze(unusual, 0.5, 0.5);
       expect(result.match.level, ConfidenceLevel.low);
 
       await tester.pumpWidget(

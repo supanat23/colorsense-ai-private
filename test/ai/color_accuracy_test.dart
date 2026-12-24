@@ -50,6 +50,13 @@ void main() {
       '#00035B': 'navy', // ม่วงเข้ม
       '#FFA500': 'orange', // เหลืองมัสตาร์ด
       '#D5FFFF': 'light_blue', // เขียวมิ้นต์
+      '#FF0000': 'red', // ต้องไม่กลายเป็นแดงอมส้ม
+      '#FF00FF': 'magenta',
+      '#FF6347': 'orange_red',
+      '#B22222': 'brick_red',
+      '#3F5877': 'denim',
+      '#5A4FCF': 'violet_blue',
+      '#7FFF00': 'vivid_green',
     };
     fixed.forEach((hex, id) {
       test('$hex คือ $id', () {
