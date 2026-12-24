@@ -2412,4 +2412,149 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get gameFailed =>
       'The game could not be opened. Please leave and try again.';
+
+  @override
+  String get screenGuide => 'How to use';
+
+  @override
+  String get guideIntro => 'Tap a topic. Each one takes a few seconds.';
+
+  @override
+  String guideOpen(String feature) {
+    return 'Go to $feature';
+  }
+
+  @override
+  String get guideGroupStart => 'Getting started';
+
+  @override
+  String get guideGroupHelpers => 'Helpers';
+
+  @override
+  String get guideGroupMore => 'Settings and more';
+
+  @override
+  String get guideAnalyzeTitle => 'Find out a color';
+
+  @override
+  String get guideAnalyze1 => 'Tap Analyze color on the home page.';
+
+  @override
+  String get guideAnalyze2 =>
+      'Point the circle at the color and take a photo, or pick one from your phone.';
+
+  @override
+  String get guideAnalyze3 =>
+      'Tap another spot on the photo to check its color.';
+
+  @override
+  String get guideCameraTitle => 'Camera buttons';
+
+  @override
+  String get guideCameraLive =>
+      'Live color: names the color without taking a photo.';
+
+  @override
+  String get guideCameraSize =>
+      'Frame size: use a small frame for small things.';
+
+  @override
+  String get guideCameraTorch => 'Flashlight: turn it on in dark places.';
+
+  @override
+  String get guideCameraGrid => 'Grid: helps you line up the photo.';
+
+  @override
+  String get guideResultTitle => 'Read the result';
+
+  @override
+  String get guideResult1 =>
+      'Look for the color name with its ColorSym symbol beside it.';
+
+  @override
+  String get guideResult2 =>
+      'If the confidence is low, try again in better light.';
+
+  @override
+  String get guideResult3 =>
+      'Retake, Save and Gallery are in the bar at the bottom.';
+
+  @override
+  String get guideFood1 => 'Choose the kind of food first.';
+
+  @override
+  String get guideFood2 => 'Take a clear photo of the surface in good light.';
+
+  @override
+  String get guideFashion1 => 'Take a photo of one piece of clothing.';
+
+  @override
+  String get guideFashion2 =>
+      'See which colors the app suggests wearing with it.';
+
+  @override
+  String get guideTraffic1 =>
+      'Point the frame at the lit signal and take a photo.';
+
+  @override
+  String get guideTraffic2 =>
+      'The app tells you the light in words, shapes and sound.';
+
+  @override
+  String get guideHistory1 =>
+      'Tap Save on a result, then find it again in History.';
+
+  @override
+  String get guideHistory2 =>
+      'Search by color name, or delete items one at a time.';
+
+  @override
+  String get guideSettingsTitle => 'Make it yours';
+
+  @override
+  String get guideSettings1 =>
+      'Tap Settings at the top right of the home page.';
+
+  @override
+  String get guideSettings2 =>
+      'Change the language, text size, and light or dark mode.';
+
+  @override
+  String get guideSettings3 =>
+      'Choose the voice and speed, or turn off automatic reading.';
+
+  @override
+  String get guideVision1 =>
+      'Pick the colors that look best to you. The whole app changes right away.';
+
+  @override
+  String get guideVision2 =>
+      'Not sure? Play the number game and the app will suggest one.';
+
+  @override
+  String get guideOrbTitle => 'What the octopus can do';
+
+  @override
+  String get guideOrb1 => 'Tap the octopus to open shortcuts.';
+
+  @override
+  String get guideOrb2 =>
+      'Press and hold to use your voice, for example \"analyze color\".';
+
+  @override
+  String get guideOrb3 => 'If it covers a button, drag it somewhere else.';
+
+  @override
+  String get guideLearnTitle => 'Library and games';
+
+  @override
+  String get guideLearn1 =>
+      'The color library teaches ColorSym symbols step by step.';
+
+  @override
+  String get guideLearn2 =>
+      'Game mode has 3 games. Earn coins to trade for decorations.';
+
+  @override
+  String get guidePrivacyTitle => 'Your photos and data';
 }

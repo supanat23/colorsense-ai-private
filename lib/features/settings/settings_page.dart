@@ -470,6 +470,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               title: l10n.settingsSectionAbout,
               children: [
                 _NavTile(
+                  key: const Key('guideTile'),
+                  icon: Icons.help_outline,
+                  title: l10n.screenGuide,
+                  onTap: () => context.push('/guide'),
+                ),
+                _NavTile(
                   key: const Key('aboutTile'),
                   icon: Icons.info_outline,
                   title: l10n.screenAbout,

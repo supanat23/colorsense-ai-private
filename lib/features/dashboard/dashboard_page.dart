@@ -138,19 +138,35 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             key: const Key('dashboardList'),
             padding: const EdgeInsets.fromLTRB(
               16,
-              16,
+              8,
               16,
               DashboardPage.orbSpace,
             ),
             children: [
-              Text(
-                l10n.dashboardGreeting,
-                style: text.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+              // คู่มือเป็นปุ่มให้กดเอง ไม่เด้งขึ้นมา ตัวอักษรใหญ่จะตกลงบรรทัดถัดไป
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    l10n.dashboardGreeting,
+                    style: text.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  TextButton.icon(
+                    key: const Key('guideButton'),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                    ),
+                    icon: const Icon(Icons.help_outline),
+                    label: Text(l10n.screenGuide),
+                    onPressed: () => context.push('/guide'),
+                  ),
+                ],
               ),
               if (primary != null) ...[
-                const SizedBox(height: 16),
+                const SizedBox(height: 8),
                 _HeroAction(
                   title: primary.title(l10n),
                   subtitle: primary.subtitle(l10n),

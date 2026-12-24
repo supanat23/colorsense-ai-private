@@ -5,6 +5,7 @@ import 'dev/theme_preview_module.dart';
 import 'fashion/fashion_module.dart';
 import 'food/food_module.dart';
 import 'game/game_module.dart';
+import 'guide/guide_module.dart';
 import 'history/history_module.dart';
 import 'library/library_module.dart';
 import 'screening/screening_module.dart';
@@ -32,6 +33,7 @@ const List<FeatureModule> featureModules = [
   LibraryModule(), //            ห้องสมุด: เรียนรู้สัญลักษณ์ ColorSym
   GameModule(), //               โหมดเกม: 3 มินิเกม ร้านค้า เหรียญ
   ChatModule(), //               แชทกับน้องหมึก
+  GuideModule(), //              คู่มือสั้น ๆ (กดเปิดเอง)
   SettingsModule(), //           Screen 10
   PrivacyModule(), //            นโยบายข้อมูล
   AboutModule(), //              เกี่ยวกับแอป / แหล่งที่มา ColorSym

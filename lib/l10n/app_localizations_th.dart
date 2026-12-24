@@ -2382,4 +2382,133 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get gameFailed => 'เปิดเกมไม่ได้ ลองออกแล้วเข้าใหม่อีกครั้งนะ';
+
+  @override
+  String get screenGuide => 'วิธีใช้';
+
+  @override
+  String get guideIntro => 'แตะหัวข้อที่อยากรู้ อ่านแป๊บเดียวจบ';
+
+  @override
+  String guideOpen(String feature) {
+    return 'ไปที่$feature';
+  }
+
+  @override
+  String get guideGroupStart => 'เริ่มใช้งาน';
+
+  @override
+  String get guideGroupHelpers => 'ตัวช่วยต่าง ๆ';
+
+  @override
+  String get guideGroupMore => 'ปรับแต่งและอื่น ๆ';
+
+  @override
+  String get guideAnalyzeTitle => 'ดูว่าเป็นสีอะไร';
+
+  @override
+  String get guideAnalyze1 => 'กดวิเคราะห์สีที่หน้าหลัก';
+
+  @override
+  String get guideAnalyze2 =>
+      'เล็งวงกลมไปที่สี แล้วกดถ่าย หรือเลือกรูปจากเครื่อง';
+
+  @override
+  String get guideAnalyze3 => 'แตะจุดอื่นบนรูปได้ ถ้าอยากรู้สีตรงนั้น';
+
+  @override
+  String get guideCameraTitle => 'ปุ่มบนหน้ากล้อง';
+
+  @override
+  String get guideCameraLive => 'สีสด: บอกชื่อสีให้เลยโดยไม่ต้องถ่าย';
+
+  @override
+  String get guideCameraSize => 'ขนาดกรอบ: ของชิ้นเล็กใช้กรอบเล็ก';
+
+  @override
+  String get guideCameraTorch => 'ไฟฉาย: เปิดเมื่อที่มืด';
+
+  @override
+  String get guideCameraGrid => 'เส้นตาราง: ช่วยจัดภาพให้ตรง';
+
+  @override
+  String get guideResultTitle => 'อ่านหน้าผล';
+
+  @override
+  String get guideResult1 => 'ดูชื่อสีคู่กับสัญลักษณ์ ColorSym ข้างชื่อ';
+
+  @override
+  String get guideResult2 => 'ถ้าความมั่นใจต่ำ ลองถ่ายใหม่ในที่สว่างขึ้น';
+
+  @override
+  String get guideResult3 => 'ปุ่มถ่ายใหม่ บันทึก และภาพอื่น อยู่แถบล่าง';
+
+  @override
+  String get guideFood1 => 'เลือกชนิดอาหารก่อน';
+
+  @override
+  String get guideFood2 => 'ถ่ายให้เห็นผิวชัด ๆ ในที่สว่าง';
+
+  @override
+  String get guideFashion1 => 'ถ่ายเสื้อผ้าหนึ่งชิ้น';
+
+  @override
+  String get guideFashion2 => 'ดูชุดสีที่แอปแนะนำว่าใส่ด้วยกันแล้วเข้ากัน';
+
+  @override
+  String get guideTraffic1 => 'เล็งกรอบไปที่ดวงไฟที่ติดอยู่ แล้วกดถ่าย';
+
+  @override
+  String get guideTraffic2 => 'แอปบอกสีไฟด้วยข้อความ รูปทรง และเสียง';
+
+  @override
+  String get guideHistory1 => 'กดบันทึกที่หน้าผล แล้วกลับมาดูได้ที่ประวัติ';
+
+  @override
+  String get guideHistory2 => 'ค้นหาด้วยชื่อสี หรือลบทีละรายการได้';
+
+  @override
+  String get guideSettingsTitle => 'ตั้งค่าให้เหมาะกับคุณ';
+
+  @override
+  String get guideSettings1 => 'กดตั้งค่าที่มุมขวาบนของหน้าหลัก';
+
+  @override
+  String get guideSettings2 => 'ปรับภาษา ขนาดตัวอักษร และโหมดสว่างหรือมืด';
+
+  @override
+  String get guideSettings3 =>
+      'เลือกเสียงอ่านและความเร็ว หรือปิดการอ่านอัตโนมัติ';
+
+  @override
+  String get guideVision1 =>
+      'เลือกชุดสีที่ดูแล้วสบายตา ทั้งแอปจะเปลี่ยนตามทันที';
+
+  @override
+  String get guideVision2 =>
+      'ไม่แน่ใจว่าแบบไหน ลองเล่นเกมหาตัวเลขให้แอปช่วยแนะนำ';
+
+  @override
+  String get guideOrbTitle => 'น้องหมึกช่วยอะไรได้';
+
+  @override
+  String get guideOrb1 => 'แตะน้องหมึกเพื่อเปิดปุ่มลัด';
+
+  @override
+  String get guideOrb2 => 'กดค้างไว้เพื่อสั่งด้วยเสียง เช่น \"วิเคราะห์สี\"';
+
+  @override
+  String get guideOrb3 => 'ถ้าบังปุ่ม ลากไปวางที่อื่นได้';
+
+  @override
+  String get guideLearnTitle => 'ห้องสมุดและเกม';
+
+  @override
+  String get guideLearn1 => 'ห้องสมุดสีสอนอ่านสัญลักษณ์ ColorSym ทีละนิด';
+
+  @override
+  String get guideLearn2 => 'โหมดเกมมี 3 เกม เล่นเก็บเหรียญไปแลกของแต่งได้';
+
+  @override
+  String get guidePrivacyTitle => 'รูปและข้อมูลของคุณ';
 }

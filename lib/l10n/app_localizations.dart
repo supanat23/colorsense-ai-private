@@ -4168,6 +4168,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The game could not be opened. Please leave and try again.'**
   String get gameFailed;
+
+  /// No description provided for @screenGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'How to use'**
+  String get screenGuide;
+
+  /// No description provided for @guideIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a topic. Each one takes a few seconds.'**
+  String get guideIntro;
+
+  /// No description provided for @guideOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to {feature}'**
+  String guideOpen(String feature);
+
+  /// No description provided for @guideGroupStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting started'**
+  String get guideGroupStart;
+
+  /// No description provided for @guideGroupHelpers.
+  ///
+  /// In en, this message translates to:
+  /// **'Helpers'**
+  String get guideGroupHelpers;
+
+  /// No description provided for @guideGroupMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings and more'**
+  String get guideGroupMore;
+
+  /// No description provided for @guideAnalyzeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find out a color'**
+  String get guideAnalyzeTitle;
+
+  /// No description provided for @guideAnalyze1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Analyze color on the home page.'**
+  String get guideAnalyze1;
+
+  /// No description provided for @guideAnalyze2.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the circle at the color and take a photo, or pick one from your phone.'**
+  String get guideAnalyze2;
+
+  /// No description provided for @guideAnalyze3.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap another spot on the photo to check its color.'**
+  String get guideAnalyze3;
+
+  /// No description provided for @guideCameraTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera buttons'**
+  String get guideCameraTitle;
+
+  /// No description provided for @guideCameraLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live color: names the color without taking a photo.'**
+  String get guideCameraLive;
+
+  /// No description provided for @guideCameraSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame size: use a small frame for small things.'**
+  String get guideCameraSize;
+
+  /// No description provided for @guideCameraTorch.
+  ///
+  /// In en, this message translates to:
+  /// **'Flashlight: turn it on in dark places.'**
+  String get guideCameraTorch;
+
+  /// No description provided for @guideCameraGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid: helps you line up the photo.'**
+  String get guideCameraGrid;
+
+  /// No description provided for @guideResultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the result'**
+  String get guideResultTitle;
+
+  /// No description provided for @guideResult1.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for the color name with its ColorSym symbol beside it.'**
+  String get guideResult1;
+
+  /// No description provided for @guideResult2.
+  ///
+  /// In en, this message translates to:
+  /// **'If the confidence is low, try again in better light.'**
+  String get guideResult2;
+
+  /// No description provided for @guideResult3.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake, Save and Gallery are in the bar at the bottom.'**
+  String get guideResult3;
+
+  /// No description provided for @guideFood1.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the kind of food first.'**
+  String get guideFood1;
+
+  /// No description provided for @guideFood2.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a clear photo of the surface in good light.'**
+  String get guideFood2;
+
+  /// No description provided for @guideFashion1.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo of one piece of clothing.'**
+  String get guideFashion1;
+
+  /// No description provided for @guideFashion2.
+  ///
+  /// In en, this message translates to:
+  /// **'See which colors the app suggests wearing with it.'**
+  String get guideFashion2;
+
+  /// No description provided for @guideTraffic1.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the frame at the lit signal and take a photo.'**
+  String get guideTraffic1;
+
+  /// No description provided for @guideTraffic2.
+  ///
+  /// In en, this message translates to:
+  /// **'The app tells you the light in words, shapes and sound.'**
+  String get guideTraffic2;
+
+  /// No description provided for @guideHistory1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Save on a result, then find it again in History.'**
+  String get guideHistory1;
+
+  /// No description provided for @guideHistory2.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by color name, or delete items one at a time.'**
+  String get guideHistory2;
+
+  /// No description provided for @guideSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it yours'**
+  String get guideSettingsTitle;
+
+  /// No description provided for @guideSettings1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Settings at the top right of the home page.'**
+  String get guideSettings1;
+
+  /// No description provided for @guideSettings2.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the language, text size, and light or dark mode.'**
+  String get guideSettings2;
+
+  /// No description provided for @guideSettings3.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the voice and speed, or turn off automatic reading.'**
+  String get guideSettings3;
+
+  /// No description provided for @guideVision1.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the colors that look best to you. The whole app changes right away.'**
+  String get guideVision1;
+
+  /// No description provided for @guideVision2.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure? Play the number game and the app will suggest one.'**
+  String get guideVision2;
+
+  /// No description provided for @guideOrbTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What the octopus can do'**
+  String get guideOrbTitle;
+
+  /// No description provided for @guideOrb1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the octopus to open shortcuts.'**
+  String get guideOrb1;
+
+  /// No description provided for @guideOrb2.
+  ///
+  /// In en, this message translates to:
+  /// **'Press and hold to use your voice, for example \"analyze color\".'**
+  String get guideOrb2;
+
+  /// No description provided for @guideOrb3.
+  ///
+  /// In en, this message translates to:
+  /// **'If it covers a button, drag it somewhere else.'**
+  String get guideOrb3;
+
+  /// No description provided for @guideLearnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Library and games'**
+  String get guideLearnTitle;
+
+  /// No description provided for @guideLearn1.
+  ///
+  /// In en, this message translates to:
+  /// **'The color library teaches ColorSym symbols step by step.'**
+  String get guideLearn1;
+
+  /// No description provided for @guideLearn2.
+  ///
+  /// In en, this message translates to:
+  /// **'Game mode has 3 games. Earn coins to trade for decorations.'**
+  String get guideLearn2;
+
+  /// No description provided for @guidePrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photos and data'**
+  String get guidePrivacyTitle;
 }
 
 class _AppLocalizationsDelegate
