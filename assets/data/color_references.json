@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "note": "ค่าอ้างอิงสำหรับจับคู่สี (sRGB) colorsym_code คือรหัสสัญลักษณ์ ColorSym 1 ตัวอักษร (R แดง, Y เหลือง, B น้ำเงิน, K ดำ, W ขาว, O ส้ม, G เขียว, N น้ำตาล, V ม่วง, P ชมพู, A เทา) ระบบนี้ไม่มีสัญลักษณ์แยกสีอ่อน/เข้ม สีเข้มและอ่อนของตระกูลเดียวกันจึงใช้สัญลักษณ์เดียวกัน ชื่อสีที่แสดงคู่กันบอกระดับ",
+  "version": 2,
+  "note": "ค่าอ้างอิงสำหรับจับคู่สี (sRGB) colorsym_code คือรหัสสัญลักษณ์ ColorSym 1 ตัวอักษร (R แดง, Y เหลือง, B น้ำเงิน, K ดำ, W ขาว, O ส้ม, G เขียว, N น้ำตาล, V ม่วง, P ชมพู, A เทา) ระบบนี้ไม่มีสัญลักษณ์แยกสีอ่อน/เข้ม สีเข้มและอ่อนของตระกูลเดียวกันจึงใช้สัญลักษณ์เดียวกัน ชื่อสีที่แสดงคู่กันบอกระดับ | samples คือเฉดเพิ่มเติมที่เรียกด้วยชื่อเดียวกัน ใช้จับคู่เท่านั้น สีที่ใช้แสดงยังเป็น hex",
   "colors": [
     {
       "id": "red",
@@ -32,7 +32,8 @@
       "name_en": "Pink",
       "hex": "#F48FB1",
       "family": "pink",
-      "colorsym_code": "P"
+      "colorsym_code": "P",
+      "samples": ["#D98A94"]
     },
     {
       "id": "hot_pink",
@@ -40,7 +41,8 @@
       "name_en": "Hot pink",
       "hex": "#E0457B",
       "family": "pink",
-      "colorsym_code": "P"
+      "colorsym_code": "P",
+      "samples": ["#FF69B4"]
     },
     {
       "id": "light_pink",
@@ -48,7 +50,8 @@
       "name_en": "Light pink",
       "hex": "#F8C8D8",
       "family": "pink",
-      "colorsym_code": "P"
+      "colorsym_code": "P",
+      "samples": ["#FFE1E6"]
     },
     {
       "id": "orange",
@@ -56,7 +59,8 @@
       "name_en": "Orange",
       "hex": "#F57C00",
       "family": "orange",
-      "colorsym_code": "O"
+      "colorsym_code": "O",
+      "samples": ["#FFA500"]
     },
     {
       "id": "dark_orange",
@@ -80,7 +84,8 @@
       "name_en": "Yellow",
       "hex": "#FFE01B",
       "family": "yellow",
-      "colorsym_code": "Y"
+      "colorsym_code": "Y",
+      "samples": ["#FFFF00"]
     },
     {
       "id": "mustard",
@@ -136,7 +141,8 @@
       "name_en": "Brown",
       "hex": "#8B5A2B",
       "family": "brown",
-      "colorsym_code": "N"
+      "colorsym_code": "N",
+      "samples": ["#93690F"]
     },
     {
       "id": "dark_brown",
@@ -144,7 +150,8 @@
       "name_en": "Dark brown",
       "hex": "#4E342E",
       "family": "brown",
-      "colorsym_code": "N"
+      "colorsym_code": "N",
+      "samples": ["#2E1509", "#5C2C10"]
     },
     {
       "id": "light_brown",
@@ -152,7 +159,8 @@
       "name_en": "Light brown",
       "hex": "#B5835A",
       "family": "brown",
-      "colorsym_code": "N"
+      "colorsym_code": "N",
+      "samples": ["#C49A6C"]
     },
     {
       "id": "green",
@@ -160,7 +168,8 @@
       "name_en": "Green",
       "hex": "#2E9E44",
       "family": "green",
-      "colorsym_code": "G"
+      "colorsym_code": "G",
+      "samples": ["#00FF00"]
     },
     {
       "id": "light_green",
@@ -168,7 +177,8 @@
       "name_en": "Light green",
       "hex": "#8BC34A",
       "family": "green",
-      "colorsym_code": "G"
+      "colorsym_code": "G",
+      "samples": ["#C0E8A0"]
     },
     {
       "id": "dark_green",
@@ -184,7 +194,8 @@
       "name_en": "Olive",
       "hex": "#5B6B2F",
       "family": "green",
-      "colorsym_code": "G"
+      "colorsym_code": "G",
+      "samples": ["#7C8A3A"]
     },
     {
       "id": "mint",
@@ -193,6 +204,23 @@
       "hex": "#A8E6CF",
       "family": "green",
       "colorsym_code": "G"
+    },
+    {
+      "id": "teal",
+      "name_th": "เขียวอมฟ้า",
+      "name_en": "Teal",
+      "hex": "#0F8078",
+      "family": "green",
+      "colorsym_code": "G"
+    },
+    {
+      "id": "turquoise",
+      "name_th": "ฟ้าอมเขียว",
+      "name_en": "Turquoise",
+      "hex": "#22BFC8",
+      "family": "blue",
+      "colorsym_code": "B",
+      "samples": ["#0A8FA3", "#40D8D8"]
     },
     {
       "id": "sky_blue",
@@ -208,7 +236,8 @@
       "name_en": "Light blue",
       "hex": "#BBDEFB",
       "family": "blue",
-      "colorsym_code": "B"
+      "colorsym_code": "B",
+      "samples": ["#D5FFFF", "#A2CFFE"]
     },
     {
       "id": "bright_blue",
@@ -224,7 +253,8 @@
       "name_en": "Blue",
       "hex": "#1E40C8",
       "family": "blue",
-      "colorsym_code": "B"
+      "colorsym_code": "B",
+      "samples": ["#0000FF"]
     },
     {
       "id": "navy",
@@ -232,7 +262,8 @@
       "name_en": "Navy blue",
       "hex": "#1F2A5A",
       "family": "blue",
-      "colorsym_code": "B"
+      "colorsym_code": "B",
+      "samples": ["#040273"]
     },
     {
       "id": "purple",
@@ -240,7 +271,8 @@
       "name_en": "Purple",
       "hex": "#7B3FA0",
       "family": "purple",
-      "colorsym_code": "V"
+      "colorsym_code": "V",
+      "samples": ["#8A5A9E", "#6F42C1"]
     },
     {
       "id": "lavender",
@@ -248,7 +280,8 @@
       "name_en": "Lavender",
       "hex": "#C5A8E0",
       "family": "purple",
-      "colorsym_code": "V"
+      "colorsym_code": "V",
+      "samples": ["#E2CCF5"]
     },
     {
       "id": "dark_purple",
@@ -280,7 +313,8 @@
       "name_en": "Grey",
       "hex": "#808080",
       "family": "grey",
-      "colorsym_code": "A"
+      "colorsym_code": "A",
+      "samples": ["#7F8A86"]
     },
     {
       "id": "light_grey",

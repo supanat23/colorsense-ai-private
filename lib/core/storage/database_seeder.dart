@@ -87,10 +87,18 @@ Future<void> seedDatabase(
       }
     }
 
-    if (await _isEmpty(db, db.colorReferences)) {
+    // เติมเฉพาะสีที่ยังไม่มี: เครื่องที่อัปเดตแอปจึงได้สีที่เพิ่มใหม่ด้วย
+    final known = {
+      for (final row in await db.select(db.colorReferences).get()) row.key,
+    };
+    final missing = [
+      for (final ref in classifier.references)
+        if (!known.contains(ref.id)) ref,
+    ];
+    if (missing.isNotEmpty) {
       await db.batch((b) {
         b.insertAll(db.colorReferences, [
-          for (final ref in classifier.references)
+          for (final ref in missing)
             ColorReferencesCompanion.insert(
               key: ref.id,
               nameTh: ref.nameTh,

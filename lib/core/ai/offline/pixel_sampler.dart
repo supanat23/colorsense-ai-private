@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
@@ -47,7 +48,8 @@ img.Image? decodeOriented(Uint8List bytes) {
 
 /// หมุน/กลับภาพตาม EXIF orientation แล้วล้างค่า orientation (คืนภาพใหม่)
 img.Image applyExifOrientation(img.Image image) {
-  if (!image.exif.imageIfd.hasOrientation || image.exif.imageIfd.orientation == 1) {
+  if (!image.exif.imageIfd.hasOrientation ||
+      image.exif.imageIfd.orientation == 1) {
     return image;
   }
   return img.bakeOrientation(image);
@@ -122,4 +124,134 @@ RgbSample samplePatchAt(
   final x = (fx.clamp(0.0, 1.0) * (image.width - 1)).round();
   final y = (fy.clamp(0.0, 1.0) * (image.height - 1)).round();
   return samplePatch(image, x, y, radius: radius, trimFraction: trimFraction);
+}
+
+/// จำนวนช่องต่อสีในฮิสโทแกรม (3 บิต = 8 ช่อง → 512 ช่องรวม)
+const int _binBits = 3;
+const int _bins = 1 << _binBits;
+const int _shift = 8 - _binBits;
+
+/// น้ำหนักของพิกเซลที่ห่างจุดเล็ง [distance] ในพื้นที่วัดรัศมี [radius]
+/// กลางพื้นที่ได้ 16 ขอบได้ 4 (จุดที่ผู้ใช้เล็งสำคัญกว่าขอบ)
+int centerWeight(int distance, int radius) =>
+    radius <= 0 ? 16 : 16 - (12 * math.min(distance, radius)) ~/ radius;
+
+/// หาสีเด่นของพื้นที่วัดเล็ก ๆ (ใช้ทั้งภาพสดและภาพถ่าย)
+///
+/// สีเด่น = ช่องฮิสโทแกรม RGB แบบหยาบที่น้ำหนักรวมมากที่สุด (รวมช่องติดกัน)
+/// แล้วเฉลี่ยเฉพาะพิกเซลในกลุ่มนั้น พื้นหลัง ลาย หรือจุดสะท้อนแสงจึงไม่ปนเข้ามา
+/// ใช้บัฟเฟอร์เดิมซ้ำ ไม่จองหน่วยความจำใหม่ทุกครั้ง
+class DominantPatchFinder {
+  Uint16List _binOf = Uint16List(0);
+  final Int32List _hist = Int32List(_bins * _bins * _bins);
+
+  /// [rgb] เรียง R, G, B ต่อพิกเซล จำนวน [n] พิกเซล (n > 0)
+  RgbSample find(Uint8List rgb, Int32List weights, int n) {
+    if (_binOf.length < n) _binOf = Uint16List(n);
+    final binOf = _binOf, hist = _hist;
+    hist.fillRange(0, hist.length, 0);
+    for (var k = 0, o = 0; k < n; k++, o += 3) {
+      final bin =
+          ((rgb[o] >> _shift) << (2 * _binBits)) |
+          ((rgb[o + 1] >> _shift) << _binBits) |
+          (rgb[o + 2] >> _shift);
+      binOf[k] = bin;
+      hist[bin] += weights[k];
+    }
+    // รวมช่องติดกัน 3x3x3: สีที่แบ่งคร่อมขอบช่องไม่ถูกแยกกลุ่ม
+    var best = 0, bestWeight = -1;
+    for (var bin = 0; bin < hist.length; bin++) {
+      if (hist[bin] == 0) continue;
+      final w = _neighbourhood(bin);
+      if (w > bestWeight || (w == bestWeight && hist[bin] > hist[best])) {
+        best = bin;
+        bestWeight = w;
+      }
+    }
+    final br = best >> (2 * _binBits);
+    final bg = (best >> _binBits) & (_bins - 1);
+    final bb = best & (_bins - 1);
+    var sr = 0, sg = 0, sb = 0, kept = 0;
+    for (var k = 0, o = 0; k < n; k++, o += 3) {
+      final bin = binOf[k];
+      if (((bin >> (2 * _binBits)) - br).abs() > 1 ||
+          (((bin >> _binBits) & (_bins - 1)) - bg).abs() > 1 ||
+          ((bin & (_bins - 1)) - bb).abs() > 1) {
+        continue;
+      }
+      sr += rgb[o];
+      sg += rgb[o + 1];
+      sb += rgb[o + 2];
+      kept++;
+    }
+    return RgbSample(
+      (sr / kept).round(),
+      (sg / kept).round(),
+      (sb / kept).round(),
+      pixelCount: kept,
+    );
+  }
+
+  int _neighbourhood(int bin) {
+    final r = bin >> (2 * _binBits);
+    final g = (bin >> _binBits) & (_bins - 1);
+    final b = bin & (_bins - 1);
+    var sum = 0;
+    for (var dr = -1; dr <= 1; dr++) {
+      final rr = r + dr;
+      if (rr < 0 || rr >= _bins) continue;
+      for (var dg = -1; dg <= 1; dg++) {
+        final gg = g + dg;
+        if (gg < 0 || gg >= _bins) continue;
+        final base = (rr << (2 * _binBits)) | (gg << _binBits);
+        for (var db = -1; db <= 1; db++) {
+          final bb = b + db;
+          if (bb < 0 || bb >= _bins) continue;
+          sum += _hist[base | bb];
+        }
+      }
+    }
+    return sum;
+  }
+}
+
+/// รัศมีพื้นที่วัดของภาพถ่าย: 0.6% ของด้านสั้น อย่างน้อย 7 พิกเซล
+///
+/// ภาพ 12 ล้านพิกเซลจึงวัดพื้นที่จริงบนวัตถุใกล้เคียงกับภาพเล็ก
+/// ไม่ใช่แค่เส้นด้ายหรือ noise ไม่กี่พิกเซล
+int photoSampleRadius(int width, int height) =>
+    math.max(7, (math.min(width, height) * 0.006).round());
+
+/// สีเด่นรอบจุดที่ผู้ใช้แตะบนภาพถ่าย (พิกัดสัดส่วน 0..1)
+///
+/// ต่างจาก [samplePatchAt] ตรงที่ไม่เฉลี่ยข้ามขอบวัตถุ
+/// อ่านพิกเซลอย่างเดียว ไม่แก้ไขภาพต้นฉบับ
+RgbSample sampleDominantAt(img.Image image, double fx, double fy) {
+  if (image.width == 0 || image.height == 0) {
+    throw ArgumentError('ภาพว่าง');
+  }
+  final cx = (fx.clamp(0.0, 1.0) * (image.width - 1)).round();
+  final cy = (fy.clamp(0.0, 1.0) * (image.height - 1)).round();
+  final radius = photoSampleRadius(image.width, image.height);
+  final maxValue = image.maxChannelValue;
+  final side = 2 * radius + 1;
+  final rgb = Uint8List(side * side * 3);
+  final weights = Int32List(side * side);
+  var n = 0;
+  for (var dy = -radius; dy <= radius; dy++) {
+    final y = cy + dy;
+    if (y < 0 || y >= image.height) continue;
+    for (var dx = -radius; dx <= radius; dx++) {
+      final x = cx + dx;
+      final d2 = dx * dx + dy * dy;
+      if (x < 0 || x >= image.width || d2 > radius * radius) continue;
+      final p = image.getPixel(x, y);
+      rgb[n * 3] = _channel(p.r, maxValue);
+      rgb[n * 3 + 1] = _channel(p.g, maxValue);
+      rgb[n * 3 + 2] = _channel(p.b, maxValue);
+      weights[n] = centerWeight(math.sqrt(d2).round(), radius);
+      n++;
+    }
+  }
+  return DominantPatchFinder().find(rgb, weights, n);
 }

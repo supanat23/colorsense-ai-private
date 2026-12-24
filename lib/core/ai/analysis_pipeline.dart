@@ -59,7 +59,7 @@ class AnalysisResult {
   };
 }
 
-/// ขั้นตอนวิเคราะห์สีแบบออฟไลน์: ภาพ + จุด → samplePatch → classify → ผล
+/// ขั้นตอนวิเคราะห์สีแบบออฟไลน์: ภาพ + จุด → sampleDominantAt → classify → ผล
 class AnalysisPipeline {
   AnalysisPipeline(this.classifier, {this.feature = 'smart_analysis'});
 
@@ -71,7 +71,7 @@ class AnalysisPipeline {
   /// อ่านพิกเซลอย่างเดียว ไม่แก้ไขภาพต้นฉบับ
   AnalysisResult analyze(img.Image image, double fx, double fy) {
     final stopwatch = Stopwatch()..start();
-    final sample = samplePatchAt(image, fx, fy);
+    final sample = sampleDominantAt(image, fx, fy);
     final match = classifier.classify(sample);
     stopwatch.stop();
     return AnalysisResult(
