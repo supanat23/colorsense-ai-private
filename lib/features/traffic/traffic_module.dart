@@ -72,6 +72,8 @@ class TrafficModule extends FeatureModule {
           label: AppLocalizations.of(context).trafficAim,
         ),
         banner: const TrafficSafetyBanner(),
+        // ความปลอดภัย: หน้าไฟจราจรแสดงสีจริงเสมอ
+        simulateVision: false,
         liveFeature: liveTrafficLockSpec,
         resultBuilder: (bytes, image, onRetake, onPickAnother) =>
             TrafficResultView(

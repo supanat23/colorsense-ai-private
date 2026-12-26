@@ -303,6 +303,7 @@ class _TrafficResultViewState extends ConsumerState<TrafficResultView> {
             flex: 5,
             child: ZoomablePhoto(
               tapAreaKey: const Key('trafficTapArea'),
+              simulateVision: false,
               bytes: widget.bytes,
               imageSize: imageSize,
               semanticLabel: l10n.trafficTapHint,

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/accessibility/thai_voice_help.dart';
 import '../../core/accessibility/tts_service.dart';
 import '../../core/ai/ai_mode.dart';
+import '../../core/ai/offline/color_classifier.dart';
 import '../../core/metrics/metrics_service.dart';
 import '../../core/storage/app_settings.dart';
 import '../../core/storage/data_wipe_service.dart';
@@ -14,6 +15,8 @@ import '../../core/theme/color_tokens.dart';
 import '../../core/theme/theme_providers.dart';
 import '../../core/theme/vision_profile.dart';
 import '../../core/theme/vision_profile_l10n.dart';
+import '../../core/vision/simulation_matrices.dart';
+import '../../core/vision/vision_simulation.dart';
 import '../../core/widgets/collapsible_menu.dart';
 import '../../core/widgets/section_header.dart';
 import '../../l10n/app_localizations.dart';
@@ -89,6 +92,24 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   value: s.orbVisible,
                   onChanged: _settings.setOrbVisible,
                 ),
+              ],
+            ),
+
+            // จำลองมุมมองตาบอดสี (เฉพาะภาพที่แสดง ไม่เกี่ยวกับชุดสีของแอป)
+            _Section(
+              icon: Icons.remove_red_eye_outlined,
+              title: l10n.simTitle,
+              children: [
+                OnOffSwitchTile(
+                  switchKey: const Key('simulateVisionSwitch'),
+                  contentPadding: EdgeInsets.zero,
+                  secondary: const Icon(Icons.photo_camera_outlined),
+                  title: Text(l10n.simTitle),
+                  subtitle: Text(l10n.simHint),
+                  value: s.simulateVision,
+                  onChanged: _settings.setSimulateVision,
+                ),
+                if (s.simulateVision) const _SimulationOptions(),
               ],
             ),
 
@@ -644,6 +665,115 @@ class ExperimentalBadge extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// ประเภท ความรุนแรง และตัวอย่างสีของการจำลองมุมมองตาบอดสี
+class _SimulationOptions extends ConsumerWidget {
+  const _SimulationOptions();
+
+  /// สีอ้างอิงที่ใช้เป็นตัวอย่าง (ค่าสีมาจาก color_references.json)
+  static const _previewIds = [
+    'red',
+    'orange',
+    'yellow',
+    'green',
+    'blue',
+    'purple',
+  ];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final t = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final s = ref.watch(settingsProvider);
+    final settings = ref.read(settingsProvider.notifier);
+    final references = ref.watch(colorClassifierProvider).references;
+    final value = l10n.simSeverityValue(s.simulationSeverity * 10);
+    final swatches = Row(
+      children: [
+        for (final id in _previewIds)
+          for (final r in references.where((r) => r.id == id))
+            Expanded(
+              child: Container(
+                height: 32,
+                color: Color.fromARGB(255, r.rgb.r, r.rgb.g, r.rgb.b),
+              ),
+            ),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Label(l10n.simType),
+        _Choices<VisionProfile>(
+          keyPrefix: 'simType',
+          options: {
+            for (final p in simulatedVisionTypes)
+              p: visionProfileLabel(l10n, p),
+          },
+          keyOf: (v) => v.name,
+          selected: s.simulatedVision,
+          onSelected: settings.setSimulatedVision,
+        ),
+        _Label('${l10n.simSeverity} $value'),
+        Row(
+          children: [
+            Text(l10n.simSeverityMild, style: text.bodyMedium),
+            Expanded(
+              child: Slider(
+                key: const Key('simulationSeveritySlider'),
+                value: s.simulationSeverity.toDouble(),
+                min: minSimulationSeverity.toDouble(),
+                max: maxSimulationSeverity.toDouble(),
+                divisions: maxSimulationSeverity - minSimulationSeverity,
+                label: value,
+                semanticFormatterCallback: (v) =>
+                    '${l10n.simSeverity} '
+                    '${l10n.simSeverityValue(v.round() * 10)}',
+                onChanged: (v) {
+                  final level = v.round();
+                  if (level == s.simulationSeverity) return;
+                  HapticFeedback.selectionClick();
+                  settings.setSimulationSeverity(level);
+                },
+              ),
+            ),
+            Text(l10n.simSeverityFull, style: text.bodyMedium),
+          ],
+        ),
+        _Label(l10n.simPreview),
+        Text(l10n.simPreviewReal, style: text.bodyMedium),
+        const SizedBox(height: 4),
+        swatches,
+        const SizedBox(height: 8),
+        Text(l10n.simPreviewSimulated, style: text.bodyMedium),
+        const SizedBox(height: 4),
+        SimulatedColors(
+          key: const Key('simulationPreview'),
+          simulation: (
+            type: s.simulatedVision,
+            severity: s.simulationSeverity,
+          ),
+          child: swatches,
+        ),
+        const SizedBox(height: 12),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.info_outline, size: 20, color: t.textSecondary),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                l10n.simNote,
+                style: text.bodyMedium?.copyWith(color: t.textSecondary),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

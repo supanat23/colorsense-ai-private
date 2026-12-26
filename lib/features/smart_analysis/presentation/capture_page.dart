@@ -24,6 +24,7 @@ import '../../../core/theme/theme_providers.dart';
 import '../../../core/ui/motion.dart';
 import '../../../core/ui/press_scale.dart';
 import '../../../core/ui/shutter_flash.dart';
+import '../../../core/vision/vision_simulation.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/image_decoder.dart';
@@ -63,7 +64,12 @@ class CapturePage extends ConsumerStatefulWidget {
     this.banner,
     this.liveColor = false,
     this.liveFeature,
+    this.simulateVision = true,
   });
+
+  /// แสดงภาพสดแบบจำลองมุมมองตาบอดสีเมื่อเปิดไว้ในการตั้งค่า
+  /// (false = สีจริงเสมอ เช่น หน้าไฟจราจร)
+  final bool simulateVision;
 
   /// งานวิเคราะห์เฟรมภาพสดของฟีเจอร์ (เช่น ล็อกไฟจราจรแบบสด)
   /// เมื่อเปิดอยู่จะได้สตรีมเฟรมแทนโหมดสีสด (กล้องส่งเฟรมได้ทีละผู้รับ)
@@ -586,6 +592,7 @@ class _CapturePageState extends ConsumerState<CapturePage>
                 widget.hint?.call(l10n) ??
                 (liveOn ? l10n.liveTapHint : l10n.captureHint),
             aim: widget.aim,
+            simulateVision: widget.simulateVision,
             onGallery: _pickFromGallery,
             onTorch: _toggleTorch,
             zoom: _zoomTarget ?? _camera!.zoom,
@@ -702,6 +709,7 @@ class _CameraView extends StatefulWidget {
     required this.onZoomPreset,
     required this.grid,
     required this.onGrid,
+    required this.simulateVision,
     this.aim,
     this.live,
   });
@@ -710,6 +718,7 @@ class _CameraView extends StatefulWidget {
   final _LiveProps? live;
 
   final String hint;
+  final bool simulateVision;
   final WidgetBuilder? aim;
   final CameraService camera;
   final bool busy;
@@ -1077,6 +1086,8 @@ class _CameraViewState extends State<_CameraView> {
               ],
             ),
             const SizedBox(height: 8),
+            if (widget.simulateVision)
+              const VisionSimulationBadge(padding: EdgeInsets.only(bottom: 8)),
             // อยู่เหนือคำแนะนำ: ตัวอักษรใหญ่บนจอเล็กจะได้ไม่ถูกแถบชื่อสีบัง
             if (widget.live case final live? when _liveTargeting && !busy)
               _LightButton(live: live),
@@ -1171,13 +1182,16 @@ class _CameraViewState extends State<_CameraView> {
                     widget.onZoom(_pinchBaseZoom * d.scale);
                   }
                 : null,
-            child: ClipRect(
-              child: FittedBox(
-                fit: BoxFit.cover,
-                child: SizedBox(
-                  width: 1000,
-                  height: 1000 / camera.previewAspectRatio,
-                  child: camera.buildPreview(),
+            child: VisionSimulationView(
+              enabled: widget.simulateVision,
+              child: ClipRect(
+                child: FittedBox(
+                  fit: BoxFit.cover,
+                  child: SizedBox(
+                    width: 1000,
+                    height: 1000 / camera.previewAspectRatio,
+                    child: camera.buildPreview(),
+                  ),
                 ),
               ),
             ),

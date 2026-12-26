@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../ai/ai_mode.dart';
 import '../ai/offline/live_target.dart';
 import '../theme/vision_profile.dart';
+import '../vision/simulation_matrices.dart';
 
 /// ขนาดตัวอักษรที่เลือกได้
 const List<double> fontScaleOptions = [1.0, 1.3, 1.6];
@@ -32,6 +33,9 @@ class AppSettings {
     this.orbVisible = true,
     this.orbLeft = false,
     this.orbLift = 0,
+    this.simulateVision = false,
+    this.simulatedVision = VisionProfile.deuteranopia,
+    this.simulationSeverity = maxSimulationSeverity,
     this.liveColor = true,
     this.liveSampleSize = LiveSampleSize.medium,
     this.liveTrafficLock = false,
@@ -79,6 +83,16 @@ class AppSettings {
   /// ตำแหน่งที่ลากน้องหมึกไปวาง: ขอบซ้าย และความสูงจากตำแหน่งปกติ (dp)
   final bool orbLeft;
   final double orbLift;
+
+  /// จำลองมุมมองตาบอดสีบนภาพกล้องและรูปถ่าย (เฉพาะการแสดงผล
+  /// ไม่มีผลกับค่าสี ชื่อสี หรือโมเดล และแยกจากชุดสีของ [visionProfile])
+  final bool simulateVision;
+
+  /// ประเภทที่จำลอง (หนึ่งใน [simulatedVisionTypes])
+  final VisionProfile simulatedVision;
+
+  /// ความรุนแรงที่จำลอง [minSimulationSeverity] ถึง [maxSimulationSeverity]
+  final int simulationSeverity;
 
   /// โหมดสีสด: บอกชื่อสีและ ColorSym ของจุดเล็งบนหน้ากล้องโดยไม่ต้องถ่าย
   final bool liveColor;
@@ -135,6 +149,9 @@ class AppSettings {
     bool? orbVisible,
     bool? orbLeft,
     double? orbLift,
+    bool? simulateVision,
+    VisionProfile? simulatedVision,
+    int? simulationSeverity,
     bool? liveColor,
     LiveSampleSize? liveSampleSize,
     bool? liveTrafficLock,
@@ -166,6 +183,9 @@ class AppSettings {
       orbVisible: orbVisible ?? this.orbVisible,
       orbLeft: orbLeft ?? this.orbLeft,
       orbLift: orbLift ?? this.orbLift,
+      simulateVision: simulateVision ?? this.simulateVision,
+      simulatedVision: simulatedVision ?? this.simulatedVision,
+      simulationSeverity: simulationSeverity ?? this.simulationSeverity,
       liveColor: liveColor ?? this.liveColor,
       liveSampleSize: liveSampleSize ?? this.liveSampleSize,
       liveTrafficLock: liveTrafficLock ?? this.liveTrafficLock,
@@ -199,6 +219,9 @@ class AppSettings {
       other.orbVisible == orbVisible &&
       other.orbLeft == orbLeft &&
       other.orbLift == orbLift &&
+      other.simulateVision == simulateVision &&
+      other.simulatedVision == simulatedVision &&
+      other.simulationSeverity == simulationSeverity &&
       other.liveColor == liveColor &&
       other.liveSampleSize == liveSampleSize &&
       other.liveTrafficLock == liveTrafficLock &&
@@ -229,6 +252,9 @@ class AppSettings {
     orbVisible,
     orbLeft,
     orbLift,
+    simulateVision,
+    simulatedVision,
+    simulationSeverity,
     liveColor,
     liveSampleSize,
     liveTrafficLock,

@@ -2599,4 +2599,63 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get homeBarHint =>
       'อาหาร เสื้อผ้า ไฟจราจร เกม และประวัติ อยู่ในหัวข้อที่แถบด้านล่าง';
+
+  @override
+  String get simTitle => 'จำลองมุมมองตาบอดสี';
+
+  @override
+  String get simHint =>
+      'ภาพจากกล้องและรูปถ่ายจะแสดงคล้ายที่คนตาบอดสีเห็น ส่วนชื่อสีและค่าสียังวัดจากสีจริง ไม่ใช้กับหน้าไฟจราจร';
+
+  @override
+  String get simType => 'ประเภท';
+
+  @override
+  String get simSeverity => 'ความรุนแรง';
+
+  @override
+  String get simSeverityMild => 'น้อย';
+
+  @override
+  String get simSeverityFull => 'มากสุด';
+
+  @override
+  String simSeverityValue(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get simPreview => 'ตัวอย่าง';
+
+  @override
+  String get simPreviewReal => 'สีจริง';
+
+  @override
+  String get simPreviewSimulated => 'แบบจำลอง';
+
+  @override
+  String get simNote =>
+      'เป็นภาพจำลองโดยประมาณ แต่ละคนเห็นสีไม่เหมือนกัน และไม่ใช่การวินิจฉัยทางการแพทย์';
+
+  @override
+  String get simShortProtan => 'แยกสีแดงยาก';
+
+  @override
+  String get simShortDeutan => 'แยกสีเขียวยาก';
+
+  @override
+  String get simShortTritan => 'แยกสีน้ำเงินยาก';
+
+  @override
+  String get simShortMono => 'เห็นเป็นโทนเทา';
+
+  @override
+  String simBadge(String type, int percent) {
+    return 'ภาพจำลอง: $type $percent%';
+  }
+
+  @override
+  String simBadgeSemantics(String type, int percent) {
+    return 'กำลังแสดงภาพจำลอง $type $percent เปอร์เซ็นต์ แตะเพื่อปิดและดูสีจริง';
+  }
 }

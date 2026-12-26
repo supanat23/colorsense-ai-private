@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../ai/ai_mode.dart';
 import '../ai/offline/live_target.dart';
 import '../theme/vision_profile.dart';
+import '../vision/simulation_matrices.dart';
 import '../metrics/metrics_service.dart';
 import 'app_settings.dart';
 
@@ -32,6 +33,9 @@ class SettingsStore {
   static const _orbVisible = 'settings.orbVisible';
   static const _orbLeft = 'settings.orbLeft';
   static const _orbLift = 'settings.orbLift';
+  static const _simulateVision = 'settings.simulateVision';
+  static const _simulatedVision = 'settings.simulatedVision';
+  static const _simulationSeverity = 'settings.simulationSeverity';
   static const _liveColor = 'settings.liveColor';
   static const _liveSampleSize = 'settings.liveSampleSize';
   static const _liveTrafficLock = 'settings.liveTrafficLock';
@@ -90,6 +94,17 @@ class SettingsStore {
       orbVisible: _prefs.getBool(_orbVisible) ?? d.orbVisible,
       orbLeft: _prefs.getBool(_orbLeft) ?? d.orbLeft,
       orbLift: _prefs.getDouble(_orbLift) ?? d.orbLift,
+      simulateVision: _prefs.getBool(_simulateVision) ?? d.simulateVision,
+      simulatedVision: _enum(
+        simulatedVisionTypes,
+        _prefs.getString(_simulatedVision),
+        d.simulatedVision,
+      ),
+      simulationSeverity:
+          (_prefs.getInt(_simulationSeverity) ?? d.simulationSeverity).clamp(
+            minSimulationSeverity,
+            maxSimulationSeverity,
+          ),
       liveColor: _prefs.getBool(_liveColor) ?? d.liveColor,
       liveSampleSize: _enum(
         LiveSampleSize.values,
@@ -147,6 +162,9 @@ class SettingsStore {
     await _prefs.setBool(_orbVisible, s.orbVisible);
     await _prefs.setBool(_orbLeft, s.orbLeft);
     await _prefs.setDouble(_orbLift, s.orbLift);
+    await _prefs.setBool(_simulateVision, s.simulateVision);
+    await _prefs.setString(_simulatedVision, s.simulatedVision.name);
+    await _prefs.setInt(_simulationSeverity, s.simulationSeverity);
     await _prefs.setBool(_liveColor, s.liveColor);
     await _prefs.setString(_liveSampleSize, s.liveSampleSize.name);
     await _prefs.setBool(_liveTrafficLock, s.liveTrafficLock);
@@ -224,6 +242,12 @@ class SettingsNotifier extends Notifier<AppSettings> {
       update((s) => s.copyWith(orbVisible: v));
   Future<void> setOrbPlace({required bool left, required double lift}) =>
       update((s) => s.copyWith(orbLeft: left, orbLift: lift));
+  Future<void> setSimulateVision(bool v) =>
+      update((s) => s.copyWith(simulateVision: v));
+  Future<void> setSimulatedVision(VisionProfile v) =>
+      update((s) => s.copyWith(simulatedVision: v));
+  Future<void> setSimulationSeverity(int v) =>
+      update((s) => s.copyWith(simulationSeverity: v));
   Future<void> setLiveColor(bool v) => update((s) => s.copyWith(liveColor: v));
   Future<void> setLiveSampleSize(LiveSampleSize v) =>
       update((s) => s.copyWith(liveSampleSize: v));

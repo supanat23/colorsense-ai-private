@@ -2647,4 +2647,63 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get homeBarHint =>
       'Food, outfits, traffic lights, games and history are under the topics below.';
+
+  @override
+  String get simTitle => 'Color blindness simulation';
+
+  @override
+  String get simHint =>
+      'The camera view and photos look roughly the way a color-blind person sees them. Color names and values still come from the real colors. Not used on the traffic light screen.';
+
+  @override
+  String get simType => 'Type';
+
+  @override
+  String get simSeverity => 'Severity';
+
+  @override
+  String get simSeverityMild => 'Mild';
+
+  @override
+  String get simSeverityFull => 'Full';
+
+  @override
+  String simSeverityValue(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get simPreview => 'Preview';
+
+  @override
+  String get simPreviewReal => 'Real colors';
+
+  @override
+  String get simPreviewSimulated => 'Simulated';
+
+  @override
+  String get simNote =>
+      'This is an approximation. Everyone sees color differently, and this is not a medical diagnosis.';
+
+  @override
+  String get simShortProtan => 'red is hard to see';
+
+  @override
+  String get simShortDeutan => 'green is hard to see';
+
+  @override
+  String get simShortTritan => 'blue is hard to see';
+
+  @override
+  String get simShortMono => 'mostly grays';
+
+  @override
+  String simBadge(String type, int percent) {
+    return 'Simulated: $type $percent%';
+  }
+
+  @override
+  String simBadgeSemantics(String type, int percent) {
+    return 'Showing a simulated view, $type, $percent percent. Tap to turn off and see the real colors';
+  }
 }

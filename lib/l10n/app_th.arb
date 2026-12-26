@@ -830,5 +830,22 @@
   "homeTabHelpers": "ตัวช่วย",
   "homeTabLearn": "เรียนรู้",
   "homeTabMine": "ของฉัน",
-  "homeBarHint": "อาหาร เสื้อผ้า ไฟจราจร เกม และประวัติ อยู่ในหัวข้อที่แถบด้านล่าง"
+  "homeBarHint": "อาหาร เสื้อผ้า ไฟจราจร เกม และประวัติ อยู่ในหัวข้อที่แถบด้านล่าง",
+  "simTitle": "จำลองมุมมองตาบอดสี",
+  "simHint": "ภาพจากกล้องและรูปถ่ายจะแสดงคล้ายที่คนตาบอดสีเห็น ส่วนชื่อสีและค่าสียังวัดจากสีจริง ไม่ใช้กับหน้าไฟจราจร",
+  "simType": "ประเภท",
+  "simSeverity": "ความรุนแรง",
+  "simSeverityMild": "น้อย",
+  "simSeverityFull": "มากสุด",
+  "simSeverityValue": "{percent}%",
+  "simPreview": "ตัวอย่าง",
+  "simPreviewReal": "สีจริง",
+  "simPreviewSimulated": "แบบจำลอง",
+  "simNote": "เป็นภาพจำลองโดยประมาณ แต่ละคนเห็นสีไม่เหมือนกัน และไม่ใช่การวินิจฉัยทางการแพทย์",
+  "simShortProtan": "แยกสีแดงยาก",
+  "simShortDeutan": "แยกสีเขียวยาก",
+  "simShortTritan": "แยกสีน้ำเงินยาก",
+  "simShortMono": "เห็นเป็นโทนเทา",
+  "simBadge": "ภาพจำลอง: {type} {percent}%",
+  "simBadgeSemantics": "กำลังแสดงภาพจำลอง {type} {percent} เปอร์เซ็นต์ แตะเพื่อปิดและดูสีจริง"
 }

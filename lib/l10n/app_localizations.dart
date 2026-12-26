@@ -4570,6 +4570,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Food, outfits, traffic lights, games and history are under the topics below.'**
   String get homeBarHint;
+
+  /// No description provided for @simTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Color blindness simulation'**
+  String get simTitle;
+
+  /// No description provided for @simHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera view and photos look roughly the way a color-blind person sees them. Color names and values still come from the real colors. Not used on the traffic light screen.'**
+  String get simHint;
+
+  /// No description provided for @simType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get simType;
+
+  /// No description provided for @simSeverity.
+  ///
+  /// In en, this message translates to:
+  /// **'Severity'**
+  String get simSeverity;
+
+  /// No description provided for @simSeverityMild.
+  ///
+  /// In en, this message translates to:
+  /// **'Mild'**
+  String get simSeverityMild;
+
+  /// No description provided for @simSeverityFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get simSeverityFull;
+
+  /// No description provided for @simSeverityValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String simSeverityValue(int percent);
+
+  /// No description provided for @simPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get simPreview;
+
+  /// No description provided for @simPreviewReal.
+  ///
+  /// In en, this message translates to:
+  /// **'Real colors'**
+  String get simPreviewReal;
+
+  /// No description provided for @simPreviewSimulated.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated'**
+  String get simPreviewSimulated;
+
+  /// No description provided for @simNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is an approximation. Everyone sees color differently, and this is not a medical diagnosis.'**
+  String get simNote;
+
+  /// No description provided for @simShortProtan.
+  ///
+  /// In en, this message translates to:
+  /// **'red is hard to see'**
+  String get simShortProtan;
+
+  /// No description provided for @simShortDeutan.
+  ///
+  /// In en, this message translates to:
+  /// **'green is hard to see'**
+  String get simShortDeutan;
+
+  /// No description provided for @simShortTritan.
+  ///
+  /// In en, this message translates to:
+  /// **'blue is hard to see'**
+  String get simShortTritan;
+
+  /// No description provided for @simShortMono.
+  ///
+  /// In en, this message translates to:
+  /// **'mostly grays'**
+  String get simShortMono;
+
+  /// No description provided for @simBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated: {type} {percent}%'**
+  String simBadge(String type, int percent);
+
+  /// No description provided for @simBadgeSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing a simulated view, {type}, {percent} percent. Tap to turn off and see the real colors'**
+  String simBadgeSemantics(String type, int percent);
 }
 
 class _AppLocalizationsDelegate

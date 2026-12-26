@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/color_tokens.dart';
 import '../ui/motion.dart';
+import '../vision/vision_simulation.dart';
 
 /// ซูมต่ำสุด/สูงสุดของภาพนิ่ง
 const double kPhotoMinZoom = 1;
@@ -104,6 +105,7 @@ class ZoomablePhoto extends StatefulWidget {
     required this.semanticLabel,
     required this.onSelect,
     required this.overlayBuilder,
+    this.simulateVision = true,
   });
 
   /// key ของพื้นที่แตะ (ใช้ใน test และคงชื่อเดิมของแต่ละหน้า)
@@ -119,6 +121,9 @@ class ZoomablePhoto extends StatefulWidget {
   /// เลือกจุดใหม่: พิกัดสัดส่วน 0..1 ของภาพ
   final ValueChanged<Offset> onSelect;
   final PhotoOverlayBuilder overlayBuilder;
+
+  /// แสดงภาพจำลองมุมมองตาบอดสีเมื่อเปิดไว้ในการตั้งค่า (false = สีจริงเสมอ)
+  final bool simulateVision;
 
   @override
   State<ZoomablePhoto> createState() => _ZoomablePhotoState();
@@ -268,33 +273,36 @@ class _ZoomablePhotoState extends State<ZoomablePhoto>
           child: ClipRect(
             child: Stack(
               children: [
-                InteractiveViewer(
-                  key: const Key('photoZoomViewer'),
-                  transformationController: _transform,
-                  minScale: kPhotoMinZoom,
-                  maxScale: kPhotoMaxZoom,
-                  onInteractionStart: (_) => _anim.stop(),
-                  onInteractionEnd: (_) => _settle(),
-                  child: SizedBox.fromSize(
-                    size: box,
-                    child: Stack(
-                      children: [
-                        Positioned.fromRect(
-                          rect: rect,
-                          child: Semantics(
-                            image: true,
-                            label: widget.semanticLabel,
-                            hint: AppLocalizations.of(context).photoZoomHint,
-                            child: Image.memory(
-                              widget.bytes,
-                              fit: BoxFit.fill,
-                              gaplessPlayback: true,
-                              // ซูมแล้วยังเห็นพิกเซลชัด ไม่เบลอจนเลือกจุดผิด
-                              filterQuality: FilterQuality.medium,
+                VisionSimulationView(
+                  enabled: widget.simulateVision,
+                  child: InteractiveViewer(
+                    key: const Key('photoZoomViewer'),
+                    transformationController: _transform,
+                    minScale: kPhotoMinZoom,
+                    maxScale: kPhotoMaxZoom,
+                    onInteractionStart: (_) => _anim.stop(),
+                    onInteractionEnd: (_) => _settle(),
+                    child: SizedBox.fromSize(
+                      size: box,
+                      child: Stack(
+                        children: [
+                          Positioned.fromRect(
+                            rect: rect,
+                            child: Semantics(
+                              image: true,
+                              label: widget.semanticLabel,
+                              hint: AppLocalizations.of(context).photoZoomHint,
+                              child: Image.memory(
+                                widget.bytes,
+                                fit: BoxFit.fill,
+                                gaplessPlayback: true,
+                                // ซูมแล้วยังเห็นพิกเซลชัด ไม่เบลอจนเลือกจุดผิด
+                                filterQuality: FilterQuality.medium,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -326,6 +334,16 @@ class _ZoomablePhotoState extends State<ZoomablePhoto>
                     );
                   },
                 ),
+                if (widget.simulateVision)
+                  const Positioned(
+                    left: 8,
+                    right: 8,
+                    top: 8,
+                    child: Align(
+                      alignment: AlignmentDirectional.topStart,
+                      child: VisionSimulationBadge(),
+                    ),
+                  ),
               ],
             ),
           ),
