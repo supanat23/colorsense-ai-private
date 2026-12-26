@@ -3227,12 +3227,6 @@ abstract class AppLocalizations {
   /// **'Meat freshness level (preliminary, experimental)'**
   String get meatModelTitle;
 
-  /// No description provided for @meatModelPick.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick the type of meat (the result below follows it)'**
-  String get meatModelPick;
-
   /// No description provided for @meatModelBeef.
   ///
   /// In en, this message translates to:
@@ -3242,7 +3236,7 @@ abstract class AppLocalizations {
   /// No description provided for @meatModelChickenPork.
   ///
   /// In en, this message translates to:
-  /// **'Chicken/Pork'**
+  /// **'Pork/Chicken'**
   String get meatModelChickenPork;
 
   /// No description provided for @meatModelLoading.
@@ -3410,7 +3404,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMeatModelHint.
   ///
   /// In en, this message translates to:
-  /// **'Show a preliminary estimate from an on-device AI model on the meat result page (beef or chicken/pork). Photos never leave the device.'**
+  /// **'Show a preliminary freshness level from an on-device AI model on the pork/chicken and beef result pages. Photos never leave the device.'**
   String get settingsMeatModelHint;
 
   /// No description provided for @bananaModelTitle.

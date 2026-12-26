@@ -1822,13 +1822,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get meatModelTitle => 'ระดับความสดของเนื้อ (ประเมินเบื้องต้น ทดลอง)';
 
   @override
-  String get meatModelPick => 'เลือกชนิดเนื้อ (ผลด้านล่างเปลี่ยนตามนี้)';
-
-  @override
   String get meatModelBeef => 'เนื้อวัว';
 
   @override
-  String get meatModelChickenPork => 'เนื้อไก่/หมู';
+  String get meatModelChickenPork => 'เนื้อหมู/ไก่';
 
   @override
   String get meatModelLoading => 'กำลังโหลดโมเดล…';
@@ -1929,7 +1926,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get settingsMeatModelHint =>
-      'แสดงการประเมินเบื้องต้นจากโมเดล AI ในเครื่องบนหน้าผลเนื้อสัตว์ (เลือกเนื้อวัว หรือ เนื้อไก่/หมู) ไม่ส่งภาพออกนอกเครื่อง';
+      'แสดงระดับความสดเบื้องต้นจากโมเดล AI ในเครื่อง บนหน้าผลเนื้อหมู/ไก่ และเนื้อวัว ไม่ส่งภาพออกนอกเครื่อง';
 
   @override
   String get bananaModelTitle => 'ประเมินความสุกกล้วยเบื้องต้น (ทดลอง)';

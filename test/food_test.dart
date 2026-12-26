@@ -25,12 +25,15 @@ void main() {
   const grey = [128, 128, 128];
 
   group('ripeness_rules.json', () {
-    test('มี 3 ชนิดตามลำดับ (เอามะละกอและอะโวคาโดออกแล้ว) และอ้างอิงสี/กลุ่มสีที่มีอยู่จริง', () {
-      expect(rules.foods.map((f) => f.id), ['mango', 'banana', 'pork']);
+    test('มี 4 ชนิดตามลำดับ (เอามะละกอและอะโวคาโดออก แยกเนื้อวัวจากเนื้อหมู/ไก่) และอ้างอิงสี/กลุ่มสีที่มีอยู่จริง', () {
+      expect(rules.foods.map((f) => f.id), ['mango', 'banana', 'pork', 'beef']);
       expect(food('pork').kind, FoodKind.meat);
-      // หน้านี้ครอบคลุมเนื้อหมู ไก่ และวัว จึงแสดงชื่อ "เนื้อสัตว์" (id ยังเป็น pork)
-      expect(food('pork').name('th'), 'เนื้อสัตว์');
-      expect(food('pork').name('en'), 'Meat');
+      // id pork เดิม (ประวัติเก่ายังเปิดได้) เป็นหน้าเนื้อหมู/ไก่ และเพิ่มหน้าเนื้อวัว
+      expect(food('pork').name('th'), 'เนื้อหมู/ไก่');
+      expect(food('pork').name('en'), 'Pork/Chicken');
+      expect(food('beef').kind, FoodKind.meat);
+      expect(food('beef').name('th'), 'เนื้อวัว');
+      expect(food('beef').name('en'), 'Beef');
       for (final f in rules.foods.where((f) => f.kind == FoodKind.fruit)) {
         final ids = f.classes.map((c) => c.id).toSet();
         for (final c in f.classes) {

@@ -12,7 +12,7 @@ const List<double> fontScaleOptions = [1.0, 1.3, 1.6];
 const double minSpeechPitch = 0.7;
 const double maxSpeechPitch = 1.3;
 
-/// โมเดลประเมินความสดเนื้อสัตว์ที่ผู้ใช้เลือกในการ์ดหน้าผลเนื้อสัตว์
+/// โมเดลประเมินความสดเนื้อสัตว์ (หน้าเนื้อหมู/ไก่ ใช้ chickenPork, หน้าเนื้อวัว ใช้ beef)
 enum MeatModelKind { beef, chickenPork }
 
 /// ค่าการตั้งค่าทั้งหมดของแอป (เก็บด้วย SettingsStore)
@@ -43,7 +43,6 @@ class AppSettings {
     this.mangoRipenessModel = true,
     this.bananaRipenessModel = true,
     this.meatFreshnessModel = true,
-    this.meatModelKind = MeatModelKind.chickenPork,
     this.aiMode = AiMode.offline,
     this.metricsEnabled = false,
     this.metricsConsentAsked = false,
@@ -119,9 +118,6 @@ class AppSettings {
   /// (ค่าเริ่มต้นเปิด เหมือนการ์ดมะม่วง)
   final bool meatFreshnessModel;
 
-  /// โมเดลที่เลือกล่าสุดในการ์ดเนื้อสัตว์ (เนื้อวัว หรือ เนื้อไก่/หมู)
-  /// ค่าเริ่มต้น เนื้อไก่/หมู เพราะหน้าผลเนื้อสัตว์ตอนนี้มีเฉพาะเนื้อหมู
-  final MeatModelKind meatModelKind;
   final AiMode aiMode;
   final bool metricsEnabled;
 
@@ -159,7 +155,6 @@ class AppSettings {
     bool? mangoRipenessModel,
     bool? bananaRipenessModel,
     bool? meatFreshnessModel,
-    MeatModelKind? meatModelKind,
     AiMode? aiMode,
     bool? metricsEnabled,
     bool? metricsConsentAsked,
@@ -193,7 +188,6 @@ class AppSettings {
       mangoRipenessModel: mangoRipenessModel ?? this.mangoRipenessModel,
       bananaRipenessModel: bananaRipenessModel ?? this.bananaRipenessModel,
       meatFreshnessModel: meatFreshnessModel ?? this.meatFreshnessModel,
-      meatModelKind: meatModelKind ?? this.meatModelKind,
       aiMode: aiMode ?? this.aiMode,
       metricsEnabled: metricsEnabled ?? this.metricsEnabled,
       metricsConsentAsked: metricsConsentAsked ?? this.metricsConsentAsked,
@@ -229,7 +223,6 @@ class AppSettings {
       other.mangoRipenessModel == mangoRipenessModel &&
       other.bananaRipenessModel == bananaRipenessModel &&
       other.meatFreshnessModel == meatFreshnessModel &&
-      other.meatModelKind == meatModelKind &&
       other.aiMode == aiMode &&
       other.metricsEnabled == metricsEnabled &&
       other.metricsConsentAsked == metricsConsentAsked &&
@@ -262,7 +255,6 @@ class AppSettings {
     mangoRipenessModel,
     bananaRipenessModel,
     meatFreshnessModel,
-    meatModelKind,
     aiMode,
     metricsEnabled,
     metricsConsentAsked,

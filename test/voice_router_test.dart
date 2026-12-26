@@ -44,12 +44,31 @@ void main() {
       'go to setting': 'open_settings',
       'เกี่ยวกับแอป': 'open_about',
       'เนื้อสัตว์': 'food_ripeness',
-      'เนื้อหมู': 'food_ripeness',
       'meat': 'food_ripeness',
-      'pork': 'food_ripeness',
+      'เนื้อหมู': 'food_pork_chicken',
+      'หมู': 'food_pork_chicken',
+      'เนื้อไก่': 'food_pork_chicken',
+      'ไก่': 'food_pork_chicken',
+      'pork': 'food_pork_chicken',
+      'chicken': 'food_pork_chicken',
+      'เปิดหน้าเนื้อหมู': 'food_pork_chicken',
+      'เนื้อวัว': 'food_beef',
+      'วัว': 'food_beef',
+      'beef': 'food_beef',
+      'ดูเนื้อวัวหน่อย': 'food_beef',
     };
     cases.forEach((text, id) {
       test('"$text" → $id', () => expect(idOf(text), id));
+    });
+
+    test('คำสั่งเนื้อสัตว์เปิดหน้าตามชนิด (เนื้อสัตว์ = หน้าเลือกอาหาร)', () {
+      String? where(String text) => matcher.match(text)?.command.location;
+      expect(where('เนื้อสัตว์'), '/food');
+      expect(where('meat'), '/food');
+      expect(where('เนื้อหมู'), '/food/pork');
+      expect(where('chicken'), '/food/pork');
+      expect(where('เนื้อวัว'), '/food/beef');
+      expect(where('beef'), '/food/beef');
     });
 
     test('ไม่ตรงคำสั่งใดคืน null', () {

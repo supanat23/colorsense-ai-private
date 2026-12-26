@@ -22,12 +22,14 @@ IconData stageIcon(RipenessStage s) => switch (s) {
 /// ภาพของอาหารบนการ์ดเลือกชนิด (ตกแต่ง มีชื่อกำกับเสมอ)
 String foodEmoji(FoodType f) => switch (f.id) {
   'pork' => '🥩',
+  'beef' => '🐄',
   'banana' => '🍌',
   _ => '🥭',
 };
 
 IconData foodIcon(FoodType f) => switch (f.id) {
   'pork' => Icons.set_meal_outlined,
+  'beef' => Icons.lunch_dining_outlined,
   'banana' => Icons.spa_outlined,
   _ => Icons.apple,
 };

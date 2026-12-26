@@ -1844,14 +1844,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Meat freshness level (preliminary, experimental)';
 
   @override
-  String get meatModelPick =>
-      'Pick the type of meat (the result below follows it)';
-
-  @override
   String get meatModelBeef => 'Beef';
 
   @override
-  String get meatModelChickenPork => 'Chicken/Pork';
+  String get meatModelChickenPork => 'Pork/Chicken';
 
   @override
   String get meatModelLoading => 'Loading model…';
@@ -1954,7 +1950,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsMeatModelHint =>
-      'Show a preliminary estimate from an on-device AI model on the meat result page (beef or chicken/pork). Photos never leave the device.';
+      'Show a preliminary freshness level from an on-device AI model on the pork/chicken and beef result pages. Photos never leave the device.';
 
   @override
   String get bananaModelTitle =>

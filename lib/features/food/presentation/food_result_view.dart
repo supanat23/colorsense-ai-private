@@ -130,7 +130,6 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
   Offset? _modelPoint;
   MeatFreshnessResult? _meatResult;
   Offset? _meatPoint;
-  final Set<MeatModelKind> _meatListening = {};
   BananaRipenessResult? _bananaResult;
   Offset? _bananaPoint;
 
@@ -161,7 +160,8 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
   late final bool _meatModelOn =
       _isMeat && ref.read(settingsProvider).meatFreshnessModel;
 
-  MeatModelKind get _meatKind => ref.read(settingsProvider).meatModelKind;
+  /// หน้าเนื้อหมู/ไก่ ใช้โมเดลไก่/หมู หน้าเนื้อวัว ใช้โมเดลเนื้อวัว
+  MeatModelKind get _meatKind => meatKindForFood(widget.food.id);
 
   /// โมเดลเนื้อที่เลือกโหลดไม่ได้ (null) = ไม่มีผลประเมินระดับ
   bool get _meatUnavailable {
@@ -193,7 +193,7 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
         fireImmediately: true,
       );
     }
-    if (_meatModelOn) _listenMeat(ref.read(settingsProvider).meatModelKind);
+    if (_meatModelOn) _listenMeat(_meatKind);
     if (_bananaModelOn) {
       ref.listenManual(bananaRipenessModelProvider, (_, next) {
         // โหลดไม่ได้: ผลหลักกลับเป็นกฎสี อ่านผลนั้นออกเสียงแทน
@@ -246,7 +246,6 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
 
   /// โหลดเฉพาะโมเดลเนื้อที่เลือก (โหลดครั้งแรกเมื่อผู้ใช้เลือก) แล้วรันหลังเฟรม
   void _listenMeat(MeatModelKind kind) {
-    if (!_meatListening.add(kind)) return;
     ref.listenManual(meatFreshnessModelProvider(kind), (_, next) {
       // โหลดไม่ได้: ไม่มีผลระดับ อ่านผลสำรอง (สีที่วัดได้ + รายการตรวจ) แทน
       if (next.hasValue && next.value == null) {
@@ -266,7 +265,7 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
 
   void _runMeatModel() {
     if (!mounted) return;
-    final kind = ref.read(settingsProvider).meatModelKind;
+    final kind = _meatKind;
     final model = ref.read(meatFreshnessModelProvider(kind)).value;
     if (model == null) return;
     if (_meatPoint == _point && _meatResult?.kind == kind) return;
@@ -294,14 +293,6 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
     } catch (e) {
       debugPrint('meat model failed: $e');
     }
-  }
-
-  void _setMeatKind(MeatModelKind kind) {
-    // state เปลี่ยนทันที (บันทึกลงเครื่องตามมา) จึงรันโมเดลใหม่ได้เลย
-    ref.read(settingsProvider.notifier).setMeatModelKind(kind);
-    _listenMeat(kind);
-    _scheduleMeatModel();
-    setState(() {});
   }
 
   void _scheduleModel() {
@@ -635,24 +626,14 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 if (_meatModelOn)
-                                  Builder(
-                                    builder: (context) {
-                                      final kind = ref.watch(
-                                        settingsProvider.select(
-                                          (s) => s.meatModelKind,
-                                        ),
-                                      );
-                                      return MeatLevelResult(
-                                        kind: kind,
-                                        onKindChanged: _setMeatKind,
-                                        status: ref.watch(
-                                          meatFreshnessModelProvider(kind),
-                                        ),
-                                        result: _meatPoint == _point
-                                            ? _meatResult
-                                            : null,
-                                      );
-                                    },
+                                  MeatLevelResult(
+                                    kind: _meatKind,
+                                    status: ref.watch(
+                                      meatFreshnessModelProvider(_meatKind),
+                                    ),
+                                    result: _meatPoint == _point
+                                        ? _meatResult
+                                        : null,
                                   )
                                 else
                                   const MeatNoLevelOff(),

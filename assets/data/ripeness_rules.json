@@ -48,8 +48,18 @@
     {
       "id": "pork",
       "kind": "meat",
-      "name_th": "เนื้อสัตว์",
-      "name_en": "Meat",
+      "name_th": "เนื้อหมู/ไก่",
+      "name_en": "Pork/Chicken",
+      "aim": 0.4,
+      "min_coverage": 0,
+      "classes": [],
+      "rules": []
+    },
+    {
+      "id": "beef",
+      "kind": "meat",
+      "name_th": "เนื้อวัว",
+      "name_en": "Beef",
       "aim": 0.4,
       "min_coverage": 0,
       "classes": [],

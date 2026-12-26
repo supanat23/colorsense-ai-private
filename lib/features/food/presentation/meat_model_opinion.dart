@@ -62,7 +62,7 @@ String meatSpokenLevel(
 
 /// ผลหลักของหน้าเนื้อสัตว์: ระดับความสดจากโมเดล AI ในเครื่อง (ทดลอง)
 ///
-/// มีตัวเลือกชนิดเนื้อด้านบน (รันเฉพาะโมเดลที่เลือก) ชื่อระดับตัวใหญ่ ความมั่นใจ
+/// โมเดลมาจากอาหารที่เลือก (เนื้อหมู/ไก่ หรือ เนื้อวัว) ชื่อระดับตัวใหญ่ ความมั่นใจ
 /// และแถบระดับตามโมเดล บอกผลด้วยไอคอน + ข้อความ (ไม่ใช้สีอย่างเดียว)
 /// คลาส "ไม่พบเนื้อ" แสดงเป็นไม่แน่ใจ ความมั่นใจต่ำกว่าเกณฑ์ไม่ฟันธง
 /// โหลดโมเดลไม่ได้ = "ไม่มีผลประเมินระดับ" (ไม่แสดงระดับปลอม)
@@ -70,13 +70,12 @@ class MeatLevelResult extends StatelessWidget {
   const MeatLevelResult({
     super.key,
     required this.kind,
-    required this.onKindChanged,
     required this.status,
     required this.result,
   });
 
+  /// โมเดลของหน้านี้ (เนื้อหมู/ไก่ หรือ เนื้อวัว ตามอาหารที่เลือก)
   final MeatModelKind kind;
-  final ValueChanged<MeatModelKind> onKindChanged;
   final AsyncValue<TmClassifier?> status;
 
   /// ผลของโมเดลที่เลือกอยู่ ณ จุดปัจจุบัน (null = ยังไม่มีผล)
@@ -180,32 +179,6 @@ class MeatLevelResult extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.meatModelPick,
-            style: text.bodyMedium?.copyWith(color: t.textSecondary),
-          ),
-          const SizedBox(height: 4),
-          SegmentedButton<MeatModelKind>(
-            key: const Key('meatModelKindSwitch'),
-            segments: [
-              for (final k in MeatModelKind.values)
-                ButtonSegment(
-                  value: k,
-                  icon: Icon(
-                    k == MeatModelKind.beef
-                        ? Icons.lunch_dining_outlined
-                        : Icons.set_meal_outlined,
-                  ),
-                  label: Text(
-                    meatKindName(l10n, k),
-                    key: Key('meatModelKind_${k.name}'),
-                  ),
-                ),
-            ],
-            selected: {kind},
-            onSelectionChanged: (s) => onKindChanged(s.single),
           ),
           const SizedBox(height: 12),
           Semantics(

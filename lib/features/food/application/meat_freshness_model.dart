@@ -15,6 +15,11 @@ enum MeatClass { fresh, startingToSpoil, spoiled, notFound }
 /// ความมั่นใจต่ำกว่าเกณฑ์เป็น [lowConfidence] (ไม่ฟันธง แสดงคำเตือน)
 enum MeatVerdict { fresh, startingToSpoil, spoiled, uncertain, lowConfidence }
 
+/// โมเดลของแต่ละหน้าอาหาร: หน้าเนื้อวัว (id beef) ใช้โมเดลเนื้อวัว
+/// หน้าเนื้อหมู/ไก่ (id pork เดิม ประวัติเก่ายังเปิดได้) ใช้โมเดลไก่/หมู
+MeatModelKind meatKindForFood(String foodId) =>
+    foodId == 'beef' ? MeatModelKind.beef : MeatModelKind.chickenPork;
+
 extension MeatModelKindModel on MeatModelKind {
   /// คลาสตามลำดับ `labels` ในไฟล์ metadata ของแต่ละโมเดล ห้ามสลับลำดับ
   /// - เนื้อวัว: ดิบ, เน่า, ไม่พบเนื้อ

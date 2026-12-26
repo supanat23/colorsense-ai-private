@@ -687,7 +687,7 @@ void main() {
         find.textContaining('ไม่สามารถยืนยันความปลอดภัยของอาหารได้'),
         findsOneWidget,
       );
-      for (final id in ['mango', 'banana', 'pork']) {
+      for (final id in ['mango', 'banana', 'pork', 'beef']) {
         expect(find.byKey(Key('foodType_$id')), findsOneWidget);
       }
       expect(find.byKey(const Key('foodType_papaya')), findsNothing);
@@ -698,11 +698,18 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const Key('foodType_pork')),
-          matching: find.text('เนื้อสัตว์'),
+          matching: find.text('เนื้อหมู/ไก่'),
         ),
         findsOneWidget,
       );
-      expect(find.text('เนื้อหมู'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('foodType_beef')),
+          matching: find.text('เนื้อวัว'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('เนื้อสัตว์'), findsNothing);
       await tester.tap(find.byKey(const Key('foodType_banana')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('foodDisclaimer')), findsOneWidget);
