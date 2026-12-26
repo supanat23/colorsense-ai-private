@@ -403,7 +403,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get aboutColorSymBody =>
-      'ทุกชื่อสีในแอปแสดงคู่กับสัญลักษณ์ ColorSym ซึ่งเป็นระบบระบุสีแบบเปิดและใช้ได้ฟรี สร้างโดย Chris Eastridge และ Luis Francisco (colorsym.com) แอปใช้สัญลักษณ์ตามต้นฉบับ ไม่แก้รูปทรง เพียงเปลี่ยนสีเส้นให้ตรงกับธีมและใส่กรอบให้มองง่าย';
+      'ทุกชื่อสีในแอปแสดงคู่กับสัญลักษณ์ ColorSym ซึ่งเป็นระบบระบุสีแบบเปิดและใช้ได้ฟรี สร้างโดย Chris Eastridge และ Luis Francisco (colorsym.com) แอปใช้สัญลักษณ์ตามต้นฉบับ ไม่แก้รูปทรง เพียงเปลี่ยนสีเส้นให้ตรงกับธีมและขยายให้มองง่าย';
 
   @override
   String get aboutColorSymLicense =>
@@ -2447,7 +2447,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get guideResult1 =>
-      'ดูชื่อสี ในกรอบข้างชื่อคือสัญลักษณ์ ColorSym ของสีนั้น';
+      'ดูชื่อสี รูปที่อยู่หน้าชื่อคือสัญลักษณ์ ColorSym ของสีนั้น';
 
   @override
   String get guideResult2 => 'ถ้าความมั่นใจต่ำ ลองถ่ายใหม่ในที่สว่างขึ้น';

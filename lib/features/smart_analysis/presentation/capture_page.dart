@@ -1806,6 +1806,10 @@ class _LiveColorBanner extends StatelessWidget {
               key: const Key('liveColorLabel'),
               textKey: const Key('liveColorName'),
               style: style,
+              // ใหญ่กว่าปกติ เพราะดูขณะถือกล้องเล็ง
+              symbolSize: MediaQuery.textScalerOf(context).scale(
+                (style?.fontSize ?? 16) * 2.4,
+              ),
             ),
           ),
           const SizedBox(width: 8),

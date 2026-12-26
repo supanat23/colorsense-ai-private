@@ -138,8 +138,8 @@ void main() {
     });
   });
 
-  group('กรอบสัญลักษณ์', () {
-    testWidgets('ทุกตัวมีกรอบขนาดตรงตามที่ขอ และรูปอยู่กลางกรอบ', (
+  group('ขนาดสัญลักษณ์', () {
+    testWidgets('ใช้พื้นที่ตามขนาดที่ขอ รูปอยู่กลาง และไม่มีกรอบล้อม', (
       tester,
     ) async {
       await pumpInApp(
@@ -152,17 +152,14 @@ void main() {
         ),
       );
       for (final code in colorSymSymbols.keys) {
-        final frame = find.byKey(ValueKey('colorSymFrame_$code'));
+        final box = find.byKey(ValueKey('colorSymBox_$code'));
         final art = find.byKey(ValueKey('colorSym_$code'));
-        expect(tester.getSize(frame), const Size(40, 40));
-        expect(tester.getCenter(art), tester.getCenter(frame));
-        final border =
-            (tester.widget<Container>(frame).foregroundDecoration!
-                    as BoxDecoration)
-                .border!
-                .top;
-        expect(border.width, greaterThanOrEqualTo(1.5));
-        expect(border.color, tester.element(frame).tokens.textPrimary);
+        expect(tester.getSize(box), const Size(40, 40));
+        expect(tester.getCenter(art), tester.getCenter(box));
+        expect(
+          find.descendant(of: box, matching: find.byType(DecoratedBox)),
+          findsNothing,
+        );
       }
     });
   });

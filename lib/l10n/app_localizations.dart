@@ -812,7 +812,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutColorSymBody.
   ///
   /// In en, this message translates to:
-  /// **'Every color name in this app is shown with its ColorSym symbol. ColorSym is a free, open color-identification system created by Chris Eastridge and Luis Francisco (colorsym.com). The symbol shapes are unmodified. The app only matches the line color to the theme and adds a frame to make them easier to see.'**
+  /// **'Every color name in this app is shown with its ColorSym symbol. ColorSym is a free, open color-identification system created by Chris Eastridge and Luis Francisco (colorsym.com). The symbol shapes are unmodified. The app only matches the line color to the theme and enlarges them to make them easier to see.'**
   String get aboutColorSymBody;
 
   /// No description provided for @aboutColorSymLicense.
@@ -4286,7 +4286,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideResult1.
   ///
   /// In en, this message translates to:
-  /// **'Read the color name. The framed mark beside it is its ColorSym symbol.'**
+  /// **'Read the color name. The mark in front of it is its ColorSym symbol.'**
   String get guideResult1;
 
   /// No description provided for @guideResult2.

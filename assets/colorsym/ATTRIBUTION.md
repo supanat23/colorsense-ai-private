@@ -25,4 +25,4 @@ The SVG files in this folder are the ColorSym symbols, unmodified.
 CC BY-SA 4.0 requires attribution (this file and the About page) and that adaptations
 of the symbols be shared under the same license. The symbols are not redrawn or changed in this app:
 they are only recolored at render time with a color filter (stroke color from the app theme),
-scaled evenly and shown inside a frame drawn by the app.
+and scaled evenly.

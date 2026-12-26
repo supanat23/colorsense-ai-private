@@ -42,13 +42,11 @@ Set<String> get warnedColorSymCodes => Set.unmodifiable(_warnedCodes);
 void resetColorSymWarnings() => _warnedCodes.clear();
 
 /// รูปในไฟล์ต้นฉบับกินที่แค่ครึ่งกลางของภาพ จึงขยายทั้งภาพเท่ากันทุกด้าน
-/// ให้เส้นใหญ่ขึ้นโดยรูปทรงและตำแหน่งในกรอบไม่เปลี่ยน
-const double colorSymArtScale = 1.35;
+/// ให้รูปเกือบเต็มพื้นที่โดยไม่แก้รูปทรง (ตัวใหญ่สุดคือ K และ A ยังไม่ล้น)
+const double colorSymArtScale = 1.7;
 
-/// สัญลักษณ์ ColorSym ของ [code] ในกรอบสี่เหลี่ยมมน ขนาด [size] x [size]
+/// สัญลักษณ์ ColorSym ของ [code] ขนาด [size] x [size] ไม่มีกรอบ
 ///
-/// กรอบช่วยให้รู้ว่าเป็นสัญลักษณ์ ไม่ใช่เครื่องหมายหรือไอคอนปุ่ม
-/// และช่วยให้เห็นว่าจุดหรือขีดอยู่บน กลาง หรือล่าง
 /// เส้นใช้ `textPrimary` ของธีมเพื่อให้ contrast ผ่าน
 /// ถ้าไม่มี code นี้ จะคืนช่องว่างขนาดเท่าเดิม (ไม่เดารูป) และ log เตือน
 class ColorSymSymbol extends StatelessWidget {
@@ -73,21 +71,9 @@ class ColorSymSymbol extends StatelessWidget {
     final t = context.tokens;
     final art = size * colorSymArtScale;
     return ExcludeSemantics(
-      child: Container(
-        key: ValueKey('colorSymFrame_$code'),
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: t.surface,
-          borderRadius: BorderRadius.circular(size * 0.22),
-        ),
-        foregroundDecoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(size * 0.22),
-          border: Border.all(
-            color: t.textPrimary,
-            width: (size * 0.05).clamp(1.5, 3.0),
-          ),
-        ),
+      child: SizedBox.square(
+        key: ValueKey('colorSymBox_$code'),
+        dimension: size,
         child: OverflowBox(
           maxWidth: art,
           maxHeight: art,

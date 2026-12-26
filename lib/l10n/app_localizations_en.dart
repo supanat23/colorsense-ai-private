@@ -408,7 +408,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutColorSymBody =>
-      'Every color name in this app is shown with its ColorSym symbol. ColorSym is a free, open color-identification system created by Chris Eastridge and Luis Francisco (colorsym.com). The symbol shapes are unmodified. The app only matches the line color to the theme and adds a frame to make them easier to see.';
+      'Every color name in this app is shown with its ColorSym symbol. ColorSym is a free, open color-identification system created by Chris Eastridge and Luis Francisco (colorsym.com). The symbol shapes are unmodified. The app only matches the line color to the theme and enlarges them to make them easier to see.';
 
   @override
   String get aboutColorSymLicense =>
@@ -2481,7 +2481,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideResult1 =>
-      'Read the color name. The framed mark beside it is its ColorSym symbol.';
+      'Read the color name. The mark in front of it is its ColorSym symbol.';
 
   @override
   String get guideResult2 =>
