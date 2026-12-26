@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/accessibility/color_name_label.dart';
 import '../../../core/accessibility/tts_service.dart';
 import '../../../core/ai/offline/color_classifier.dart';
+import '../../../core/ai/offline/light_correction.dart';
 import '../../../core/ai/offline/live_target.dart';
 import '../../../core/device/camera_service.dart';
 import '../../../core/device/live_frame_feature.dart';
@@ -26,7 +27,9 @@ import '../../../core/ui/shutter_flash.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/image_decoder.dart';
+import '../application/light_type_provider.dart';
 import '../application/live_color_controller.dart';
+import 'light_picker.dart';
 import 'photo_sample_view.dart';
 
 /// ธีมของหน้ากล้อง (สร้างครั้งเดียว ไม่สร้างใหม่ทุกเฟรมขณะซูม)
@@ -143,10 +146,13 @@ class _CapturePageState extends ConsumerState<CapturePage>
     WidgetsBinding.instance.addObserver(this);
     _feature = widget.liveFeature?.create(ref);
     if (widget.liveColor) {
-      _live = LiveColorController(
+      final live = _live = LiveColorController(
         classifier: ref.read(colorClassifierProvider),
         config: ref.read(liveColorConfigProvider),
-      )..sampleSize = ref.read(settingsProvider).liveSampleSize;
+      );
+      live
+        ..sampleSize = ref.read(settingsProvider).liveSampleSize
+        ..light = ref.read(lightTypeProvider);
     }
     _startCamera();
   }
@@ -211,6 +217,12 @@ class _CapturePageState extends ConsumerState<CapturePage>
     _live?.sampleSize = size;
     setState(() {});
     await ref.read(settingsProvider.notifier).setLiveSampleSize(size);
+  }
+
+  Future<void> _pickLight() async {
+    final type = await showLightPicker(context, ref.read(lightTypeProvider));
+    if (type == null || !mounted) return;
+    ref.read(lightTypeProvider.notifier).set(type);
   }
 
   /// อ่านชื่อสีสดออกเสียงเมื่อผู้ใช้แตะเท่านั้น (ไม่อ่านเองต่อเนื่อง)
@@ -473,6 +485,8 @@ class _CapturePageState extends ConsumerState<CapturePage>
 
   @override
   Widget build(BuildContext context) {
+    // เปลี่ยนได้ทั้งจากหน้ากล้องและหน้าผลภาพถ่าย
+    ref.listen(lightTypeProvider, (_, type) => _live?.light = type);
     if (_photo != null && widget.resultBuilder != null) {
       return widget.resultBuilder!(
         _photoBytes!,
@@ -587,6 +601,8 @@ class _CapturePageState extends ConsumerState<CapturePage>
                     onToggle: _setLiveEnabled,
                     onSpeak: _speakLive,
                     onSampleSize: _setSampleSize,
+                    light: ref.watch(lightTypeProvider),
+                    onLight: _pickLight,
                   ),
           ),
         );
@@ -1061,6 +1077,9 @@ class _CameraViewState extends State<_CameraView> {
               ],
             ),
             const SizedBox(height: 8),
+            // อยู่เหนือคำแนะนำ: ตัวอักษรใหญ่บนจอเล็กจะได้ไม่ถูกแถบชื่อสีบัง
+            if (widget.live case final live? when _liveTargeting && !busy)
+              _LightButton(live: live),
             // แตะทะลุไปที่ภาพได้ (ย้ายกรอบวัดสี)
             IgnorePointer(
               child: Container(
@@ -1674,6 +1693,8 @@ class _LiveProps {
     required this.onToggle,
     required this.onSpeak,
     required this.onSampleSize,
+    required this.light,
+    required this.onLight,
   });
 
   final LiveColorController controller;
@@ -1681,6 +1702,8 @@ class _LiveProps {
   final ValueChanged<bool> onToggle;
   final VoidCallback onSpeak;
   final ValueChanged<LiveSampleSize> onSampleSize;
+  final LightType light;
+  final VoidCallback onLight;
 }
 
 /// ข้อความเมื่อเครื่องใช้สีสดไม่ได้ (ใช้ได้ = ไม่แสดงอะไร)
@@ -1936,6 +1959,36 @@ class _LiveMixedHint extends StatelessWidget {
   }
 }
 
+/// ปุ่มเลือกชนิดแสง บอกแสงที่ใช้อยู่ตลอดเวลา
+class _LightButton extends StatelessWidget {
+  const _LightButton({required this.live});
+
+  final _LiveProps live;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final name = lightName(l10n, live.light);
+    return ValueListenableBuilder<LiveColorState>(
+      valueListenable: live.controller,
+      builder: (context, state, button) =>
+          state.status == LiveColorStatus.unavailable
+          ? const SizedBox.shrink()
+          : button!,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: _PillButton(
+          key: const Key('liveLightButton'),
+          icon: lightIcon(live.light),
+          label: l10n.lightButton(name),
+          semanticsLabel: l10n.lightButtonSemantics(name),
+          onTap: live.onLight,
+        ),
+      ),
+    );
+  }
+}
+
 /// ปุ่มกลับกลางจอ (เมื่อย้ายจุดแล้ว) + ตัวเลือกขนาดกรอบ เล็ก/กลาง/ใหญ่
 class _LiveTargetControls extends StatelessWidget {
   const _LiveTargetControls({
@@ -2113,11 +2166,13 @@ class _PillButton extends StatelessWidget {
                 children: [
                   Icon(icon, color: t.textPrimary),
                   const SizedBox(width: 6),
-                  Text(
-                    label,
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: t.textPrimary,
-                      fontWeight: FontWeight.w700,
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: t.textPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],

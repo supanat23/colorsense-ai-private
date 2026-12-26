@@ -569,7 +569,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultSaved => 'Saved';
 
   @override
-  String get whiteRefStart => 'Orange or dim light? Compare with white';
+  String get lightTitle => 'What is the light like now?';
+
+  @override
+  String lightButton(String name) {
+    return 'Light: $name';
+  }
+
+  @override
+  String lightButtonSemantics(String name) {
+    return 'Current light: $name. Tap to change.';
+  }
+
+  @override
+  String get lightNormal => 'Normal';
+
+  @override
+  String get lightNormalHint => 'Use the colors as the camera sees them';
+
+  @override
+  String get lightSun => 'Sun';
+
+  @override
+  String get lightSunHint => 'Outdoors in direct sunlight';
+
+  @override
+  String get lightShade => 'Shade';
+
+  @override
+  String get lightShadeHint => 'Under a tree or roof, or a cloudy day';
+
+  @override
+  String get lightWarmBulb => 'Orange bulb';
+
+  @override
+  String get lightWarmBulbHint =>
+      'Orange-looking lights at home or in restaurants';
+
+  @override
+  String get lightWhiteBulb => 'White bulb';
+
+  @override
+  String get lightWhiteBulbHint =>
+      'Classroom, office or convenience store lights';
+
+  @override
+  String get whiteRefStart => 'Compare with white in the photo (more accurate)';
 
   @override
   String get whiteRefHint =>

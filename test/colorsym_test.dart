@@ -205,7 +205,7 @@ void main() {
     ) async {
       final low = classifier.classify(classifier.references.first.rgb);
       final unusual = img.Image(width: 10, height: 10)
-        ..clear(img.ColorRgb8(0x33, 0x33, 0));
+        ..clear(img.ColorRgb8(0xCC, 0x66, 0xFF));
       final approx = AnalysisPipeline(classifier)
           .analyze(unusual, 0.5, 0.5)
           .match;

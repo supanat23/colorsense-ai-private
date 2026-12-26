@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart' show immutable;
 import 'ai_mode.dart';
 import 'offline/color_classifier.dart';
 import 'offline/dominant_color.dart';
+import 'offline/light_correction.dart';
 import 'offline/pixel_sampler.dart';
-import 'offline/white_reference.dart';
 
 /// ผลวิเคราะห์สีหนึ่งจุดของภาพ (รูปแบบ JSON ตาม PLAN หัวข้อ 3)
 @immutable
@@ -70,16 +70,16 @@ class AnalysisPipeline {
   /// วิเคราะห์จุด ([fx], [fy]) เป็นสัดส่วน 0..1 ของ [image]
   ///
   /// อ่านพิกเซลอย่างเดียว ไม่แก้ไขภาพต้นฉบับ
-  /// [white] ของสีขาวในภาพ ใช้ชดเชยแสงตอนเรียกชื่อสีเท่านั้น
+  /// [light] ชดเชยแสงตอนเรียกชื่อสีเท่านั้น
   AnalysisResult analyze(
     img.Image image,
     double fx,
     double fy, {
-    WhiteReference? white,
+    LightCorrection? light,
   }) {
     final stopwatch = Stopwatch()..start();
     final sample = sampleDominantAt(image, fx, fy);
-    final match = classifier.classify(sample, white: white);
+    final match = classifier.classify(sample, light: light);
     stopwatch.stop();
     return AnalysisResult(
       feature: feature,

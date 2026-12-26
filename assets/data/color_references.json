@@ -28,6 +28,14 @@
       "colorsym_code": "R"
     },
     {
+      "id": "very_dark_red",
+      "name_th": "แดงเข้มมาก",
+      "name_en": "Very dark red",
+      "hex": "#2E0A0A",
+      "family": "red",
+      "colorsym_code": "R"
+    },
+    {
       "id": "pink",
       "name_th": "ชมพู",
       "name_en": "Pink",
@@ -195,7 +203,17 @@
       "name_en": "Dark green",
       "hex": "#1B5E20",
       "family": "green",
-      "colorsym_code": "G"
+      "colorsym_code": "G",
+      "samples": ["#2B4434", "#25453F"]
+    },
+    {
+      "id": "very_dark_green",
+      "name_th": "เขียวเข้มมาก",
+      "name_en": "Very dark green",
+      "hex": "#10261A",
+      "family": "green",
+      "colorsym_code": "G",
+      "samples": ["#0A1A0C", "#1B2E1C", "#0B2422", "#1E210E"]
     },
     {
       "id": "olive",
@@ -272,7 +290,7 @@
       "hex": "#1F2A5A",
       "family": "blue",
       "colorsym_code": "B",
-      "samples": ["#040273"]
+      "samples": ["#040273", "#0A0F24", "#151B2E", "#05053A"]
     },
     {
       "id": "purple",
@@ -299,6 +317,15 @@
       "hex": "#4A1B6B",
       "family": "purple",
       "colorsym_code": "V"
+    },
+    {
+      "id": "very_dark_purple",
+      "name_th": "ม่วงเข้มมาก",
+      "name_en": "Very dark purple",
+      "hex": "#210D2E",
+      "family": "purple",
+      "colorsym_code": "V",
+      "samples": ["#231829"]
     },
     {
       "id": "black",

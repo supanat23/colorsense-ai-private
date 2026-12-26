@@ -43,7 +43,7 @@ void main() {
       final shot = warm(RgbSample(v >> 16, (v >> 8) & 0xFF, v & 0xFF));
       total++;
       if (classifier.classify(shot).reference.colorSymCode == code) before++;
-      if (classifier.classify(shot, white: white).reference.colorSymCode ==
+      if (classifier.classify(shot, light: white).reference.colorSymCode ==
           code) {
         after++;
       }
@@ -59,7 +59,7 @@ void main() {
     final plain = classifier.classify(shot);
     final fixed = classifier.classify(
       shot,
-      white: WhiteReference.tryFrom(shot),
+      light: WhiteReference.tryFrom(shot),
     );
     expect(fixed.hex, plain.hex);
     expect(fixed.lab.toList(), plain.lab.toList());
@@ -182,7 +182,7 @@ void main() {
       ..clear(img.ColorRgb8(200, 150, 90));
     final before = image.getBytes().toList();
     final r = AnalysisPipeline(classifier)
-        .analyze(image, 0.5, 0.5, white: WhiteReference.tryFrom(warm(paper)));
+        .analyze(image, 0.5, 0.5, light: WhiteReference.tryFrom(warm(paper)));
     expect(r.hex, '#C8965A');
     expect(image.getBytes().toList(), before);
   });

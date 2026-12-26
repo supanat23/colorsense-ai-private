@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ai/offline/color_classifier.dart';
+import '../../../core/ai/offline/light_correction.dart';
 import '../../../core/ai/offline/live_color_stabilizer.dart';
 import '../../../core/ai/offline/live_frame.dart';
 import '../../../core/ai/offline/live_target.dart';
@@ -73,16 +74,17 @@ class LiveColorController extends ValueNotifier<LiveColorState> {
          minInterval: config.minFrameInterval,
          now: now,
        ),
-       _stabilizer = LiveColorStabilizer(
-         classifier.classify,
-         alpha: config.emaAlpha,
-         requiredStreak: config.stableSamples,
-         snapDistance: config.snapDistance,
-       ),
-       super(LiveColorState.idle);
+       super(LiveColorState.idle) {
+    _stabilizer = LiveColorStabilizer(
+      (rgb) => classifier.classify(rgb, light: _light.correction),
+      alpha: config.emaAlpha,
+      requiredStreak: config.stableSamples,
+      snapDistance: config.snapDistance,
+    );
+  }
 
   final FrameThrottle _throttle;
-  final LiveColorStabilizer _stabilizer;
+  late final LiveColorStabilizer _stabilizer;
   final LiveBoxSampler _sampler = LiveBoxSampler();
   final LiveConsistencyMonitor _consistency = LiveConsistencyMonitor();
 
@@ -94,6 +96,17 @@ class LiveColorController extends ValueNotifier<LiveColorState> {
 
   /// ขนาดกรอบที่ผู้ใช้เลือก
   LiveSampleSize sampleSize = LiveSampleSize.medium;
+
+  LightType _light = LightType.normal;
+
+  /// ชนิดแสงที่ใช้ชดเชยตอนหาชื่อสี (ค่าที่วัดและภาพสดบนจอไม่เปลี่ยน)
+  LightType get light => _light;
+  set light(LightType type) {
+    if (type == _light) return;
+    _light = type;
+    // ชื่อเดิมคิดจากแสงแบบเก่า ให้เฟรมถัดไปเรียกชื่อใหม่ทันที
+    _stabilizer.reset();
+  }
 
   /// ระดับซูมปัจจุบันของกล้อง (กรอบย่อตามซูม)
   double zoom = 1;

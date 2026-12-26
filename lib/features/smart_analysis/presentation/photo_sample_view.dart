@@ -21,6 +21,8 @@ import '../../../core/widgets/zoomable_photo.dart';
 import '../../../l10n/app_localizations.dart';
 import 'analysis_result_panel.dart';
 import '../application/last_result.dart';
+import '../application/light_type_provider.dart';
+import 'light_picker.dart';
 import '../../../core/ui/on_off_switch_tile.dart';
 import '../../../core/ui/appear.dart';
 
@@ -104,7 +106,13 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
         AiMode.offline.name,
         () => ref
             .read(analysisPipelineProvider)
-            .analyze(widget.image, p.dx, p.dy, white: _white),
+            .analyze(
+              widget.image,
+              p.dx,
+              p.dy,
+              // ของสีขาวในภาพเดียวกันแม่นกว่าชนิดแสง จึงใช้ก่อน
+              light: _white ?? ref.read(lightTypeProvider).correction,
+            ),
       );
 
   @override
@@ -177,6 +185,13 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
       _saved = false;
     });
     _autoSpeak();
+  }
+
+  Future<void> _pickLight() async {
+    final type = await showLightPicker(context, ref.read(lightTypeProvider));
+    if (type == null || !mounted) return;
+    ref.read(lightTypeProvider.notifier).set(type);
+    _applyWhite(null);
   }
 
   void _pickWhite(Offset p) {
@@ -347,6 +362,20 @@ class _PhotoSampleViewState extends ConsumerState<PhotoSampleView> {
                           onPressed: () => _applyWhite(null),
                         )
                       else ...[
+                        AppButton(
+                          key: const Key('photoLightButton'),
+                          label: l10n.lightButton(
+                            lightName(l10n, ref.watch(lightTypeProvider)),
+                          ),
+                          icon: lightIcon(ref.watch(lightTypeProvider)),
+                          variant: AppButtonVariant.secondary,
+                          expand: true,
+                          semanticLabel: l10n.lightButtonSemantics(
+                            lightName(l10n, ref.watch(lightTypeProvider)),
+                          ),
+                          onPressed: _pickLight,
+                        ),
+                        const SizedBox(height: 8),
                         AppButton(
                           key: const Key('whiteRefStart'),
                           label: l10n.whiteRefStart,

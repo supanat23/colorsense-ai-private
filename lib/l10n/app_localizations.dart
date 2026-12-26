@@ -1073,10 +1073,88 @@ abstract class AppLocalizations {
   /// **'Saved'**
   String get resultSaved;
 
+  /// No description provided for @lightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is the light like now?'**
+  String get lightTitle;
+
+  /// No description provided for @lightButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Light: {name}'**
+  String lightButton(String name);
+
+  /// No description provided for @lightButtonSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Current light: {name}. Tap to change.'**
+  String lightButtonSemantics(String name);
+
+  /// No description provided for @lightNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get lightNormal;
+
+  /// No description provided for @lightNormalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the colors as the camera sees them'**
+  String get lightNormalHint;
+
+  /// No description provided for @lightSun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get lightSun;
+
+  /// No description provided for @lightSunHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Outdoors in direct sunlight'**
+  String get lightSunHint;
+
+  /// No description provided for @lightShade.
+  ///
+  /// In en, this message translates to:
+  /// **'Shade'**
+  String get lightShade;
+
+  /// No description provided for @lightShadeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Under a tree or roof, or a cloudy day'**
+  String get lightShadeHint;
+
+  /// No description provided for @lightWarmBulb.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange bulb'**
+  String get lightWarmBulb;
+
+  /// No description provided for @lightWarmBulbHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange-looking lights at home or in restaurants'**
+  String get lightWarmBulbHint;
+
+  /// No description provided for @lightWhiteBulb.
+  ///
+  /// In en, this message translates to:
+  /// **'White bulb'**
+  String get lightWhiteBulb;
+
+  /// No description provided for @lightWhiteBulbHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Classroom, office or convenience store lights'**
+  String get lightWhiteBulbHint;
+
   /// No description provided for @whiteRefStart.
   ///
   /// In en, this message translates to:
-  /// **'Orange or dim light? Compare with white'**
+  /// **'Compare with white in the photo (more accurate)'**
   String get whiteRefStart;
 
   /// No description provided for @whiteRefHint.

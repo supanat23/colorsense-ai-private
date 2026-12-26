@@ -562,7 +562,50 @@ class AppLocalizationsTh extends AppLocalizations {
   String get resultSaved => 'บันทึกแล้ว';
 
   @override
-  String get whiteRefStart => 'แสงส้มหรือมืด? เทียบกับของสีขาว';
+  String get lightTitle => 'ตอนนี้แสงเป็นแบบไหน';
+
+  @override
+  String lightButton(String name) {
+    return 'แสง: $name';
+  }
+
+  @override
+  String lightButtonSemantics(String name) {
+    return 'ชนิดแสงตอนนี้ $name แตะเพื่อเปลี่ยน';
+  }
+
+  @override
+  String get lightNormal => 'ปกติ';
+
+  @override
+  String get lightNormalHint => 'ใช้สีตามที่กล้องเห็น';
+
+  @override
+  String get lightSun => 'แดด';
+
+  @override
+  String get lightSunHint => 'กลางแจ้ง แดดส่องตรง';
+
+  @override
+  String get lightShade => 'ร่มเงา';
+
+  @override
+  String get lightShadeHint => 'ใต้ต้นไม้ ใต้หลังคา หรือวันฟ้าครึ้ม';
+
+  @override
+  String get lightWarmBulb => 'หลอดไฟสีส้ม';
+
+  @override
+  String get lightWarmBulbHint => 'ไฟบ้านหรือร้านอาหารที่ออกส้ม';
+
+  @override
+  String get lightWhiteBulb => 'หลอดไฟสีขาว';
+
+  @override
+  String get lightWhiteBulbHint => 'ไฟห้องเรียน ออฟฟิศ หรือร้านสะดวกซื้อ';
+
+  @override
+  String get whiteRefStart => 'เทียบกับของสีขาวในภาพ (แม่นกว่า)';
 
   @override
   String get whiteRefHint => 'ใช้เมื่อในภาพมีของที่รู้ว่าเป็นสีขาว เช่น กระดาษ';

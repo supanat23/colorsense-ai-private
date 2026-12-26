@@ -270,7 +270,7 @@ void main() {
       addTearDown(c.dispose);
       final classifier = loadTestClassifier();
       final unusual = img.Image(width: 20, height: 20)
-        ..clear(img.ColorRgb8(0x33, 0x33, 0));
+        ..clear(img.ColorRgb8(0xCC, 0x66, 0xFF));
       final result = AnalysisPipeline(classifier).analyze(unusual, 0.5, 0.5);
       expect(result.match.level, ConfidenceLevel.low);
 

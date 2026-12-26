@@ -1,12 +1,13 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart' show AssetBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show immutable;
 
 import 'color_math.dart';
+import 'light_correction.dart';
 import 'pixel_sampler.dart';
-import 'white_reference.dart';
 
 /// สีอ้างอิงหนึ่งสีจาก `assets/data/color_references.json`
 @immutable
@@ -150,6 +151,12 @@ ConfidenceLevel confidenceLevelFor(double deltaE) {
 double confidenceFor(double deltaE) =>
     (1 - deltaE / zeroConfidenceDeltaE).clamp(0.0, 1.0);
 
+/// สีที่มืดกว่า L* นี้และมี chroma ต่ำกว่า [darkNeutralMaxChroma]
+/// เรียกเป็นดำหรือเทาเท่านั้น สูงกว่านี้ตายังแยกออกว่าติดเขียว แดง หรือม่วง
+const double darkNeutralMaxLightness = 30;
+const double darkNeutralMaxChroma = 6;
+const Set<String> _neutralFamilies = {'black', 'grey'};
+
 /// จำแนกสีโดยหาสีอ้างอิงที่ ΔE00 น้อยที่สุด ทำงานในเครื่องทั้งหมด
 class ColorClassifier {
   ColorClassifier(List<ColorReference> references)
@@ -175,15 +182,26 @@ class ColorClassifier {
 
   final List<ColorReference> references;
 
-  /// [white] ของสีขาวในภาพเดียวกัน ใช้ชดเชยแสงก่อนหาชื่อสี (ไม่เปลี่ยนค่าที่วัดได้)
-  ColorMatch classify(RgbSample rgb, {WhiteReference? white}) {
+  /// [light] ชดเชยแสงก่อนหาชื่อสี (ไม่เปลี่ยนค่าที่วัดได้)
+  ColorMatch classify(RgbSample rgb, {LightCorrection? light}) {
     final lab = rgbToLab(rgb.r, rgb.g, rgb.b);
-    final seen = white?.apply(rgb);
+    final seen = light?.apply(rgb);
     final target = seen == null ? lab : rgbToLab(seen.r, seen.g, seen.b);
     final ranked = [
       for (final ref in references)
         ReferenceDistance(ref, ref.distanceTo(target)),
-    ]..sort((x, y) => x.deltaE.compareTo(y.deltaE));
+    ];
+    // มืดและแทบไม่มีสี = ดำหรือเทา: สีจาง ๆ ระดับนี้มักมาจาก noise หรือแสง
+    final neutral =
+        target.l < darkNeutralMaxLightness &&
+        math.sqrt(target.a * target.a + target.b * target.b) <
+            darkNeutralMaxChroma;
+    int tinted(ReferenceDistance d) =>
+        neutral && !_neutralFamilies.contains(d.reference.family) ? 1 : 0;
+    ranked.sort((x, y) {
+      final byTint = tinted(x) - tinted(y);
+      return byTint != 0 ? byTint : x.deltaE.compareTo(y.deltaE);
+    });
     final best = ranked.first;
     return ColorMatch(
       reference: best.reference,
@@ -193,7 +211,7 @@ class ColorClassifier {
       confidence: confidenceFor(best.deltaE),
       level: confidenceLevelFor(best.deltaE),
       alternatives: List.unmodifiable(ranked.skip(1).take(3)),
-      lightAdjusted: white != null,
+      lightAdjusted: light != null,
     );
   }
 }
