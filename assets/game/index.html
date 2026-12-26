@@ -380,6 +380,10 @@
     .ask-main { font-size: 28px; font-weight: 700; line-height: 1.35; }
     .pedal-main { font-size: 22px; font-weight: 700; line-height: 1.3; }
     .pedal-sub { font-size: 14px; line-height: 1.35; }
+    .sym { display: inline-block; width: 1.35em; height: 1.35em; vertical-align: -0.32em; fill: currentColor; }
+    .pedal-sym { font-size: 22px; line-height: 1; }
+    .ask-hint { font-size: 17px; line-height: 1.4; }
+    #helper-text .sym { font-size: 20px; }
 
     /* จอเตี้ยหรือตัวอักษรใหญ่: ตัดส่วนที่ไม่จำเป็นต่อการเล่นก่อน แล้วค่อยย่อภาพ (ดู App.fitStage) */
     .tight h2, .tight .pedal-icon { display: none; }
@@ -610,7 +614,7 @@
             <span id="mkt-hearts" aria-label="หัวใจคงเหลือ">❤️❤️❤️</span>
           </div>
           <div id="mkt-fruit-title" class="ask-main text-white">กล้วยที่สุกพอดี</div>
-          <div class="pedal-sub text-zinc-300">ไม่เอาลูกดิบกับลูกช้ำ</div>
+          <div id="mkt-fruit-color" class="ask-hint text-zinc-300"></div>
         </div>
 
         <div class="w-full max-w-2xl aspect-[4/3] stage-frame rounded-3xl overflow-hidden relative">
@@ -715,16 +719,19 @@
           <button data-trf="go" onpointerdown="TrafficGame.press(event)" onclick="TrafficGame.click(event)" class="panel hover:bg-surfaceLight active:scale-95 rounded-2xl py-3.5 px-3 flex flex-col items-center gap-1 border-white/10 hover:border-white/25 transition-all">
             <span class="pedal-icon text-lg font-bold text-white">▶</span>
             <span class="pedal-main text-white">ขับต่อ</span>
+            <span class="pedal-sym text-white" data-sym="G"></span>
             <span class="pedal-sub text-zinc-300">ไฟเขียว ทางโล่ง</span>
           </button>
           <button data-trf="slow" onpointerdown="TrafficGame.press(event)" onclick="TrafficGame.click(event)" class="panel hover:bg-surfaceLight active:scale-95 rounded-2xl py-3.5 px-3 flex flex-col items-center gap-1 border-white/10 hover:border-white/25 transition-all">
             <span class="pedal-icon text-lg font-bold text-white">⚠</span>
             <span class="pedal-main text-white">ชะลอ</span>
+            <span class="pedal-sym text-white" data-sym="Y"></span>
             <span class="pedal-sub text-zinc-300">ไฟเหลือง</span>
           </button>
           <button data-trf="brake" onpointerdown="TrafficGame.press(event)" onclick="TrafficGame.click(event)" class="panel hover:bg-surfaceLight active:scale-95 rounded-2xl py-3.5 px-3 flex flex-col items-center gap-1 border-white/10 hover:border-white/25 transition-all">
             <span class="pedal-icon text-lg font-bold text-white">⏹</span>
             <span class="pedal-main text-white">เบรก</span>
+            <span class="pedal-sym text-white" data-sym="R"></span>
             <span class="pedal-sub text-zinc-300">ไฟแดง หรือคันหน้าเบรก</span>
           </button>
         </div>
@@ -887,6 +894,83 @@
   </div>
 
   <script>
+    /* =====================================================================
+       สัญลักษณ์ ColorSym (colorsym.com) © 2026 ColorSym, CC BY-SA 4.0
+       เส้นตรงกับไฟล์ใน assets/colorsym/ ทุกตัว ไม่วาดใหม่ เปลี่ยนแค่สีและขนาดตอนแสดง
+       (test/game_test.dart เทียบให้ว่าตรงกัน)
+       ในข้อความ เขียน {R} แทนสัญลักษณ์สีแดง แล้วส่งผ่าน html() หรือ text()
+       ===================================================================== */
+    const Sym = {
+      art: {
+        R: [66.86, 'M38.61,33.51c0,2.86-2.33,5.19-5.19,5.19s-5.19-2.33-5.19-5.19,2.33-5.19,5.19-5.19,5.19,2.33,5.19,5.19Z'],
+        Y: [66.86, 'M51.11,33.55c0,1.45-1.18,2.63-2.63,2.63h-30.11c-1.45,0-2.63-1.17-2.63-2.63s1.18-2.63,2.63-2.63h30.11c1.45,0,2.63,1.18,2.63,2.63Z'],
+        B: [66.86, 'M50.41,39.65c.99,1.06.93,2.73-.13,3.72-.51.47-1.15.71-1.79.71-.7,0-1.41-.28-1.92-.84l-13.01-13.98-13.26,14c-1,1.06-2.67,1.1-3.72.1-1.05-1-1.1-2.66-.1-3.71l15.19-16.03c.5-.52,1.19-.82,1.91-.82h0c.73,0,1.42.31,1.91.84l14.92,16.03h0v-.02Z'],
+        K: [67.86, 'M51.95,15.91c1.03,1.03,1.03,2.69,0,3.72l-4.35,4.35c2.04,2.8,3.26,6.23,3.26,9.96,0,9.34-7.6,16.93-16.94,16.93-3.72,0-7.16-1.22-9.96-3.27l-4.35,4.35c-.51.51-1.19.77-1.86.77s-1.35-.26-1.86-.77c-1.03-1.03-1.03-2.69,0-3.72l4.35-4.35c-2.04-2.8-3.27-6.23-3.27-9.96,0-9.34,7.6-16.93,16.94-16.93,3.72,0,7.15,1.22,9.95,3.26l4.35-4.35c1.03-1.03,2.69-1.03,3.72,0h.02Z'],
+        W: [67.86, 'M50.86,33.93c0,9.34-7.6,16.93-16.94,16.93s-16.94-7.6-16.94-16.93,7.6-16.93,16.94-16.93,16.94,7.6,16.94,16.93ZM46.09,33.93c0-6.71-5.46-12.17-12.17-12.17s-12.16,5.46-12.16,12.17,5.46,12.17,12.16,12.17,12.17-5.46,12.17-12.17Z'],
+        O: [66.86, 'M51.11,43.23c0,1.45-1.18,2.63-2.63,2.63h-30.11c-1.45,0-2.63-1.17-2.63-2.63s1.18-2.63,2.63-2.63h30.11c1.45,0,2.63,1.17,2.63,2.63ZM28.24,26.19c0-2.86,2.33-5.19,5.19-5.19s5.19,2.33,5.19,5.19-2.33,5.19-5.19,5.19-5.19-2.33-5.19-5.19Z'],
+        G: [66.86, 'M20.28,36.64c-1,1.06-2.67,1.1-3.72.1-1.05-1-1.1-2.66-.1-3.71l15.19-16.03c.5-.52,1.19-.82,1.91-.82.7.12,1.43.3,1.92.84l14.92,16.03c.99,1.06.93,2.73-.13,3.72-.5.47-1.15.7-1.79.7-.7,0-1.41-.28-1.92-.84l-13.01-13.98-13.26,14h-.01ZM51.11,47.63c0,1.45-1.18,2.63-2.63,2.63h-30.11c-1.45,0-2.63-1.18-2.63-2.63s1.18-2.63,2.63-2.63h30.11c1.45,0,2.63,1.18,2.63,2.63Z'],
+        N: [66.86, 'M20.28,36.64c-1,1.06-2.67,1.1-3.72.1-1.05-1-1.1-2.66-.1-3.71l15.19-16.03c.5-.52,1.19-.82,1.91-.82.7.12,1.43.3,1.92.84l14.92,16.03c.99,1.06.93,2.73-.13,3.72-.5.47-1.15.7-1.79.7-.7,0-1.41-.28-1.92-.84l-13.01-13.98-13.26,14h-.01ZM51.11,47.63c0,1.45-1.18,2.63-2.63,2.63h-30.11c-1.45,0-2.63-1.18-2.63-2.63s1.18-2.63,2.63-2.63h30.11c1.45,0,2.63,1.18,2.63,2.63ZM33.43,30.91c2.86,0,5.19,2.33,5.19,5.19s-2.33,5.19-5.19,5.19-5.19-2.33-5.19-5.19,2.33-5.19,5.19-5.19Z'],
+        V: [66.86, 'M50.41,33.25c.99,1.06.93,2.73-.13,3.72-.51.47-1.15.7-1.79.7-.7,0-1.41-.28-1.92-.84l-13.01-13.98-13.26,14c-1,1.06-2.67,1.1-3.72.1-1.05-1-1.1-2.66-.1-3.71l15.19-16.03c.5-.52,1.19-.82,1.91-.82h0c.73,0,1.42.3,1.91.84l14.92,16.03h0ZM38.62,45.29c0,2.86-2.33,5.19-5.19,5.19s-5.19-2.33-5.19-5.19,2.33-5.19,5.19-5.19,5.19,2.33,5.19,5.19Z'],
+        P: [66.86, 'M50.36,33.43c0,9.34-7.6,16.93-16.94,16.93s-16.94-7.6-16.94-16.93,7.6-16.93,16.94-16.93,16.94,7.6,16.94,16.93ZM45.59,33.43c0-6.71-5.46-12.17-12.17-12.17s-12.16,5.46-12.16,12.17,5.46,12.17,12.16,12.17,12.17-5.46,12.17-12.17ZM38.61,33.43c0,2.86-2.33,5.19-5.19,5.19s-5.19-2.33-5.19-5.19,2.33-5.19,5.19-5.19,5.19,2.33,5.19,5.19Z'],
+        A: [66.86, 'M51.79,18.72c-.08.11-.18.24-.29.34l-4.39,4.39v.03c2.05,2.79,3.26,6.23,3.26,9.94,0,4.68-1.89,8.91-4.97,11.96-3.05,3.08-7.28,4.99-11.96,4.99-.95,0-1.84-.08-2.73-.24-1.31-.21-2.6-.58-3.81-1.1-1.21-.53-2.34-1.18-3.39-1.95h-.03l-4.34,4.36-.05.05c-.53.47-1.16.71-1.81.71-.5,0-1-.16-1.45-.42-.29-.18-.55-.45-.76-.74-.66-1.03-.55-2.37.29-3.29l4.42-4.39v-.03c-1.55-2.08-2.6-4.55-3.05-7.2-.16-.89-.24-1.81-.24-2.73,0-3.5,1.08-6.76,2.92-9.46.32-.45.63-.89.97-1.29.34-.42.71-.84,1.1-1.21,3.08-3.08,7.28-4.97,11.96-4.97.47,0,.92.03,1.39.05.92.08,1.79.24,2.66.45.45.1.87.21,1.29.37.84.29,1.63.63,2.39,1.03h.03c.76.42,1.5.87,2.18,1.37h.03l4.39-4.39c.11-.11.24-.21.37-.29,1-.66,2.39-.55,3.29.34s1,2.29.34,3.31h0ZM39.96,23.19c-1.89-1.21-4.13-1.92-6.52-1.92-2.94,0-5.62,1.05-7.73,2.76-2.71,2.23-4.44,5.62-4.44,9.38,0,.97.11,1.89.34,2.79.11.5.26,1,.45,1.47.21.53.45,1.05.71,1.52.13.26.26.5.42.74,0,0,16.77-16.74,16.77-16.74ZM45.61,33.42c0-2.39-.71-4.65-1.92-6.55l-16.77,16.8c1.89,1.21,4.1,1.92,6.52,1.92,6.7,0,12.17-5.47,12.17-12.17Z']
+      },
+
+      codes: { แดง: 'R', ส้ม: 'O', เหลือง: 'Y', เขียว: 'G', ฟ้า: 'B', น้ำเงิน: 'B', ม่วง: 'V', ชมพู: 'P', น้ำตาล: 'N', ดำ: 'K', เทา: 'A', ขาว: 'W' },
+
+      /** รหัสของชื่อสี รวมเฉดย่อย เช่น เขียวเข้ม -> G */
+      code(name) {
+        return this.codes[Object.keys(this.codes).find(k => name.startsWith(k))];
+      },
+
+      /** ชื่อสีคู่กับสัญลักษณ์เสมอ */
+      tag(name) { return `${name} {${this.code(name.replace(/^(ธง|สี)/, ''))}}`; },
+
+      /** รูปต้นฉบับกินที่แค่ครึ่งกลางของภาพ จึงขยายเท่ากับในแอป (colorSymArtScale) */
+      zoom: 1.7,
+
+      html(text) {
+        return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/{([A-Z])}/g, (_, code) => {
+          const [box, d] = this.art[code];
+          const side = box / this.zoom, from = (box - side) / 2;
+          return `<svg class="sym" viewBox="${from} ${from} ${side} ${side}" aria-hidden="true"><path d="${d}"/></svg>`;
+        });
+      },
+
+      draw(ctx, code, cx, cy, size, color = '#F8FAFC') {
+        const [box, d] = this.art[code];
+        const k = size * this.zoom / box;
+        ctx.save();
+        ctx.translate(cx - box * k / 2, cy - box * k / 2);
+        ctx.scale(k, k);
+        ctx.fillStyle = color;
+        ctx.fill(new Path2D(d));
+        ctx.restore();
+      },
+
+      /** วัดความกว้างของข้อความที่มีสัญลักษณ์ปน ตามฟอนต์ที่ตั้งไว้ใน ctx */
+      width(ctx, text, size) {
+        return text.split(/{([A-Z])}/).reduce((w, part, i) => w + (i % 2 ? size : ctx.measureText(part).width), 0);
+      },
+
+      /** เขียนข้อความที่มีสัญลักษณ์ปน กึ่งกลางที่ cx ถ้ายาวเกิน maxW จะย่อลงทั้งบรรทัด */
+      text(ctx, text, cx, y, color, maxW = Infinity, size = 34) {
+        const w = this.width(ctx, text, size);
+        const k = Math.min(1, maxW / w);
+        ctx.save();
+        ctx.translate(cx - w * k / 2, y);
+        ctx.scale(k, k);
+        ctx.textAlign = 'left';
+        let x = 0;
+        text.split(/{([A-Z])}/).forEach((part, i) => {
+          if (i % 2) { this.draw(ctx, part, x + size / 2, -9, size, color); x += size; return; }
+          ctx.fillStyle = color;
+          ctx.fillText(part, x, 0);
+          x += ctx.measureText(part).width;
+        });
+        ctx.restore();
+      }
+    };
+
     const SoundEngine = {
       ctx: null,
       muted: false,
@@ -1361,6 +1445,7 @@
 
       init() {
         window.addEventListener('resize', () => this.fitStage());
+        document.querySelectorAll('[data-sym]').forEach(el => { el.innerHTML = Sym.html(`{${el.dataset.sym}}`); });
         // ในแอป: รอให้ฝั่งแอปส่งข้อมูลที่บันทึกไว้มาทาง startGame
         if (Player.send({ type: 'ready' })) return;
         let saved = null;
@@ -1580,6 +1665,19 @@
         { name: 'มะละกอ', shape: 'papaya', ripe: '#FB923C', unripe: '#4D7C0F', bruised: '#7C2D12', unripeTight: '#B59E28', bruisedTight: '#B45309' }
       ],
 
+      /** ชื่อสีของผลไม้ทุกเฉดข้างบน */
+      colorNames: {
+        '#FACC15': 'เหลือง', '#A3E635': 'เขียวอ่อน', '#A16207': 'น้ำตาล', '#D9E021': 'เหลืองอมเขียว',
+        '#CA8A04': 'เหลืองมัสตาร์ด', '#FBBF24': 'เหลืองอมส้ม', '#65A30D': 'เขียวอ่อน', '#92400E': 'น้ำตาล',
+        '#A3C818': 'เขียวอ่อน', '#B45309': 'ส้มเข้ม', '#3F6212': 'เขียวเข้ม', '#84CC16': 'เขียวอ่อน',
+        '#27272A': 'ดำ', '#5E8C14': 'เขียวอ่อน', '#293518': 'เขียวเกือบดำ', '#EF4444': 'แดง',
+        '#7F1D1D': 'แดงเข้ม', '#C87828': 'ส้มเข้ม', '#991B1B': 'แดงเข้ม', '#F97316': 'ส้ม',
+        '#9A3412': 'แดงเข้ม', '#C49A18': 'เหลืองมัสตาร์ด', '#B44012': 'ส้มเข้ม', '#DC2626': 'แดง',
+        '#78350F': 'น้ำตาล', '#B85C24': 'ส้มเข้ม', '#8C2318': 'แดงเข้ม', '#E11D48': 'แดง',
+        '#6B1228': 'แดงเลือดหมู', '#E07A5F': 'ชมพูอมส้ม', '#881337': 'แดงเลือดหมู', '#FB923C': 'ส้ม',
+        '#4D7C0F': 'เขียว', '#7C2D12': 'แดงเข้ม', '#B59E28': 'เหลืองมัสตาร์ด'
+      },
+
       setDifficulty(diff) {
         this.difficulty = diff;
         SoundEngine.playClick();
@@ -1643,6 +1741,8 @@
 
         document.getElementById('mkt-round-label').textContent = `รอบที่ ${this.round} / ${this.maxRounds} (${cfg.label})`;
         document.getElementById('mkt-fruit-title').textContent = `${fType.name}ที่สุกพอดี`;
+        this.ripeColor = Sym.tag(`สี${this.colorNames[fType.ripe]}`);
+        document.getElementById('mkt-fruit-color').innerHTML = Sym.html(`ลูกสุกคือ${this.ripeColor}`);
         document.getElementById('mkt-picked').textContent = '0';
         document.getElementById('mkt-need').textContent = this.needed;
         document.getElementById('mkt-score').textContent = this.score;
@@ -1671,12 +1771,12 @@
         }
       },
 
-      addPopup(x, y, text, color) {
+      addPopup(x, y, text, color, fade = 0.024) {
         // แตะลูกริมแผง ข้อความต้องไม่ล้นขอบ
         this.ctx.font = '700 28px GameThai, sans-serif';
-        const half = this.ctx.measureText(text).width / 2 + 8;
+        const half = Sym.width(this.ctx, text, 34) / 2 + 8;
         x = Math.max(half, Math.min(this.W - half, x));
-        this.popups.push({ x, y: Math.max(y, 60), text, color, alpha: 1, vy: 1.1 });
+        this.popups.push({ x, y: Math.max(y, 60), text, color, alpha: 1, vy: fade * 46, fade });
       },
 
       spawnBurst(x, y, color, isWrong = false) {
@@ -1715,7 +1815,7 @@
           this.score += pts;
           SoundEngine.playPop();
           this.spawnBurst(hit.x, hit.y, hit.color, false);
-          this.addPopup(hit.x, hit.y - 10, `+${pts}${this.combo >= 3 ? ` 🔥x${this.combo}` : ''}`, '#A3E635');
+          this.addPopup(hit.x, hit.y - 10, `{${Sym.code(this.colorNames[hit.color])}} +${pts}${this.combo >= 3 ? ` 🔥x${this.combo}` : ''}`, '#A3E635');
           document.getElementById('mkt-picked').textContent = this.picked;
           document.getElementById('mkt-score').textContent = this.score;
           document.getElementById('mkt-combo').textContent = `x${this.combo}`;
@@ -1737,7 +1837,8 @@
           this.timeLeft = Math.max(0, this.timeLeft - 2.5);
           SoundEngine.playWrong();
           this.spawnBurst(hit.x, hit.y, '#FB7185', true);
-          this.addPopup(hit.x, hit.y - 10, hit.state === 'unripe' ? 'ยังดิบ! -2.5s' : 'ช้ำแล้ว! -2.5s', '#FB7185');
+          // ลอยช้ากว่าปกติ ให้อ่านชื่อสีกับสัญลักษณ์ทัน
+          this.addPopup(hit.x, hit.y - 10, `${Sym.tag(this.colorNames[hit.color])} ${hit.state === 'unripe' ? 'ยังดิบ!' : 'ช้ำแล้ว!'}`, '#FDA4AF', 0.011);
           document.getElementById('mkt-combo').textContent = 'x0';
           this.updateHearts();
           if (this.hearts <= 0) this.pending = setTimeout(() => { if (this.running) this.finish(true); }, 350);
@@ -2156,13 +2257,12 @@
 
         for (let i = this.popups.length - 1; i >= 0; i--) {
           const p = this.popups[i];
-          p.y -= p.vy; p.alpha -= 0.024;
+          p.y -= p.vy; p.alpha -= p.fade;
           ctx.save();
           ctx.globalAlpha = Math.max(0, p.alpha);
           ctx.font = '700 28px GameThai, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillStyle = '#000'; ctx.fillText(p.text, p.x + 1, p.y + 1);
-          ctx.fillStyle = p.color; ctx.fillText(p.text, p.x, p.y);
+          Sym.text(ctx, p.text, p.x + 1.5, p.y + 1.5, '#000');
+          Sym.text(ctx, p.text, p.x, p.y, p.color);
           ctx.restore();
           if (p.alpha <= 0) this.popups.splice(i, 1);
         }
@@ -2171,10 +2271,8 @@
           const y = this.H / this.diffConfig[this.difficulty].rows; // ร่องระหว่างแถวแรกกับแถวสอง ไม่บังผลไม้
           ctx.fillStyle = 'rgba(17, 19, 23, 0.92)';
           ctx.beginPath(); ctx.roundRect(16, y - 21, this.W - 32, 42, 10); ctx.fill();
-          ctx.fillStyle = '#FEF08A';
           ctx.font = '700 28px GameThai, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('⏱ หมดเวลา! ลูกที่สุกคือลูกที่มีวง', this.W / 2, y + 10, this.W - 56);
+          Sym.text(ctx, `⏱ หมดเวลา! ลูกสุกคือ${this.ripeColor}`, this.W / 2, y + 10, '#FEF08A', this.W - 56);
         }
         ctx.restore();
       },
@@ -2358,7 +2456,7 @@
         document.getElementById('trn-step').textContent = this.round;
         document.getElementById('trn-mode-badge').textContent = meta.badge;
         document.getElementById('trn-round-label').textContent = `จุดจอดที่ ${this.round} / ${this.maxRounds} (${cfg.label})`;
-        document.getElementById('trn-ticket-name').textContent = meta.noun + this.colorOf(this.targetLine);
+        document.getElementById('trn-ticket-name').innerHTML = Sym.html(meta.noun + Sym.tag(this.colorOf(this.targetLine)));
         document.getElementById('trn-score').textContent = this.score;
         document.getElementById('trn-combo').textContent = `x${this.combo}`;
         document.getElementById('trn-board-btn').textContent = meta.btn;
@@ -2439,7 +2537,7 @@
             const a = (Math.PI * 2 * i) / 18;
             this.sparks.push({ x: this.W / 2, y: 165, vx: Math.cos(a) * (2 + Math.random() * 2.5), vy: Math.sin(a) * (2 + Math.random() * 2.5) - 1, r: 3, col: i % 2 === 0 ? '#34D399' : '#38BDF8', alpha: 1 });
           }
-          this.feedbackBanner = { text: `✓ ขึ้นถูกสาย! +${pts}`, color: '#34D399' };
+          this.feedbackBanner = { text: `✓ ${Sym.tag(this.colorOf(hit.line))} ถูกสาย! +${pts}`, color: '#34D399' };
         } else {
           this.combo = 0;
           this.hearts--;
@@ -2448,7 +2546,7 @@
           this.boardAnim = { type: 'err', t: 0 };
           delay = 1800; // นานพอให้อ่านเหตุผลทัน
           SoundEngine.playTrafficBeep();
-          this.feedbackBanner = { text: `✗ ที่ขึ้นคือ${this.colorOf(hit.line)} ต้องขึ้น${this.colorOf(this.targetLine)}`, color: '#FB7185' };
+          this.feedbackBanner = { text: `✗ ที่ขึ้นคือ${Sym.tag(this.colorOf(hit.line))} ต้องขึ้น${Sym.tag(this.colorOf(this.targetLine))}`, color: '#FB7185' };
           this.updateHearts();
         }
 
@@ -3002,16 +3100,20 @@
           else if (this.currentVehicleType === 'boat') this.drawBoat(ctx, v);
           else this.drawVan(ctx, v);
         });
+        // ระดับปกติเห็นสัญลักษณ์ระหว่างเล่น ระดับที่ยากกว่าต้องดูสีเอง แล้วเฉลยหลังเลือก
+        if (this.difficulty === 'normal' || this.locked) {
+          this.vehicles.forEach(v => Sym.draw(ctx, Sym.code(v.line.short.replace('ธง', '')), v.x + v.w / 2, 62, 40));
+        }
 
         // Boarding Zone Marker with live OK/ERR pulse
         const gateCol = this.boardAnim ? (this.boardAnim.type === 'ok' ? '#34D399' : '#FB7185') : '#38BDF8';
         ctx.strokeStyle = gateCol; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]);
-        ctx.strokeRect(this.W / 2 - this.gateHalf, 56, this.gateHalf * 2, 158);
+        ctx.strokeRect(this.W / 2 - this.gateHalf, 42, this.gateHalf * 2, 172);
         ctx.setLineDash([]);
         ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-        ctx.beginPath(); ctx.roundRect(this.W/2 - 92, 18, 184, 34, 8); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(this.W/2 - 92, 6, 184, 34, 8); ctx.fill();
         ctx.fillStyle = gateCol; ctx.font = '700 22px GameThai, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(meta.gate, this.W/2, 43);
+        ctx.fillText(meta.gate, this.W/2, 31);
 
         // Boarding animation (passenger hop-in ring or red flash)
         if (this.boardAnim) {
@@ -3050,11 +3152,9 @@
 
         if (this.feedbackBanner) {
           ctx.fillStyle = 'rgba(17, 19, 23, 0.9)';
-          ctx.beginPath(); ctx.roundRect(10, 6, this.W - 20, 48, 12); ctx.fill();
-          ctx.fillStyle = this.feedbackBanner.color;
+          ctx.beginPath(); ctx.roundRect(10, 2, this.W - 20, 44, 12); ctx.fill();
           ctx.font = '700 28px GameThai, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(this.feedbackBanner.text, this.W / 2, 40, this.W - 44);
+          Sym.text(ctx, this.feedbackBanner.text, this.W / 2, 34, this.feedbackBanner.color, this.W - 44);
         }
         ctx.restore();
 
@@ -3118,10 +3218,10 @@
 
       /** กติกาเดียวของเกม: ปุ่มที่ถูก และเหตุผลที่บอกเมื่อพลาด */
       judge({ light, carBrake }) {
-        if (light === 'amber') return { ok: 'slow', why: 'ไฟเหลือง ต้องชะลอ' };
-        if (carBrake) return { ok: 'brake', why: 'รถคันหน้าเบรกอยู่ ต้องเบรก' };
-        if (light === 'red') return { ok: 'brake', why: 'ไฟแดง ต้องเบรก' };
-        return { ok: 'go', why: 'ไฟเขียว ทางโล่ง ขับต่อได้' };
+        if (light === 'amber') return { ok: 'slow', why: 'ไฟเหลือง {Y} ต้องชะลอ' };
+        if (carBrake) return { ok: 'brake', why: 'ไฟเบรกคันหน้าสีแดง {R} ต้องเบรก' };
+        if (light === 'red') return { ok: 'brake', why: 'ไฟแดง {R} ต้องเบรก' };
+        return { ok: 'go', why: 'ไฟเขียว {G} ทางโล่ง ขับต่อได้' };
       },
 
       // เวลาตอบสนองเร็วสุดของคนราว 0.25 วินาที: แตะเร็วกว่านี้หลังภาพใหม่ขึ้น คือแตะค้างมาจากข้อก่อน
@@ -3551,14 +3651,19 @@
           }
         }
 
+        // สัญลักษณ์ข้างดวงไฟที่ติด และเหนือรถที่เบรก (กติกาเดียวกับเกมขึ้นรถ)
+        if (this.difficulty === 'normal' || this.locked) {
+          const [code, y] = { red: ['R', 40], amber: ['Y', 68], green: ['G', 96] }[sc.light];
+          Sym.draw(ctx, code, 376, y, 46);
+          if (sc.carBrake) Sym.draw(ctx, 'R', 260, 106, 46);
+        }
+
         if (this.feedbackBanner) {
           ctx.fillStyle = 'rgba(17, 19, 23, 0.92)';
           ctx.beginPath(); ctx.roundRect(10, this.H - 56, this.W - 20, 48, 12); ctx.fill();
           ctx.strokeStyle = this.feedbackBanner.color; ctx.lineWidth = 1.5; ctx.stroke();
-          ctx.fillStyle = this.feedbackBanner.color;
           ctx.font = '700 28px GameThai, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(this.feedbackBanner.text, this.W / 2, this.H - 22, this.W - 44);
+          Sym.text(ctx, this.feedbackBanner.text, this.W / 2, this.H - 22, this.feedbackBanner.color, this.W - 44);
         }
 
         ctx.restore();
@@ -3708,15 +3813,15 @@
       guides: {
         market: {
           title: 'วิธีเล่น: คัดผลไม้',
-          text: '🍌 แตะเฉพาะลูกที่สุกพอดีให้ครบก่อนหมดเวลา\n💔 แตะลูกดิบหรือลูกช้ำ เสียหัวใจ 1 ดวงและเวลา 2.5 วินาที\n💡 มองทั้งแผงก่อนแตะ จะเห็นลูกที่ต่างจากเพื่อนง่ายขึ้น'
+          text: '🍌 แตะเฉพาะลูกที่สุกพอดีให้ครบก่อนหมดเวลา\n💔 แตะลูกดิบหรือลูกช้ำ เสียหัวใจ 1 ดวงและเวลา 2.5 วินาที\n💡 มองทั้งแผงก่อนแตะ จะเห็นลูกที่ต่างจากเพื่อนง่ายขึ้น\n🔣 สัญลักษณ์ข้างชื่อสี ช่วยให้จำสีของลูกสุกได้'
         },
         transit: {
           title: 'วิธีเล่น: ขึ้นรถให้ถูกสาย',
-          text: '🎫 ดูก่อนว่าต้องขึ้นสายสีอะไร\n🚌 พอคันที่ใช่เข้ากรอบตรงกลาง ให้กดปุ่มขึ้นรถ หรือแตะที่รถคันนั้นเลยก็ได้\n💔 ขึ้นผิดคันเสียหัวใจ 1 ดวง ถ้าพลาดจังหวะ รอให้วนมาใหม่ได้'
+          text: '🎫 ดูก่อนว่าต้องขึ้นสายสีอะไร\n🚌 พอคันที่ใช่เข้ากรอบตรงกลาง ให้กดปุ่มขึ้นรถ หรือแตะที่รถคันนั้นเลยก็ได้\n💔 ขึ้นผิดคันเสียหัวใจ 1 ดวง ถ้าพลาดจังหวะ รอให้วนมาใหม่ได้\n🔣 ระดับปกติมีสัญลักษณ์สีเหนือรถให้เทียบ ระดับอื่นจะเฉลยหลังเลือก'
         },
         traffic: {
           title: 'วิธีเล่น: ดูไฟจราจร',
-          text: '🚦 ไฟเขียวขับต่อ ไฟเหลืองชะลอ ไฟแดงเบรก\n🚗 ถ้าไฟเบรกรถคันหน้าสว่าง ให้เบรก แม้ไฟจะเขียว\n💔 กดผิดหรือหมดเวลา เสียหัวใจ 1 ดวง\n💡 จำตำแหน่งไฟไว้ บนแดง กลางเหลือง ล่างเขียว'
+          text: '🚦 ไฟเขียว {G} ขับต่อ ไฟเหลือง {Y} ชะลอ ไฟแดง {R} เบรก\n🚗 ถ้าไฟเบรกรถคันหน้าสว่าง ให้เบรก แม้ไฟจะเขียว\n💔 กดผิดหรือหมดเวลา เสียหัวใจ 1 ดวง\n💡 จำตำแหน่งไฟไว้ บนแดง กลางเหลือง ล่างเขียว\n🔣 ระดับปกติมีสัญลักษณ์สีข้างดวงไฟ ระดับอื่นจะเฉลยหลังกด'
         }
       },
 
@@ -3746,7 +3851,7 @@
           .replace(/id="octo/g, 'id="helper-octo').replace(/url\(#octo/g, 'url(#helper-octo');
         document.getElementById('helper-title').textContent = title;
         document.getElementById('helper-step').textContent = step;
-        document.getElementById('helper-text').textContent = text;
+        document.getElementById('helper-text').innerHTML = Sym.html(text);
         const box = document.getElementById('helper-actions');
         box.className = isMenu ? 'is-menu' : '';
         box.replaceChildren(...actions.map(([label, run, main]) => {
@@ -3812,7 +3917,16 @@
           ...this.guides[mode],
           actions: back
             ? [['กลับ', back], ['เข้าใจแล้ว', () => this.close(), true]]
-            : [[first ? 'เริ่มเล่น' : 'เล่นต่อ', () => { this.close(); this.markSeen(mode); }, true]]
+            : [['ดูสัญลักษณ์สี', () => this.symbols(() => this.howTo(mode))], [first ? 'เริ่มเล่น' : 'เล่นต่อ', () => { this.close(); this.markSeen(mode); }, true]]
+        });
+      },
+
+      /** ตารางสัญลักษณ์ (กฎการผสมตรงกับห้องสมุดในแอป: colorsym_lessons.dart) */
+      symbols(back) {
+        this.show({
+          title: 'สัญลักษณ์ของแต่ละสี',
+          text: 'สีแม่ 3 สี\n{R} แดง\n{Y} เหลือง\n{B} น้ำเงิน ฟ้า\n\nสีผสม เอาสัญลักษณ์มารวมกัน\n{O} ส้ม = แดง + เหลือง\n{G} เขียว = เหลือง + น้ำเงิน\n{V} ม่วง = แดง + น้ำเงิน\n{N} น้ำตาล = แดง + เหลือง + น้ำเงิน\n{P} ชมพู = แดง + ขาว\n{A} เทา = ดำ + ขาว\n\n{K} ดำ\n{W} ขาว',
+          actions: [['กลับ', back, true]]
         });
       },
 
@@ -3829,6 +3943,7 @@
             ['🍌 คัดผลไม้เล่นยังไง', () => this.howTo('market', back)],
             ['🚌 ขึ้นรถเล่นยังไง', () => this.howTo('transit', back)],
             ['🚦 ไฟจราจรเล่นยังไง', () => this.howTo('traffic', back)],
+            ['🔣 สัญลักษณ์ของแต่ละสี', () => this.symbols(back)],
             ['🪙 เหรียญที่มีแลกอะไรได้บ้าง', () => answer('เหรียญของเรา', this.coinAdvice())],
             ['💪 ขอกำลังใจหน่อย', () => answer('สู้ ๆ นะ', OctoMascot.cheers[Math.floor(Math.random() * OctoMascot.cheers.length)])],
             ['🧭 พาดูโหมดเกมอีกรอบ', () => this.tour()],

@@ -26,3 +26,6 @@ CC BY-SA 4.0 requires attribution (this file and the About page) and that adapta
 of the symbols be shared under the same license. The symbols are not redrawn or changed in this app:
 they are only recolored at render time with a color filter (stroke color from the app theme),
 and scaled evenly.
+
+The game mode (`assets/game/index.html`) holds a copy of the same path data, also unchanged.
+A test in `test/game_test.dart` checks that the copy matches these files.

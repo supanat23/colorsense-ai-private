@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:colorsense_ai/core/accessibility/colorsym_symbol.dart';
 import 'package:colorsense_ai/core/navigation/app_router.dart';
 import 'package:colorsense_ai/core/orb/voice_command_router.dart';
 import 'package:colorsense_ai/core/storage/data_wipe_service.dart';
@@ -341,5 +343,33 @@ void main() {
     expect(html, isNot(contains('onclick="MarketGame.setDifficulty')));
     expect(html, contains('redeemOrEquip(itemId, confirmed = false)'));
     expect(html, contains('levelUp(confirmed = false)'));
+  });
+
+  test('สัญลักษณ์ ColorSym ในเกมตรงกับของแอป', () {
+    final html = File(WebViewGameEngine.assetPath).readAsStringSync();
+    for (final MapEntry(key: code, value: path) in colorSymSymbols.entries) {
+      final svg = File(path).readAsStringSync();
+      final box = RegExp(r'viewBox="0 0 ([\d.]+) ').firstMatch(svg)![1];
+      final d = RegExp(r'\sd="([^"]+)"').firstMatch(svg)![1];
+      expect(html, contains("$code: [$box, '$d']"), reason: code);
+    }
+    expect(html, contains('zoom: $colorSymArtScale,'));
+
+    // ชื่อสีเดียวกันต้องได้สัญลักษณ์เดียวกันทั้งในเกมและในแอป
+    final codes = {
+      for (final m in RegExp(
+        r"([\u0E00-\u0E7F]+): '([A-Z])'",
+      ).allMatches(RegExp('codes: {[^}]+}').firstMatch(html)![0]!))
+        m[1]!: m[2]!,
+    };
+    expect(codes, hasLength(12));
+    final refs = jsonDecode(
+      File('assets/data/color_references.json').readAsStringSync(),
+    );
+    final list = (refs is List ? refs : (refs as Map)['colors']) as List;
+    final app = {
+      for (final r in list.cast<Map>()) r['name_th']: r['colorsym_code'],
+    };
+    codes.forEach((name, code) => expect(code, app[name], reason: name));
   });
 }
