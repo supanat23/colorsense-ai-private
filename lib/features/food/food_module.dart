@@ -64,6 +64,30 @@ class FoodModule extends FeatureModule {
   ];
 
   @override
+  List<CameraChoice> get cameraChoices => const [
+    CameraChoice(
+      icon: Icons.apple,
+      label: _mangoLabel,
+      location: '/food/mango',
+    ),
+    CameraChoice(
+      icon: Icons.spa_outlined,
+      label: _bananaLabel,
+      location: '/food/banana',
+    ),
+    CameraChoice(
+      icon: Icons.set_meal_outlined,
+      label: _porkLabel,
+      location: '/food/pork',
+    ),
+    CameraChoice(
+      icon: Icons.lunch_dining_outlined,
+      label: _beefLabel,
+      location: '/food/beef',
+    ),
+  ];
+
+  @override
   List<OrbCommand> get orbCommands => const [
     OrbCommand(
       id: 'food_ripeness',
@@ -142,3 +166,8 @@ class _FoodCapture extends ConsumerWidget {
     );
   }
 }
+
+String _mangoLabel(AppLocalizations l10n) => l10n.cameraMenuMango;
+String _bananaLabel(AppLocalizations l10n) => l10n.cameraMenuBanana;
+String _porkLabel(AppLocalizations l10n) => l10n.cameraMenuPork;
+String _beefLabel(AppLocalizations l10n) => l10n.cameraMenuBeef;

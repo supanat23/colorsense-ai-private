@@ -156,31 +156,6 @@ ThemeData buildAppTheme(
       bodyColor: t.textPrimary,
       displayColor: t.textPrimary,
     ),
-    // แถบหัวข้อหน้าหลัก: หัวข้อที่เลือกมีแถบสี ไอคอนทึบ และตัวหนา
-    navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: t.surface,
-      surfaceTintColor: t.surface.withAlpha(0),
-      indicatorColor: t.button,
-      iconTheme: WidgetStateProperty.resolveWith(
-        (states) => IconThemeData(
-          size: 26,
-          color: states.contains(WidgetState.selected)
-              ? t.buttonText
-              : t.textPrimary,
-        ),
-      ),
-      labelTextStyle: WidgetStateProperty.resolveWith(
-        (states) => TextStyle(
-          fontSize: 13 * fontScale,
-          fontFamily: appFontFamily,
-          fontFamilyFallback: appFontFallback,
-          color: t.textPrimary,
-          fontWeight: states.contains(WidgetState.selected)
-              ? FontWeight.w700
-              : FontWeight.w400,
-        ),
-      ),
-    ),
   );
   final text = themed.textTheme;
   final classic = themed.copyWith(

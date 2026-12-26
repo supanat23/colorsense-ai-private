@@ -167,7 +167,7 @@ void main() {
     expect(find.byKey(const Key('dashboardCard_library')), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('primaryActionButton')), findsOneWidget);
+    expect(find.byKey(const Key('lastColorCard')), findsOneWidget);
     expect(find.byKey(const Key('homeBackHint')), findsNothing);
   });
 

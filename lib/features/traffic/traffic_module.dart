@@ -87,6 +87,15 @@ class TrafficModule extends FeatureModule {
   ];
 
   @override
+  List<CameraChoice> get cameraChoices => const [
+    CameraChoice(
+      icon: Icons.traffic_outlined,
+      label: _cameraLabel,
+      location: '/traffic',
+    ),
+  ];
+
+  @override
   List<OrbCommand> get orbCommands => const [
     OrbCommand(
       id: 'traffic_light',
@@ -116,3 +125,5 @@ class TrafficModule extends FeatureModule {
     ),
   ];
 }
+
+String _cameraLabel(AppLocalizations l10n) => l10n.cameraMenuTraffic;

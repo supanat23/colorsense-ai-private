@@ -2497,7 +2497,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get guideAnalyzeTitle => 'ดูว่าเป็นสีอะไร';
 
   @override
-  String get guideAnalyze1 => 'กดวิเคราะห์สีที่หน้าหลัก';
+  String get guideAnalyze1 => 'กดปุ่มกล้องตรงกลางแถบล่างของหน้าหลัก';
 
   @override
   String get guideAnalyze2 =>
@@ -2633,10 +2633,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get homeTabMine => 'ของฉัน';
 
   @override
-  String get homeBarHint =>
-      'อาหาร เสื้อผ้า ไฟจราจร เกม และประวัติ อยู่ในหัวข้อที่แถบด้านล่าง';
-
-  @override
   String get simTitle => 'จำลองมุมมองตาบอดสี';
 
   @override
@@ -2694,4 +2690,67 @@ class AppLocalizationsTh extends AppLocalizations {
   String simBadgeSemantics(String type, int percent) {
     return 'กำลังแสดงภาพจำลอง $type $percent เปอร์เซ็นต์ แตะเพื่อปิดและดูสีจริง';
   }
+
+  @override
+  String get homeLastColor => 'สีล่าสุดที่ดู';
+
+  @override
+  String get homeLastColorSaved => 'สีล่าสุดที่บันทึกไว้';
+
+  @override
+  String get homeLastColorEmpty =>
+      'ยังไม่มีสีเลย กดปุ่มกล้องด้านล่างแล้วถ่ายดูสีได้เลย';
+
+  @override
+  String get homeLastColorSpeak => 'ฟังชื่อสี';
+
+  @override
+  String get homeShortcuts => 'ปุ่มลัด';
+
+  @override
+  String get homeShortcutsEditing => 'แตะปุ่มที่อยากเปลี่ยน';
+
+  @override
+  String get homeShortcutsEdit => 'เลือกเอง';
+
+  @override
+  String get homeShortcutsDone => 'เสร็จแล้ว';
+
+  @override
+  String get homeShortcutsTapToChange => 'แตะเพื่อเปลี่ยน';
+
+  @override
+  String homeShortcutsPick(int slot) {
+    return 'เลือกฟีเจอร์ให้ปุ่มที่ $slot';
+  }
+
+  @override
+  String homeShortcutsSwap(int slot) {
+    return 'อยู่ที่ปุ่ม $slot แล้ว เลือกเพื่อสลับที่กัน';
+  }
+
+  @override
+  String get guideAnalyze4 =>
+      'กดปุ่มกล้องค้างไว้ เพื่อเลือกดูอย่างอื่น เช่น ผลไม้หรือเนื้อ';
+
+  @override
+  String get cameraMenuTitle => 'อยากดูอะไรดี';
+
+  @override
+  String get cameraMenuHint => 'เลือกประเภทที่จะดู';
+
+  @override
+  String get cameraMenuMango => 'มะม่วงสุกหรือยัง';
+
+  @override
+  String get cameraMenuBanana => 'กล้วยสุกหรือยัง';
+
+  @override
+  String get cameraMenuPork => 'ดูเนื้อหมู/ไก่';
+
+  @override
+  String get cameraMenuBeef => 'ดูเนื้อวัว';
+
+  @override
+  String get cameraMenuTraffic => 'ไฟจราจรสีอะไร';
 }

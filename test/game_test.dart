@@ -217,6 +217,10 @@ void main() {
 
   testWidgets('เหรียญอยู่ในเครื่อง และหายเมื่อลบข้อมูลทั้งหมด', (tester) async {
     final (c, _) = await open(tester);
+    // ปิดหน้าหลักก่อน: การ์ดสีล่าสุดเฝ้าฐานข้อมูลด้วยเวลาจำลองของเทสต์
+    // ซึ่งไม่เดินระหว่าง runAsync (ลบขณะเฝ้าอยู่จริง ดู home_page_test)
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
     await tester.runAsync(() async {
       final store = c.read(gameSaveStoreProvider);
       expect(await store.load(), isNull);

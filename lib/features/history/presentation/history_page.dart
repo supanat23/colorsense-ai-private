@@ -271,7 +271,9 @@ class _HistoryTile extends ConsumerWidget {
     final t = context.tokens;
     final text = Theme.of(context).textTheme;
     final color = entry.color;
-    final reference = _referenceOf(ref, entry);
+    final reference = entry.referenceIn(
+      ref.watch(colorClassifierProvider).references,
+    );
     final module = ref.watch(featureRegistryProvider).byId(entry.feature);
 
     return Dismissible(
@@ -357,22 +359,6 @@ class _HistoryTile extends ConsumerWidget {
           ),
         ),
       ),
-    );
-  }
-
-  /// สีอ้างอิงของรายการ (ถ้าไม่พบในชุดปัจจุบัน ใช้ชื่อที่บันทึกไว้)
-  static ColorReference _referenceOf(WidgetRef ref, HistoryEntry e) {
-    final key = e.color?.referenceKey;
-    for (final r in ref.watch(colorClassifierProvider).references) {
-      if (r.id == key) return r;
-    }
-    return ColorReference(
-      id: key ?? 'unknown',
-      nameTh: e.summaryTh,
-      nameEn: e.summaryEn,
-      hex: e.color?.hex ?? '#000000',
-      family: 'unknown',
-      colorSymCode: 'unknown',
     );
   }
 }

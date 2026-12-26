@@ -2530,7 +2530,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guideAnalyzeTitle => 'Find out a color';
 
   @override
-  String get guideAnalyze1 => 'Tap Analyze color on the home page.';
+  String get guideAnalyze1 =>
+      'Tap the camera button in the middle of the bottom bar on the home page.';
 
   @override
   String get guideAnalyze2 =>
@@ -2681,10 +2682,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTabMine => 'Mine';
 
   @override
-  String get homeBarHint =>
-      'Food, outfits, traffic lights, games and history are under the topics below.';
-
-  @override
   String get simTitle => 'Color blindness simulation';
 
   @override
@@ -2742,4 +2739,67 @@ class AppLocalizationsEn extends AppLocalizations {
   String simBadgeSemantics(String type, int percent) {
     return 'Showing a simulated view, $type, $percent percent. Tap to turn off and see the real colors';
   }
+
+  @override
+  String get homeLastColor => 'Last color you checked';
+
+  @override
+  String get homeLastColorSaved => 'Last color you saved';
+
+  @override
+  String get homeLastColorEmpty =>
+      'No color yet. Tap the camera button below and take a photo.';
+
+  @override
+  String get homeLastColorSpeak => 'Hear the color name';
+
+  @override
+  String get homeShortcuts => 'Shortcuts';
+
+  @override
+  String get homeShortcutsEditing => 'Tap one to change it';
+
+  @override
+  String get homeShortcutsEdit => 'Customize';
+
+  @override
+  String get homeShortcutsDone => 'Done';
+
+  @override
+  String get homeShortcutsTapToChange => 'Tap to change';
+
+  @override
+  String homeShortcutsPick(int slot) {
+    return 'Choose a feature for shortcut $slot';
+  }
+
+  @override
+  String homeShortcutsSwap(int slot) {
+    return 'Already shortcut $slot. Choose it to swap.';
+  }
+
+  @override
+  String get guideAnalyze4 =>
+      'Hold the camera button to check something else, like fruit or meat.';
+
+  @override
+  String get cameraMenuTitle => 'What would you like to check?';
+
+  @override
+  String get cameraMenuHint => 'choose what to check';
+
+  @override
+  String get cameraMenuMango => 'Is the mango ripe?';
+
+  @override
+  String get cameraMenuBanana => 'Is the banana ripe?';
+
+  @override
+  String get cameraMenuPork => 'Check pork or chicken';
+
+  @override
+  String get cameraMenuBeef => 'Check beef';
+
+  @override
+  String get cameraMenuTraffic => 'What color is the traffic light?';
 }

@@ -1208,7 +1208,7 @@
   "guideGroupHelpers": "Helpers",
   "guideGroupMore": "Settings and more",
   "guideAnalyzeTitle": "Find out a color",
-  "guideAnalyze1": "Tap Analyze color on the home page.",
+  "guideAnalyze1": "Tap the camera button in the middle of the bottom bar on the home page.",
   "guideAnalyze2": "Point the circle at the color and take a photo, or pick one from your phone.",
   "guideAnalyze3": "Tap another spot on the photo to check its color.",
   "guideCameraTitle": "Camera buttons",
@@ -1251,7 +1251,6 @@
   "homeTabHelpers": "Helpers",
   "homeTabLearn": "Learn",
   "homeTabMine": "Mine",
-  "homeBarHint": "Food, outfits, traffic lights, games and history are under the topics below.",
   "simTitle": "Color blindness simulation",
   "simHint": "The camera view and photos look roughly the way a color-blind person sees them. Color names and values still come from the real colors. Not used on the traffic light screen.",
   "simType": "Type",
@@ -1271,5 +1270,38 @@
   "simBadge": "Simulated: {type} {percent}%",
   "@simBadge": {"placeholders": {"type": {"type": "String"}, "percent": {"type": "int"}}},
   "simBadgeSemantics": "Showing a simulated view, {type}, {percent} percent. Tap to turn off and see the real colors",
-  "@simBadgeSemantics": {"placeholders": {"type": {"type": "String"}, "percent": {"type": "int"}}}
+  "@simBadgeSemantics": {"placeholders": {"type": {"type": "String"}, "percent": {"type": "int"}}},
+  "homeLastColor": "Last color you checked",
+  "homeLastColorSaved": "Last color you saved",
+  "homeLastColorEmpty": "No color yet. Tap the camera button below and take a photo.",
+  "homeLastColorSpeak": "Hear the color name",
+  "homeShortcuts": "Shortcuts",
+  "homeShortcutsEditing": "Tap one to change it",
+  "homeShortcutsEdit": "Customize",
+  "homeShortcutsDone": "Done",
+  "homeShortcutsTapToChange": "Tap to change",
+  "homeShortcutsPick": "Choose a feature for shortcut {slot}",
+  "@homeShortcutsPick": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "homeShortcutsSwap": "Already shortcut {slot}. Choose it to swap.",
+  "@homeShortcutsSwap": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "guideAnalyze4": "Hold the camera button to check something else, like fruit or meat.",
+  "cameraMenuTitle": "What would you like to check?",
+  "cameraMenuHint": "choose what to check",
+  "cameraMenuMango": "Is the mango ripe?",
+  "cameraMenuBanana": "Is the banana ripe?",
+  "cameraMenuPork": "Check pork or chicken",
+  "cameraMenuBeef": "Check beef",
+  "cameraMenuTraffic": "What color is the traffic light?"
 }

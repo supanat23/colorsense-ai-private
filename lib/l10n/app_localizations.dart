@@ -4370,7 +4370,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideAnalyze1.
   ///
   /// In en, this message translates to:
-  /// **'Tap Analyze color on the home page.'**
+  /// **'Tap the camera button in the middle of the bottom bar on the home page.'**
   String get guideAnalyze1;
 
   /// No description provided for @guideAnalyze2.
@@ -4625,12 +4625,6 @@ abstract class AppLocalizations {
   /// **'Mine'**
   String get homeTabMine;
 
-  /// No description provided for @homeBarHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Food, outfits, traffic lights, games and history are under the topics below.'**
-  String get homeBarHint;
-
   /// No description provided for @simTitle.
   ///
   /// In en, this message translates to:
@@ -4732,6 +4726,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Showing a simulated view, {type}, {percent} percent. Tap to turn off and see the real colors'**
   String simBadgeSemantics(String type, int percent);
+
+  /// No description provided for @homeLastColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Last color you checked'**
+  String get homeLastColor;
+
+  /// No description provided for @homeLastColorSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Last color you saved'**
+  String get homeLastColorSaved;
+
+  /// No description provided for @homeLastColorEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No color yet. Tap the camera button below and take a photo.'**
+  String get homeLastColorEmpty;
+
+  /// No description provided for @homeLastColorSpeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear the color name'**
+  String get homeLastColorSpeak;
+
+  /// No description provided for @homeShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcuts'**
+  String get homeShortcuts;
+
+  /// No description provided for @homeShortcutsEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap one to change it'**
+  String get homeShortcutsEditing;
+
+  /// No description provided for @homeShortcutsEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize'**
+  String get homeShortcutsEdit;
+
+  /// No description provided for @homeShortcutsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get homeShortcutsDone;
+
+  /// No description provided for @homeShortcutsTapToChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to change'**
+  String get homeShortcutsTapToChange;
+
+  /// No description provided for @homeShortcutsPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a feature for shortcut {slot}'**
+  String homeShortcutsPick(int slot);
+
+  /// No description provided for @homeShortcutsSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Already shortcut {slot}. Choose it to swap.'**
+  String homeShortcutsSwap(int slot);
+
+  /// No description provided for @guideAnalyze4.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the camera button to check something else, like fruit or meat.'**
+  String get guideAnalyze4;
+
+  /// No description provided for @cameraMenuTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like to check?'**
+  String get cameraMenuTitle;
+
+  /// No description provided for @cameraMenuHint.
+  ///
+  /// In en, this message translates to:
+  /// **'choose what to check'**
+  String get cameraMenuHint;
+
+  /// No description provided for @cameraMenuMango.
+  ///
+  /// In en, this message translates to:
+  /// **'Is the mango ripe?'**
+  String get cameraMenuMango;
+
+  /// No description provided for @cameraMenuBanana.
+  ///
+  /// In en, this message translates to:
+  /// **'Is the banana ripe?'**
+  String get cameraMenuBanana;
+
+  /// No description provided for @cameraMenuPork.
+  ///
+  /// In en, this message translates to:
+  /// **'Check pork or chicken'**
+  String get cameraMenuPork;
+
+  /// No description provided for @cameraMenuBeef.
+  ///
+  /// In en, this message translates to:
+  /// **'Check beef'**
+  String get cameraMenuBeef;
+
+  /// No description provided for @cameraMenuTraffic.
+  ///
+  /// In en, this message translates to:
+  /// **'What color is the traffic light?'**
+  String get cameraMenuTraffic;
 }
 
 class _AppLocalizationsDelegate

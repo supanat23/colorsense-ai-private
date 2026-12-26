@@ -23,6 +23,10 @@ abstract final class Motion {
   /// กล้องเลื่อนซูมเข้า/ออกเองอัตโนมัติ (เช่น ล็อกไฟจราจร)
   static const Duration cameraZoom = Duration(milliseconds: 380);
 
+  /// หน้าจอขยายออกจากปุ่มที่กด และหดกลับเมื่อย้อน
+  static const Duration reveal = Duration(milliseconds: 320);
+  static const Curve revealCurve = Curves.easeInOutCubic;
+
   /// curve ของการเลื่อนซูมกล้อง: ออกตัวและหยุดนุ่ม ๆ ไม่กระชาก
   static const Curve cameraZoomCurve = Curves.easeInOutCubic;
 

@@ -41,7 +41,12 @@ List<(String, List<GuideTopic>)> guideSections(AppLocalizations l) => [
         id: 'analyze',
         icon: Icons.center_focus_strong_outlined,
         title: l.guideAnalyzeTitle,
-        steps: [l.guideAnalyze1, l.guideAnalyze2, l.guideAnalyze3],
+        steps: [
+          l.guideAnalyze1,
+          l.guideAnalyze2,
+          l.guideAnalyze3,
+          l.guideAnalyze4,
+        ],
         open: (l.screenAnalyze, '/analyze'),
       ),
       GuideTopic(

@@ -3,16 +3,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/accessibility/color_name_label.dart';
 import '../../core/metrics/metrics_consent.dart';
 import '../../core/navigation/feature_module.dart';
 import '../../core/navigation/feature_registry.dart';
 import '../../core/navigation/home_bar.dart';
 import '../../core/theme/color_tokens.dart';
-import '../../core/theme/style_tokens.dart';
 import '../../core/theme/theme_providers.dart';
 import '../../core/theme/vision_profile_l10n.dart';
+import '../../core/ui/reveal_page.dart';
 import '../../core/widgets/collapsible_menu.dart';
 import '../../l10n/app_localizations.dart';
+import '../smart_analysis/application/last_result.dart';
+import 'camera_menu.dart';
+import 'home_shortcuts.dart';
 
 /// กดย้อนซ้ำภายในเวลานี้จึงออกจากแอป
 const Duration homeBackWindow = Duration(seconds: 3);
@@ -20,7 +24,8 @@ const Duration homeBackWindow = Duration(seconds: 3);
 /// หัวข้อบนแถบล่างของหน้าหลัก
 enum HomeTab { home, helpers, learn, mine }
 
-/// Screen 04 หน้าหลัก: หน้าแรกมีแค่ปุ่มดูสี ฟีเจอร์อื่นอยู่ในหัวข้อที่แถบล่าง
+/// Screen 04 หน้าหลัก: หน้าแรกมีสีล่าสุดและปุ่มลัดที่ผู้ใช้เลือกเอง
+/// ปุ่มวิเคราะห์สีอยู่กลางแถบล่างเสมอ ฟีเจอร์อื่นอยู่ในหัวข้อของแถบ
 /// (รายการมาจาก FeatureRegistry)
 ///
 /// ปุ่มย้อนของมือถือที่หน้านี้ไม่ออกจากแอปทันที ครั้งแรกบอกว่าอยู่หน้าหลักแล้ว
@@ -39,12 +44,41 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   DateTime? _lastBack;
   HomeTab _tab = HomeTab.home;
 
+  /// กำลังเลือกปุ่มลัด: แตะปุ่มลัดแล้วเปลี่ยนแทนการเปิดฟีเจอร์
+  bool _editing = false;
+
   void _select(HomeTab tab) {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    setState(() => _tab = tab);
+    setState(() {
+      _tab = tab;
+      _editing = false;
+    });
+  }
+
+  Future<void> _changeShortcut(int slot) async {
+    final id = await _showShortcutPicker(context, slot);
+    if (id != null && mounted) await setHomeShortcut(ref, slot, id);
+  }
+
+  /// เปิดหน้ากล้องแบบขยายออกจากปุ่มกลาง
+  void _openCamera(String location) => context.push(
+    location,
+    extra: RevealOrigin.at(
+      homeCameraCenter(context),
+      MediaQuery.sizeOf(context),
+    ),
+  );
+
+  Future<void> _openCameraMenu() async {
+    final choice = await showCameraMenu(context);
+    if (choice != null && mounted) _openCamera(choice.location);
   }
 
   void _onBack() {
+    if (_editing) {
+      setState(() => _editing = false);
+      return;
+    }
     // อยู่ในหัวข้ออื่น: ย้อนมาหน้าแรกก่อน
     if (_tab != HomeTab.home) {
       _select(HomeTab.home);
@@ -101,6 +135,15 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     final registry = ref.watch(featureRegistryProvider);
     // ตั้งค่าอยู่บนแถบหัว เห็นตลอดทุกหัวข้อ
     final settings = registry.dashboardIn(const {FeatureGroup.settings});
+    final primary = registry.primaryAction;
+    HomeBarItem item(HomeTab tab) => HomeBarItem(
+      key: Key('homeTab_${tab.name}'),
+      label: _label(l10n, tab),
+      icon: _icons(tab).$1,
+      selectedIcon: _icons(tab).$2,
+      selected: tab == _tab,
+      onTap: () => _select(tab),
+    );
 
     return PopScope(
       canPop: false,
@@ -109,6 +152,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       },
       child: MetricsConsentGate(
         child: Scaffold(
+          // เนื้อหาเลื่อนผ่านหลังส่วนที่ปุ่มกลางนูนขึ้นมา
+          extendBody: true,
           appBar: AppBar(
             // หน้าหลักเท่านั้นที่มีพื้นสีและไอคอนหัวข้อ หน้าอื่นมีลูกศรย้อนกลับ
             automaticallyImplyLeading: false,
@@ -139,8 +184,13 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             ],
           ),
           // key ตามหัวข้อ: เปลี่ยนหัวข้อแล้วเริ่มจากบนสุดเสมอ
-          body: KeyedSubtree(
+          // เว้นความสูงของแถบ: รายการที่เลื่อนมาถึงขอบล่างไม่ไปอยู่หลังแถบ
+          body: Padding(
             key: ValueKey(_tab),
+            padding: EdgeInsets.only(
+              bottom:
+                  homeBarHeight(context) + MediaQuery.paddingOf(context).bottom,
+            ),
             child: ListView(
               key: const Key('dashboardList'),
               padding: const EdgeInsets.fromLTRB(
@@ -150,75 +200,80 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                 DashboardPage.orbSpace,
               ),
               children: _tab == HomeTab.home
-                  ? _homeChildren(l10n, registry)
+                  ? _homeChildren(l10n)
                   : _topicChildren(l10n, registry, _tab),
             ),
           ),
-          bottomNavigationBar: NavigationBar(
-            key: const Key('homeBar'),
-            height: homeBarHeight(context),
-            selectedIndex: _tab.index,
-            onDestinationSelected: (i) => _select(HomeTab.values[i]),
-            destinations: [
-              for (final tab in HomeTab.values)
-                NavigationDestination(
-                  key: Key('homeTab_${tab.name}'),
-                  icon: Icon(_icons(tab).$1),
-                  selectedIcon: Icon(_icons(tab).$2),
-                  label: _label(l10n, tab),
+          bottomNavigationBar: primary == null
+              ? null
+              : HomeBar(
+                  left: [item(HomeTab.home), item(HomeTab.helpers)],
+                  center: HomeBarItem(
+                    key: const Key('primaryActionButton'),
+                    label: primary.title(l10n),
+                    icon: primary.icon,
+                    onTap: () => _openCamera(primary.location),
+                    onLongPress: _openCameraMenu,
+                    longPressHint: l10n.cameraMenuHint,
+                  ),
+                  right: [item(HomeTab.learn), item(HomeTab.mine)],
                 ),
-            ],
-          ),
         ),
       ),
     );
   }
 
-  List<Widget> _homeChildren(AppLocalizations l10n, FeatureRegistry registry) {
+  List<Widget> _homeChildren(AppLocalizations l10n) {
     final t = context.tokens;
     final text = Theme.of(context).textTheme;
-    final primary = registry.primaryAction;
+    final shortcuts = ref.watch(homeShortcutsProvider);
     return [
-      Text(
-        l10n.dashboardGreeting,
-        style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
-      ),
-      if (primary != null) ...[
-        const SizedBox(height: 16),
-        _HeroAction(
-          title: primary.title(l10n),
-          subtitle: primary.subtitle(l10n),
-          icon: primary.icon,
-          onTap: () => context.push(primary.location),
+      _HeadingRow(
+        title: Text(
+          l10n.dashboardGreeting,
+          style: text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
         ),
-      ],
-      const SizedBox(height: 12),
-      // คู่มือเป็นปุ่มให้กดเอง ไม่เด้งขึ้นมา
-      Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: OutlinedButton.icon(
+        // คู่มือเป็นปุ่มให้กดเอง ไม่เด้งขึ้นมา
+        action: TextButton.icon(
           key: const Key('guideButton'),
-          style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+          style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
           icon: const Icon(Icons.help_outline),
           label: Text(l10n.screenGuide),
           onPressed: () => context.push('/guide'),
         ),
       ),
-      const SizedBox(height: 8),
-      Row(
-        key: const Key('homeBarHint'),
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.touch_app_outlined, color: t.textSecondary),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              l10n.homeBarHint,
-              style: text.bodyMedium?.copyWith(color: t.textSecondary),
-            ),
+      const SizedBox(height: 4),
+      const _LastColorCard(),
+      const SizedBox(height: 12),
+      _HeadingRow(
+        title: Text(
+          _editing ? l10n.homeShortcutsEditing : l10n.homeShortcuts,
+          style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        action: TextButton.icon(
+          key: const Key('editShortcuts'),
+          style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+          icon: Icon(_editing ? Icons.check : Icons.edit_outlined),
+          label: Text(
+            _editing ? l10n.homeShortcutsDone : l10n.homeShortcutsEdit,
           ),
-        ],
+          onPressed: () => setState(() => _editing = !_editing),
+        ),
       ),
+      const SizedBox(height: 4),
+      for (final (i, m) in shortcuts.indexed)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: _FeatureCard(
+            key: Key('homeShortcut_$i'),
+            module: m,
+            color: t.primary,
+            compact: true,
+            subtitle: _editing ? l10n.homeShortcutsTapToChange : null,
+            trailing: _editing ? Icons.swap_horiz : Icons.chevron_right,
+            onTap: _editing ? () => _changeShortcut(i) : null,
+          ),
+        ),
     ];
   }
 
@@ -285,78 +340,158 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   }
 }
 
-/// ปุ่มใหญ่ของฟีเจอร์หลัก: พื้นสีปุ่ม ไอคอนใหญ่ ชื่อและคำอธิบาย
-class _HeroAction extends StatelessWidget {
-  const _HeroAction({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.onTap,
-  });
+/// หัวข้อซ้าย ปุ่มขวา ถ้าตัวอักษรใหญ่จนไม่พอดีปุ่มจะลงบรรทัดใหม่
+class _HeadingRow extends StatelessWidget {
+  const _HeadingRow({required this.title, required this.action});
 
-  final String title;
-  final String? subtitle;
-  final IconData icon;
-  final VoidCallback onTap;
+  final Widget title;
+  final Widget action;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.spaceBetween,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [title, action],
+  );
+}
+
+/// การ์ด "สีล่าสุดที่ดู": ช่องสีจริง ชื่อสีพร้อม ColorSym และปุ่มฟังเสียง
+class _LastColorCard extends ConsumerWidget {
+  const _LastColorCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final t = context.tokens;
-    final style = context.appStyle;
     final text = Theme.of(context).textTheme;
-    final gradient = style.buttonGradient;
-    final on = gradient == null ? t.buttonText : style.onGradient!;
-    final fill = gradient == null ? t.button : t.button.withAlpha(0);
-    final subtitle = this.subtitle;
-    return MergeSemantics(
-      child: Semantics(
-        button: true,
-        child: Material(
-          key: const Key('primaryActionButton'),
-          color: fill,
-          borderRadius: BorderRadius.circular(20),
-          clipBehavior: Clip.antiAlias,
-          child: Ink(
-            decoration: BoxDecoration(gradient: gradient),
-            child: InkWell(
-              onTap: onTap,
-              focusColor: on.withValues(alpha: 0.24),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 32,
-                ),
-                child: Column(
-                  children: [
-                    Container(
-                      width: 104,
-                      height: 104,
-                      decoration: BoxDecoration(
-                        color: on,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(icon, size: 56, color: t.button),
+    final last = ref.watch(lastColorProvider);
+    return Card(
+      key: const Key('lastColorCard'),
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            if (last == null)
+              Icon(Icons.palette_outlined, size: 48, color: t.textSecondary)
+            else
+              // ช่องสีแสดงค่าจริงที่วัดได้ (ข้อยกเว้นของกฎห้าม hardcode สี)
+              ExcludeSemantics(
+                child: Container(
+                  key: const Key('lastColorSwatch'),
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    color: Color.fromARGB(
+                      255,
+                      last.rgb.r,
+                      last.rgb.g,
+                      last.rgb.b,
                     ),
-                    const SizedBox(height: 16),
-                    Text(
-                      title,
-                      textAlign: TextAlign.center,
-                      style: text.headlineMedium?.copyWith(
-                        color: on,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: t.border, width: 1.5),
+                  ),
+                ),
+              ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    last != null && last.fromHistory
+                        ? l10n.homeLastColorSaved
+                        : l10n.homeLastColor,
+                    style: text.bodyMedium?.copyWith(color: t.textSecondary),
+                  ),
+                  const SizedBox(height: 4),
+                  if (last == null)
+                    Text(l10n.homeLastColorEmpty, style: text.bodyLarge)
+                  else
+                    ColorNameLabel.reference(
+                      last.reference,
+                      approximate: last.approximate,
+                      style: text.titleLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    if (subtitle != null)
-                      Text(
-                        subtitle,
-                        textAlign: TextAlign.center,
-                        style: text.bodyLarge?.copyWith(color: on),
-                      ),
-                  ],
-                ),
+                ],
               ),
             ),
-          ),
+            if (last != null)
+              IconButton(
+                key: const Key('lastColorSpeak'),
+                tooltip: l10n.homeLastColorSpeak,
+                iconSize: 30,
+                icon: const Icon(Icons.volume_up_outlined),
+                onPressed: () => speakLastColor(context, ref, last),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// แผ่นเลือกฟีเจอร์ให้ปุ่มลัดช่อง [slot] คืน null ถ้าปิดโดยไม่เลือก
+Future<String?> _showShortcutPicker(BuildContext context, int slot) =>
+    showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      // อยู่เหนือน้องหมึก ไม่ให้บังรายการ
+      useRootNavigator: true,
+      builder: (_) => _ShortcutSheet(slot: slot),
+    );
+
+class _ShortcutSheet extends ConsumerWidget {
+  const _ShortcutSheet({required this.slot});
+
+  final int slot;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final t = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final current = ref.watch(homeShortcutsProvider);
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        key: const Key('shortcutSheet'),
+        padding: const EdgeInsets.only(bottom: 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Text(
+                l10n.homeShortcutsPick(slot + 1),
+                style: text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
+            for (final m in ref.watch(shortcutChoicesProvider))
+              ListTile(
+                key: Key('shortcutChoice_${m.id}'),
+                minTileHeight: 56,
+                selected: current[slot].id == m.id,
+                leading: Icon(m.icon, color: t.primary),
+                title: Text(m.title(l10n)),
+                // อยู่ช่องอื่นแล้ว: บอกก่อนว่าจะสลับที่กัน
+                subtitle: switch (current.indexWhere((s) => s.id == m.id)) {
+                  final i when i >= 0 && i != slot => Text(
+                    l10n.homeShortcutsSwap(i + 1),
+                  ),
+                  _ => null,
+                },
+                trailing: current[slot].id == m.id
+                    ? Icon(Icons.check, color: t.primary)
+                    : null,
+                onTap: () => Navigator.of(context).pop(m.id),
+              ),
+          ],
         ),
       ),
     );
@@ -366,9 +501,13 @@ class _HeroAction extends StatelessWidget {
 /// การ์ดของฟีเจอร์ในหัวข้อ (รวมเป็นปุ่มเดียวสำหรับโปรแกรมอ่านหน้าจอ)
 class _FeatureCard extends StatelessWidget {
   const _FeatureCard({
+    super.key,
     required this.module,
     required this.color,
     required this.subtitle,
+    this.compact = false,
+    this.trailing = Icons.chevron_right,
+    this.onTap,
   });
 
   final FeatureModule module;
@@ -376,6 +515,13 @@ class _FeatureCard extends StatelessWidget {
   /// สีประจำหัวข้อ (มีชื่อกำกับ ไม่สื่อด้วยสีอย่างเดียว)
   final Color color;
   final String? subtitle;
+
+  /// เตี้ยลง สำหรับปุ่มลัดบนหน้าหลัก
+  final bool compact;
+  final IconData trailing;
+
+  /// null = เปิดหน้าของฟีเจอร์
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -386,24 +532,28 @@ class _FeatureCard extends StatelessWidget {
       child: Semantics(
         button: true,
         child: Card(
-          key: Key('dashboardCard_${module.id}'),
+          key: compact ? null : Key('dashboardCard_${module.id}'),
           margin: EdgeInsets.zero,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: () => context.push(module.location),
+            onTap: onTap ?? () => context.push(module.location),
             focusColor: t.focus.withValues(alpha: 0.12),
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(compact ? 12 : 16),
               child: Row(
                 children: [
                   Container(
-                    width: 56,
-                    height: 56,
+                    width: compact ? 48 : 56,
+                    height: compact ? 48 : 56,
                     decoration: BoxDecoration(
                       color: color,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(module.icon, size: 30, color: t.surface),
+                    child: Icon(
+                      module.icon,
+                      size: compact ? 26 : 30,
+                      color: t.surface,
+                    ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
@@ -426,7 +576,7 @@ class _FeatureCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Icon(Icons.chevron_right, color: t.textSecondary),
+                  Icon(trailing, color: t.textSecondary),
                 ],
               ),
             ),

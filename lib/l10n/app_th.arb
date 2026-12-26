@@ -799,7 +799,7 @@
   "guideGroupHelpers": "ตัวช่วยต่าง ๆ",
   "guideGroupMore": "ปรับแต่งและอื่น ๆ",
   "guideAnalyzeTitle": "ดูว่าเป็นสีอะไร",
-  "guideAnalyze1": "กดวิเคราะห์สีที่หน้าหลัก",
+  "guideAnalyze1": "กดปุ่มกล้องตรงกลางแถบล่างของหน้าหลัก",
   "guideAnalyze2": "เล็งวงกลมไปที่สี แล้วกดถ่าย หรือเลือกรูปจากเครื่อง",
   "guideAnalyze3": "แตะจุดอื่นบนรูปได้ ถ้าอยากรู้สีตรงนั้น",
   "guideCameraTitle": "ปุ่มบนหน้ากล้อง",
@@ -842,7 +842,6 @@
   "homeTabHelpers": "ตัวช่วย",
   "homeTabLearn": "เรียนรู้",
   "homeTabMine": "ของฉัน",
-  "homeBarHint": "อาหาร เสื้อผ้า ไฟจราจร เกม และประวัติ อยู่ในหัวข้อที่แถบด้านล่าง",
   "simTitle": "จำลองมุมมองตาบอดสี",
   "simHint": "ภาพจากกล้องและรูปถ่ายจะแสดงคล้ายที่คนตาบอดสีเห็น ส่วนชื่อสีและค่าสียังวัดจากสีจริง ไม่ใช้กับหน้าไฟจราจร",
   "simType": "ประเภท",
@@ -859,5 +858,38 @@
   "simShortTritan": "แยกสีน้ำเงินยาก",
   "simShortMono": "เห็นเป็นโทนเทา",
   "simBadge": "ภาพจำลอง: {type} {percent}%",
-  "simBadgeSemantics": "กำลังแสดงภาพจำลอง {type} {percent} เปอร์เซ็นต์ แตะเพื่อปิดและดูสีจริง"
+  "simBadgeSemantics": "กำลังแสดงภาพจำลอง {type} {percent} เปอร์เซ็นต์ แตะเพื่อปิดและดูสีจริง",
+  "homeLastColor": "สีล่าสุดที่ดู",
+  "homeLastColorSaved": "สีล่าสุดที่บันทึกไว้",
+  "homeLastColorEmpty": "ยังไม่มีสีเลย กดปุ่มกล้องด้านล่างแล้วถ่ายดูสีได้เลย",
+  "homeLastColorSpeak": "ฟังชื่อสี",
+  "homeShortcuts": "ปุ่มลัด",
+  "homeShortcutsEditing": "แตะปุ่มที่อยากเปลี่ยน",
+  "homeShortcutsEdit": "เลือกเอง",
+  "homeShortcutsDone": "เสร็จแล้ว",
+  "homeShortcutsTapToChange": "แตะเพื่อเปลี่ยน",
+  "homeShortcutsPick": "เลือกฟีเจอร์ให้ปุ่มที่ {slot}",
+  "@homeShortcutsPick": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "homeShortcutsSwap": "อยู่ที่ปุ่ม {slot} แล้ว เลือกเพื่อสลับที่กัน",
+  "@homeShortcutsSwap": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "guideAnalyze4": "กดปุ่มกล้องค้างไว้ เพื่อเลือกดูอย่างอื่น เช่น ผลไม้หรือเนื้อ",
+  "cameraMenuTitle": "อยากดูอะไรดี",
+  "cameraMenuHint": "เลือกประเภทที่จะดู",
+  "cameraMenuMango": "มะม่วงสุกหรือยัง",
+  "cameraMenuBanana": "กล้วยสุกหรือยัง",
+  "cameraMenuPork": "ดูเนื้อหมู/ไก่",
+  "cameraMenuBeef": "ดูเนื้อวัว",
+  "cameraMenuTraffic": "ไฟจราจรสีอะไร"
 }

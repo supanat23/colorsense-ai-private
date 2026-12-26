@@ -47,6 +47,15 @@ class SmartAnalysisModule extends FeatureModule {
   String? subtitle(AppLocalizations l10n) => l10n.subtitleAnalyze;
 
   @override
+  List<CameraChoice> get cameraChoices => const [
+    CameraChoice(
+      icon: Icons.camera_alt_outlined,
+      label: _cameraLabel,
+      location: '/analyze',
+    ),
+  ];
+
+  @override
   List<OrbCommand> get orbCommands => const [
     OrbCommand(
       id: 'analyze_color',
@@ -110,3 +119,5 @@ class SmartAnalysisModule extends FeatureModule {
 }
 
 String _speakLastLabel(AppLocalizations l10n) => l10n.orbShortcutSpeakLast;
+
+String _cameraLabel(AppLocalizations l10n) => l10n.screenAnalyze;

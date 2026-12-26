@@ -57,6 +57,15 @@ class FashionModule extends FeatureModule {
   ];
 
   @override
+  List<CameraChoice> get cameraChoices => const [
+    CameraChoice(
+      icon: Icons.checkroom_outlined,
+      label: _cameraLabel,
+      location: '/fashion',
+    ),
+  ];
+
+  @override
   List<OrbCommand> get orbCommands => const [
     OrbCommand(
       id: 'match_outfit',
@@ -85,3 +94,5 @@ class FashionModule extends FeatureModule {
     ),
   ];
 }
+
+String _cameraLabel(AppLocalizations l10n) => l10n.screenFashion;

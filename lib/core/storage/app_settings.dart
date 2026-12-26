@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../ai/ai_mode.dart';
@@ -7,6 +8,9 @@ import '../vision/simulation_matrices.dart';
 
 /// ขนาดตัวอักษรที่เลือกได้
 const List<double> fontScaleOptions = [1.0, 1.3, 1.6];
+
+/// ปุ่มลัดเริ่มต้นบนหน้าหลัก (id ของ FeatureModule) จำนวนนี้คือจำนวนช่อง
+const List<String> defaultHomeShortcuts = ['food', 'fashion', 'traffic'];
 
 /// ช่วงโทนเสียงอ่านที่ปรับได้
 const double minSpeechPitch = 0.7;
@@ -33,6 +37,7 @@ class AppSettings {
     this.orbVisible = true,
     this.orbLeft = false,
     this.orbLift = 0,
+    this.homeShortcuts = defaultHomeShortcuts,
     this.simulateVision = false,
     this.simulatedVision = VisionProfile.deuteranopia,
     this.simulationSeverity = maxSimulationSeverity,
@@ -82,6 +87,9 @@ class AppSettings {
   /// ตำแหน่งที่ลากน้องหมึกไปวาง: ขอบซ้าย และความสูงจากตำแหน่งปกติ (dp)
   final bool orbLeft;
   final double orbLift;
+
+  /// ปุ่มลัดบนหน้าหลักที่ผู้ใช้เลือก เรียงตามช่อง
+  final List<String> homeShortcuts;
 
   /// จำลองมุมมองตาบอดสีบนภาพกล้องและรูปถ่าย (เฉพาะการแสดงผล
   /// ไม่มีผลกับค่าสี ชื่อสี หรือโมเดล และแยกจากชุดสีของ [visionProfile])
@@ -145,6 +153,7 @@ class AppSettings {
     bool? orbVisible,
     bool? orbLeft,
     double? orbLift,
+    List<String>? homeShortcuts,
     bool? simulateVision,
     VisionProfile? simulatedVision,
     int? simulationSeverity,
@@ -178,6 +187,7 @@ class AppSettings {
       orbVisible: orbVisible ?? this.orbVisible,
       orbLeft: orbLeft ?? this.orbLeft,
       orbLift: orbLift ?? this.orbLift,
+      homeShortcuts: homeShortcuts ?? this.homeShortcuts,
       simulateVision: simulateVision ?? this.simulateVision,
       simulatedVision: simulatedVision ?? this.simulatedVision,
       simulationSeverity: simulationSeverity ?? this.simulationSeverity,
@@ -213,6 +223,7 @@ class AppSettings {
       other.orbVisible == orbVisible &&
       other.orbLeft == orbLeft &&
       other.orbLift == orbLift &&
+      listEquals(other.homeShortcuts, homeShortcuts) &&
       other.simulateVision == simulateVision &&
       other.simulatedVision == simulatedVision &&
       other.simulationSeverity == simulationSeverity &&
@@ -245,6 +256,7 @@ class AppSettings {
     orbVisible,
     orbLeft,
     orbLift,
+    Object.hashAll(homeShortcuts),
     simulateVision,
     simulatedVision,
     simulationSeverity,

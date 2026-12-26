@@ -87,6 +87,20 @@ class OrbShortcut {
   final bool featured;
 }
 
+/// หนึ่งรายการในเมนูกดค้างของปุ่มกล้องบนหน้าหลัก: เปิดหน้ากล้องของ [location]
+@immutable
+class CameraChoice {
+  const CameraChoice({
+    required this.icon,
+    required this.label,
+    required this.location,
+  });
+
+  final IconData icon;
+  final String Function(AppLocalizations l10n) label;
+  final String location;
+}
+
 /// สัญญาของทุกฟีเจอร์ (ดู docs/PLAN.md หัวข้อ 2.2)
 ///
 /// เพิ่มหน้าจอใหม่ = สร้าง `lib/features/<name>/` + คลาสที่ implement
@@ -120,6 +134,9 @@ abstract class FeatureModule {
 
   /// ปุ่มลัดของ CS Orb ที่ module นี้เพิ่ม
   List<OrbShortcut> get orbShortcuts => const [];
+
+  /// สิ่งที่ถ่ายดูได้ของฟีเจอร์นี้ (เมนูกดค้างของปุ่มกล้อง)
+  List<CameraChoice> get cameraChoices => const [];
 
   /// false = ไม่แสดง CS Orb ในหน้านี้ (เช่น กล้องเต็มจอ แบบคัดกรอง)
   bool get showOrb => true;

@@ -55,6 +55,22 @@ class HistoryEntry {
   final DateTime createdAt;
   final SavedColor? color;
 
+  /// สีอ้างอิงของรายการ (ถ้าไม่พบใน [references] ใช้ชื่อที่บันทึกไว้)
+  ColorReference referenceIn(List<ColorReference> references) {
+    final key = color?.referenceKey;
+    for (final r in references) {
+      if (r.id == key) return r;
+    }
+    return ColorReference(
+      id: key ?? 'unknown',
+      nameTh: summaryTh,
+      nameEn: summaryEn,
+      hex: color?.hex ?? '#000000',
+      family: 'unknown',
+      colorSymCode: 'unknown',
+    );
+  }
+
   HistoryEntry withImagePath(String path) => HistoryEntry(
     id: id,
     feature: feature,
@@ -269,6 +285,14 @@ class AnalysisHistoryRepository {
     await _query(query: query, features: features, feature: feature).get(),
   );
 
+  /// รายการล่าสุดที่มีค่าสี (null = ยังไม่มี)
+  Stream<HistoryEntry?> watchLastColor() => _query(
+    query: '',
+    features: const {},
+    feature: null,
+    lastColorOnly: true,
+  ).watchSingleOrNull();
+
   /// เปลี่ยน path ภาพที่บันทึกไว้เป็นที่อยู่ปัจจุบันของไฟล์
   Future<List<HistoryEntry>> _resolveImages(List<HistoryEntry> entries) async =>
       [
@@ -283,6 +307,7 @@ class AnalysisHistoryRepository {
     required String query,
     required Set<String> features,
     required String? feature,
+    bool lastColorOnly = false,
   }) {
     final h = _db.analysisHistory;
     final c = _db.colorAnalysis;
@@ -302,6 +327,11 @@ class AnalysisHistoryRepository {
       q.where(cond);
     }
     q.orderBy([OrderingTerm.desc(h.createdAt), OrderingTerm.desc(h.id)]);
+    if (lastColorOnly) {
+      q
+        ..where(c.historyId.isNotNull())
+        ..limit(1);
+    }
     return q.map((row) {
       final hr = row.readTable(h);
       final cr = row.readTableOrNull(c);

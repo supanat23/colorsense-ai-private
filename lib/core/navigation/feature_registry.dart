@@ -92,6 +92,13 @@ class FeatureRegistry {
       if (!m.showOrb) ...m.routes,
   ];
 
+  /// เมนูกดค้างของปุ่มกล้อง ฟีเจอร์หลักอยู่ก่อน
+  List<CameraChoice> get cameraChoices => [
+    ...?primaryAction?.cameraChoices,
+    for (final m in modules)
+      if (!m.isPrimaryAction) ...m.cameraChoices,
+  ];
+
   /// คำสั่ง CS Orb ทั้งหมด
   List<OrbCommand> get orbCommands => [
     for (final m in modules) ...m.orbCommands,
