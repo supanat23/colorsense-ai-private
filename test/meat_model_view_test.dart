@@ -4,6 +4,8 @@ import 'package:colorsense_ai/core/ai/offline/tm_image_input.dart';
 import 'package:colorsense_ai/core/navigation/app_router.dart';
 import 'package:colorsense_ai/core/storage/app_settings.dart';
 import 'package:colorsense_ai/core/storage/settings_store.dart';
+import 'package:colorsense_ai/features/food/application/meat_freshness_model.dart';
+import 'package:colorsense_ai/features/food/presentation/meat_model_opinion.dart';
 import 'package:colorsense_ai/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
@@ -42,6 +44,7 @@ Future<Harness> openMeat(
   FakeMeatModel? chickenPork,
   String language = 'en',
   String? kind = 'beef',
+  bool autoSpeak = false,
   Map<String, Object> prefs = const {},
 }) async {
   final h = await openCapture(
@@ -50,7 +53,7 @@ Future<Harness> openMeat(
     beefModel: beef,
     chickenPorkModel: chickenPork,
     language: language,
-    autoSpeak: false,
+    autoSpeak: autoSpeak,
     galleryImage: () => img.encodePng(skinImage(const [(_pink, 1)])),
     // null = ไม่มีตัวเลือกที่บันทึกไว้ (ใช้ค่าเริ่มต้นของแอป)
     prefs: {'settings.meatModelKind': ?kind, ...prefs},
@@ -74,33 +77,64 @@ Future<void> showCard(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> save(WidgetTester tester) async {
+  await tester.dragUntilVisible(
+    find.byKey(const Key('saveButton')),
+    find.byKey(const Key('foodResultList')),
+    const Offset(0, -150),
+  );
+  await tester.ensureVisible(find.byKey(const Key('saveButton')));
+  await tester.pumpAndSettle();
+  await tester.runAsync(() async {
+    await tester.tap(find.byKey(const Key('saveButton')));
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+  });
+  await tester.pumpAndSettle();
+}
+
 String semanticsOf(WidgetTester tester) =>
     tester.getSemantics(find.byKey(const Key('meatModelResult'))).label;
 
 void main() {
-  group('การ์ดประเมินความสดเนื้อสัตว์ (ทดลอง)', () {
+  group('ผลหลักหน้าเนื้อสัตว์: ระดับความสดจากโมเดล', () {
     testWidgets(
-      'ค่าเริ่มต้นใช้โมเดลเนื้อไก่/หมู: ดิบ = ประเมินเบื้องต้น ไม่มีป้ายเตือน',
+      'ค่าเริ่มต้นใช้โมเดลเนื้อไก่/หมู: ดิบ (สด) ตัวใหญ่ + แถบ 3 ขั้น อยู่เหนือสีที่วัดได้',
       (tester) async {
         final beef = FakeMeatModel([0.9, 0.05, 0.05]);
         final chicken = FakeMeatModel([0.05, 0.05, 0.9, 0.0]);
         await openMeat(tester, beef: beef, chickenPork: chicken, kind: null);
-        // ผลหลัก (สีที่วัดได้ + รายการตรวจเอง) ยังอยู่
-        expect(find.byKey(const Key('meatResult')), findsOneWidget);
-        await showCard(tester);
-
         expect(chicken.calls, 1);
         expect(chicken.lastInputLength, 224 * 224 * 3);
         expect(beef.calls, 0, reason: 'รันเฉพาะโมเดลที่เลือก');
+
+        // ผลหลักอยู่บนสุด สีที่วัดได้ + รายการตรวจเองอยู่ด้านล่าง
+        expect(find.byKey(const Key('meatResult')), findsOneWidget);
         expect(
-          find.text('Preliminary meat freshness estimate (experimental)'),
+          tester.getTopLeft(find.byKey(const Key('meatModelOpinion'))).dy,
+          lessThan(tester.getTopLeft(find.byKey(const Key('meatResult'))).dy),
+        );
+        expect(
+          find.text('Meat freshness level (preliminary, experimental)'),
           findsOneWidget,
         );
+        expect(textOf(tester, 'meatLevel_fresh'), 'Raw (fresh)');
+        expect(textOf(tester, 'meatModelConfidence'), 'Confidence 90%');
         expect(
           textOf(tester, 'meatModel_fresh'),
           startsWith('Preliminary estimate'),
         );
-        expect(textOf(tester, 'meatModelConfidence'), 'Confidence 90%');
+        await showCard(tester);
+        expect(find.byKey(const Key('meatTrack_chickenPork')), findsOneWidget);
+        expect(find.byKey(const Key('meatStep_fresh_on')), findsOneWidget);
+        expect(
+          find.byKey(const Key('meatStep_startingToSpoil')),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('meatStep_spoiled')), findsOneWidget);
+        expect(
+          find.text('Freshness level (not cooking doneness)'),
+          findsOneWidget,
+        );
         expect(find.byKey(const Key('meatModelCaution')), findsNothing);
         expect(
           textOf(tester, 'meatModelNote'),
@@ -114,33 +148,45 @@ void main() {
               .selected,
           {MeatModelKind.chickenPork},
         );
-        expect(semanticsOf(tester), contains('Chicken/Pork'));
-        expect(semanticsOf(tester), contains('Confidence 90%'));
+        final label = semanticsOf(tester);
+        expect(label, contains('Chicken/Pork'));
+        expect(label, contains('Raw (fresh)'));
+        expect(label, contains('Confidence 90%'));
       },
     );
 
     testWidgets(
-      'เนื้อวัวเน่า = สไตล์คำเตือน มีป้ายควรระวังพร้อมไอคอน (ภาษาไทย)',
+      'เนื้อวัวเน่า: แถบมี 2 ขั้น (ไม่มีเริ่มเน่า) สไตล์คำเตือน ป้ายควรระวังพร้อมไอคอน (ภาษาไทย)',
       (tester) async {
         await openMeat(
           tester,
           beef: FakeMeatModel([0.05, 0.9, 0.05]),
           language: 'th',
         );
-        await showCard(tester);
+        expect(textOf(tester, 'meatLevel_spoiled'), 'เน่า');
         expect(
           textOf(tester, 'meatModel_spoiled'),
           'ประเมินเบื้องต้น: อาจเน่าแล้ว',
         );
         expect(find.byKey(const Key('meatModelCaution')), findsOneWidget);
+        await showCard(tester);
+        expect(find.byKey(const Key('meatTrack_beef')), findsOneWidget);
+        expect(find.byKey(const Key('meatStep_fresh')), findsOneWidget);
+        expect(find.byKey(const Key('meatStep_spoiled_on')), findsOneWidget);
+        expect(find.byKey(const Key('meatStep_startingToSpoil')), findsNothing);
+        expect(
+          find.byKey(const Key('meatStep_startingToSpoil_on')),
+          findsNothing,
+        );
         expect(
           find.descendant(
             of: find.byKey(const Key('meatModelOpinion')),
             matching: find.byIcon(Icons.report_outlined),
           ),
-          findsOneWidget,
+          findsWidgets,
         );
         expect(semanticsOf(tester), contains('ควรระวัง'));
+        expect(semanticsOf(tester), contains('เน่า'));
         expect(
           textOf(tester, 'meatModelNote'),
           contains('ไม่สามารถยืนยันได้ว่าอาหารปลอดภัย'),
@@ -148,13 +194,18 @@ void main() {
       },
     );
 
-    testWidgets('ไม่พบเนื้อ = แสดงว่าไม่แน่ใจ ไม่ใช่ผล', (tester) async {
+    testWidgets('ไม่พบเนื้อ = ผลหลักไม่แน่ใจ ไม่มีขั้นใดถูกเลือก', (
+      tester,
+    ) async {
       await openMeat(tester, beef: FakeMeatModel([0.02, 0.03, 0.95]));
-      await showCard(tester);
-      expect(find.byKey(const Key('meatModel_uncertain')), findsOneWidget);
+      expect(textOf(tester, 'meatLevel_uncertain'), 'Uncertain');
       expect(textOf(tester, 'meatModel_uncertain'), startsWith('Uncertain'));
       expect(find.byKey(const Key('meatModelConfidence')), findsNothing);
       expect(find.byKey(const Key('meatModelCaution')), findsNothing);
+      for (final c in ['fresh', 'spoiled']) {
+        expect(find.byKey(Key('meatStep_$c')), findsOneWidget);
+        expect(find.byKey(Key('meatStep_${c}_on')), findsNothing);
+      }
     });
 
     testWidgets('ความมั่นใจต่ำกว่าเกณฑ์ = คำเตือนความมั่นใจต่ำ ไม่ฟันธง', (
@@ -166,50 +217,60 @@ void main() {
         kind: 'chickenPork',
         chickenPork: FakeMeatModel([0.55, 0.25, 0.1, 0.1]),
       );
-      await showCard(tester);
+      expect(textOf(tester, 'meatLevel_lowConfidence'), 'ไม่แน่ใจ');
       expect(
         textOf(tester, 'meatModel_lowConfidence'),
         'ไม่แน่ใจ: ความมั่นใจสูงสุด 55% ต่ำกว่าเกณฑ์ 70% จึงไม่ฟันธง',
       );
       expect(find.byKey(const Key('meatModelLowConfidence')), findsOneWidget);
       expect(find.byKey(const Key('meatModelConfidence')), findsNothing);
+      expect(find.byKey(const Key('meatStep_spoiled_on')), findsNothing);
     });
 
-    testWidgets('สลับเป็น ไก่/หมู = รันโมเดลไก่/หมู และจำตัวเลือกไว้', (
-      tester,
-    ) async {
-      final beef = FakeMeatModel([0.9, 0.05, 0.05]);
-      final chicken = FakeMeatModel([0.05, 0.85, 0.05, 0.05]);
-      final h = await openMeat(tester, beef: beef, chickenPork: chicken);
-      await showCard(tester);
-      expect(chicken.calls, 0);
+    testWidgets(
+      'สลับชนิดเนื้อ = ผลหลักและแถบเปลี่ยนตามโมเดล และจำตัวเลือกไว้',
+      (tester) async {
+        final beef = FakeMeatModel([0.9, 0.05, 0.05]);
+        final chicken = FakeMeatModel([0.05, 0.85, 0.05, 0.05]);
+        final h = await openMeat(tester, beef: beef, chickenPork: chicken);
+        expect(chicken.calls, 0);
+        expect(find.byKey(const Key('meatTrack_beef')), findsOneWidget);
 
-      await tester.ensureVisible(find.byKey(const Key('meatModelKindSwitch')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('meatModelKind_chickenPork')));
-      await tester.pumpAndSettle();
-      expect(chicken.calls, 1);
-      expect(beef.calls, 1);
-      expect(
-        find.byKey(const Key('meatModel_startingToSpoil')),
-        findsOneWidget,
-      );
-      expect(find.byKey(const Key('meatModelCaution')), findsOneWidget);
-      expect(
-        h.container.read(settingsProvider).meatModelKind,
-        MeatModelKind.chickenPork,
-      );
-      final reopened = await makeSettingsStore(reset: false);
-      expect(reopened.load().meatModelKind, MeatModelKind.chickenPork);
+        await tester.ensureVisible(
+          find.byKey(const Key('meatModelKindSwitch')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('meatModelKind_chickenPork')));
+        await tester.pumpAndSettle();
+        expect(chicken.calls, 1);
+        expect(beef.calls, 1);
+        expect(
+          textOf(tester, 'meatLevel_startingToSpoil'),
+          'Starting to spoil',
+        );
+        expect(find.byKey(const Key('meatTrack_chickenPork')), findsOneWidget);
+        expect(
+          find.byKey(const Key('meatStep_startingToSpoil_on')),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('meatModelCaution')), findsOneWidget);
+        expect(
+          h.container.read(settingsProvider).meatModelKind,
+          MeatModelKind.chickenPork,
+        );
+        final reopened = await makeSettingsStore(reset: false);
+        expect(reopened.load().meatModelKind, MeatModelKind.chickenPork);
 
-      // สลับกลับ: ใช้โมเดลเนื้อวัวอีกครั้ง
-      await tester.tap(find.byKey(const Key('meatModelKind_beef')));
-      await tester.pumpAndSettle();
-      expect(beef.calls, 2);
-      expect(find.byKey(const Key('meatModel_fresh')), findsOneWidget);
-    });
+        // สลับกลับ: ใช้โมเดลเนื้อวัวอีกครั้ง
+        await tester.tap(find.byKey(const Key('meatModelKind_beef')));
+        await tester.pumpAndSettle();
+        expect(beef.calls, 2);
+        expect(find.byKey(const Key('meatLevel_fresh')), findsOneWidget);
+        expect(find.byKey(const Key('meatTrack_beef')), findsOneWidget);
+      },
+    );
 
-    testWidgets('แตะจุดใหม่ = รันโมเดลใหม่ และบันทึกผลโมเดลลงประวัติ', (
+    testWidgets('แตะจุดใหม่ = รันโมเดลใหม่ และบันทึกระดับลงประวัติ', (
       tester,
     ) async {
       final beef = FakeMeatModel([0.05, 0.9, 0.05]);
@@ -220,40 +281,68 @@ void main() {
       await tester.pumpAndSettle();
       expect(beef.calls, 2);
 
-      await tester.dragUntilVisible(
-        find.byKey(const Key('saveButton')),
-        find.byKey(const Key('foodResultList')),
-        const Offset(0, -150),
-      );
-      await tester.ensureVisible(find.byKey(const Key('saveButton')));
-      await tester.pumpAndSettle();
-      await tester.runAsync(() async {
-        await tester.tap(find.byKey(const Key('saveButton')));
-        await Future<void>.delayed(const Duration(milliseconds: 200));
-      });
-      await tester.pumpAndSettle();
+      await save(tester);
       final rows = await tester.runAsync(
         () => h.db.select(h.db.foodAnalysis).get(),
       );
-      expect(rows!.single.explanation, contains('"meat_model"'));
+      expect(rows!.single.stage, 'meat_spoiled');
+      expect(rows.single.confidence, closeTo(0.9, 1e-6));
+      expect(rows.single.explanation, contains('"meat_model"'));
       expect(rows.single.explanation, contains('"verdict":"spoiled"'));
       expect(rows.single.explanation, contains('"model":"beef"'));
+      final history = await tester.runAsync(
+        () => h.db.select(h.db.analysisHistory).get(),
+      );
+      expect(history!.single.summaryEn, 'Meat: Spoiled');
+      expect(history.single.summaryTh, 'เนื้อสัตว์: เน่า');
     });
 
-    testWidgets('โหลดโมเดลไม่ได้ = บอกว่าใช้ไม่ได้ ผลเดิมยังทำงาน', (
+    testWidgets('ไม่แน่ใจ: ประวัติบันทึกว่าไม่แน่ใจ', (tester) async {
+      final h = await openMeat(tester, beef: FakeMeatModel([0.02, 0.03, 0.95]));
+      await save(tester);
+      final rows = await tester.runAsync(
+        () => h.db.select(h.db.foodAnalysis).get(),
+      );
+      expect(rows!.single.stage, 'meat_uncertain');
+      final history = await tester.runAsync(
+        () => h.db.select(h.db.analysisHistory).get(),
+      );
+      expect(history!.single.summaryEn, 'Meat: Uncertain');
+    });
+
+    testWidgets(
+      'โหลดโมเดลไม่ได้ = ไม่มีผลประเมินระดับ (ไม่มีระดับปลอม) ชี้ไปที่รายการตรวจ',
+      (tester) async {
+        final h = await openMeat(tester);
+        expect(find.byKey(const Key('meatResult')), findsOneWidget);
+        expect(textOf(tester, 'meatNoLevel'), 'No level estimate');
+        expect(
+          find.textContaining("The AI model can't run on this device"),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining('Check the meat with the list below'),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('meatTrack_beef')), findsNothing);
+        expect(find.byKey(const Key('meatModelConfidence')), findsNothing);
+        expect(semanticsOf(tester), contains('No level estimate'));
+
+        await save(tester);
+        final rows = await tester.runAsync(
+          () => h.db.select(h.db.foodAnalysis).get(),
+        );
+        expect(rows!.single.stage, 'color_only');
+        final history = await tester.runAsync(
+          () => h.db.select(h.db.analysisHistory).get(),
+        );
+        expect(history!.single.summaryEn, 'Meat: No level estimate');
+      },
+    );
+
+    testWidgets('ปิดในตั้งค่า = ไม่มีผลประเมินระดับ บอกเหตุผล และไม่รันโมเดล', (
       tester,
     ) async {
-      await openMeat(tester);
-      expect(find.byKey(const Key('meatResult')), findsOneWidget);
-      await showCard(tester);
-      expect(find.byKey(const Key('meatModel_none')), findsOneWidget);
-      expect(
-        find.textContaining("The AI model can't run on this device"),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('ปิดในตั้งค่า = ไม่แสดงการ์ด และไม่รันโมเดล', (tester) async {
       final beef = FakeMeatModel([0.9, 0.05, 0.05]);
       await openMeat(
         tester,
@@ -262,15 +351,115 @@ void main() {
       );
       expect(find.byKey(const Key('meatResult')), findsOneWidget);
       expect(find.byKey(const Key('meatModelOpinion')), findsNothing);
+      expect(find.byKey(const Key('meatNoLevelOff')), findsOneWidget);
+      expect(textOf(tester, 'meatNoLevel'), 'No level estimate');
+      expect(find.textContaining('turned off'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.byKey(const Key('meatNoLevelOff'))).label,
+        contains('Settings > Experimental features'),
+      );
       expect(beef.calls, 0);
     });
 
-    testWidgets('หน้าผลไม้ (มะม่วง) ไม่แสดงการ์ดเนื้อสัตว์', (tester) async {
+    testWidgets('หน้าผลไม้ (มะม่วง) ไม่แสดงผลเนื้อสัตว์', (tester) async {
       final beef = FakeMeatModel([0.9, 0.05, 0.05]);
       await openMeat(tester, food: 'mango', beef: beef);
       expect(find.byKey(const Key('ripenessResult')), findsOneWidget);
       expect(find.byKey(const Key('meatModelOpinion')), findsNothing);
+      expect(find.byKey(const Key('meatNoLevelOff')), findsNothing);
       expect(beef.calls, 0);
+    });
+  });
+
+  group('อ่านออกเสียงอัตโนมัติ', () {
+    testWidgets('รอผลโมเดล แล้วอ่านระดับ + ความมั่นใจ ไม่อ่านสีก่อน', (
+      tester,
+    ) async {
+      final h = await openMeat(
+        tester,
+        kind: 'chickenPork',
+        chickenPork: FakeMeatModel([0.05, 0.05, 0.9, 0.0]),
+        autoSpeak: true,
+      );
+      final texts = h.tts.spoken.map((s) => s.text).toList();
+      expect(texts, isNotEmpty);
+      expect(texts.any((t) => t.contains('measures as')), isFalse);
+      expect(
+        texts.last,
+        startsWith('Meat freshness level: Raw (fresh), confidence 90%.'),
+      );
+      expect(texts.last, contains('Check the smell'));
+      expect(texts.last, contains('cannot confirm'));
+    });
+
+    testWidgets('ไม่แน่ใจ: อ่านว่าไม่แน่ใจ (ภาษาไทย)', (tester) async {
+      final h = await openMeat(
+        tester,
+        language: 'th',
+        beef: FakeMeatModel([0.02, 0.03, 0.95]),
+        autoSpeak: true,
+      );
+      expect(
+        h.tts.spoken.last.text,
+        startsWith('เนื้อสัตว์ ไม่แน่ใจระดับความสด'),
+      );
+      expect(
+        h.tts.spoken.last.text,
+        contains('ไม่สามารถยืนยันความปลอดภัยของอาหารได้'),
+      );
+    });
+
+    testWidgets('โหลดโมเดลไม่ได้: อ่านว่าไม่มีผลระดับ พร้อมสีและรายการตรวจ', (
+      tester,
+    ) async {
+      final h = await openMeat(tester, autoSpeak: true);
+      expect(
+        h.tts.spoken.last.text,
+        startsWith('No freshness level for this Meat.'),
+      );
+      expect(h.tts.spoken.last.text, contains('Check the smell'));
+      expect(h.tts.spoken.last.text, contains('cannot confirm'));
+    });
+  });
+
+  group('ตัวอักษรใหญ่ 1.6 เท่า', () {
+    for (final lang in ['th', 'en']) {
+      testWidgets('ผลหลักและแถบระดับไม่ล้น ($lang)', (tester) async {
+        await openMeat(
+          tester,
+          language: lang,
+          kind: 'chickenPork',
+          chickenPork: FakeMeatModel([0.1, 0.8, 0.05, 0.05]),
+          prefs: const {'settings.fontScale': 1.6},
+        );
+        await showCard(tester);
+        expect(tester.takeException(), isNull);
+        expect(
+          find.byKey(const Key('meatStep_startingToSpoil_on')),
+          findsOneWidget,
+        );
+      });
+    }
+  });
+
+  group('ขั้นของแต่ละโมเดล', () {
+    test('ไก่/หมู 3 ขั้น, เนื้อวัว 2 ขั้น (ไม่มีขั้นกลาง)', () {
+      expect(meatSteps(MeatModelKind.chickenPork), [
+        MeatClass.fresh,
+        MeatClass.startingToSpoil,
+        MeatClass.spoiled,
+      ]);
+      expect(meatSteps(MeatModelKind.beef), [
+        MeatClass.fresh,
+        MeatClass.spoiled,
+      ]);
+      // ขั้นที่แสดงต้องเป็นคลาสที่โมเดลบอกได้จริง (ไม่รวมไม่พบเนื้อ)
+      for (final k in MeatModelKind.values) {
+        expect(
+          meatSteps(k).toSet(),
+          k.classes.where((c) => c != MeatClass.notFound).toSet(),
+        );
+      }
     });
   });
 
@@ -289,6 +478,17 @@ void main() {
           l.meatModelUncertainHelp,
           l.meatModelLowConfidence(50, 70),
           l.meatModelLowConfidenceHelp,
+          l.meatLevelFresh,
+          l.meatLevelStartingToSpoil,
+          l.meatLevelSpoiled,
+          l.meatLevelUncertain,
+          l.meatTrackTitle,
+          l.meatNoLevel,
+          l.meatNoLevelOff,
+          l.meatNoLevelHelp,
+          l.meatSpokenLevel('x', l.meatLevelFresh, 90),
+          l.meatSpokenUncertain('x'),
+          l.meatSpokenChecks,
         ];
         for (final v in verdicts) {
           expect(v.toLowerCase(), isNot(contains('safe')), reason: v);

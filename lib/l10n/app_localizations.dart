@@ -2318,7 +2318,7 @@ abstract class AppLocalizations {
   /// No description provided for @meatMeasured.
   ///
   /// In en, this message translates to:
-  /// **'Measured color'**
+  /// **'Measured color (for reference)'**
   String get meatMeasured;
 
   /// No description provided for @meatCheckTitle.
@@ -2366,7 +2366,7 @@ abstract class AppLocalizations {
   /// No description provided for @foodSpokenMeat.
   ///
   /// In en, this message translates to:
-  /// **'This {food} measures as {color}. Check the smell, texture, expiry date and storage yourself.'**
+  /// **'No freshness level for this {food}. It measures as {color}. Check the smell, texture, expiry date and storage yourself.'**
   String foodSpokenMeat(String food, String color);
 
   /// No description provided for @metricsConsentTitle.
@@ -3224,13 +3224,13 @@ abstract class AppLocalizations {
   /// No description provided for @meatModelTitle.
   ///
   /// In en, this message translates to:
-  /// **'Preliminary meat freshness estimate (experimental)'**
+  /// **'Meat freshness level (preliminary, experimental)'**
   String get meatModelTitle;
 
   /// No description provided for @meatModelPick.
   ///
   /// In en, this message translates to:
-  /// **'Pick the model for the type of meat'**
+  /// **'Pick the type of meat (the result below follows it)'**
   String get meatModelPick;
 
   /// No description provided for @meatModelBeef.
@@ -3254,7 +3254,7 @@ abstract class AppLocalizations {
   /// No description provided for @meatModelUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'The AI model can\'t run on this device. Check the meat with the list above.'**
+  /// **'The AI model can\'t run on this device.'**
   String get meatModelUnavailable;
 
   /// No description provided for @meatModelFresh.
@@ -3316,6 +3316,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again in good light with the meat surface clearly visible, and pick the right meat type.'**
   String get meatModelLowConfidenceHelp;
+
+  /// No description provided for @meatLevelFresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw (fresh)'**
+  String get meatLevelFresh;
+
+  /// No description provided for @meatLevelStartingToSpoil.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting to spoil'**
+  String get meatLevelStartingToSpoil;
+
+  /// No description provided for @meatLevelSpoiled.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoiled'**
+  String get meatLevelSpoiled;
+
+  /// No description provided for @meatLevelUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncertain'**
+  String get meatLevelUncertain;
+
+  /// No description provided for @meatTrackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Freshness level (not cooking doneness)'**
+  String get meatTrackTitle;
+
+  /// No description provided for @meatNoLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'No level estimate'**
+  String get meatNoLevel;
+
+  /// No description provided for @meatNoLevelOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI freshness estimate is turned off. You can turn it on in Settings > Experimental features.'**
+  String get meatNoLevelOff;
+
+  /// No description provided for @meatNoLevelHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the meat with the list below, and use the measured color as a hint.'**
+  String get meatNoLevelHelp;
+
+  /// No description provided for @meatSpokenLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'{food} freshness level: {level}, confidence {percent}%.'**
+  String meatSpokenLevel(String food, String level, int percent);
+
+  /// No description provided for @meatSpokenUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'{food}: freshness level uncertain.'**
+  String meatSpokenUncertain(String food);
+
+  /// No description provided for @meatSpokenChecks.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the smell, texture, expiry date and storage yourself.'**
+  String get meatSpokenChecks;
 
   /// No description provided for @meatModelCaution.
   ///

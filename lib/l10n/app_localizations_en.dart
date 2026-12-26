@@ -1289,7 +1289,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get meatMeasured => 'Measured color';
+  String get meatMeasured => 'Measured color (for reference)';
 
   @override
   String get meatCheckTitle => 'Check these yourself';
@@ -1320,7 +1320,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String foodSpokenMeat(String food, String color) {
-    return 'This $food measures as $color. Check the smell, texture, expiry date and storage yourself.';
+    return 'No freshness level for this $food. It measures as $color. Check the smell, texture, expiry date and storage yourself.';
   }
 
   @override
@@ -1841,10 +1841,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get meatModelTitle =>
-      'Preliminary meat freshness estimate (experimental)';
+      'Meat freshness level (preliminary, experimental)';
 
   @override
-  String get meatModelPick => 'Pick the model for the type of meat';
+  String get meatModelPick =>
+      'Pick the type of meat (the result below follows it)';
 
   @override
   String get meatModelBeef => 'Beef';
@@ -1856,8 +1857,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get meatModelLoading => 'Loading model…';
 
   @override
-  String get meatModelUnavailable =>
-      'The AI model can\'t run on this device. Check the meat with the list above.';
+  String get meatModelUnavailable => 'The AI model can\'t run on this device.';
 
   @override
   String get meatModelFresh =>
@@ -1898,6 +1898,46 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get meatModelLowConfidenceHelp =>
       'Try again in good light with the meat surface clearly visible, and pick the right meat type.';
+
+  @override
+  String get meatLevelFresh => 'Raw (fresh)';
+
+  @override
+  String get meatLevelStartingToSpoil => 'Starting to spoil';
+
+  @override
+  String get meatLevelSpoiled => 'Spoiled';
+
+  @override
+  String get meatLevelUncertain => 'Uncertain';
+
+  @override
+  String get meatTrackTitle => 'Freshness level (not cooking doneness)';
+
+  @override
+  String get meatNoLevel => 'No level estimate';
+
+  @override
+  String get meatNoLevelOff =>
+      'The AI freshness estimate is turned off. You can turn it on in Settings > Experimental features.';
+
+  @override
+  String get meatNoLevelHelp =>
+      'Check the meat with the list below, and use the measured color as a hint.';
+
+  @override
+  String meatSpokenLevel(String food, String level, int percent) {
+    return '$food freshness level: $level, confidence $percent%.';
+  }
+
+  @override
+  String meatSpokenUncertain(String food) {
+    return '$food: freshness level uncertain.';
+  }
+
+  @override
+  String get meatSpokenChecks =>
+      'Check the smell, texture, expiry date and storage yourself.';
 
   @override
   String get meatModelCaution => 'Caution';

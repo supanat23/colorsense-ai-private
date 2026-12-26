@@ -65,11 +65,16 @@ String spokenFood(
   FoodType food, {
   RipenessResult? ripeness,
   BananaRipenessResult? bananaModel,
+  MeatFreshnessResult? meatModel,
   required AnalysisResult color,
 }) {
   final lang = l10n.localeName;
   if (bananaModel != null) {
     return '${food.name(lang)} ${bananaVerdictText(l10n, bananaModel)} '
+        '${l10n.disclaimerFood}';
+  }
+  if (meatModel != null) {
+    return '${meatSpokenLevel(l10n, food.name(lang), meatModel)} '
         '${l10n.disclaimerFood}';
   }
   final ref = color.match.reference;
@@ -151,9 +156,27 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
   /// ผลหลักมาจากโมเดลกล้วย (ยังโหลดอยู่ก็นับ เพื่อไม่ให้ผลสลับไปมา)
   bool get _bananaPrimary => _bananaModelOn && !_bananaUnavailable;
 
-  /// การ์ดโมเดลเนื้อสัตว์ (ทดลอง) แสดงเฉพาะหน้าผลเนื้อสัตว์เมื่อเปิดในตั้งค่า
+  /// ระดับความสดจากโมเดลเนื้อสัตว์ (ทดลอง) เป็นผลหลักของหน้าเนื้อสัตว์
+  /// เมื่อเปิดในตั้งค่า (ปิดแล้วไม่มีระดับ เพราะเนื้อไม่มีกฎสี)
   late final bool _meatModelOn =
       _isMeat && ref.read(settingsProvider).meatFreshnessModel;
+
+  MeatModelKind get _meatKind => ref.read(settingsProvider).meatModelKind;
+
+  /// โมเดลเนื้อที่เลือกโหลดไม่ได้ (null) = ไม่มีผลประเมินระดับ
+  bool get _meatUnavailable {
+    final s = ref.read(meatFreshnessModelProvider(_meatKind));
+    return s.hasValue && s.value == null;
+  }
+
+  /// ผลหลักมาจากโมเดลเนื้อ (ยังโหลดอยู่ก็นับ จะอ่านออกเสียงเมื่อมีผล)
+  bool get _meatPrimary => _meatModelOn && !_meatUnavailable;
+
+  /// ผลโมเดลเนื้อของชนิดที่เลือกและจุดปัจจุบัน (null = ไม่มีผลระดับ)
+  MeatFreshnessResult? get _currentMeat =>
+      _meatPrimary && _meatPoint == _point && _meatResult?.kind == _meatKind
+      ? _meatResult
+      : null;
 
   @override
   void initState() {
@@ -224,11 +247,17 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
   /// โหลดเฉพาะโมเดลเนื้อที่เลือก (โหลดครั้งแรกเมื่อผู้ใช้เลือก) แล้วรันหลังเฟรม
   void _listenMeat(MeatModelKind kind) {
     if (!_meatListening.add(kind)) return;
-    ref.listenManual(
-      meatFreshnessModelProvider(kind),
-      (_, _) => _scheduleMeatModel(),
-      fireImmediately: true,
-    );
+    ref.listenManual(meatFreshnessModelProvider(kind), (_, next) {
+      // โหลดไม่ได้: ไม่มีผลระดับ อ่านผลสำรอง (สีที่วัดได้ + รายการตรวจ) แทน
+      if (next.hasValue && next.value == null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || _meatKind != kind) return;
+          setState(() {});
+          if (ref.read(settingsProvider).autoSpeak) _speak();
+        });
+      }
+      _scheduleMeatModel();
+    }, fireImmediately: true);
   }
 
   void _scheduleMeatModel() {
@@ -260,6 +289,8 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
         _meatResult = result;
         _meatPoint = point;
       });
+      // ผลหลักพร้อมแล้วจึงอ่านออกเสียง
+      if (ref.read(settingsProvider).autoSpeak) _speak();
     } catch (e) {
       debugPrint('meat model failed: $e');
     }
@@ -371,8 +402,8 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
   void _publish() {
     if (!mounted) return;
     ref.read(lastAnalysisProvider.notifier).set(_color);
-    // ผลหลักจากโมเดลกล้วย: อ่านออกเสียงเมื่อโมเดลตอบแล้ว
-    if (_bananaPrimary) return;
+    // ผลหลักจากโมเดลกล้วย/เนื้อ: อ่านออกเสียงเมื่อโมเดลตอบแล้ว
+    if (_bananaPrimary || _meatPrimary) return;
     if (ref.read(settingsProvider).autoSpeak) _speak();
   }
 
@@ -387,6 +418,7 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
         bananaModel: _bananaPrimary && _bananaPoint == _point
             ? _bananaResult
             : null,
+        meatModel: _currentMeat,
         color: _color,
       ),
       languageCode: lang,
@@ -401,10 +433,10 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
 
   String _summary(String lang) {
     final l10n = lookupAppLocalizations(Locale(lang));
-    final ref = _color.match.reference;
     final banana = _savedBanana;
+    final meat = _currentMeat;
     final detail = _isMeat
-        ? (lang == 'th' ? ref.nameTh : ref.nameEn)
+        ? (meat != null ? meatLevelShort(l10n, meat) : l10n.meatNoLevel)
         : banana != null
         ? (banana.decided
               ? stageName(l10n, banana.stage)
@@ -441,7 +473,7 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
           },
       } else ...{
         'checks': ['smell', 'texture', 'expiry', 'storage', 'color'],
-        if (_meatResult case final m?)
+        if (_currentMeat case final m?)
           'meat_model': {
             'model': m.kind.name,
             'verdict': m.verdict.name,
@@ -458,6 +490,7 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
     final messenger = ScaffoldMessenger.of(context);
     final r = _ripeness;
     final banana = _savedBanana;
+    final meat = _currentMeat;
     setState(() => _saving = true);
     try {
       await ref
@@ -465,9 +498,16 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
           .saveFoodAnalysis(
             _color,
             foodType: widget.food.id,
-            stage: banana?.stage.name ?? r?.stage.name ?? 'color_only',
+            // เนื้อสัตว์: ระดับจากโมเดล (meat_fresh, meat_uncertain, ...)
+            stage:
+                banana?.stage.name ??
+                r?.stage.name ??
+                (meat != null ? 'meat_${meat.verdict.name}' : 'color_only'),
             confidence:
-                banana?.confidence ?? r?.confidence ?? _color.match.confidence,
+                banana?.confidence ??
+                r?.confidence ??
+                meat?.confidence ??
+                _color.match.confidence,
             explanation: _explanation(l10n),
             summaryTh: _summary('th'),
             summaryEn: _summary('en'),
@@ -591,7 +631,35 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
                     Appear(
                       key: ValueKey(_point),
                       child: _isMeat
-                          ? _MeatResult(color: _color)
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (_meatModelOn)
+                                  Builder(
+                                    builder: (context) {
+                                      final kind = ref.watch(
+                                        settingsProvider.select(
+                                          (s) => s.meatModelKind,
+                                        ),
+                                      );
+                                      return MeatLevelResult(
+                                        kind: kind,
+                                        onKindChanged: _setMeatKind,
+                                        status: ref.watch(
+                                          meatFreshnessModelProvider(kind),
+                                        ),
+                                        result: _meatPoint == _point
+                                            ? _meatResult
+                                            : null,
+                                      );
+                                    },
+                                  )
+                                else
+                                  const MeatNoLevelOff(),
+                                const SizedBox(height: 16),
+                                _MeatResult(color: _color),
+                              ],
+                            )
                           : _bananaModelOn && !_bananaUnavailableWatch
                           ? BananaModelResult(
                               result: _bananaPoint == _point
@@ -610,22 +678,6 @@ class _FoodResultViewState extends ConsumerState<FoodResultView> {
                         status: ref.watch(mangoRipenessModelProvider),
                         result: _modelResult,
                         colorStage: _ripeness!.stage,
-                      ),
-                    ],
-                    if (_meatModelOn) ...[
-                      const SizedBox(height: 12),
-                      Builder(
-                        builder: (context) {
-                          final kind = ref.watch(
-                            settingsProvider.select((s) => s.meatModelKind),
-                          );
-                          return MeatModelOpinion(
-                            kind: kind,
-                            onKindChanged: _setMeatKind,
-                            status: ref.watch(meatFreshnessModelProvider(kind)),
-                            result: _meatResult,
-                          );
-                        },
                       ),
                     ],
                     if (_voiceProblem case final problem?) ...[
@@ -1272,7 +1324,7 @@ class _StageTrack extends StatelessWidget {
   }
 }
 
-/// เนื้อสัตว์ (id: pork): สีที่วัดได้ + รายการสิ่งที่ควรตรวจเอง
+/// เนื้อสัตว์ (id: pork): สีที่วัดได้ (ข้อมูลประกอบ) + รายการสิ่งที่ควรตรวจเอง
 class _MeatResult extends StatelessWidget {
   const _MeatResult({required this.color});
 

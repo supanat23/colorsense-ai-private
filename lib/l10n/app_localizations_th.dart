@@ -1275,7 +1275,7 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get meatMeasured => 'สีที่วัดได้';
+  String get meatMeasured => 'สีที่วัดได้ (ข้อมูลประกอบ)';
 
   @override
   String get meatCheckTitle => 'สิ่งที่ควรตรวจเอง';
@@ -1306,7 +1306,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String foodSpokenMeat(String food, String color) {
-    return '$foodชิ้นนี้ วัดได้สี$color ลองดมกลิ่น จับเนื้อดู เช็กวันหมดอายุ และดูว่าเก็บในตู้เย็นตลอดหรือเปล่า';
+    return '$foodชิ้นนี้ ไม่มีผลประเมินระดับความสด วัดได้สี$color ลองดมกลิ่น จับเนื้อดู เช็กวันหมดอายุ และดูว่าเก็บในตู้เย็นตลอดหรือเปล่า';
   }
 
   @override
@@ -1819,10 +1819,10 @@ class AppLocalizationsTh extends AppLocalizations {
       'แสดงความเห็นเสริมจากโมเดล AI ในเครื่องบนหน้าผลมะม่วง ไม่ส่งภาพออกนอกเครื่อง';
 
   @override
-  String get meatModelTitle => 'ประเมินความสดเนื้อสัตว์เบื้องต้น (ทดลอง)';
+  String get meatModelTitle => 'ระดับความสดของเนื้อ (ประเมินเบื้องต้น ทดลอง)';
 
   @override
-  String get meatModelPick => 'เลือกโมเดลตามชนิดเนื้อ';
+  String get meatModelPick => 'เลือกชนิดเนื้อ (ผลด้านล่างเปลี่ยนตามนี้)';
 
   @override
   String get meatModelBeef => 'เนื้อวัว';
@@ -1834,8 +1834,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get meatModelLoading => 'กำลังโหลดโมเดล…';
 
   @override
-  String get meatModelUnavailable =>
-      'ใช้โมเดล AI ในเครื่องนี้ไม่ได้ ให้ตรวจเนื้อด้วยรายการด้านบน';
+  String get meatModelUnavailable => 'โหลดโมเดล AI ในเครื่องนี้ไม่ได้';
 
   @override
   String get meatModelFresh =>
@@ -1874,6 +1873,46 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get meatModelLowConfidenceHelp =>
       'ลองถ่ายใหม่ในที่แสงสว่างพอ ให้เห็นผิวเนื้อชัด ๆ และเลือกชนิดเนื้อให้ตรง';
+
+  @override
+  String get meatLevelFresh => 'ดิบ (สด)';
+
+  @override
+  String get meatLevelStartingToSpoil => 'เริ่มเน่า';
+
+  @override
+  String get meatLevelSpoiled => 'เน่า';
+
+  @override
+  String get meatLevelUncertain => 'ไม่แน่ใจ';
+
+  @override
+  String get meatTrackTitle => 'ระดับความสด (ไม่ใช่ความสุกจากการปรุง)';
+
+  @override
+  String get meatNoLevel => 'ไม่มีผลประเมินระดับ';
+
+  @override
+  String get meatNoLevelOff =>
+      'การประเมินระดับความสดด้วย AI ปิดอยู่ เปิดได้ที่ ตั้งค่า > ฟีเจอร์ทดลอง';
+
+  @override
+  String get meatNoLevelHelp =>
+      'ให้ตรวจเนื้อด้วยรายการด้านล่าง และดูสีที่วัดได้ประกอบ';
+
+  @override
+  String meatSpokenLevel(String food, String level, int percent) {
+    return '$food ระดับความสด $level ความมั่นใจ $percent%';
+  }
+
+  @override
+  String meatSpokenUncertain(String food) {
+    return '$food ไม่แน่ใจระดับความสด';
+  }
+
+  @override
+  String get meatSpokenChecks =>
+      'ลองดมกลิ่น จับเนื้อดู เช็กวันหมดอายุ และดูว่าเก็บในตู้เย็นตลอดหรือเปล่า';
 
   @override
   String get meatModelCaution => 'ควรระวัง';
