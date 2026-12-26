@@ -48,8 +48,8 @@
     {
       "id": "pork",
       "kind": "meat",
-      "name_th": "เนื้อหมู",
-      "name_en": "Pork",
+      "name_th": "เนื้อสัตว์",
+      "name_en": "Meat",
       "aim": 0.4,
       "min_coverage": 0,
       "classes": [],

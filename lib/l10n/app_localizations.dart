@@ -428,7 +428,7 @@ abstract class AppLocalizations {
   /// No description provided for @offlineFoodLimitation.
   ///
   /// In en, this message translates to:
-  /// **'AI assessment of pork needs the internet. Fruit works offline.'**
+  /// **'AI assessment of meat needs the internet. Fruit works offline.'**
   String get offlineFoodLimitation;
 
   /// No description provided for @welcomeTagline.

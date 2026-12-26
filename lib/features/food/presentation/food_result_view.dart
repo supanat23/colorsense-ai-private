@@ -91,7 +91,7 @@ String _spokenStage(AppLocalizations l10n, String food, RipenessStage stage) =>
       RipenessStage.unknown => l10n.foodSpokenUnknown(food),
     };
 
-/// Screen 06 ผล: ความสุกของผลไม้ หรือสีเนื้อหมู + รายการตรวจเอง
+/// Screen 06 ผล: ความสุกของผลไม้ หรือสีเนื้อสัตว์ + รายการตรวจเอง
 class FoodResultView extends ConsumerStatefulWidget {
   const FoodResultView({
     super.key,
@@ -1272,7 +1272,7 @@ class _StageTrack extends StatelessWidget {
   }
 }
 
-/// เนื้อหมู: สีที่วัดได้ + รายการสิ่งที่ควรตรวจเอง
+/// เนื้อสัตว์ (id: pork): สีที่วัดได้ + รายการสิ่งที่ควรตรวจเอง
 class _MeatResult extends StatelessWidget {
   const _MeatResult({required this.color});
 

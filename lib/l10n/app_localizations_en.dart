@@ -182,7 +182,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineFoodLimitation =>
-      'AI assessment of pork needs the internet. Fruit works offline.';
+      'AI assessment of meat needs the internet. Fruit works offline.';
 
   @override
   String get welcomeTagline =>

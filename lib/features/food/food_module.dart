@@ -11,7 +11,7 @@ import 'application/ripeness_rules.dart';
 import 'presentation/food_picker_page.dart';
 import 'presentation/food_result_view.dart';
 
-/// Screen 06 ความสุกของผลไม้และความสดของเนื้อหมู (รุ่นแรก)
+/// Screen 06 ความสุกของผลไม้และความสดของเนื้อสัตว์
 class FoodModule extends FeatureModule {
   const FoodModule();
 

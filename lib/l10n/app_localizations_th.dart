@@ -181,7 +181,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get offlineFoodLimitation =>
-      'การประเมินเนื้อหมูด้วย AI ต้องใช้อินเทอร์เน็ต ส่วนผลไม้ใช้งานออฟไลน์ได้';
+      'การประเมินเนื้อสัตว์ด้วย AI ต้องใช้อินเทอร์เน็ต ส่วนผลไม้ใช้งานออฟไลน์ได้';
 
   @override
   String get welcomeTagline => 'รู้จักสีรอบตัวด้วยชื่อ สัญลักษณ์ และเสียง';

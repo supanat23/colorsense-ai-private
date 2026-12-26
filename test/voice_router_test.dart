@@ -43,6 +43,10 @@ void main() {
       'Open settings.': 'open_settings',
       'go to setting': 'open_settings',
       'เกี่ยวกับแอป': 'open_about',
+      'เนื้อสัตว์': 'food_ripeness',
+      'เนื้อหมู': 'food_ripeness',
+      'meat': 'food_ripeness',
+      'pork': 'food_ripeness',
     };
     cases.forEach((text, id) {
       test('"$text" → $id', () => expect(idOf(text), id));

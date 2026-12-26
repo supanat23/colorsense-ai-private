@@ -695,6 +695,14 @@ void main() {
       expect(find.text('อะโวคาโด'), findsNothing);
       expect(find.text('มะละกอ'), findsNothing);
       expect(find.text('กล้วย'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('foodType_pork')),
+          matching: find.text('เนื้อสัตว์'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('เนื้อหมู'), findsNothing);
       await tester.tap(find.byKey(const Key('foodType_banana')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('foodDisclaimer')), findsOneWidget);
@@ -1112,7 +1120,7 @@ void main() {
       );
       expect(
         find.text(
-          'AI assessment of pork needs the internet. Fruit works offline.',
+          'AI assessment of meat needs the internet. Fruit works offline.',
         ),
         findsOneWidget,
       );

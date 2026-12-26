@@ -28,6 +28,9 @@ void main() {
     test('มี 3 ชนิดตามลำดับ (เอามะละกอและอะโวคาโดออกแล้ว) และอ้างอิงสี/กลุ่มสีที่มีอยู่จริง', () {
       expect(rules.foods.map((f) => f.id), ['mango', 'banana', 'pork']);
       expect(food('pork').kind, FoodKind.meat);
+      // หน้านี้ครอบคลุมเนื้อหมู ไก่ และวัว จึงแสดงชื่อ "เนื้อสัตว์" (id ยังเป็น pork)
+      expect(food('pork').name('th'), 'เนื้อสัตว์');
+      expect(food('pork').name('en'), 'Meat');
       for (final f in rules.foods.where((f) => f.kind == FoodKind.fruit)) {
         final ids = f.classes.map((c) => c.id).toSet();
         for (final c in f.classes) {
