@@ -163,31 +163,34 @@ class GuidePage extends StatelessWidget {
     final t = context.tokens;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.screenGuide)),
-      body: ListView(
-        key: const Key('guideList'),
-        // เว้นท้ายหน้าให้ CS Orb
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 136),
-        children: [
-          Text(l10n.guideIntro, style: Theme.of(context).textTheme.bodyLarge),
-          for (final (title, topics) in guideSections(l10n)) ...[
-            SectionHeader(
-              title,
-              padding: const EdgeInsets.only(top: 18, bottom: 8),
-            ),
-            Card(
-              margin: EdgeInsets.zero,
-              clipBehavior: Clip.antiAlias,
-              child: Column(
-                children: [
-                  for (final (i, topic) in topics.indexed) ...[
-                    if (i > 0) Divider(height: 1, color: t.border),
-                    _TopicTile(topic),
-                  ],
-                ],
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          key: const Key('guideList'),
+          // เว้นท้ายหน้าให้ CS Orb
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 136),
+          children: [
+            Text(l10n.guideIntro, style: Theme.of(context).textTheme.bodyLarge),
+            for (final (title, topics) in guideSections(l10n)) ...[
+              SectionHeader(
+                title,
+                padding: const EdgeInsets.only(top: 18, bottom: 8),
               ),
-            ),
+              Card(
+                margin: EdgeInsets.zero,
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  children: [
+                    for (final (i, topic) in topics.indexed) ...[
+                      if (i > 0) Divider(height: 1, color: t.border),
+                      _TopicTile(topic),
+                    ],
+                  ],
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

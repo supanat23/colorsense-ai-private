@@ -8,6 +8,7 @@ import '../../core/metrics/metrics_consent.dart';
 import '../../core/navigation/feature_module.dart';
 import '../../core/navigation/feature_registry.dart';
 import '../../core/navigation/home_bar.dart';
+import '../../core/storage/settings_store.dart';
 import '../../core/theme/color_tokens.dart';
 import '../../core/theme/theme_providers.dart';
 import '../../core/theme/vision_profile_l10n.dart';
@@ -15,6 +16,7 @@ import '../../core/ui/reveal_page.dart';
 import '../../core/widgets/collapsible_menu.dart';
 import '../../l10n/app_localizations.dart';
 import '../smart_analysis/application/last_result.dart';
+import 'camera_hint.dart';
 import 'camera_menu.dart';
 import 'home_shortcuts.dart';
 
@@ -60,16 +62,26 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     if (id != null && mounted) await setHomeShortcut(ref, slot, id);
   }
 
+  /// ใช้ปุ่มกล้องแล้ว หรือปิดคำแนะนำแล้ว: ไม่แสดงอีก
+  void _hintSeen() {
+    if (ref.read(settingsProvider).cameraHintSeen) return;
+    ref.read(settingsProvider.notifier).setCameraHintSeen();
+  }
+
   /// เปิดหน้ากล้องแบบขยายออกจากปุ่มกลาง
-  void _openCamera(String location) => context.push(
-    location,
-    extra: RevealOrigin.at(
-      homeCameraCenter(context),
-      MediaQuery.sizeOf(context),
-    ),
-  );
+  void _openCamera(String location) {
+    _hintSeen();
+    context.push(
+      location,
+      extra: RevealOrigin.at(
+        homeCameraCenter(context),
+        MediaQuery.sizeOf(context),
+      ),
+    );
+  }
 
   Future<void> _openCameraMenu() async {
+    _hintSeen();
     final choice = await showCameraMenu(context);
     if (choice != null && mounted) _openCamera(choice.location);
   }
@@ -191,17 +203,37 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
               bottom:
                   homeBarHeight(context) + MediaQuery.paddingOf(context).bottom,
             ),
-            child: ListView(
-              key: const Key('dashboardList'),
-              padding: const EdgeInsets.fromLTRB(
-                16,
-                16,
-                16,
-                DashboardPage.orbSpace,
-              ),
-              children: _tab == HomeTab.home
-                  ? _homeChildren(l10n)
-                  : _topicChildren(l10n, registry, _tab),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: SafeArea(
+                    top: false,
+                    bottom: false,
+                    child: ListView(
+                      key: const Key('dashboardList'),
+                      padding: const EdgeInsets.fromLTRB(
+                        16,
+                        16,
+                        16,
+                        DashboardPage.orbSpace,
+                      ),
+                      children: _tab == HomeTab.home
+                          ? _homeChildren(l10n)
+                          : _topicChildren(l10n, registry, _tab),
+                    ),
+                  ),
+                ),
+                if (_tab == HomeTab.home &&
+                    !ref.watch(
+                      settingsProvider.select((s) => s.cameraHintSeen),
+                    ))
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: homeBarRise + 4,
+                    child: CameraHint(onClose: _hintSeen),
+                  ),
+              ],
             ),
           ),
           bottomNavigationBar: primary == null

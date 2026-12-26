@@ -82,7 +82,10 @@ class HomeBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final height = homeBarHeight(context);
-    final bottom = MediaQuery.paddingOf(context).bottom;
+    final safe = MediaQuery.paddingOf(context);
+    final bottom = safe.bottom;
+    // จอแนวนอนที่มีรอยบาก: เว้นสองข้างเท่ากัน ปุ่มกลางจึงยังอยู่กลางจอ
+    final edge = math.max(safe.left, safe.right);
 
     Widget side(List<HomeBarItem> items) => Expanded(
       flex: 2,
@@ -115,7 +118,7 @@ class HomeBar extends StatelessWidget {
                 color: t.surface,
                 shape: Border(top: BorderSide(color: t.border, width: 1.5)),
                 child: Padding(
-                  padding: EdgeInsets.only(bottom: bottom),
+                  padding: EdgeInsets.fromLTRB(edge, 0, edge, bottom),
                   child: Row(
                     children: [side(left), const Spacer(), side(right)],
                   ),
@@ -123,6 +126,8 @@ class HomeBar extends StatelessWidget {
               ),
             ),
             Positioned.fill(
+              left: edge,
+              right: edge,
               bottom: bottom,
               child: Row(
                 children: [
@@ -270,7 +275,26 @@ class _CenterButtonState extends State<_CenterButton> {
                             onHighlightChanged: (v) =>
                                 setState(() => _pressed = v),
                             focusColor: on.withValues(alpha: 0.24),
-                            child: Icon(item.icon, size: 36, color: on),
+                            // ลูกศรชี้ขึ้น: กดค้างแล้วมีเมนูกางขึ้นมา
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                if (item.onLongPress != null)
+                                  SizedBox(
+                                    height: 14,
+                                    child: OverflowBox(
+                                      maxHeight: 22,
+                                      child: Icon(
+                                        Icons.expand_less,
+                                        key: const Key('cameraHoldArrow'),
+                                        size: 22,
+                                        color: on,
+                                      ),
+                                    ),
+                                  ),
+                                Icon(item.icon, size: 34, color: on),
+                              ],
+                            ),
                           ),
                         ),
                       ),

@@ -56,56 +56,59 @@ class OnlineConsentPage extends ConsumerWidget {
         title: Text(l10n.onlineConsentTitle),
         automaticallyImplyLeading: false,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(l10n.onlineConsentIntro, style: text.bodyLarge),
-            const SizedBox(height: 20),
-            point(
-              Icons.cloud_upload_outlined,
-              l10n.onlineConsentWhereTitle,
-              l10n.onlineConsentWhereBody(host),
-            ),
-            point(
-              Icons.photo_size_select_small,
-              l10n.onlineConsentWhatTitle,
-              l10n.onlineConsentWhatBody,
-            ),
-            point(
-              Icons.delete_outline,
-              l10n.onlineConsentKeepTitle,
-              l10n.onlineConsentKeepBody,
-            ),
-            point(
-              Icons.palette_outlined,
-              l10n.onlineConsentColorsTitle,
-              l10n.onlineConsentColorsBody,
-            ),
-            point(
-              Icons.toggle_off_outlined,
-              l10n.onlineConsentChoiceTitle,
-              l10n.onlineConsentChoiceBody,
-            ),
-            const SizedBox(height: 8),
-            AppButton(
-              key: const Key('onlineConsentAllow'),
-              label: l10n.onlineConsentAllow,
-              icon: Icons.check,
-              expand: true,
-              onPressed: () => Navigator.of(context).pop(true),
-            ),
-            const SizedBox(height: 12),
-            AppButton(
-              key: const Key('onlineConsentDeny'),
-              label: l10n.onlineConsentDeny,
-              icon: Icons.phone_android,
-              expand: true,
-              variant: AppButtonVariant.secondary,
-              onPressed: () => Navigator.of(context).pop(false),
-            ),
-          ],
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l10n.onlineConsentIntro, style: text.bodyLarge),
+              const SizedBox(height: 20),
+              point(
+                Icons.cloud_upload_outlined,
+                l10n.onlineConsentWhereTitle,
+                l10n.onlineConsentWhereBody(host),
+              ),
+              point(
+                Icons.photo_size_select_small,
+                l10n.onlineConsentWhatTitle,
+                l10n.onlineConsentWhatBody,
+              ),
+              point(
+                Icons.delete_outline,
+                l10n.onlineConsentKeepTitle,
+                l10n.onlineConsentKeepBody,
+              ),
+              point(
+                Icons.palette_outlined,
+                l10n.onlineConsentColorsTitle,
+                l10n.onlineConsentColorsBody,
+              ),
+              point(
+                Icons.toggle_off_outlined,
+                l10n.onlineConsentChoiceTitle,
+                l10n.onlineConsentChoiceBody,
+              ),
+              const SizedBox(height: 8),
+              AppButton(
+                key: const Key('onlineConsentAllow'),
+                label: l10n.onlineConsentAllow,
+                icon: Icons.check,
+                expand: true,
+                onPressed: () => Navigator.of(context).pop(true),
+              ),
+              const SizedBox(height: 12),
+              AppButton(
+                key: const Key('onlineConsentDeny'),
+                label: l10n.onlineConsentDeny,
+                icon: Icons.phone_android,
+                expand: true,
+                variant: AppButtonVariant.secondary,
+                onPressed: () => Navigator.of(context).pop(false),
+              ),
+            ],
+          ),
         ),
       ),
     );

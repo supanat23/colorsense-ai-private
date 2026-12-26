@@ -143,28 +143,32 @@ class _BookPageState extends ConsumerState<BookPage> {
             ),
         ],
       ),
-      body: ListView(
-        key: const Key('bookList'),
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 128),
-        children: [
-          ...switch (widget.book) {
-            LibraryBook.intro => _intro(l10n),
-            LibraryBook.basics => _basics(l10n),
-            LibraryBook.mixing => _mixing(l10n),
-            LibraryBook.symbols => _symbols(l10n),
-            LibraryBook.quiz => [const MixingQuiz()],
-          },
-          if (next != null) ...[
-            const SizedBox(height: 24),
-            AppButton(
-              key: const Key('nextBookButton'),
-              label: l10n.libraryNextBook(libraryBookTitle(l10n, next)),
-              icon: Icons.arrow_forward,
-              expand: true,
-              onPressed: () => context.pushReplacement('/library/${next.name}'),
-            ),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          key: const Key('bookList'),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 128),
+          children: [
+            ...switch (widget.book) {
+              LibraryBook.intro => _intro(l10n),
+              LibraryBook.basics => _basics(l10n),
+              LibraryBook.mixing => _mixing(l10n),
+              LibraryBook.symbols => _symbols(l10n),
+              LibraryBook.quiz => [const MixingQuiz()],
+            },
+            if (next != null) ...[
+              const SizedBox(height: 24),
+              AppButton(
+                key: const Key('nextBookButton'),
+                label: l10n.libraryNextBook(libraryBookTitle(l10n, next)),
+                icon: Icons.arrow_forward,
+                expand: true,
+                onPressed: () =>
+                    context.pushReplacement('/library/${next.name}'),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

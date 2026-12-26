@@ -38,6 +38,7 @@ class AppSettings {
     this.orbLeft = false,
     this.orbLift = 0,
     this.homeShortcuts = defaultHomeShortcuts,
+    this.cameraHintSeen = false,
     this.simulateVision = false,
     this.simulatedVision = VisionProfile.deuteranopia,
     this.simulationSeverity = maxSimulationSeverity,
@@ -90,6 +91,9 @@ class AppSettings {
 
   /// ปุ่มลัดบนหน้าหลักที่ผู้ใช้เลือก เรียงตามช่อง
   final List<String> homeShortcuts;
+
+  /// เห็นคำแนะนำ "กดค้างที่ปุ่มกล้อง" แล้ว (แสดงครั้งแรกครั้งเดียว)
+  final bool cameraHintSeen;
 
   /// จำลองมุมมองตาบอดสีบนภาพกล้องและรูปถ่าย (เฉพาะการแสดงผล
   /// ไม่มีผลกับค่าสี ชื่อสี หรือโมเดล และแยกจากชุดสีของ [visionProfile])
@@ -154,6 +158,7 @@ class AppSettings {
     bool? orbLeft,
     double? orbLift,
     List<String>? homeShortcuts,
+    bool? cameraHintSeen,
     bool? simulateVision,
     VisionProfile? simulatedVision,
     int? simulationSeverity,
@@ -188,6 +193,7 @@ class AppSettings {
       orbLeft: orbLeft ?? this.orbLeft,
       orbLift: orbLift ?? this.orbLift,
       homeShortcuts: homeShortcuts ?? this.homeShortcuts,
+      cameraHintSeen: cameraHintSeen ?? this.cameraHintSeen,
       simulateVision: simulateVision ?? this.simulateVision,
       simulatedVision: simulatedVision ?? this.simulatedVision,
       simulationSeverity: simulationSeverity ?? this.simulationSeverity,
@@ -224,6 +230,7 @@ class AppSettings {
       other.orbLeft == orbLeft &&
       other.orbLift == orbLift &&
       listEquals(other.homeShortcuts, homeShortcuts) &&
+      other.cameraHintSeen == cameraHintSeen &&
       other.simulateVision == simulateVision &&
       other.simulatedVision == simulatedVision &&
       other.simulationSeverity == simulationSeverity &&
@@ -257,6 +264,7 @@ class AppSettings {
     orbLeft,
     orbLift,
     Object.hashAll(homeShortcuts),
+    cameraHintSeen,
     simulateVision,
     simulatedVision,
     simulationSeverity,

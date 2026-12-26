@@ -891,5 +891,7 @@
   "cameraMenuBanana": "กล้วยสุกหรือยัง",
   "cameraMenuPork": "ดูเนื้อหมู/ไก่",
   "cameraMenuBeef": "ดูเนื้อวัว",
-  "cameraMenuTraffic": "ไฟจราจรสีอะไร"
+  "cameraMenuTraffic": "ไฟจราจรสีอะไร",
+  "cameraHoldTip": "กดค้างเพื่อเลือกประเภท",
+  "cameraHoldTipClose": "ปิดคำแนะนำ"
 }

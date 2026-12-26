@@ -81,6 +81,7 @@ Future<ProviderContainer> makeContainer({
     initial: {
       'settings.onboardingDone': onboarded,
       'settings.metricsConsentAsked': true,
+      'settings.cameraHintSeen': true,
       ...prefs,
     },
     reset: resetPrefs,

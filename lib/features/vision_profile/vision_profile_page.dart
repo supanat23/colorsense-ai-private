@@ -39,57 +39,60 @@ class VisionProfilePage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.screenVisionProfile)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 128),
-        children: [
-          Text(l10n.visionProfileIntro, style: text.bodyLarge),
-          const SizedBox(height: 16),
-          Card(
-            margin: EdgeInsets.zero,
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                for (final p in VisionProfile.values) ...[
-                  if (p != VisionProfile.values.first)
-                    Divider(height: 1, color: t.border),
-                  _ProfileRow(
-                    key: Key('profileCard_${p.name}'),
-                    profile: p,
-                    selected: p == selected,
-                    onTap: () =>
-                        ref.read(visionProfileProvider.notifier).select(p),
-                  ),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 128),
+          children: [
+            Text(l10n.visionProfileIntro, style: text.bodyLarge),
+            const SizedBox(height: 16),
+            Card(
+              margin: EdgeInsets.zero,
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  for (final p in VisionProfile.values) ...[
+                    if (p != VisionProfile.values.first)
+                      Divider(height: 1, color: t.border),
+                    _ProfileRow(
+                      key: Key('profileCard_${p.name}'),
+                      profile: p,
+                      selected: p == selected,
+                      onTap: () =>
+                          ref.read(visionProfileProvider.notifier).select(p),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-          SectionHeader(l10n.profileSampleTitle),
-          _SwatchStrip(sample: t),
-          const SizedBox(height: 16),
-          if (onboarding)
-            AppButton(
-              key: const Key('finishOnboardingButton'),
-              label: l10n.onboardingFinish,
-              icon: Icons.check,
-              large: true,
-              expand: true,
-              onPressed: () async {
-                await ref
-                    .read(settingsProvider.notifier)
-                    .setOnboardingDone(true);
-                if (context.mounted) context.go('/');
-              },
-            )
-          else
-            AppButton(
-              key: const Key('tryScreeningButton'),
-              label: l10n.profileTryGame,
-              icon: Icons.pin_outlined,
-              expand: true,
-              variant: AppButtonVariant.secondary,
-              onPressed: () => context.push('/screening'),
-            ),
-        ],
+            SectionHeader(l10n.profileSampleTitle),
+            _SwatchStrip(sample: t),
+            const SizedBox(height: 16),
+            if (onboarding)
+              AppButton(
+                key: const Key('finishOnboardingButton'),
+                label: l10n.onboardingFinish,
+                icon: Icons.check,
+                large: true,
+                expand: true,
+                onPressed: () async {
+                  await ref
+                      .read(settingsProvider.notifier)
+                      .setOnboardingDone(true);
+                  if (context.mounted) context.go('/');
+                },
+              )
+            else
+              AppButton(
+                key: const Key('tryScreeningButton'),
+                label: l10n.profileTryGame,
+                icon: Icons.pin_outlined,
+                expand: true,
+                variant: AppButtonVariant.secondary,
+                onPressed: () => context.push('/screening'),
+              ),
+          ],
+        ),
       ),
     );
   }

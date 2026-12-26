@@ -4840,6 +4840,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What color is the traffic light?'**
   String get cameraMenuTraffic;
+
+  /// No description provided for @cameraHoldTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to choose what to check'**
+  String get cameraHoldTip;
+
+  /// No description provided for @cameraHoldTipClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close tip'**
+  String get cameraHoldTipClose;
 }
 
 class _AppLocalizationsDelegate

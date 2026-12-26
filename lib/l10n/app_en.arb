@@ -1303,5 +1303,7 @@
   "cameraMenuBanana": "Is the banana ripe?",
   "cameraMenuPork": "Check pork or chicken",
   "cameraMenuBeef": "Check beef",
-  "cameraMenuTraffic": "What color is the traffic light?"
+  "cameraMenuTraffic": "What color is the traffic light?",
+  "cameraHoldTip": "Hold to choose what to check",
+  "cameraHoldTipClose": "Close tip"
 }

@@ -284,6 +284,97 @@ void main() {
       });
     }
 
+    for (final scale in [1.0, 1.6]) {
+      testWidgets('คำแนะนำกดค้าง: ขึ้นครั้งแรก ไม่ทับน้องหมึก '
+          'ปิดแล้วไม่ขึ้นอีก x$scale', (tester) async {
+        final prefs = {
+          'settings.cameraHintSeen': false,
+          'settings.fontScale': scale,
+        };
+        final c = await openHome(tester, prefs: prefs);
+        expect(tester.takeException(), isNull);
+        expect(k('cameraHoldArrow'), findsOneWidget);
+        final hint = tester.getRect(k('cameraHint'));
+        expect(hint.overlaps(tester.getRect(k('csOrb'))), isFalse);
+        expect(
+          hint.bottom,
+          lessThanOrEqualTo(tester.getRect(k('primaryActionButton')).top),
+        );
+        // ย้ายน้องหมึกไปซ้าย คำแนะนำก็หลบให้
+        await c
+            .read(settingsProvider.notifier)
+            .setOrbPlace(left: true, lift: 0);
+        await tester.pumpAndSettle();
+        expect(
+          tester.getRect(k('cameraHint')).overlaps(tester.getRect(k('csOrb'))),
+          isFalse,
+        );
+        final close = k('cameraHintClose');
+        expect(tester.getSize(close).shortestSide, greaterThanOrEqualTo(48));
+        await tester.tap(close);
+        await tester.pumpAndSettle();
+        expect(k('cameraHint'), findsNothing);
+        final again = await makeContainer(resetPrefs: false);
+        addTearDown(again.dispose);
+        expect(again.read(settingsProvider).cameraHintSeen, isTrue);
+      });
+    }
+
+    testWidgets('ใช้ปุ่มกล้องแล้วคำแนะนำหายไป', (tester) async {
+      await openHome(tester, prefs: {'settings.cameraHintSeen': false});
+      await tester.longPress(k('primaryActionButton'));
+      await tester.pumpAndSettle();
+      expect(k('cameraMenu'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(k('cameraHint'), findsNothing);
+    });
+
+    testWidgets('ปุ่มและรายการแตะได้อย่างน้อย 48x48', (tester) async {
+      final handle = tester.ensureSemantics();
+      await openHome(tester, prefs: {'settings.cameraHintSeen': false});
+      void big(String key) {
+        final size = tester.getSize(k(key));
+        expect(size.width, greaterThanOrEqualTo(48), reason: key);
+        expect(size.height, greaterThanOrEqualTo(48), reason: key);
+      }
+
+      Future<void> guideline() async {
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      }
+
+      await guideline();
+      for (final key in [
+        'editShortcuts',
+        'guideButton',
+        'primaryActionButton',
+        'homeTab_home',
+        'homeTab_helpers',
+        'homeTab_learn',
+        'homeTab_mine',
+      ]) {
+        big(key);
+      }
+      await tester.tap(k('editShortcuts'));
+      await tester.pumpAndSettle();
+      await guideline();
+      big('editShortcuts');
+      await tester.tap(k('homeShortcut_0'));
+      await tester.pumpAndSettle();
+      await guideline();
+      big('shortcutChoice_game');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.longPress(k('primaryActionButton'));
+      await tester.pumpAndSettle();
+      await guideline();
+      for (final loc in choices) {
+        big('cameraChoice_$loc');
+      }
+      handle.dispose();
+    });
+
     testWidgets('เสียงอ่านหน้าจอเปิดเมนูได้ด้วยคำสั่งกดค้าง', (tester) async {
       final handle = tester.ensureSemantics();
       await openHome(tester);

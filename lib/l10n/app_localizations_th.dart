@@ -2753,4 +2753,10 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get cameraMenuTraffic => 'ไฟจราจรสีอะไร';
+
+  @override
+  String get cameraHoldTip => 'กดค้างเพื่อเลือกประเภท';
+
+  @override
+  String get cameraHoldTipClose => 'ปิดคำแนะนำ';
 }

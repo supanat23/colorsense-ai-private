@@ -28,42 +28,45 @@ class LibraryPage extends StatelessWidget {
         .scale(text.titleMedium?.fontSize ?? 16);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.screenLibrary)),
-      body: LayoutBuilder(
-        builder: (context, box) {
-          // ตัวอักษรใหญ่หรือจอแคบ: ชั้นละเล่ม ไม่ให้ชื่อหนังสือถูกบีบ
-          final perShelf = titleSize > 21 || box.maxWidth < 320 ? 1 : 2;
-          const books = LibraryBook.values;
-          return ListView(
-            key: const Key('libraryList'),
-            // เว้นล่างให้น้องหมึกที่ลอยอยู่มุมจอ
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 128),
-            children: [
-              const _ReadingCorner(),
-              const SizedBox(height: 16),
-              Text(l10n.libraryWelcome, style: text.bodyLarge),
-              const SizedBox(height: 20),
-              for (var i = 0; i < books.length; i += perShelf) ...[
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (var k = i; k < i + perShelf; k++) ...[
-                        if (k > i) const SizedBox(width: 12),
-                        Expanded(
-                          child: k < books.length
-                              ? _BookCover(book: books[k], number: k + 1)
-                              : const SizedBox.shrink(),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const _Plank(),
+      body: SafeArea(
+        top: false,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            // ตัวอักษรใหญ่หรือจอแคบ: ชั้นละเล่ม ไม่ให้ชื่อหนังสือถูกบีบ
+            final perShelf = titleSize > 21 || box.maxWidth < 320 ? 1 : 2;
+            const books = LibraryBook.values;
+            return ListView(
+              key: const Key('libraryList'),
+              // เว้นล่างให้น้องหมึกที่ลอยอยู่มุมจอ
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 128),
+              children: [
+                const _ReadingCorner(),
+                const SizedBox(height: 16),
+                Text(l10n.libraryWelcome, style: text.bodyLarge),
                 const SizedBox(height: 20),
+                for (var i = 0; i < books.length; i += perShelf) ...[
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var k = i; k < i + perShelf; k++) ...[
+                          if (k > i) const SizedBox(width: 12),
+                          Expanded(
+                            child: k < books.length
+                                ? _BookCover(book: books[k], number: k + 1)
+                                : const SizedBox.shrink(),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const _Plank(),
+                  const SizedBox(height: 20),
+                ],
               ],
-            ],
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

@@ -109,98 +109,109 @@ class _UsageStatsPageState extends ConsumerState<UsageStatsPage> {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.statsTitle)),
-      body: ListView(
-        key: const Key('usageStatsList'),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
-        children: [
-          OnOffSwitchTile(
-            switchKey: const Key('statsMetricsSwitch'),
-            contentPadding: EdgeInsets.zero,
-            secondary: Icon(
-              enabled ? Icons.insights_outlined : Icons.block,
-              color: t.textPrimary,
-            ),
-            title: Text(l10n.settingsMetrics),
-            subtitle: Text(
-              enabled ? l10n.statsOnNotice : l10n.statsOffNotice,
-              key: const Key('statsStatus'),
-            ),
-            value: enabled,
-            onChanged: (v) async {
-              await ref.read(settingsProvider.notifier).setMetricsEnabled(v);
-              if (v) await ref.read(metricsServiceProvider).recordDeviceOnce();
-              if (mounted) setState(() {});
-            },
-          ),
-          ...switch (summary) {
-            AsyncData(:final value) => _content(l10n, text, t, value, registry),
-            AsyncError() => [Text(l10n.statsEmpty)],
-            _ => [
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Column(
-                  key: const Key('statsLoading'),
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Semantics(
-                      liveRegion: true,
-                      child: Row(
-                        children: [
-                          Icon(Icons.hourglass_empty, color: t.textSecondary),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              l10n.statsLoading,
-                              style: text.bodyMedium,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    const SkeletonBlock(lines: 2),
-                    const SizedBox(height: 16),
-                    const SkeletonBlock(lines: 4),
-                  ],
-                ),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          key: const Key('usageStatsList'),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
+          children: [
+            OnOffSwitchTile(
+              switchKey: const Key('statsMetricsSwitch'),
+              contentPadding: EdgeInsets.zero,
+              secondary: Icon(
+                enabled ? Icons.insights_outlined : Icons.block,
+                color: t.textPrimary,
               ),
-            ],
-          },
-          SectionHeader(l10n.statsDeviceTitle),
-          if (device == null)
-            Text(l10n.statsDeviceUnknown, key: const Key('statsDevice'))
-          else
-            Text(
-              [
-                '${device.os} ${device.osVersion} · ${device.model}',
-                if (device.ramGb != null) l10n.statsDeviceRam(device.ramGb!),
-              ].join('\n'),
-              key: const Key('statsDevice'),
-              style: text.bodyLarge,
+              title: Text(l10n.settingsMetrics),
+              subtitle: Text(
+                enabled ? l10n.statsOnNotice : l10n.statsOffNotice,
+                key: const Key('statsStatus'),
+              ),
+              value: enabled,
+              onChanged: (v) async {
+                await ref.read(settingsProvider.notifier).setMetricsEnabled(v);
+                if (v) {
+                  await ref.read(metricsServiceProvider).recordDeviceOnce();
+                }
+                if (mounted) setState(() {});
+              },
             ),
-          const SizedBox(height: 24),
-          AppButton(
-            key: const Key('exportCsvButton'),
-            label: l10n.statsExport,
-            icon: Icons.ios_share,
-            expand: true,
-            onPressed: _busy ? null : () => _export(l10n),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            l10n.statsExportHint,
-            style: text.bodySmall?.copyWith(color: t.textSecondary),
-          ),
-          const SizedBox(height: 16),
-          AppButton(
-            key: const Key('clearStatsButton'),
-            label: l10n.statsClear,
-            icon: Icons.delete_sweep_outlined,
-            expand: true,
-            variant: AppButtonVariant.secondary,
-            onPressed: _busy ? null : () => _clear(l10n),
-          ),
-        ],
+            ...switch (summary) {
+              AsyncData(:final value) => _content(
+                l10n,
+                text,
+                t,
+                value,
+                registry,
+              ),
+              AsyncError() => [Text(l10n.statsEmpty)],
+              _ => [
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Column(
+                    key: const Key('statsLoading'),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Semantics(
+                        liveRegion: true,
+                        child: Row(
+                          children: [
+                            Icon(Icons.hourglass_empty, color: t.textSecondary),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                l10n.statsLoading,
+                                style: text.bodyMedium,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      const SkeletonBlock(lines: 2),
+                      const SizedBox(height: 16),
+                      const SkeletonBlock(lines: 4),
+                    ],
+                  ),
+                ),
+              ],
+            },
+            SectionHeader(l10n.statsDeviceTitle),
+            if (device == null)
+              Text(l10n.statsDeviceUnknown, key: const Key('statsDevice'))
+            else
+              Text(
+                [
+                  '${device.os} ${device.osVersion} · ${device.model}',
+                  if (device.ramGb != null) l10n.statsDeviceRam(device.ramGb!),
+                ].join('\n'),
+                key: const Key('statsDevice'),
+                style: text.bodyLarge,
+              ),
+            const SizedBox(height: 24),
+            AppButton(
+              key: const Key('exportCsvButton'),
+              label: l10n.statsExport,
+              icon: Icons.ios_share,
+              expand: true,
+              onPressed: _busy ? null : () => _export(l10n),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.statsExportHint,
+              style: text.bodySmall?.copyWith(color: t.textSecondary),
+            ),
+            const SizedBox(height: 16),
+            AppButton(
+              key: const Key('clearStatsButton'),
+              label: l10n.statsClear,
+              icon: Icons.delete_sweep_outlined,
+              expand: true,
+              variant: AppButtonVariant.secondary,
+              onPressed: _busy ? null : () => _clear(l10n),
+            ),
+          ],
+        ),
       ),
     );
   }

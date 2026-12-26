@@ -2802,4 +2802,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cameraMenuTraffic => 'What color is the traffic light?';
+
+  @override
+  String get cameraHoldTip => 'Hold to choose what to check';
+
+  @override
+  String get cameraHoldTipClose => 'Close tip';
 }

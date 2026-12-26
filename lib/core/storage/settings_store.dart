@@ -34,6 +34,7 @@ class SettingsStore {
   static const _orbLeft = 'settings.orbLeft';
   static const _orbLift = 'settings.orbLift';
   static const _homeShortcuts = 'settings.homeShortcuts';
+  static const _cameraHintSeen = 'settings.cameraHintSeen';
   static const _simulateVision = 'settings.simulateVision';
   static const _simulatedVision = 'settings.simulatedVision';
   static const _simulationSeverity = 'settings.simulationSeverity';
@@ -95,6 +96,7 @@ class SettingsStore {
       orbLeft: _prefs.getBool(_orbLeft) ?? d.orbLeft,
       orbLift: _prefs.getDouble(_orbLift) ?? d.orbLift,
       homeShortcuts: _prefs.getStringList(_homeShortcuts) ?? d.homeShortcuts,
+      cameraHintSeen: _prefs.getBool(_cameraHintSeen) ?? d.cameraHintSeen,
       simulateVision: _prefs.getBool(_simulateVision) ?? d.simulateVision,
       simulatedVision: _enum(
         simulatedVisionTypes,
@@ -159,6 +161,7 @@ class SettingsStore {
     await _prefs.setBool(_orbLeft, s.orbLeft);
     await _prefs.setDouble(_orbLift, s.orbLift);
     await _prefs.setStringList(_homeShortcuts, s.homeShortcuts);
+    await _prefs.setBool(_cameraHintSeen, s.cameraHintSeen);
     await _prefs.setBool(_simulateVision, s.simulateVision);
     await _prefs.setString(_simulatedVision, s.simulatedVision.name);
     await _prefs.setInt(_simulationSeverity, s.simulationSeverity);
@@ -240,6 +243,8 @@ class SettingsNotifier extends Notifier<AppSettings> {
       update((s) => s.copyWith(orbLeft: left, orbLift: lift));
   Future<void> setHomeShortcuts(List<String> ids) =>
       update((s) => s.copyWith(homeShortcuts: List.unmodifiable(ids)));
+  Future<void> setCameraHintSeen() =>
+      update((s) => s.copyWith(cameraHintSeen: true));
   Future<void> setSimulateVision(bool v) =>
       update((s) => s.copyWith(simulateVision: v));
   Future<void> setSimulatedVision(VisionProfile v) =>
